@@ -22,7 +22,7 @@ const CSS = `
 .reader-link:hover, .reader-link:focus-visible { background: #ffd98a; color: #0b1020; }
 .reader-close:hover { background: #ffe6b0; }
 .reader-close:focus-visible, .reader-link:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-.reader iframe { flex: 1; width: 100%; border: 0; background: #fff; }
+.reader iframe { flex: 1; width: 100%; border: 0; background: #efe3c8; }
 .reader-sentinel { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
 `;
 
@@ -155,7 +155,7 @@ export function createReader({ app, registry, visited, win, doc, toast }) {
       current: () => (open ? open.id : null),
       element: () => (open ? open.el : null),
       /** Returns true when the reader opened. */
-      open(id) {
+      open(id, opts = {}) {
         const place = registry.get(id);
         if (!hasDom || !place || !place.href || place.status === "coming" || open) return false;
         const mode = app.mode;
@@ -174,10 +174,10 @@ export function createReader({ app, registry, visited, win, doc, toast }) {
         win.history.pushState({ reader: id }, "");
         visited.mark(id);
         if (app.world && typeof app.world.setVisited === "function") app.world.setVisited(id);
-        if (app.bus) app.bus.emit("place:open", { id });
+        if (app.bus) app.bus.emit("place:open", { id, via: opts.via || null });
 
         const parts = build(place);
-        open = { id, ...parts, opener, usedMode, prevMode, wasLook, removeEsc: null };
+        open = { id, via: opts.via || null, ...parts, opener, usedMode, prevMode, wasLook, removeEsc: null };
         parts.closeBtn.addEventListener("click", () => close({ gesture: true }));
         parts.iframe.addEventListener("load", onFrameLoad);
         parts.el.addEventListener("keydown", (e) => {

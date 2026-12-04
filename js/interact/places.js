@@ -6,6 +6,7 @@ import { createVisited } from "./visited.js";
 import { createPrompter } from "./prompt.js";
 import { createReader } from "./reader.js";
 import { STR } from "./strings.js";
+import { createThreshold } from "./threshold.js";
 
 export const PROMPT_RADIUS = 4; // m from the approach point to start a prompt
 export const KEEP_RADIUS = 5; // m to keep one (hysteresis, no flicker)
@@ -23,6 +24,8 @@ export function buildPlaces(layout) {
     sub: p.sub,
     x: p.x,
     z: p.z,
+    rot: p.rot,
+    d: p.d,
     approach: { ...p.approach },
     facing: p.approach.yaw,
     radius: PROMPT_RADIUS,
@@ -109,26 +112,36 @@ export function initInteract(app, env = {}) {
     show: (model) => { if (app.hud && typeof app.hud.setPrompt === "function") app.hud.setPrompt(model); },
   });
 
+  const threshold = createThreshold(registry.list());
+  let walkId = null;
   const interact = {
     registry,
+    threshold,
     visited,
     reader,
     /** The one function every route calls (E, click-arrival, map "Read it", Places panel). Returns true when a reader opened. */
-    openPlace(id) {
+    openPlace(id, opts = {}) {
       const place = registry.get(id);
       if (!place) return false;
       if (place.status === "coming" || !place.href) {
         toast(STR.comingToast(place.label));
         return false;
       }
-      return reader.open(id);
+      return reader.open(id, opts);
     },
     closeReader() { reader.close(); },
     isOpen: () => reader.isOpen(),
     progress,
     /** Read-only snapshot for the test hooks (master conv. 19). */
-    state: () => ({ prompt: prompter.current() ? prompter.current().id : null, readerOpen: reader.isOpen(), visited: visited.get(), loop: visited.loop() }),
-    update(dt) { void dt; prompter.update(); },
+    state: () => ({ prompt: prompter.current() ? prompter.current().id : null, readerOpen: reader.isOpen(), visited: visited.get(), loop: visited.loop(), door: threshold.state() }),
+    update(dt) {
+      prompter.update();
+      const c = app.controls;
+      if (!c || typeof c.pose !== "function") return;
+      const r = threshold.update(c.pose(), dt, { active: canWalk(app) && !reader.isOpen(), walking: !!c.walking, walkId });
+      const id = r.fire || r.toast; // a coming building goes through the same funnel and toasts
+      if (id && interact.openPlace(id, { via: "door" }) && r.fire) threshold.opened(id);
+    },
     get prompt() { return prompter.model(); },
     onMode(next, prev) {
       void prev;
@@ -140,6 +153,14 @@ export function initInteract(app, env = {}) {
   // visited on load: lit lamps for what this browser has read (world also reads the store itself; setVisited is idempotent)
   if (app.world && typeof app.world.setVisited === "function") for (const id of visited.get()) if (registry.has(id)) app.world.setVisited(id);
   visited.startSessionLoop();
+  if (app.bus && typeof app.bus.on === "function") {
+    app.bus.on("walk:start", (e) => { walkId = e && e.id ? e.id : null; });
+    // door-opened reader closed back to WALK: stand in the street, 2.5 m out, facing away from the door
+    app.bus.on("mode:enter", (e) => {
+      const back = threshold.modeEnter(e);
+      if (back && app.controls && typeof app.controls.setPose === "function") app.controls.setPose(back);
+    });
+  }
 
   // E: open the place in the prompt, or say why not (coming places never open)
   const input = app.controls && app.controls.input;
