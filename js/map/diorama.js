@@ -122,7 +122,7 @@ export function initMap(app, env = {}) {
     const over = app.mode && typeof app.mode.overview === "function" ? app.mode.overview() : OVERVIEW_MODES.has(m);
     const day = isDay();
     showTable(over && day);
-    const mapUi = m === "MAP" || (flight && flight.dir === "up");
+    const mapUi = m === "MAP" || (!!flight && flight.dir === "up"); // booleans: three.js skips only visible === false
     if (markers) markers.group.visible = mapUi && day;
     if (here) here.group.visible = (m === "MAP" || m === "FLY_UP") && day;
     const root = doc && doc.documentElement;
