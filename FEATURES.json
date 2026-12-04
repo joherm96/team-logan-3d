@@ -162,6 +162,132 @@
    "type": "owner-only",
    "passes": false,
    "evidence": null
+  },
+  {
+   "id": "P2-01",
+   "name": "speeds 7/13/10 m/s, eased click-walk, faster flights",
+   "type": "auto",
+   "passes": false,
+   "evidence": "phase 2, details in ../plans/p2-00-MASTER.md section 4"
+  },
+  {
+   "id": "P2-02",
+   "name": "walk-through door opens the Build, push-back, cooldown, no stray opens",
+   "type": "auto",
+   "passes": false,
+   "evidence": "phase 2, details in ../plans/p2-00-MASTER.md section 4"
+  },
+  {
+   "id": "P2-03",
+   "name": "no collider thinner than 4 sub-steps; invisible fence and station edges hold",
+   "type": "auto",
+   "passes": false,
+   "evidence": "phase 2, details in ../plans/p2-00-MASTER.md section 4"
+  },
+  {
+   "id": "P2-04",
+   "name": "Maze-styled Build pages: posted first, no maze words, embed rules",
+   "type": "auto",
+   "passes": false,
+   "evidence": "phase 2, details in ../plans/p2-00-MASTER.md section 4"
+  },
+  {
+   "id": "P2-05",
+   "name": "archive has no external assets; self-hosted fonts within budget",
+   "type": "auto",
+   "passes": false,
+   "evidence": "phase 2, details in ../plans/p2-00-MASTER.md section 4"
+  },
+  {
+   "id": "P2-06",
+   "name": "Build page inside the real reader looks right",
+   "type": "auto",
+   "passes": false,
+   "evidence": "phase 2, details in ../plans/p2-00-MASTER.md section 4"
+  },
+  {
+   "id": "P2-07",
+   "name": "far biome present, readable, fenced",
+   "type": "auto",
+   "passes": false,
+   "evidence": "phase 2, details in ../plans/p2-00-MASTER.md section 4"
+  },
+  {
+   "id": "P2-08",
+   "name": "illusion allow-list: no Mesa/Delos/modern; park characters only",
+   "type": "auto",
+   "passes": false,
+   "evidence": "phase 2, details in ../plans/p2-00-MASTER.md section 4"
+  },
+  {
+   "id": "P2-09",
+   "name": "crowd moves; hosts stay distinct and interactive",
+   "type": "auto",
+   "passes": false,
+   "evidence": "phase 2, details in ../plans/p2-00-MASTER.md section 4"
+  },
+  {
+   "id": "P2-10",
+   "name": "name tags show near named characters only, not in READER/MAP",
+   "type": "auto",
+   "passes": false,
+   "evidence": "phase 2, details in ../plans/p2-00-MASTER.md section 4"
+  },
+  {
+   "id": "P2-11",
+   "name": "crowd never triggers or blocks a door",
+   "type": "auto",
+   "passes": false,
+   "evidence": "phase 2, details in ../plans/p2-00-MASTER.md section 4"
+  },
+  {
+   "id": "P2-12",
+   "name": "ambient events: pure time, once, frozen in MAP/READER, never blocks input",
+   "type": "auto",
+   "passes": false,
+   "evidence": "phase 2, details in ../plans/p2-00-MASTER.md section 4"
+  },
+  {
+   "id": "P2-13",
+   "name": "Teddy arrives with the train; William and Logan on every second train",
+   "type": "auto",
+   "passes": false,
+   "evidence": "phase 2, details in ../plans/p2-00-MASTER.md section 4"
+  },
+  {
+   "id": "P2-14",
+   "name": "reduced motion and Low tier set for crowd and ambient",
+   "type": "auto",
+   "passes": false,
+   "evidence": "phase 2, details in ../plans/p2-00-MASTER.md section 4"
+  },
+  {
+   "id": "P2-15",
+   "name": "combined perf budget per tier, constant programs, no console errors",
+   "type": "auto",
+   "passes": false,
+   "evidence": "phase 2, details in ../plans/p2-00-MASTER.md section 4"
+  },
+  {
+   "id": "P2-16",
+   "name": "real-GPU fps and load per tier",
+   "type": "agent-screen",
+   "passes": false,
+   "evidence": "phase 2, details in ../plans/p2-00-MASTER.md section 4"
+  },
+  {
+   "id": "P2-17",
+   "name": "Maze-look sign-off by Jonah",
+   "type": "manual",
+   "passes": false,
+   "evidence": "phase 2, details in ../plans/p2-00-MASTER.md section 4"
+  },
+  {
+   "id": "P2-18",
+   "name": "Jonah play test 3: speed, doors, characters, train",
+   "type": "owner-only",
+   "passes": false,
+   "evidence": "phase 2, details in ../plans/p2-00-MASTER.md section 4"
   }
  ]
 }
