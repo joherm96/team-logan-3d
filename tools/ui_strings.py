@@ -1,0 +1,86 @@
+"""Provenance registry: every visitor-facing string the generator may emit that is not the team's own text.
+
+Each entry: id -> (template, provenance).  Provenance:
+  factual-ui   a label or sentence derived from data (names, numbers, due dates, counts); says nothing in the team's voice
+  team-prose   wording copied verbatim from the team's own Maze pages (so it is the team's text)
+  draft-todo   shown only by --draft; --release leaves it out
+Placeholders ({n}, {name}, ...) are filled with data. tests/pipeline checks that every text node outside a
+.team-text element matches one of these templates (or is a bare name, date or number).
+Team text itself is never in here: it lives in content/ and is copied exactly.
+"""
+
+import re
+
+UI = {
+    "skip": ("Skip to main content", "factual-ui"),
+    "back_town": ("Back to the town", "factual-ui"),
+    "nav_home": ("Archive home", "factual-ui"),
+    "nav_members": ("Members", "factual-ui"),
+    "nav_team": ("Team Builds", "factual-ui"),
+    "nav_dreams": ("Dreams", "team-prose"),
+    "nav_cornerstone": ("Cornerstone", "team-prose"),
+    "nav_label": ("Archive", "factual-ui"),
+    "title_sep": (" · ", "factual-ui"),
+    "archive_word": ("Archive", "factual-ui"),
+    "every_paper": ("Every paper", "factual-ui"),
+    "col_build": ("Build", "factual-ui"),
+    "col_kind": ("Kind", "factual-ui"),
+    "col_due": ("Due", "factual-ui"),
+    "col_papers": ("Papers", "factual-ui"),
+    "kind_individual": ("Individual", "factual-ui"),
+    "kind_team": ("Team", "factual-ui"),
+    "build_n": ("Build {n}", "factual-ui"),
+    "due_n": ("Due {due}", "factual-ui"),
+    "kind_due": ("{kind} · due {due}", "factual-ui"),
+    "coming_due": ("Coming · due {due}", "factual-ui"),
+    "coming": ("Coming", "factual-ui"),
+    "not_posted": ("Not posted yet", "factual-ui"),
+    "members_h": ("Members", "factual-ui"),
+    "more_h": ("More from the team", "factual-ui"),
+    "team_builds_link": ("Team Builds 2, 6 and 8", "factual-ui"),
+    "dreams_link": ("Dreams", "team-prose"),
+    "cornerstone_link": ("Cornerstone bibliography", "factual-ui"),
+    "contents": ("Contents", "factual-ui"),
+    "all_papers_back": ("All papers", "factual-ui"),
+    "passage_default": ("Passage", "factual-ui"),
+    "host": ("Host", "factual-ui"),
+    "builds_h": ("Builds", "factual-ui"),
+    "journal_h": ("Journal", "factual-ui"),
+    "journal_entries_n": ("{n} journal entries", "factual-ui"),
+    "journal_of": ("Journal entries by {name}", "factual-ui"),
+    "read_team_build": ("Read Team Build {n} on the team page", "factual-ui"),
+    "team_h": ("Team Builds", "factual-ui"),
+    "team_lede_built": ("Builds written together by the team", "factual-ui"),
+    "sources": ("Sources: see the Cornerstone bibliography", "team-prose"),
+    "dreams_h": ("The Dreams", "team-prose"),
+    "before": ("Before", "team-prose"),
+    "after": ("After", "team-prose"),
+    "bib_h": ("Bibliography", "team-prose"),
+    "units_h": ("Thinkers and where our builds use them", "factual-ui"),
+    "unit_n": ("Unit {unit}", "factual-ui"),
+    "also_cited": ("Also cited", "team-prose"),
+    "where_used": ("Where our builds use them", "team-prose"),
+    "cites_who_team": ("Build {n} (team)", "factual-ui"),
+    "cites_who": ("Build {n} ({who})", "factual-ui"),
+    "cites_word": ("cites", "team-prose"),
+    "none_cited": ("Not yet cited in a posted build.", "team-prose"),
+    "bib_count": ("{n} entries", "factual-ui"),
+    "todo": ("TODO (team): {what}", "draft-todo"),
+    "todo_team_intro": ("write the introduction for this page (the old one talks about the maze)", "draft-todo"),
+    "todo_member_intro": ("{name} writes their introduction (the old one is held back)", "draft-todo"),
+    "todo_member_intro_blank": ("{name} writes their introduction", "draft-todo"),
+}
+
+
+def S(key, **kw):
+    return UI[key][0].format(**kw)
+
+
+def pattern(key):
+    """Regex (full match) for one registry entry, placeholders matching anything."""
+    parts = re.split(r"(\{[a-z_]+\})", UI[key][0])
+    return re.compile("".join(".+?" if p.startswith("{") else re.escape(p) for p in parts), re.S)
+
+
+def matchers():
+    return [pattern(k) for k in UI]
