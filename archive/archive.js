@@ -76,7 +76,121 @@
    * everything WP10 adds here must sit inside `if (!EMBED) { ... }`. Nothing is loaded or played yet.
    */
   if (!EMBED) {
-    /* WP10: sound-resume code goes here. */
+    (function () {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      var cs = document.currentScript;
+      var base = cs && cs.src ? cs.src : (function () {
+        var s = document.querySelector('script[src*="archive.js"]');
+        return s ? s.src : location.href;
+      })();
+      var URL_MP3 = new URL('../assets/audio/main-title.mp3', base).href;
+      var VOLUME = 0.55;
+      var ctx = null, master = null, buffer = null, source = null, startedAt = 0, loading = null, timer = null;
+      function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
+      function ss(k, v) {
+        try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {}
+        return null;
+      }
+      var muted = /off/.test(ls('logan3d.music') || '');
+      var want = ss('logan3d.music.playing') === '1' && !muted; // the town (or an earlier page) was playing
+      function savedPos() { var o = parseFloat(ss('logan3d.music.pos')); return isFinite(o) && o >= 0 ? o : 0; }
+      function position() { return ctx && source && buffer ? (ctx.currentTime - startedAt) % buffer.duration : savedPos(); }
+      function isPlaying() { return !!(ctx && source && ctx.state === 'running'); }
+      function savePos() { if (source) ss('logan3d.music.pos', String(Math.round(position() * 100) / 100)); }
+      var btn = null, label = null, dot = null;
+      function paint() {
+        if (!btn) return;
+        var on = !muted && (isPlaying() || (want && !source));
+        label.textContent = on ? 'Mute' : 'Unmute';
+        btn.setAttribute('aria-pressed', on ? 'false' : 'true');
+        btn.setAttribute('data-state', muted || !on ? 'muted' : (isPlaying() ? 'playing' : 'waiting'));
+      }
+      function startSource() {
+        if (muted || source || !buffer || !ctx) return;
+        var off = savedPos() % buffer.duration, t = ctx.currentTime;
+        source = ctx.createBufferSource();
+        source.buffer = buffer; source.loop = true; source.connect(master);
+        startedAt = t - off;
+        source.start(0, off);
+        master.gain.cancelScheduledValues(t);
+        master.gain.setValueAtTime(0, t);
+        master.gain.linearRampToValueAtTime(VOLUME, t + 1.2);
+        ss('logan3d.music.playing', '1');
+        if (!timer) timer = setInterval(savePos, 2000);
+        paint();
+      }
+      function start() {
+        if (muted || !AC || /[?&]test=1(&|$)/.test(location.search)) return; // ?test=1 never plays
+        if (!ctx) {
+          ctx = new AC();
+          master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+          ctx.onstatechange = paint;
+        }
+        if (buffer) startSource();
+        else if (!loading) {
+          loading = fetch(URL_MP3)
+            .then(function (r) { if (!r.ok) throw new Error('music ' + r.status); return r.arrayBuffer(); })
+            .then(function (d) { return new Promise(function (res, rej) { ctx.decodeAudioData(d, res, rej); }); })
+            .then(function (b) { buffer = b; startSource(); })
+            .catch(function () { loading = null; });
+        }
+        if (ctx.state !== 'running') { var p = ctx.resume(); if (p && p.then) p.then(paint, function () {}); }
+      }
+      function stop() {
+        if (source) { savePos(); try { source.stop(); } catch (e) {} try { source.disconnect(); } catch (e) {} source = null; }
+        if (timer) { clearInterval(timer); timer = null; }
+        ss('logan3d.music.playing', null);
+        if (ctx && ctx.state === 'running') ctx.suspend();
+      }
+      // Resume only on a first real click or key, and only if the town was playing and is not muted.
+      var NOKEYS = { Tab: 1, Escape: 1, Shift: 1, Control: 1, Alt: 1, Meta: 1, AltGraph: 1, CapsLock: 1 };
+      function onGesture(e) {
+        if (!want || muted || isPlaying()) return;
+        if (e.type === 'keydown' && (NOKEYS[e.key] || e.metaKey || e.ctrlKey || e.altKey)) return;
+        if (e.button > 0) return;
+        if (e.target && e.target.closest && e.target.closest('.sound-dock')) return;
+        start();
+      }
+      ['pointerdown', 'pointerup', 'keydown', 'click'].forEach(function (ev) { window.addEventListener(ev, onGesture, { capture: true, passive: true }); });
+      window.addEventListener('pagehide', savePos);
+      document.addEventListener('visibilitychange', function () {
+        if (!ctx || !source) return;
+        if (document.visibilityState === 'hidden') { savePos(); if (ctx.state === 'running') ctx.suspend(); }
+        else if (!muted) ctx.resume();
+      });
+      function dock() {
+        var st = document.createElement('style');
+        st.textContent = '.sound-dock{position:fixed;right:1rem;bottom:1rem;z-index:80;font:400 .95rem/1 Georgia,serif}' +
+          '.sound-dock button{display:inline-flex;align-items:center;gap:.5rem;padding:.45rem .8rem;border-radius:4px;cursor:pointer;color:#ffd98a;background:#0b1020;border:1px solid #ffd98a;font:inherit}' +
+          '.sound-dock button:hover,.sound-dock button:focus-visible{background:#ffd98a;color:#0b1020}' +
+          '.sound-dock button:focus-visible{outline:2px solid #0b1020;outline-offset:2px}' +
+          '.sound-dock i{width:.55rem;height:.55rem;border-radius:50%;border:1px solid currentColor;box-sizing:border-box}' +
+          '.sound-dock [data-state="playing"] i{background:currentColor}';
+        document.head.appendChild(st);
+        var wrap = document.createElement('div');
+        wrap.className = 'sound-dock';
+        btn = document.createElement('button');
+        btn.type = 'button';
+        dot = document.createElement('i'); dot.setAttribute('aria-hidden', 'true');
+        label = document.createElement('span');
+        btn.appendChild(dot); btn.appendChild(label);
+        wrap.appendChild(btn);
+        btn.addEventListener('click', function () {
+          if (muted || !(isPlaying() || (want && !source))) { muted = false; ls('logan3d.music', JSON.stringify('on')); want = true; start(); }
+          else { muted = true; ls('logan3d.music', JSON.stringify('off')); stop(); }
+          paint();
+        });
+        document.body.appendChild(wrap);
+        paint();
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', dock); else dock();
+      // Read-only observability for the browser tests (?obs=1 or ?test=1), same shape as the town's __music().
+      if (/[?&](obs|test)=1(&|$)/.test(location.search)) {
+        window.__music = function () {
+          return { playing: isPlaying(), muted: muted, loaded: !!buffer, position: Math.round(position() * 100) / 100, state: ctx ? ctx.state : 'none' };
+        };
+      }
+    })();
   }
   /* ===== end WP10 SOUND RESUME ===== */
 })();
