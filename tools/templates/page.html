@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>$title</title>
 <link rel="stylesheet" href="${up}archive.css">
-<script src="${up}archive.js"></script>
+<script src="${up}archive.js"></script>$head_extra
 </head>
 <body data-place="$place"$extra>
 <a class="skip-link" href="#main">$skip</a>
 <header class="site-head">
-  <div class="band">
+  <div class="wrap top-in">
     <a class="brand team-text" data-src="site.json#team_name" href="${up}index.html">$team</a>
     <nav aria-label="$nav_label">
       <ul>
@@ -24,7 +24,7 @@
     </nav>
   </div>
 </header>
-<main id="main">
+<main id="main"$main_attr>
 $body
 </main>
 <footer class="site-foot">
