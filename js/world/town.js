@@ -15,7 +15,7 @@ import { addHull } from "../style/outline.js";
 import { toon, PAL } from "../style/materials.js";
 import { setupLighting, TIERS } from "../style/lighting.js";
 import { makeSky, makeStars, makeMoon } from "../style/sky.js";
-import { makeTerrain } from "./terrain.js";
+import { buildBiome } from "./biome.js";
 
 export async function initWorld(app) {
   const { scene, renderer } = app.three;
@@ -49,8 +49,8 @@ export async function initWorld(app) {
 
   // ---- ground, road, plaza ----
   const b = L.bounds, st = L.street;
-  const terrain = makeTerrain(state.tier);
-  const ground = terrain.mesh;
+  const biome = buildBiome({ tier: state.tier }); // terrain ("ground"), fog-free silhouettes and glows: 3 draw objects
+  const terrain = biome.terrain, ground = biome.group;
   const road = new THREE.Mesh(new THREE.PlaneGeometry(st.x[1] - st.x[0], st.z_from - st.z_to).rotateX(-Math.PI / 2), toon(PAL.road));
   road.name = "road"; road.position.set((st.x[0] + st.x[1]) / 2, 0.02, (st.z_from + st.z_to) / 2); road.receiveShadow = true; road.userData.noOutline = true;
   const plaza = new THREE.Mesh(new THREE.CircleGeometry(L.plate.plazaR, 40).rotateX(-Math.PI / 2), toon(PAL.road));
@@ -151,7 +151,7 @@ export async function initWorld(app) {
   function setTier(name) {
     const t = TIERS[name] ? name : "high";
     state.tier = t;
-    terrain.rebuild(t);
+    biome.setTier(t);
     light.applyTier(t);
     if (renderer && renderer.shadowMap) renderer.shadowMap.enabled = TIERS[t].shadow > 0; // pixel ratio / fog far: WP13 + lighting.js
     needShadowRender();
@@ -164,6 +164,7 @@ export async function initWorld(app) {
     stars.visible = moon.visible = night;
     if (windowGlow) windowGlow.visible = night;
     pools.visible = night;
+    biome.setRig(state.rig);
     needShadowRender();
   }
   setRig("night");
@@ -172,7 +173,7 @@ export async function initWorld(app) {
   const playerPos = new THREE.Vector3();
   const world = {
     targets,
-    root, chunks, windowGlow, pools, proxies: proxyGroup, sky: skyGroup, terrain, surfaceAt: terrain.surfaceAt, light,
+    root, chunks, windowGlow, pools, proxies: proxyGroup, sky: skyGroup, biome, terrain, surfaceAt: biome.surfaceAt, light,
     signs, // place id -> {x,y,z,w,h,yaw} mount point for WP5's sign atlas
     signMesh: signSet ? signSet.mesh : null,
     signAtlas: signSet ? { texture: signSet.texture, signs: signSet.signs, cells: signSet.cells } : null,

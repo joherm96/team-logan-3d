@@ -24,7 +24,7 @@ export const BUTTES = Object.freeze([
 ]);
 export const NEAR_MESAS = Object.freeze([
   Object.freeze({ id: "N1", label: "Low mesa", x: -100, z: -250, r: 60, h: 28, kind: "mesa" }),
-  Object.freeze({ id: "N2", label: "Low mesa", x: 105, z: -325, r: 45, h: 22, kind: "mesa" }),
+  Object.freeze({ id: "N2", label: "Low mesa", x: 100, z: -315, r: 45, h: 22, kind: "mesa" }),
   Object.freeze({ id: "N3", label: "Low mesa", x: -330, z: -40, r: 35, h: 40, kind: "mesa" }),
 ]);
 
@@ -63,7 +63,7 @@ export const TRACK = Object.freeze({
 const lm = (id, label, kind, x, z, extra = {}) => Object.freeze({ id, label, kind, x, z, ...extra });
 export const LANDMARKS = Object.freeze({
   ranch: Object.freeze({
-    house: lm("ranch-house", "Abernathy ranch", "ranch", -150, 150, { w: 12, d: 9, h: 6, rot: Math.PI / 2 }),
+    house: lm("ranch-house", "Abernathy ranch", "ranch", -150, 150, { w: 12, d: 9, h: 6 }),
     barn: lm("ranch-barn", "Barn", "barn", -178, 124, { w: 14, d: 10, h: 8, rot: 0.2 }),
     windmill: lm("ranch-windmill", "Windmill", "windmill", -128, 126, { h: 12 }),
     corral: lm("ranch-corral", "Corral", "corral", -175, 180, { r: 14 }),
@@ -77,21 +77,25 @@ export const LANDMARKS = Object.freeze({
 export const GLOWS = Object.freeze({
   camp: Object.freeze([[-572, -326], [-560, -314], [-546, -334]].map((p) => Object.freeze(p))), // 3 fire rings
   ranch: Object.freeze([ // 4 window glows on the house (x, y, z)
-    Object.freeze([-155.8, 2.4, 152.4]), Object.freeze([-155.8, 2.4, 147.6]), Object.freeze([-144.2, 2.4, 152.4]), Object.freeze([-144.2, 2.4, 147.6]),
+    Object.freeze([-156.2, 2.4, 152.4]), Object.freeze([-156.2, 2.4, 147.6]), Object.freeze([-143.8, 2.4, 152.4]), Object.freeze([-143.8, 2.4, 147.6]),
   ]),
   cabins: Object.freeze([[420, -180], [-420, 520]].map((p) => Object.freeze(p))),
   colors: Object.freeze({ camp: 0xff8a3a, ranch: 0xffc46a, cabins: 0xffc46a }),
   sizePx: 6,
 });
 
+// Baked colours. Night rock is kept darker than the spec's PAL.mesa so far buttes read DARKER than the sky behind them
+// (the sky gradient is already 0x19233e at 11 degrees up); the moon-facing band and the cap/rim carry the pale edge.
 export const COLORS = Object.freeze({
   night: Object.freeze({
-    rock: [0x1d2238, 0x191e33, 0x151a2c], lit: 0x463a5c, cap: 0x8d9bc8, haze: 0x27345a, fog: 0x1f2a4a, hazeAmt: 0.7, hazeFrom: 150, hazeSpan: 1050,
-    river: 0x5f73a8, struct: 0x1c1a26, cattle: 0x15121a, inlay: 0x3a4466, scrub: 0x14201c, wood: 0x1c1a26,
+    rock: [0x0f1322, 0x0c101e, 0x080b16], lit: 0x242038, cap: 0x8d9bc8, rim: 0x5b6892, haze: 0x1c2644, fog: 0x1f2a4a, hazeAmt: 0.55, hazeFrom: 150, hazeSpan: 1050,
+    river: 0x5f73a8, house: 0x1c1a26, barn: 0x1c1a26, roof: 0x14121c, wood: 0x1c1a26, tipi: 0x2a2432, cattle: 0x15121a, inlay: 0x3a4466, scrub: 0x14201c,
+    portal: 0x04050a, boulder: 0x151a2c, hill: 0x2a2f4a, hilltop: 0x4a557c,
   }),
   day: Object.freeze({
-    rock: [0xb5553a, 0x8a3f2e, 0x8a3f2e], lit: 0xb5553a, cap: 0xd9875a, haze: 0xefe3c8, fog: 0xefe3c8, hazeAmt: 0.75, hazeFrom: 400, hazeSpan: 800,
-    river: 0x4f86a8, struct: 0xe8e0cc, barn: 0x9a3b2a, tipi: 0xe6d6b5, cattle: 0x5a3a2a, inlay: 0xf3ead2, scrub: 0x6f7a4a, wood: 0x6a4a36,
+    rock: [0xb5553a, 0x9a4833, 0x8a3f2e], lit: 0xc96a47, cap: 0xd9875a, rim: 0xd9875a, haze: 0xefe3c8, fog: 0xefe3c8, hazeAmt: 0.75, hazeFrom: 400, hazeSpan: 800,
+    river: 0x4f86a8, house: 0xe8e0cc, barn: 0x9a3b2a, roof: 0x7a4a3a, wood: 0x6a4a36, tipi: 0xe6d6b5, cattle: 0x5a3a2a, inlay: 0xf3ead2, scrub: 0x6f7a4a,
+    portal: 0x2a1a14, boulder: 0xa04a33, hill: 0xb98152, hilltop: 0xc99a68,
   }),
 });
 
