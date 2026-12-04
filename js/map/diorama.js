@@ -125,6 +125,9 @@ export function initMap(app, env = {}) {
     const mapUi = m === "MAP" || (flight && flight.dir === "up");
     if (markers) markers.group.visible = mapUi && day;
     if (here) here.group.visible = (m === "MAP" || m === "FLY_UP") && day;
+    const root = doc && doc.documentElement;
+    const view = over && day ? "diorama" : "town";
+    if (root && root.dataset && root.dataset.view !== view) root.dataset.view = view; // index.html styles the header for day
     if (!over) {
       setLens(base.fov, base.far);
       if (ui) ui.setHere(0, 0, false);

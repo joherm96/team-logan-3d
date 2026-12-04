@@ -82,6 +82,8 @@ def core(c, b, base, outdir):
     places = pg.evaluate("__logan.places()")
     ids = [p["id"] for p in places]
 
+    pg.wait_for_timeout(300)
+    pg.screenshot(path=str(Path(outdir) / "p2-map-landing.png"))
     # g1. M on the landing does nothing
     pg.keyboard.press("m")
     steps(pg, 3)
@@ -160,8 +162,10 @@ def core(c, b, base, outdir):
     # f. Read it from the map, Esc back to MAP, Esc to WALK
     pg.click("#map-panel button[data-place='build-1']")
     pg.click("#map-card button[data-act='read']")
-    try:
+    try:  # the reader's Esc lives in the framed page's script, so wait for it to load (as mode_browser.py does)
         pg.wait_for_selector("#reader iframe", timeout=5000)
+        pg.wait_for_function("(() => { const f = document.querySelector('#reader iframe'); return !!f && !!f.contentDocument && f.contentDocument.readyState === 'complete' && !!f.contentDocument.querySelector('h1'); })()", timeout=10000)
+        pg.wait_for_timeout(500)
     except Exception:
         pass
     c.ok(pg.evaluate("__logan.mode") == "READER", f"Read it opens the reader from MAP ({pg.evaluate('__logan.mode')})")
