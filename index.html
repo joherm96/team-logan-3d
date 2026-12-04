@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logan</title>
+<!-- gate.js: classic script, first, no defer. Routes phones / no-WebGL / low-memory machines to archive/ -->
+<script src="js/perf/gate.js"></script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/three.module.js",
+    "three/addons/": "./vendor/three/addons/"
+  }
+}
+</script>
+<style>
+  :root { --p: 0%; color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: #0b1020; color: #e8e4d8; font-family: Georgia, "Times New Roman", serif; }
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  /* static landing: title + Skip, visible with no JS at all */
+  #landing { position: fixed; left: 0; right: 0; top: 0; padding: 1.25rem 1.5rem; display: flex; align-items: baseline; gap: 1.5rem; flex-wrap: wrap; pointer-events: none; }
+  #landing h1 { margin: 0; font-size: 1.6rem; letter-spacing: .18em; font-weight: 600; text-transform: uppercase; }
+  #skip { pointer-events: auto; color: #ffd98a; font-size: 1rem; padding: .35rem .6rem; border: 1px solid #ffd98a; border-radius: 4px; background: rgba(11,16,32,.75); text-decoration: none; position: relative; z-index: 100; }
+  #skip:hover, #skip:focus-visible { background: #ffd98a; color: #0b1020; outline: 2px solid #fff; outline-offset: 2px; }
+  /* CSS progress bar: indeterminate with no JS, determinate once main.js sets --p */
+  #bar { position: fixed; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255,255,255,.1); z-index: 50; }
+  #progress { height: 100%; width: var(--p); background: #ffd98a; transition: width .25s ease; }
+  html:not(.js-on) #progress { width: 30%; animation: sweep 1.6s ease-in-out infinite alternate; }
+  @keyframes sweep { from { margin-left: 0; } to { margin-left: 70%; } }
+  html.ready #bar { opacity: 0; transition: opacity .6s ease .3s; }
+  @media (prefers-reduced-motion: reduce) { html:not(.js-on) #progress { animation: none; } #progress { transition: none; } }
+  #fail { display: none; position: fixed; left: 1.5rem; bottom: 1.5rem; }
+  html.boot-failed #fail { display: block; }
+  #fail a { color: #ffd98a; }
+</style>
+</head>
+<body>
+<canvas id="view" aria-hidden="true"></canvas>
+<header id="landing">
+  <h1>Logan</h1>
+  <a id="skip" data-skip href="archive/index.html">Skip to the archive</a>
+</header>
+<div id="bar" role="presentation"><div id="progress"></div></div>
+<p id="fail"><a href="archive/index.html">Open the archive</a></p>
+<noscript><p style="position:fixed;left:1.5rem;bottom:1.5rem;margin:0"><a style="color:#ffd98a" href="archive/index.html">Open the archive</a></p></noscript>
+<script>document.documentElement.classList.add("js-on");</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

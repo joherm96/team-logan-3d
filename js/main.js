@@ -1,0 +1,96 @@
+// js/main.js: SKELETON (WP1). Builds `app`, runs the master 3.2 init sequence, drives the render loop.
+// WP12a fills the mode machine (js/mode.js) and Enter; WP16 stamps index.html. Nothing else edits this file.
+import * as THREE from "three";
+import { createBus } from "./bus.js";
+import { createStore } from "./store.js";
+import { createMode } from "./mode.js";
+import { createLayout } from "./world/layout.js";
+import { initApp } from "./app.js";
+import { installHooks, parseFlags } from "./hooks.js";
+
+const EYE = 1.6;
+const progressEl = document.getElementById("progress");
+const setProgress = (f) => progressEl && progressEl.style.setProperty("--p", String(Math.round(f * 100)) + "%");
+
+async function getJSON(url, fallback) {
+  try {
+    const r = await fetch(url, { cache: "no-cache" });
+    return r.ok ? await r.json() : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+async function boot() {
+  // gate.js already redirected phones / no-WebGL machines; do not start a second renderer on the way out.
+  if (window.LOGAN_CAPS && window.LOGAN_CAPS.route) return;
+  const flags = parseFlags(location.search);
+  setProgress(0.1);
+
+  const townRes = await fetch("data/town.json");
+  if (!townRes.ok) throw new Error("data/town.json: HTTP " + townRes.status);
+  const town = await townRes.json();
+  const [quotes, manifest] = await Promise.all([getJSON("data/quotes.json", {}), getJSON("archive/manifest.json", [])]);
+  setProgress(0.3);
+
+  const canvas = document.getElementById("view");
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setSize(window.innerWidth, window.innerHeight, false);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 500);
+
+  const layout = createLayout(town);
+  const app = {
+    three: { renderer, scene, camera, canvas },
+    layout,
+    data: { town, quotes, manifest },
+    bus: createBus(),
+    store: createStore(),
+    world: null, controls: null, interact: null, map: null, sound: null, entry: null, hud: null,
+    mode: null,
+  };
+  app.mode = createMode(app);
+  await initApp(app);
+  setProgress(0.8);
+
+  // Camera: first person from controls.pose() once WALK exists; until then an overview of the town (WP1 only).
+  const overview = () => {
+    camera.position.set(0, 105, 125);
+    camera.lookAt(0, 0, 35);
+  };
+  const applyCamera = () => {
+    if (flags.view === "top") { camera.position.set(0, 190, 40); camera.up.set(0, 0, -1); camera.lookAt(0, 0, 40); return; }
+    if (app.mode.current === "LANDING" && flags.view !== "fp") return overview();
+    const p = app.controls.pose();
+    camera.position.set(p.x, EYE, p.z);
+    camera.rotation.set(p.pitch || 0, p.yaw, 0, "YXZ");
+  };
+  const render = () => { applyCamera(); renderer.render(scene, camera); };
+  app.tick = (dt) => { app.controls.update(dt); app.world.update(dt); render(); };
+
+  window.addEventListener("resize", () => {
+    renderer.setSize(window.innerWidth, window.innerHeight, false);
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+  });
+
+  const hooks = installHooks(app, flags);
+  let last = performance.now();
+  renderer.setAnimationLoop((now) => {
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    if (flags.test) render(); // test mode: time only moves through __logan.step(dt)
+    else app.tick(dt);
+  });
+  render();
+  performance.mark("first-frame");
+  setProgress(1);
+  document.documentElement.classList.add("ready");
+  hooks.setReady();
+}
+
+boot().catch((err) => {
+  console.error("Logan boot failed:", err);
+  document.documentElement.classList.add("boot-failed");
+});

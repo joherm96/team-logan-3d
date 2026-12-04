@@ -1,0 +1,429 @@
+#!/usr/bin/env python3
+"""Validate data/town.json (master plan 3.1). Stdlib only.
+
+Usage:
+  python3 tools/validate_town.py [path/to/town.json] [--hrefs SITE_ROOT]
+
+The href-exists check is OFF unless --hrefs is given (skipped until WP3 has produced archive/,
+per the master erratum). Exit code 0 = valid, 1 = errors (each printed on its own line).
+
+The numbers below mirror js/world/layout.js exactly; keep the two in step.
+"""
+import json
+import math
+import os
+import re
+import sys
+
+PLAYER_R = 0.4
+FENCE_R = 0.2
+GATE_POST = (1.5, 2.0, 6.25)  # w, d, dx
+GATE_APPROACH = (0.0, 85.5, 0.0)
+PROP_R = {"lamp": 0.2, "trough": 0.8, "cactus": 0.6}
+DEFAULT_PROP_R = 0.5
+BUILDING_CLEARANCE = 2.0
+CELL = 0.5
+
+KINDS = {"building", "host", "landmark"}
+VARIANTS = {"falsefront", "gable", "corner", "church", "scaffold", "arch"}
+COLORS = {"red", "blue", "yellow", "purple", "orange", "green", "teal", "pink", "grey", "brown", "white", "host"}
+STATUSES = {"open", "coming"}
+PROP_TYPES = {"lamp", "trough", "well", "watertower", "windmill", "cactus", "fence"}
+ID_RE = re.compile(r"^(gate|build-[1-8]|dreams|cornerstone|host-[a-z]+)$")
+
+
+def finite(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+
+
+def pair(v):
+    return isinstance(v, list) and len(v) == 2 and all(finite(a) for a in v)
+
+
+# ---------- geometry (mirrors layout.js) ----------
+class Rect:
+    kind = "rect"
+
+    def __init__(self, id, cx, cz, rot, w, d):
+        self.id, self.cx, self.cz, self.rot, self.hw, self.hd = id, cx, cz, rot, w / 2.0, d / 2.0
+
+    def dist(self, x, z):
+        s, c = math.sin(self.rot), math.cos(self.rot)
+        rx, rz = x - self.cx, z - self.cz
+        lx, lz = rx * c - rz * s, rx * s + rz * c
+        qx, qz = abs(lx) - self.hw, abs(lz) - self.hd
+        return math.hypot(max(qx, 0), max(qz, 0)) + min(max(qx, qz), 0)
+
+    def corners(self, grow=0.0):
+        s, c = math.sin(self.rot), math.cos(self.rot)
+        u, n = (c, -s), (s, c)
+        hw, hd = self.hw + grow, self.hd + grow
+        return [(self.cx + u[0] * a * hw + n[0] * b * hd, self.cz + u[1] * a * hw + n[1] * b * hd)
+                for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+
+    def bbox(self, pad=0.0):
+        cs = self.corners(pad)
+        return min(p[0] for p in cs), min(p[1] for p in cs), max(p[0] for p in cs), max(p[1] for p in cs)
+
+    def samples(self):  # points used for overlap tests against capsules/circles are not needed
+        return None
+
+
+class Circle:
+    kind = "circle"
+
+    def __init__(self, id, cx, cz, r):
+        self.id, self.cx, self.cz, self.r = id, cx, cz, r
+
+    def dist(self, x, z):
+        return math.hypot(x - self.cx, z - self.cz) - self.r
+
+    def bbox(self, pad=0.0):
+        return self.cx - self.r - pad, self.cz - self.r - pad, self.cx + self.r + pad, self.cz + self.r + pad
+
+
+class Capsule:
+    kind = "capsule"
+
+    def __init__(self, id, ax, az, bx, bz, r):
+        self.id, self.ax, self.az, self.bx, self.bz, self.r = id, ax, az, bx, bz, r
+
+    def dist(self, x, z):
+        dx, dz = self.bx - self.ax, self.bz - self.az
+        l2 = dx * dx + dz * dz
+        t = 0.0 if l2 == 0 else max(0.0, min(1.0, ((x - self.ax) * dx + (z - self.az) * dz) / l2))
+        return math.hypot(x - (self.ax + t * dx), z - (self.az + t * dz)) - self.r
+
+    def bbox(self, pad=0.0):
+        return (min(self.ax, self.bx) - self.r - pad, min(self.az, self.bz) - self.r - pad,
+                max(self.ax, self.bx) + self.r + pad, max(self.az, self.bz) + self.r + pad)
+
+    def discs(self, step=0.1):
+        length = math.hypot(self.bx - self.ax, self.bz - self.az)
+        n = max(1, int(math.ceil(length / step)))
+        return [Circle(self.id, self.ax + (self.bx - self.ax) * i / n, self.az + (self.bz - self.az) * i / n, self.r)
+                for i in range(n + 1)]
+
+
+def sat_overlap(a, b, grow=0.0):
+    """Rotated-rect separating-axis test; each rect grown by `grow` per side."""
+    ca, cb = a.corners(grow), b.corners(grow)
+    for poly in (ca, cb):
+        for i in range(4):
+            x1, z1 = poly[i]
+            x2, z2 = poly[(i + 1) % 4]
+            ax, az = z1 - z2, x2 - x1
+            pa = [p[0] * ax + p[1] * az for p in ca]
+            pb = [p[0] * ax + p[1] * az for p in cb]
+            if max(pa) <= min(pb) or max(pb) <= min(pa):
+                return False
+    return True
+
+
+def overlap(a, b):
+    """True when two colliders (rect/circle/capsule) intersect (no clearance)."""
+    if a.kind == "capsule":
+        return any(overlap(d, b) for d in a.discs())
+    if b.kind == "capsule":
+        return overlap(b, a)
+    if a.kind == "rect" and b.kind == "rect":
+        return sat_overlap(a, b)
+    if a.kind == "circle" and b.kind == "circle":
+        return math.hypot(a.cx - b.cx, a.cz - b.cz) < a.r + b.r
+    rect, circ = (a, b) if a.kind == "rect" else (b, a)
+    return rect.dist(circ.cx, circ.cz) < circ.r
+
+
+def street_rect(street):
+    x0, x1 = street["x"]
+    z0, z1 = sorted((street["z_to"], street["z_from"]))
+    return Rect("street", (x0 + x1) / 2, (z0 + z1) / 2, 0.0, x1 - x0, z1 - z0)
+
+
+# ---------- build colliders ----------
+def expand(town):
+    """Return (building_rects, host_circles, gate_posts, prop_colliders, by_place_id)."""
+    buildings, hosts, posts, props = [], [], [], []
+    for p in town["places"]:
+        fp = p["footprint"]
+        x, z = p["pos"]
+        rot = p.get("rot", 0)
+        if p["kind"] == "host":
+            hosts.append(Circle(p["id"], x, z, fp["r"]))
+        elif p.get("variant") == "arch" or fp.get("solid") == "posts":
+            for sgn, tag in ((-1, "W"), (1, "E")):
+                ox, oz = math.cos(rot) * GATE_POST[2] * sgn, -math.sin(rot) * GATE_POST[2] * sgn
+                posts.append(Rect(f"{p['id']}:post{tag}", x + ox, z + oz, rot, GATE_POST[0], GATE_POST[1]))
+        else:
+            buildings.append(Rect(p["id"], x, z, rot, fp["w"], fp["d"]))
+    for i, pr in enumerate(town.get("props", [])):
+        if pr["type"] == "fence":
+            props.append(Capsule(f"fence:{i}", pr["from"][0], pr["from"][1], pr["to"][0], pr["to"][1], FENCE_R))
+        else:
+            r = pr.get("r", PROP_R.get(pr["type"], DEFAULT_PROP_R))
+            props.append(Circle(f"{pr['type']}:{i}", pr["pos"][0], pr["pos"][1], r))
+    return buildings, hosts, posts, props
+
+
+def approach_pose(p):
+    fp = p["footprint"]
+    x, z = p["pos"]
+    rot = p.get("rot", 0)
+    if p["kind"] == "host":
+        side = 1 if x > 0 else -1 if x < 0 else 0
+        if side == 0:
+            return (x, z + 1.8, 0.0)
+        return (x - side * 1.8, z, -side * math.pi / 2)
+    if p.get("variant") == "arch" or fp.get("solid") == "posts":
+        return GATE_APPROACH
+    reach = fp["d"] / 2 + 2.5
+    return (x + math.sin(rot) * reach, z + math.cos(rot) * reach, rot)
+
+
+# ---------- checks ----------
+def check_schema(town, errs):
+    for key in ("bounds", "spawn", "street", "places"):
+        if key not in town:
+            errs.append(f"schema: missing top-level '{key}'")
+    if errs:
+        return False
+    b = town["bounds"]
+    if not (isinstance(b, dict) and pair(b.get("x")) and pair(b.get("z")) and b["x"][0] < b["x"][1] and b["z"][0] < b["z"][1]):
+        errs.append("schema: bounds needs x:[min,max], z:[min,max]")
+    sp = town["spawn"]
+    if not (isinstance(sp, dict) and pair(sp.get("pos")) and finite(sp.get("yaw_deg", 0))):
+        errs.append("schema: spawn needs pos:[x,z] and numeric yaw_deg")
+    st = town["street"]
+    if not (isinstance(st, dict) and pair(st.get("x")) and finite(st.get("z_from")) and finite(st.get("z_to"))):
+        errs.append("schema: street needs x:[a,b], z_from, z_to")
+    elif isinstance(st.get("plaza"), dict) and not (pair(st["plaza"].get("center")) and finite(st["plaza"].get("r"))):
+        errs.append("schema: street.plaza needs center and r")
+    if not isinstance(town["places"], list) or not town["places"]:
+        errs.append("schema: places must be a non-empty list")
+        return False
+    seen = set()
+    for i, p in enumerate(town["places"]):
+        pid = p.get("id") if isinstance(p, dict) else None
+        where = f"places[{i}] ({pid})"
+        if not isinstance(pid, str) or not ID_RE.match(pid):
+            errs.append(f"{where}: id must match gate|build-1..8|dreams|cornerstone|host-<stem>")
+        if pid in seen:
+            errs.append(f"{where}: duplicate id")
+        seen.add(pid)
+        if p.get("kind") not in KINDS:
+            errs.append(f"{where}: kind must be one of {sorted(KINDS)}")
+            continue
+        if not isinstance(p.get("label"), str) or not p["label"]:
+            errs.append(f"{where}: label required")
+        if not pair(p.get("pos")):
+            errs.append(f"{where}: pos must be [x,z] finite")
+        if not finite(p.get("rot", 0)):
+            errs.append(f"{where}: rot must be finite")
+        fp = p.get("footprint")
+        if not isinstance(fp, dict):
+            errs.append(f"{where}: footprint required")
+            continue
+        if p["kind"] == "host":
+            if not (finite(fp.get("r")) and fp["r"] > 0 and finite(fp.get("h")) and fp["h"] > 0):
+                errs.append(f"{where}: host footprint must be {{r,h}} positive")
+        else:
+            if not all(finite(fp.get(k)) and fp[k] > 0 for k in ("w", "d", "h")):
+                errs.append(f"{where}: footprint must be {{w,d,h}} positive")
+        if p["kind"] != "host" and p.get("variant") not in VARIANTS:
+            errs.append(f"{where}: variant must be one of {sorted(VARIANTS)}")
+        if p.get("color") not in COLORS:
+            errs.append(f"{where}: color must be a palette key {sorted(COLORS)}")
+        if p.get("status") not in STATUSES:
+            errs.append(f"{where}: status must be open|coming")
+        href = p.get("href")
+        if not isinstance(href, str) or not href or href.startswith("/") or "://" in href:
+            errs.append(f"{where}: href must be a non-empty site-relative path with no leading '/'")
+        if p["kind"] == "building" and fp.get("solid") not in (None, "box"):
+            errs.append(f"{where}: building footprint.solid must be absent or 'box'")
+        for k in ("papers",):
+            if k in p and not isinstance(p[k], list):
+                errs.append(f"{where}: {k} must be a list")
+        if "missing" in p and not (isinstance(p["missing"], list) and all(isinstance(m, str) for m in p["missing"])):
+            errs.append(f"{where}: missing must be a list of member stems")
+    for need in ("gate", "build-8"):
+        if need not in seen:
+            errs.append(f"schema: required place '{need}' missing")
+    for i, pr in enumerate(town.get("props", [])):
+        where = f"props[{i}]"
+        t = pr.get("type") if isinstance(pr, dict) else None
+        if t not in PROP_TYPES:
+            errs.append(f"{where}: type must be one of {sorted(PROP_TYPES)}")
+        elif t == "fence":
+            if "from_" in pr or not (pair(pr.get("from")) and pair(pr.get("to"))):
+                errs.append(f"{where}: fence needs from:[x,z] and to:[x,z] (key 'from', not 'from_')")
+        else:
+            if not pair(pr.get("pos")):
+                errs.append(f"{where}: pos must be [x,z]")
+            if "r" in pr and not (finite(pr["r"]) and pr["r"] > 0):
+                errs.append(f"{where}: r must be positive")
+            if t in ("well", "watertower", "windmill") and "r" not in pr:
+                errs.append(f"{where}: {t} must carry its own r")
+    return not errs
+
+
+def check_bounds(town, buildings, hosts, posts, props, errs):
+    bx, bz = town["bounds"]["x"], town["bounds"]["z"]
+    for c in buildings + hosts + posts + props:
+        x0, z0, x1, z1 = c.bbox()
+        if x0 < bx[0] or x1 > bx[1] or z0 < bz[0] or z1 > bz[1]:
+            errs.append(f"bounds: {c.id} extends outside bounds")
+    sx, sz = town["spawn"]["pos"]
+    if not (bx[0] <= sx <= bx[1] and bz[0] <= sz <= bz[1]):
+        errs.append("bounds: spawn outside bounds")
+
+
+def check_buildings(town, buildings, errs):
+    for i in range(len(buildings)):
+        for j in range(i + 1, len(buildings)):
+            if sat_overlap(buildings[i], buildings[j], BUILDING_CLEARANCE / 2):
+                errs.append(f"overlap: {buildings[i].id} and {buildings[j].id} are closer than {BUILDING_CLEARANCE} m")
+    street = street_rect(town["street"])
+    for b in buildings:
+        if b.id == "build-8":
+            continue  # the church (and the plaza circle) are the only allowed street intrusions
+        if sat_overlap(b, street):
+            errs.append(f"street: {b.id} intrudes into the street rectangle")
+
+
+def check_props(town, buildings, hosts, posts, props, errs):
+    street = street_rect(town["street"])
+    solids = buildings + posts
+    for i, pr in enumerate(props):
+        for s in solids:
+            if overlap(pr, s):
+                errs.append(f"prop: {pr.id} overlaps {s.id}")
+        for h in hosts:
+            if overlap(pr, h):
+                errs.append(f"prop: {pr.id} overlaps {h.id}")
+        if overlap(pr, street):
+            errs.append(f"prop: {pr.id} intrudes into the street")
+        for other in props[i + 1:]:
+            if overlap(pr, other):
+                errs.append(f"prop: {pr.id} overlaps {other.id}")
+    for i, h in enumerate(hosts):
+        for s in solids:
+            if overlap(h, s):
+                errs.append(f"host: {h.id} overlaps {s.id}")
+        for o in hosts[i + 1:]:
+            if overlap(h, o):
+                errs.append(f"host: {h.id} overlaps {o.id}")
+    for p in posts:
+        for b in buildings:
+            if overlap(p, b):
+                errs.append(f"gate: {p.id} overlaps {b.id}")
+
+
+def check_poses(town, errs):
+    for p in town["places"]:
+        a = approach_pose(p)
+        if not all(finite(v) for v in a):
+            errs.append(f"pose: {p['id']} approach not finite")
+    sp = town["spawn"]
+    if not all(finite(v) for v in (*sp["pos"], sp.get("yaw_deg", 0))):
+        errs.append("pose: spawn not finite")
+
+
+def check_reachability(town, all_colliders, errs):
+    bx, bz = town["bounds"]["x"], town["bounds"]["z"]
+    nx, nz = int(math.ceil((bx[1] - bx[0]) / CELL)), int(math.ceil((bz[1] - bz[0]) / CELL))
+    blocked = bytearray(nx * nz)
+    for c in all_colliders:
+        x0, z0, x1, z1 = c.bbox(PLAYER_R)
+        i0, i1 = max(0, int((x0 - bx[0]) / CELL) - 1), min(nx - 1, int((x1 - bx[0]) / CELL) + 1)
+        j0, j1 = max(0, int((z0 - bz[0]) / CELL) - 1), min(nz - 1, int((z1 - bz[0]) / CELL) + 1)
+        for j in range(j0, j1 + 1):
+            cz = bz[0] + (j + 0.5) * CELL
+            for i in range(i0, i1 + 1):
+                if c.dist(bx[0] + (i + 0.5) * CELL, cz) < PLAYER_R:
+                    blocked[j * nx + i] = 1
+
+    def cell(x, z):
+        return int((x - bx[0]) // CELL), int((z - bz[0]) // CELL)
+
+    si, sj = cell(*town["spawn"]["pos"])
+    if not (0 <= si < nx and 0 <= sj < nz) or blocked[sj * nx + si]:
+        errs.append("reach: spawn is inside or too close to a collider")
+        return
+    seen = bytearray(nx * nz)
+    seen[sj * nx + si] = 1
+    stack = [(si, sj)]
+    while stack:
+        i, j = stack.pop()
+        for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            a, b = i + di, j + dj
+            if 0 <= a < nx and 0 <= b < nz and not seen[b * nx + a] and not blocked[b * nx + a]:
+                seen[b * nx + a] = 1
+                stack.append((a, b))
+    for p in town["places"]:
+        ax, az, _ = approach_pose(p)
+        for c in all_colliders:
+            if c.dist(ax, az) <= 0:
+                errs.append(f"approach: {p['id']} approach ({ax:.2f},{az:.2f}) lies inside collider {c.id}")
+                break
+        i, j = cell(ax, az)
+        if not (0 <= i < nx and 0 <= j < nz) or not seen[j * nx + i]:
+            errs.append(f"reach: {p['id']} approach ({ax:.2f},{az:.2f}) is not reachable from spawn")
+
+
+def check_hrefs(town, root, errs):
+    for p in town["places"]:
+        path = p["href"].split("#")[0].split("?")[0]
+        if not os.path.isfile(os.path.join(root, path)):
+            errs.append(f"href: {p['id']} -> {path} does not exist under {root}")
+        for paper in p.get("papers", []):
+            pp = paper.get("href", "").split("#")[0]
+            if pp and not os.path.isfile(os.path.join(root, pp)):
+                errs.append(f"href: {p['id']} paper -> {pp} does not exist under {root}")
+
+
+def validate(town, hrefs_root=None):
+    errs = []
+    try:
+        ok = check_schema(town, errs)
+    except (KeyError, TypeError, AttributeError) as e:  # malformed shapes surface as schema errors
+        return [f"schema: malformed ({type(e).__name__}: {e})"]
+    if not ok:
+        return errs
+    buildings, hosts, posts, props = expand(town)
+    check_bounds(town, buildings, hosts, posts, props, errs)
+    check_buildings(town, buildings, errs)
+    check_props(town, buildings, hosts, posts, props, errs)
+    check_poses(town, errs)
+    check_reachability(town, buildings + hosts + posts + props, errs)
+    if hrefs_root:
+        check_hrefs(town, hrefs_root, errs)
+    return errs
+
+
+def main(argv):
+    args = argv[1:]
+    root = None
+    if "--hrefs" in args:
+        k = args.index("--hrefs")
+        root = args[k + 1]
+        del args[k:k + 2]
+    path = args[0] if args else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "town.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            town = json.load(f)
+    except (OSError, ValueError) as e:
+        print(f"FAIL: cannot read {path}: {e}")
+        return 1
+    errs = validate(town, root)
+    if errs:
+        print(f"FAIL: {len(errs)} problem(s) in {path}")
+        for e in errs:
+            print("  - " + e)
+        return 1
+    print(f"OK: {path} ({len(town['places'])} places, {len(town.get('props', []))} props)"
+          + ("" if root else "; href-exists check skipped (no --hrefs)"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
