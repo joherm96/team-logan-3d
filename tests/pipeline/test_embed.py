@@ -77,6 +77,61 @@ class Embed(unittest.TestCase):
         self.assertTrue(frame.evaluate("document.documentElement.classList.contains('embed')"))
         pg.close()
 
+    def test_build_page_maze_look_in_embed(self):
+        """WP5a: Maze fonts self-hosted (nothing leaves 127.0.0.1), header hidden, first card above the fold at 1280x744."""
+        pg = self.browser.new_page(viewport={"width": 1280, "height": 744})
+        origin = self.base.split("/sub/")[0]
+        off = []
+        pg.on("request", lambda r: off.append(r.url) if not r.url.startswith(origin) and not r.url.startswith("data:") else None)
+        pg.goto(self.base + "builds/build-3.html?embed=1")
+        pg.evaluate("document.fonts.ready")
+        self.assertFalse(pg.is_visible(".site-head"))
+        self.assertTrue(pg.evaluate("getComputedStyle(document.querySelector('h1')).fontFamily").startswith('"Alfa Slab One"'))
+        self.assertTrue(pg.evaluate("document.fonts.ready.then(() => document.fonts.check('1em \"Alfa Slab One\"'))"))
+        self.assertTrue(pg.evaluate("document.fonts.check('1em \"Spectral\"') && document.fonts.check('1em \"IM Fell English SC\"')"))
+        self.assertEqual(off, [])
+        top = pg.evaluate("document.querySelector('.paper').getBoundingClientRect().top")
+        self.assertLessEqual(top, 340)
+        self.assertLessEqual(pg.evaluate("document.querySelector('.page-head').getBoundingClientRect().height"), 300)
+        self.assertEqual(pg.evaluate("document.querySelectorAll('.contents li').length"), 6)
+        self.assertEqual(pg.evaluate("[...document.querySelectorAll('.contents li')].map(l => l.classList.contains('missing')).join()"),
+                         "false,false,false,false,true,true")
+        self.assertTrue(pg.is_visible(".back-embed a.back-town"))   # the footer is hidden in embed, so this is the way out
+        pg.close()
+
+    def test_build_page_chip_and_member_link_add_no_history(self):
+        pg = self.browser.new_page(viewport={"width": 1280, "height": 744})
+        pg.goto(self.base + "builds/build-3.html?embed=1")
+        n0 = pg.evaluate("history.length")
+        pg.click(".contents a[href$='#kaylee']")
+        pg.wait_for_url("**/build-3.html?embed=1#kaylee")
+        self.assertEqual(pg.evaluate("history.length"), n0)
+        pg.click("#kaylee .pd-who a")
+        pg.wait_for_url("**/members/kaylee.html?embed=1*")
+        self.assertEqual(pg.evaluate("history.length"), n0)
+        pg.close()
+
+    def test_build_page_in_frame_posts_esc_and_close_once(self):
+        pg = self.browser.new_page()
+        pg.goto(self.base + "index.html")
+        pg.evaluate("""() => { const f = document.createElement('iframe'); f.src='builds/build-3.html'; f.width=1280; f.height=744;
+            document.body.appendChild(f); window.msgs=[]; addEventListener('message', e => msgs.push(e.data)); }""")
+        frame = None
+        for _ in range(50):
+            frame = next((x for x in pg.frames if x.url.endswith("/build-3.html")), None)
+            if frame and frame.evaluate("document.readyState") == "complete":
+                break
+            pg.wait_for_timeout(100)
+        self.assertTrue(frame.evaluate("document.documentElement.classList.contains('embed')"))
+        frame.click(".pd-who a >> nth=0", modifiers=[])  # focus lands in the frame; navigation is location.replace
+        pg.wait_for_timeout(300)
+        frame = next(x for x in pg.frames if "/members/ian.html" in x.url)
+        frame.click("main h1")
+        pg.keyboard.press("Escape")
+        pg.wait_for_timeout(200)
+        self.assertEqual(pg.evaluate("msgs"), ["logan:esc"])
+        pg.close()
+
     def test_no_audio_in_embed_and_none_requested(self):
         pg = self.browser.new_page()
         reqs = []

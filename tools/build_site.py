@@ -99,14 +99,15 @@ def tt(tag, text, src, cls="", rich=True):
     return f'<{tag} class="{c}" data-src="{esc(src)}">{inline(text) if rich else esc(text)}</{tag}>'
 
 
-def page(ctx, up, title_parts, place, body, extra=""):
+def page(ctx, up, title_parts, place, body, extra="", main_cls="", head_extra=""):
     s = ctx.m.site
     title = S("title_sep").join(title_parts + [s["team_name"]])
     return PAGE.substitute(
         title=esc(title), up=up, place=place, extra=extra, skip=S("skip"), team=esc(s["team_name"]),
         nav_label=S("nav_label"), nav_home=S("nav_home"), nav_members=S("nav_members"), nav_team=S("nav_team"),
         nav_dreams=S("nav_dreams"), nav_cornerstone=S("nav_cornerstone"), back_town=S("back_town"),
-        course_line=esc(s["course_line"]), body=body)
+        course_line=esc(s["course_line"]), body=body,
+        main_attr=f' class="{main_cls}"' if main_cls else "", head_extra=head_extra)
 
 
 def blocks_html(blocks, src, level_h4="h4"):
@@ -116,19 +117,33 @@ def blocks_html(blocks, src, level_h4="h4"):
     return "\n".join(out)
 
 
-def paper_html(m, stem, name, n, b, hlevel, heading, anchor=None):
-    """One individual paper: heading, about line, passage, paragraphs."""
+def paper_html(m, stem, name, n, b, hlevel, heading, anchor=None, build_page=False):
+    """One individual paper: heading, about line, passage, paragraphs.
+
+    build_page=True is the Maze-look card on a Build page: same outer <article class="paper" id> and the same
+    team-text elements, plus the inner Maze classes, the host beside the name, the text OPEN (no <details>) and a
+    "More from <first name>" link to the member page."""
     src = f"builds/{stem}.md#build-{n}"
     meta = b["meta"]
-    h = f'<h{hlevel}>{heading}</h{hlevel}>'
+    if build_page:
+        host = member_by(m, stem)["host"]
+        h = (f'<header class="pd-head"><h{hlevel} class="pd-who">{heading}</h{hlevel}>'
+             f'{tt("span", host, "members.json#" + stem, "pd-host", rich=False)}</header>')
+    else:
+        h = f'<h{hlevel}>{heading}</h{hlevel}>'
     out = [f'<article class="paper" id="{anchor or "build-%d" % n}">', h]
     if meta.get("about"):
-        out.append(tt("p", meta["about"], src, "about"))
+        out.append(tt("p", meta["about"], src, "about build-kind" if build_page else "about"))
     if meta.get("passage"):
-        label = tt("span", meta["passage-label"], src, "passage-label") if meta.get("passage-label") \
-            else f'<span class="passage-label">{S("passage_default")}</span>'
-        out.append(f'<blockquote class="passage">{label}{tt("span", meta["passage"], src, "passage-text")}</blockquote>')
-    out.append(blocks_html(b["blocks"], src, "h" + str(hlevel + 1)))
+        pl, bl = ("passage-label bp-label", "passage build-passage") if build_page else ("passage-label", "passage")
+        label = tt("span", meta["passage-label"], src, pl) if meta.get("passage-label") \
+            else f'<span class="{pl}">{S("passage_default")}</span>'
+        out.append(f'<blockquote class="{bl}">{label}{tt("span", meta["passage"], src, "passage-text")}</blockquote>')
+    text = blocks_html(b["blocks"], src, "h" + str(hlevel + 1))
+    out.append(f'<div class="build-text">\n{text}\n</div>' if build_page else text)
+    if build_page:
+        first = name.split()[0]
+        out.append(f'<a class="pd-go" href="../members/{stem}.html#build-{n}">{S("more_from", name=esc(first))}</a>')
     out.append("</article>")
     return "\n".join(out)
 
@@ -188,31 +203,41 @@ def render_index(ctx):
 
 
 def render_build(ctx, n):
+    """One Maze-look page per Build: head band with member chips (posted first, then not-posted dashed chips), then the
+    full papers in the same order. Coming Builds show the band, dashed chips and the due line."""
     m = ctx.m
-    body = [f'<p class="crumb"><a href="../index.html#papers">{S("all_papers_back")}</a></p>',
-            f'<h1>{S("build_n", n=n)}</h1>',
-            f'<p class="meta">{S("kind_due", kind=S("kind_individual"), due=esc(due(m, n)))}</p>']
-    if is_open(m, n):
-        have = m.papers[n]
-        items = []
-        for x in m.members:
-            if x["stem"] in have:
-                items.append(f'<li><a href="#{x["stem"]}">{esc(x["name"])}</a></li>')
-            else:
-                items.append(f'<li class="missing">{esc(x["name"])}{S("title_sep")}{S("not_posted")}</li>')
-        body.append(f'<nav class="contents" aria-label="{S("contents")}"><h2>{S("contents")}</h2><ul>{"".join(items)}</ul></nav>')
-        for x in m.members:
+    opened = is_open(m, n)
+    have = m.papers.get(n, {})
+    posted = [x for x in m.members if x["stem"] in have]
+    absent = [x for x in m.members if x["stem"] not in have]
+    dark = n >= 4
+    eyebrow = S("eyebrow_build", n=n, kind=S("kind_individual"), due=esc(due(m, n)))
+    lede = S("papers_posted_n", k=len(posted), n=len(m.members)) if opened else S("coming_due", due=esc(due(m, n)))
+    chips = []
+    for x in posted:
+        chips.append(f'<li><a href="#{x["stem"]}"><span class="chip-name">{esc(x["name"])}</span> '
+                     f'{tt("span", x["host"], "members.json#" + x["stem"], "chip-host", rich=False)}</a></li>')
+    for x in absent:
+        tail = f' <span class="chip-note">{S("not_posted_chip")}</span>' if opened else ""
+        chips.append(f'<li class="missing"><span class="chip-name">{esc(x["name"])}</span> '
+                     f'{tt("span", x["host"], "members.json#" + x["stem"], "chip-host", rich=False)}{tail}</li>')
+    head = (f'<section class="page-head band-{n}{" dark" if dark else ""}"><div class="wrap">'
+            f'<p class="crumb"><a href="../index.html#papers">{S("all_papers_back")}</a></p>'
+            f'<p class="eyebrow">{eyebrow}</p><h1>{S("build_n", n=n)}</h1><p class="lede">{lede}</p>'
+            f'<nav class="contents" aria-label="{S("contents")}"><h2 class="sr-only">{S("contents")}</h2>'
+            f'<ul>{"".join(chips)}</ul></nav></div></section>')
+    body = [head, f'<section class="bp-body band-{n}{" dark" if dark else ""}"><div class="wrap"><div class="bp-list">']
+    if opened:
+        for x in posted:
             st = x["stem"]
-            if st in have:
-                body.append(paper_html(m, st, x["name"], n, have[st], 2,
-                                       f'<a href="../members/{st}.html">{esc(x["name"])}</a>', anchor=st))
-            else:
-                body.append(f'<article class="paper missing" id="{st}"><h2><a href="../members/{st}.html">{esc(x["name"])}</a></h2>'
-                            f'<p>{S("not_posted")}</p></article>')
-    else:
-        items = "".join(f'<li><a href="../members/{x["stem"]}.html">{esc(x["name"])}</a></li>' for x in m.members)
-        body.append(f'<p class="coming-note">{S("coming_due", due=esc(due(m, n)))}</p><ul class="cards">{items}</ul>')
-    return page(ctx, "../", [S("build_n", n=n), S("archive_word")], f"build-{n}", "\n".join(body))
+            body.append(paper_html(m, st, x["name"], n, have[st], 2,
+                                   f'<a href="../members/{st}.html">{esc(x["name"])}</a>', anchor=st, build_page=True))
+        for x in absent:
+            st = x["stem"]
+            body.append(f'<article class="paper missing slot" id="{st}"><p><a href="../members/{st}.html">{esc(x["name"])}</a>'
+                        f'{S("title_sep")}{tt("span", x["host"], "members.json#" + st, "pd-host", rich=False)}: {S("not_posted")}</p></article>')
+    body.append(f'</div><p class="back-embed"><a class="back-town" href="../../index.html">{S("back_town_embed")}</a></p></div></section>')
+    return page(ctx, "../", [S("build_n", n=n), S("archive_word")], f"build-{n}", "\n".join(body), main_cls="maze")
 
 
 def journal_html(stem, entries):
