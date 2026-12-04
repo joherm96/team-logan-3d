@@ -82,7 +82,13 @@ export function createReader({ app, registry, visited, win, doc, toast }) {
 
   function onPopState() {
     if (pendingBack > 0) { pendingBack--; return; } // the echo of our own history.back()
-    if (open) close({ fromHistory: true }); // the Back button: history already moved, only tear down
+    if (open) { close({ fromHistory: true }); return; } // the Back button: history already moved, only tear down
+    // Forward onto an entry we pushed for a reader that is closed: reopen it in WALK, else drop the dead state
+    const st = win.history && win.history.state;
+    if (st && typeof st === "object" && st.reader) {
+      const canReopen = !app.mode || app.mode.current === "WALK";
+      if (!(canReopen && reader.open(st.reader, { fromHistory: true })) && typeof win.history.replaceState === "function") win.history.replaceState(null, "");
+    }
   }
 
   function onFocusIn(e) {
@@ -171,7 +177,7 @@ export function createReader({ app, registry, visited, win, doc, toast }) {
         if (c && usedMode && typeof c.cancelWalk === "function") c.cancelWalk();
         if (app.world && typeof app.world.pause === "function") app.world.pause();
         const opener = doc.activeElement && doc.activeElement !== doc.body ? doc.activeElement : null;
-        win.history.pushState({ reader: id }, "");
+        if (!opts.fromHistory) win.history.pushState({ reader: id }, "");
         visited.mark(id);
         if (app.world && typeof app.world.setVisited === "function") app.world.setVisited(id);
         if (app.bus) app.bus.emit("place:open", { id, via: opts.via || null });

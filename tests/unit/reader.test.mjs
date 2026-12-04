@@ -400,3 +400,26 @@ test("R6: nothing fires outside WALK (reader open, map)", () => {
   const opens = doorWalk(r, "build-1", { frames: 60 });
   assert.deepEqual(opens, []);
 });
+
+test("history: Back closes the reader, Forward reopens it in WALK with no extra entry; Forward in another mode drops the dead state", () => {
+  const r = rig();
+  r.interact.openPlace("build-1");
+  const len = r.win.history.length;
+  r.win.history.back();
+  assert.equal(r.interact.isOpen(), false);
+  r.win.history.forward();
+  assert.equal(r.interact.isOpen(), true, "Forward lands on {reader} and reopens it");
+  assert.equal(r.interact.reader.current(), "build-1");
+  assert.equal(r.win.history.length, len, "no duplicate entry");
+  r.interact.closeReader();
+  assert.equal(r.app.mode.current, "WALK");
+  assert.equal(r.win.history.state, null);
+
+  const m = rig();
+  m.interact.openPlace("build-1");
+  m.win.history.back();
+  assert.equal(m.app.mode.request("FLY_UP"), true);
+  m.win.history.forward();
+  assert.equal(m.interact.isOpen(), false, "not WALK: no reopen");
+  assert.equal(m.win.history.state, null, "dead {reader} state replaced away");
+});
