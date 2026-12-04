@@ -132,6 +132,37 @@ class Embed(unittest.TestCase):
         self.assertEqual(pg.evaluate("msgs"), ["logan:esc"])
         pg.close()
 
+    # ---- WP5b / WP5c: member pages, Dreams, Cornerstone ----
+
+    def test_member_page_details_open_only_the_target_in_embed(self):
+        pg = self.browser.new_page(viewport={"width": 1280, "height": 744})
+        pg.goto(self.base + "members/jonah.html?embed=1#build-3")
+        self.assertFalse(pg.is_visible(".site-head"))
+        state = pg.evaluate("[...document.querySelectorAll('details.build-full')].map(d => [d.closest('.essay-card').id, d.open])")
+        self.assertEqual([i for i, o in state if o], ["build-3"])
+        self.assertGreaterEqual(len(state), 3)
+        self.assertTrue(pg.evaluate("getComputedStyle(document.querySelector('h1')).fontFamily").startswith('"Alfa Slab One"'))
+        pg.close()
+        ctx = self.browser.new_context(java_script_enabled=False)
+        pg = ctx.new_page()
+        pg.goto(self.base + "members/jonah.html")
+        self.assertTrue(pg.evaluate("[...document.querySelectorAll('details.build-full')].every(d => d.open)"))
+        ctx.close()
+
+    def test_more_from_link_opens_member_build_without_history(self):
+        pg = self.browser.new_page(viewport={"width": 1280, "height": 744})
+        pg.goto(self.base + "builds/build-3.html?embed=1")
+        n0 = pg.evaluate("history.length")
+        pg.click("#ian .pd-go")
+        pg.wait_for_url("**/members/ian.html?embed=1#build-3")
+        pg.wait_for_selector("details.build-full")
+        self.assertEqual(pg.evaluate("history.length"), n0)
+        self.assertEqual(pg.evaluate("[...document.querySelectorAll('details.build-full')].filter(d => d.open).map(d => d.closest('.essay-card').id).join()"), "build-3")
+        pg.evaluate("location.replace(location.href.split('#')[0] + '#build-1')")   # what archive.js does for an in-page anchor
+        pg.wait_for_function("document.querySelector('#build-1 details').open")
+        self.assertEqual(pg.evaluate("history.length"), n0)
+        pg.close()
+
     def test_no_audio_in_embed_and_none_requested(self):
         pg = self.browser.new_page()
         reqs = []
