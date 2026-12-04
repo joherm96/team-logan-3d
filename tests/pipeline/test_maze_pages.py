@@ -129,6 +129,48 @@ class Bands(unittest.TestCase):
                 self.assertGreaterEqual(ratio(ink, b1), 4.5, f"band-{n} lede")
 
 
+    def decls(self, selector):
+        """Declarations of every top-level rule whose selector list names `selector` exactly (later rules win)."""
+        out = {}
+        for sels, body in re.findall(r"(?m)^([^@{}\n][^{}]*)\{([^{}]*)\}", self.css):
+            if selector in [x.strip() for x in sels.split(",")]:
+                for d in body.split(";"):
+                    if ":" in d:
+                        k, v = d.split(":", 1)
+                        out[k.strip()] = v.strip()
+        return out
+
+    def solid(self, value, where):
+        """A colour value that must be one solid hex (a var(--x) token or #rrggbb), never translucent or a gradient."""
+        m = re.fullmatch(r"var\(--([a-z0-9-]+)\)|(#[0-9a-fA-F]{6})", value or "")
+        self.assertTrue(m, f"{where}: {value!r} is not a solid colour, so its contrast depends on the band behind it")
+        return self.var(m.group(1)) if m.group(1) else m.group(2)
+
+    def test_bottom_contrast(self):
+        """Not-posted paper cards and the reader's Back-to-the-town link sit on the band gradient: both need solid
+        backgrounds so every text on them reaches 4.5:1 whatever the band (Builds 1-8)."""
+        bands = sorted({int(x) for x in re.findall(r"\.band-(\d+)\s*\{", self.css)})
+        self.assertTrue(bands)
+        card = self.solid(self.decls(".paper.slot").get("background"), ".paper.slot background")
+        texts = {
+            "not posted yet": self.solid(self.decls(".missing > p").get("color"), ".missing > p color"),
+            "member name": self.solid(self.decls(".paper.slot a").get("color"), ".paper.slot a color"),
+            "host name": self.solid(self.decls(".pd-host").get("color"), ".pd-host color"),
+        }
+        link = self.decls(".back-embed a")
+        pill = self.solid(link.get("background"), ".back-embed a background")
+        texts_link = self.solid(link.get("color"), ".back-embed a color")
+        # no band-specific override may change the link colour back to one tuned for the gradient
+        for sel in (".dark ~ .bp-body .back-embed a", ".bp-body.dark .back-embed a"):
+            over = self.decls(sel).get("color")
+            if over:
+                self.assertGreaterEqual(ratio(self.solid(over, sel), pill), 4.5, sel)
+        for n in bands:
+            for what, col in texts.items():
+                self.assertGreaterEqual(ratio(col, card), 4.5, f"band-{n} paper card: {what}")
+            self.assertGreaterEqual(ratio(texts_link, pill), 4.5, f"band-{n} back-to-the-town link")
+
+
 URL_ATTR = re.compile(r'<(?:link|script|img|source)\b[^>]*?\b(?:href|src)="([^"]*)"', re.I)
 CSS_URL = re.compile(r"url\(\s*['\"]?([^'\")]+)['\"]?\s*\)|@import\s+['\"]?([^'\";\s]+)", re.I)
 

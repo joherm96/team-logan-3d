@@ -146,12 +146,11 @@ figcaption p { margin: 0 0 .5rem; }
 .bp-label, .passage-label { display: block; margin-bottom: .4rem; font: 400 .9rem var(--fellsc); font-style: normal; color: var(--ox); letter-spacing: .05em; }
 .pd-go { display: block; width: fit-content; margin: .2rem 0 .9rem; font: 400 1rem var(--fellsc); color: var(--ox); }
 .paper.missing p { margin: 0; }
-.paper.slot { border: 1.5px dashed var(--r4); background: rgb(244 234 214 / .55); box-shadow: none; }
+.paper.slot { border: 1.5px dashed var(--r4); background: var(--bone); box-shadow: none; } /* solid: a translucent card fails contrast on dark bands */
 .paper.slot a { color: var(--ink); }
 .bp-coming .coming-note { margin: 0 0 1rem; }
 .back-embed { display: none; margin: 1.6rem 0 0; font: 400 1.05rem var(--fellsc); }
-.back-embed a { color: var(--ox); }
-.dark ~ .bp-body .back-embed a, .bp-body.dark .back-embed a { color: var(--r1); }
+.back-embed a { display: inline-block; padding: .3rem .9rem; border: 1px solid var(--r3); border-radius: 2rem; background: var(--bone); color: var(--ox); } /* own solid pill: 4.5:1 on every band */
 
 /* essay cards, passages, facts placeholders (paths.css, for the member pages) */
 .fact dd.is-empty { display: inline-block; font: italic 400 .95rem/1.3 var(--body); color: var(--r3); border: 1.5px dashed var(--r2); border-radius: .3rem; padding: .3rem .6rem; background: rgb(244 234 214 / .55); }
