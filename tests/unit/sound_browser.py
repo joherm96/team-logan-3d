@@ -117,7 +117,7 @@ with sync_playwright() as p:
     a = music(pg)["position"]; pg.wait_for_timeout(1500); c = music(pg)["position"]
     check(c > a, f"T14r: position advances {a} -> {c}")
     check(len(mp3) == 1, f"T14r: mp3 fetched once, only after the gesture {len(mp3)}")
-    check(pg.evaluate("window.__logan.mode") == "FLY_IN", "T14r: Enter reached FLY_IN")
+    check(pg.evaluate("window.__logan.mode") in ("FLY_IN", "WALK"), "T14r: Enter left LANDING (FLY_IN, or WALK once the real-time fade is done)")
     pos_before = music(pg)["position"]
     pg.click(".sound-dock button")
     check(music(pg)["muted"] is True and pg.evaluate("localStorage.getItem('logan3d.music')") == '"off"', "T14r: mute click persists logan3d.music")

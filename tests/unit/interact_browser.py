@@ -1,5 +1,5 @@
 """WP8 browser check (headless Chromium + SwiftShader). Run: python3 -P tests/unit/interact_browser.py [outdir]
-Serves the worktree over http, opens index.html?test=1&force3d=1&view=fp, and proves: prompt at build-3's approach, a real E
+Serves the worktree over http, enters through the real Enter button of index.html?test=1&force3d=1, and proves: prompt at build-3's approach, a real E
 press opens the reader (archive/builds/build-3.html in embed mode), member -> team build -> bibliography inside the reader,
 Esc closes with the pose unchanged and no extra history, reload keeps build-3 visited, build-7 (coming) does not open."""
 import sys, os, json, threading, functools, http.server, socketserver
@@ -24,15 +24,19 @@ with sync_playwright() as p:
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
-    url = f"http://127.0.0.1:{port}/index.html?test=1&force3d=1&view=fp"
+    url = f"http://127.0.0.1:{port}/index.html?test=1&force3d=1"
     pg.goto(url)
     pg.wait_for_function("window.__logan && window.__logan.ready === true", timeout=180000)
+    pg.click("#entry-card button")
+    for _ in range(40):
+        if pg.evaluate("__logan.mode") == "WALK": break
+        pg.evaluate("__logan.step(0.1)")
+    check("Enter reaches WALK", pg.evaluate("__logan.mode") == "WALK")
     pg.evaluate("__logan.teleport('build-3')")
+    pg.evaluate("__logan.step(0.2)")
     pg.wait_for_selector("#hud-prompt:not([hidden])", timeout=5000)
     check("prompt names build-3", pg.get_attribute("#hud-prompt", "data-place-id") == "build-3", pg.inner_text("#hud-prompt").replace("\n", " | "))
     check("prompt text", pg.inner_text("#hud-prompt").startswith("E · Read BUILD 3"))
-    # ?view=fp keeps the mode at LANDING (WP12a removes that), so the landing card would cover the prompt: hide it for the shot
-    pg.evaluate("document.getElementById('entry-card') && (document.getElementById('entry-card').hidden = true)")
     pg.screenshot(path=f"{OUT}/wp8-prompt.png")
     pose0 = pg.evaluate("__logan.pose()")
     hist0 = pg.evaluate("history.length")
@@ -64,7 +68,7 @@ with sync_playwright() as p:
     pg.keyboard.press("Escape")
     pg.wait_for_selector("#reader", state="detached", timeout=5000)
     check("pose unchanged after Esc", pg.evaluate("__logan.pose()") == pose0)
-    check("mode back", pg.evaluate("__logan.mode") in ("LANDING", "WALK"))
+    check("mode back to WALK", pg.evaluate("__logan.mode") == "WALK")
     vis = pg.evaluate("JSON.parse(localStorage.getItem('logan3d.visited')||'[]')")
     check("visited has build-3", "build-3" in vis, vis)
     # Esc from inside the frame (focus in the iframe document) closes too
@@ -87,11 +91,15 @@ with sync_playwright() as p:
     # reload keeps build-3 lit/visited
     pg.reload()
     pg.wait_for_function("window.__logan && window.__logan.ready === true", timeout=180000)
+    pg.click("#entry-card button")
+    for _ in range(40):
+        if pg.evaluate("__logan.mode") == "WALK": break
+        pg.evaluate("__logan.step(0.1)")
     check("visited survives reload", "build-3" in pg.evaluate("JSON.parse(localStorage.getItem('logan3d.visited')||'[]')"))
     cnt = pg.inner_text("#hud-count")
     check("counter after reload", cnt.startswith("Loop 1 · 1 of ") and cnt.endswith("places visited"), cnt)
     # coming place does not open
-    pg.evaluate("__logan.teleport('build-7')")
+    pg.evaluate("__logan.teleport('build-7'); __logan.step(0.2)")
     pg.wait_for_selector("#hud-prompt:not([hidden])", timeout=5000)
     check("build-7 prompt says opens when posted", "Opens when it is posted" in pg.inner_text("#hud-prompt"), pg.inner_text("#hud-prompt").replace("\n", " | "))
     pg.keyboard.press("e")
