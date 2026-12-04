@@ -189,3 +189,18 @@ test("table: shown on the day rig in overview, hides ground/road/plaza/mesas/sky
   assert.equal(app.map.table.visible, false, "the biome's near ring is the table");
   assert.equal(ground.visible, true);
 });
+
+test("markers and the you-are-here marker are strictly hidden (visible === false) on the landing and in WALK", () => {
+  const app = makeApp();
+  const cam = app.three.camera;
+  app.map.applyCamera(cam);
+  assert.equal(app.map.markers.group.visible, false, "three.js only skips visible === false");
+  assert.equal(app.map.here.group.visible, false);
+  app.toWalk();
+  app.map.applyCamera(cam);
+  assert.equal(app.map.markers.group.visible, false);
+  app.map.open(); app.step(0.9);
+  app.map.applyCamera(cam);
+  assert.equal(app.map.markers.group.visible, true);
+  assert.equal(app.map.here.group.visible, true);
+});
