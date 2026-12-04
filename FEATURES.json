@@ -7,21 +7,21 @@
    "name": "boot",
    "type": "auto",
    "passes": false,
-   "evidence": null
+   "evidence": "PARTIAL: landing boot passes on main fac3b47 (17/17, zero errors, obs read-only); town half (Enter -> WALK) not testable until the mode machine exists"
   },
   {
    "id": "T02",
    "name": "skip link visible in every mode",
    "type": "auto",
    "passes": false,
-   "evidence": null
+   "evidence": "PARTIAL: landing passes (31/31: visible, in view, unobstructed, first Tab, href, click/Enter, JS off); town/map/reader modes unreachable so untested"
   },
   {
    "id": "T03",
    "name": "town.json valid",
    "type": "auto",
-   "passes": false,
-   "evidence": null
+   "passes": true,
+   "evidence": "Seen PASS on main fac3b47 (run.py quick, 94/94 checks): validator --hrefs, own content/ scanner vs status/papers/missing, hrefs+anchors, gate south, church within 3 m, 6 hosts; 7 broken copies fail (tests/e2e/selftest.py)"
   },
   {
    "id": "T04",
@@ -41,8 +41,8 @@
    "id": "T06",
    "name": "archive links",
    "type": "auto",
-   "passes": false,
-   "evidence": null
+   "passes": true,
+   "evidence": "Seen PASS on main fac3b47 (41/41): crawl of archive/ all 200 case-exact, anchors exist, JS-off text of all 15+2 papers and 51 journals present; 6 broken copies fail"
   },
   {
    "id": "T07",
@@ -77,7 +77,7 @@
    "name": "phone/no-WebGL fallbacks",
    "type": "auto",
    "passes": false,
-   "evidence": null
+   "evidence": "PARTIAL: routing passes on main fac3b47 (26/26: iPhone 13, WebGL stub, deviceMemory=1, software GL, force3d, reduced-motion flag); bob/instant transitions and pointer-lock fallback not built"
   },
   {
    "id": "T12",
@@ -139,8 +139,8 @@
    "id": "T19",
    "name": "archive fidelity",
    "type": "auto",
-   "passes": false,
-   "evidence": null
+   "passes": true,
+   "evidence": "Seen PASS on main fac3b47 (95/95): own inventory 15/2/51 blocks verbatim+ordered in member and build pages, team page, journals, images/captions, manifest ids/urls/first_hash; 12 broken copies fail (omitted block, missing paper, altered word, reorder, manifest)"
   },
   {
    "id": "T20",
