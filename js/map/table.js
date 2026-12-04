@@ -10,7 +10,7 @@ export const PLATE_MARGIN = 10; // m of bare table around the outermost footprin
 export const FILL = Object.freeze({ x: 0.62, y: 0.74 }); // fraction of the viewport (NDC half-extent) the plate may use
 export const COLORS = Object.freeze({ top: 0xd4ad72, ring: 0xc49456, street: 0xe2c38f, wood: 0x5a3a22, here: 0x7a1f1a });
 
-/** Plate centre and radius from the footprints of every place (layout.places()), so the town fills the table. */
+/** Plate centre and radius from every place footprint and prop, so the whole town stands on the table. */
 export function plateFor(layout) {
   let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
   const corners = [];
@@ -22,6 +22,11 @@ export function plateFor(layout) {
       corners.push([x, z]);
       x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z);
     }
+  }
+  // props (windmill, water tower, cacti, fences) stand on the table too, or they would hang past its edge
+  for (const pr of typeof layout.props === "function" ? layout.props() : []) {
+    const pts = pr.type === "fence" ? [pr.from, pr.to] : [[pr.x - pr.r, pr.z - pr.r], [pr.x + pr.r, pr.z + pr.r]];
+    for (const [x, z] of pts) { corners.push([x, z]); x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
   }
   const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
   let r = 0;
