@@ -167,3 +167,25 @@ test("places panel order, names and card rules", () => {
   assert.equal(markerKind(layout.place("build-7"), new Set(["build-7"])), "coming");
   assert.equal(markerKind(layout.place("build-1"), new Set()), "open");
 });
+
+test("table: shown on the day rig in overview, hides ground/road/plaza/mesas/sky, restores them; off when the biome exists", () => {
+  const app = makeApp();
+  const root = new THREE.Group();
+  const mk = (n) => { const o = new THREE.Object3D(); o.name = n; root.add(o); return o; };
+  const ground = mk("ground"), road = mk("road"), plaza = mk("plaza");
+  app.world.root = root; app.world.mesas = new THREE.Object3D(); app.world.sky = new THREE.Object3D();
+  const cam = app.three.camera;
+  app.map.applyCamera(cam); // LANDING, day
+  assert.equal(app.map.table.visible, true);
+  assert.deepEqual([ground, road, plaza, app.world.mesas, app.world.sky].map((o) => o.visible), [false, false, false, false, false]);
+  app.toWalk(); // night rig
+  app.map.applyCamera(cam);
+  assert.equal(app.map.table.visible, false);
+  assert.deepEqual([ground, road, plaza, app.world.mesas, app.world.sky].map((o) => o.visible), [true, true, true, true, true]);
+  app.world.biome = {};
+  app.map.open(); app.step(0.9);
+  app.map.applyCamera(cam);
+  assert.equal(app.mode.current, "MAP");
+  assert.equal(app.map.table.visible, false, "the biome's near ring is the table");
+  assert.equal(ground.visible, true);
+});
