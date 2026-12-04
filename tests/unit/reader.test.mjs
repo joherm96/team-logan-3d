@@ -128,12 +128,10 @@ test("E is ignored outside WALK (map, landing) and while the reader is already o
   assert.equal(shell(w).getAttribute("data-reader"), "build-3");
 });
 
-test("dev affordance: ?view=fp in LANDING can open (WP12a removes it)", () => {
+test("LANDING never opens a place, even with ?view=fp (WP12a removed the dev affordance)", () => {
   const r = rig({ mode: "LANDING", search: "?test=1&force3d=1&view=fp" });
   press(r, "KeyE");
-  assert.equal(r.interact.isOpen(), true);
-  r.interact.closeReader();
-  assert.equal(r.controls.paused, false);
+  assert.equal(r.interact.isOpen(), false);
   assert.equal(r.app.mode.current, "LANDING");
 });
 
