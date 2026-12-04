@@ -1,0 +1,48 @@
+{
+  "team_name": "Team Logan",
+  "course_line": "HP 241: Philosophy of Mind through Westworld · Fall 2026",
+  "team_intro": null,
+  "builds": [
+    {
+      "n": 1,
+      "kind": "individual",
+      "due": "Sep 11"
+    },
+    {
+      "n": 2,
+      "kind": "team",
+      "due": "Sep 25"
+    },
+    {
+      "n": 3,
+      "kind": "individual",
+      "due": "Oct 9"
+    },
+    {
+      "n": 4,
+      "kind": "individual",
+      "due": "Oct 23"
+    },
+    {
+      "n": 5,
+      "kind": "individual",
+      "due": "Nov 6"
+    },
+    {
+      "n": 6,
+      "kind": "team",
+      "due": "Nov 20"
+    },
+    {
+      "n": 7,
+      "kind": "individual",
+      "due": "Dec 11"
+    },
+    {
+      "n": 8,
+      "kind": "team",
+      "due": "Dec 18",
+      "label": "The center"
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+"""Embed contract + JS-off checks with headless Playwright (skips when Playwright is not installed).
+
+Run with: python3 -P -m unittest discover -s tests/pipeline -p 'test_embed.py'
+"""
+
+import http.server
+import threading
+import unittest
+from functools import partial
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+try:
+    from playwright.sync_api import sync_playwright
+except Exception:  # pragma: no cover
+    sync_playwright = None
+
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+
+@unittest.skipIf(sync_playwright is None, "playwright not available")
+class Embed(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # serve the repo from a SUBPATH (/sub/) to prove links are relative
+        import tempfile, os
+        cls.tmp = tempfile.mkdtemp()
+        os.symlink(ROOT, Path(cls.tmp) / "sub")
+        cls.srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=cls.tmp))
+        threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
+        cls.base = f"http://127.0.0.1:{cls.srv.server_port}/sub/archive/"
+        cls.pw = sync_playwright().start()
+        cls.browser = cls.pw.chromium.launch()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close(); cls.pw.stop(); cls.srv.shutdown()
+
+    def test_embed_param_hides_chrome_and_keeps_state(self):
+        pg = self.browser.new_page()
+        pg.goto(self.base + "index.html?embed=1")
+        self.assertTrue(pg.evaluate("document.documentElement.classList.contains('embed')"))
+        self.assertFalse(pg.is_visible(".site-head"))
+        pg.click("a[href*='build-5.html']")
+        pg.wait_for_url("**/builds/build-5.html?embed=1*")
+        self.assertTrue(pg.evaluate("document.documentElement.classList.contains('embed')"))
+        self.assertEqual(pg.evaluate("history.length"), 2)       # initial blank + one entry: location.replace added none
+        pg.click(".crumb a")
+        pg.wait_for_url("**/index.html?embed=1*")
+        self.assertEqual(pg.evaluate("history.length"), 2)
+        pg.close()
+
+    def test_framed_page_is_embed_and_posts_close_and_esc(self):
+        pg = self.browser.new_page()
+        pg.goto(self.base + "index.html")   # same-origin host page: put the archive team page in an iframe
+        pg.evaluate("""() => { const f = document.createElement('iframe'); f.id='f'; f.src='team.html'; f.width=900; f.height=600;
+            document.body.appendChild(f); window.msgs=[]; addEventListener('message', e => msgs.push(e.data)); }""")
+        frame = None
+        for _ in range(50):
+            frame = next((x for x in pg.frames if x.url.endswith("/team.html")), None)
+            if frame and frame.evaluate("document.readyState") == "complete":
+                break
+            pg.wait_for_timeout(100)
+        self.assertTrue(frame.evaluate("document.documentElement.classList.contains('embed')"))
+        frame.click("main h1")                      # focus inside the frame, as the reader does
+        pg.keyboard.press("Escape")
+        frame.evaluate("document.querySelector('.back-town').click()")
+        pg.wait_for_timeout(200)
+        self.assertEqual(pg.evaluate("msgs"), ["logan:esc", "logan:close"])
+        frame.click(".sources a >> nth=0")
+        pg.wait_for_timeout(500)
+        frame = next(x for x in pg.frames if "cornerstone.html" in x.url)
+        self.assertIn("embed=1", frame.url)
+        self.assertTrue(frame.evaluate("document.documentElement.classList.contains('embed')"))
+        pg.close()
+
+    def test_no_audio_in_embed_and_none_requested(self):
+        pg = self.browser.new_page()
+        reqs = []
+        pg.on("request", lambda r: reqs.append(r.url))
+        pg.goto(self.base + "index.html?embed=1")
+        self.assertEqual(pg.evaluate("document.querySelectorAll('audio,video').length"), 0)
+        self.assertFalse([u for u in reqs if u.endswith((".mp3", ".ogg", ".wav"))])
+
+    def test_works_with_javascript_off(self):
+        ctx = self.browser.new_context(java_script_enabled=False)
+        pg = ctx.new_page()
+        pg.goto(self.base + "index.html")
+        self.assertTrue(pg.is_visible(".site-head"))
+        pg.click("a[href='builds/build-5.html#jonah']")
+        self.assertTrue(pg.is_visible("#jonah h2"))
+        ctx.close()

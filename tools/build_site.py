@@ -1,0 +1,456 @@
+#!/usr/bin/env python3
+"""Generate the plain, readable archive/ from content/.
+
+    python3 tools/build_site.py             # --draft (default): visible TODO boxes for missing team text
+    python3 tools/build_site.py --release   # no TODO boxes; the TODO report is still printed
+
+Writes archive/index.html, builds/build-N.html (N = 1, 3, 4, 5, 7), members/<stem>.html, team.html,
+dreams.html, cornerstone.html and copies archive/images/. archive.css and archive.js are hand-edited
+files that already live in archive/ (never regenerated). Output is deterministic (no timestamps), so a
+second run changes nothing. Every non-team word comes from ui_strings.py; team text is copied exactly.
+
+Importable: load_model(root) and the render_* functions are what the pipeline tests (and WP3) use.
+"""
+
+import argparse
+import json
+import re
+import shutil
+import sys
+from pathlib import Path
+from string import Template
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from lib_parse import ALL_BUILDS, INDIVIDUAL, TEAM, inline, paper_posted, parse_builds, parse_journals, read, slug  # noqa: E402
+from ui_strings import S  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+PAGE = Template((Path(__file__).resolve().parent / "templates" / "page.html").read_text(encoding="utf-8"))
+
+
+def esc(t):
+    return t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+
+
+# ---------------------------------------------------------------- model
+
+class Model:
+    pass
+
+
+def load_model(root=ROOT):
+    root = Path(root)
+    c = root / "content"
+    m = Model()
+    m.root = root
+    m.site = json.loads(read(c / "site.json"))
+    m.members = json.loads(read(c / "members.json"))
+    m.gallery = json.loads(read(c / "gallery.json"))
+    m.bib = json.loads(read(c / "bibliography.json"))
+    m.redirects = {r["from"]: r["to"] for r in json.loads(read(c / "redirects.json"))}
+    m.table = {b["n"]: b for b in m.site["builds"]}
+    m.papers = {}      # n -> {stem: build}   (posted individual papers)
+    m.journals = {}    # stem -> [entry]
+    for mem in m.members:
+        s = mem["stem"]
+        f = c / "builds" / f"{s}.md"
+        for b in (parse_builds(read(f)) if f.exists() else []):
+            if b["n"] in INDIVIDUAL and paper_posted(b):
+                m.papers.setdefault(b["n"], {})[s] = b
+        j = c / "journals" / f"{s}.md"
+        m.journals[s] = parse_journals(read(j)) if j.exists() else []
+    m.team = {}        # n -> build or None (empty slot)
+    for n in TEAM:
+        f = c / "team" / f"build-{n}.md"
+        bs = [b for b in parse_builds(read(f)) if b["n"] == n] if f.exists() else []
+        m.team[n] = bs[0] if bs and paper_posted(bs[0]) else None
+    return m
+
+
+def kind(m, n):
+    return "team" if n in TEAM else "individual"
+
+
+def due(m, n):
+    return m.table[n]["due"]
+
+
+def is_open(m, n):
+    return bool(m.team.get(n)) if n in TEAM else bool(m.papers.get(n))
+
+
+# ---------------------------------------------------------------- render helpers
+
+class Ctx:
+    def __init__(self, model, release):
+        self.m, self.release, self.todos = model, release, []
+
+    def todo(self, what, page):
+        self.todos.append(f"{page}: {what}")
+        if self.release:
+            return ""
+        return f'<div class="todo-box" role="note">{esc(S("todo", what=what))}</div>'
+
+
+def tt(tag, text, src, cls="", rich=True):
+    c = ("team-text " + cls).strip()
+    return f'<{tag} class="{c}" data-src="{esc(src)}">{inline(text) if rich else esc(text)}</{tag}>'
+
+
+def page(ctx, up, title_parts, place, body, extra=""):
+    s = ctx.m.site
+    title = S("title_sep").join(title_parts + [s["team_name"]])
+    return PAGE.substitute(
+        title=esc(title), up=up, place=place, extra=extra, skip=S("skip"), team=esc(s["team_name"]),
+        nav_label=S("nav_label"), nav_home=S("nav_home"), nav_members=S("nav_members"), nav_team=S("nav_team"),
+        nav_dreams=S("nav_dreams"), nav_cornerstone=S("nav_cornerstone"), back_town=S("back_town"),
+        course_line=esc(s["course_line"]), body=body)
+
+
+def blocks_html(blocks, src, level_h4="h4"):
+    out = []
+    for k, t in blocks:
+        out.append(tt(level_h4, t, src) if k == "h4" else tt("p", t, src))
+    return "\n".join(out)
+
+
+def paper_html(m, stem, name, n, b, hlevel, heading, anchor=None):
+    """One individual paper: heading, about line, passage, paragraphs."""
+    src = f"builds/{stem}.md#build-{n}"
+    meta = b["meta"]
+    h = f'<h{hlevel}>{heading}</h{hlevel}>'
+    out = [f'<article class="paper" id="{anchor or "build-%d" % n}">', h]
+    if meta.get("about"):
+        out.append(tt("p", meta["about"], src, "about"))
+    if meta.get("passage"):
+        label = tt("span", meta["passage-label"], src, "passage-label") if meta.get("passage-label") \
+            else f'<span class="passage-label">{S("passage_default")}</span>'
+        out.append(f'<blockquote class="passage">{label}{tt("span", meta["passage"], src, "passage-text")}</blockquote>')
+    out.append(blocks_html(b["blocks"], src, "h" + str(hlevel + 1)))
+    out.append("</article>")
+    return "\n".join(out)
+
+
+def missing_members(m, n):
+    have = m.papers.get(n, {})
+    return [mem for mem in m.members if mem["stem"] not in have]
+
+
+def member_by(m, stem):
+    return next(x for x in m.members if x["stem"] == stem)
+
+
+# ---------------------------------------------------------------- pages
+
+def render_index(ctx):
+    m = ctx.m
+    s = m.site
+    body = ['<section class="hero">',
+            tt("h1", s["team_name"], "site.json#team_name", rich=False),
+            tt("p", s["course_line"], "site.json#course_line", "eyebrow", rich=False)]
+    if s.get("team_intro"):
+        body.append(tt("p", s["team_intro"], "site.json#team_intro", "intro"))
+    else:
+        body.append(ctx.todo(S("todo_team_intro"), "archive/index.html"))
+    body.append("</section>")
+    rows = []
+    for n in ALL_BUILDS:
+        k = kind(m, n)
+        link = f"team.html#build-{n}" if k == "team" else f"builds/build-{n}.html"
+        cells = [f'<th scope="row"><a href="{link}">{S("build_n", n=n)}</a></th>',
+                 f'<td>{S("kind_" + k)}</td>', f'<td>{esc(due(m, n))}</td>']
+        if is_open(m, n):
+            if k == "team":
+                links = f'<a href="team.html#build-{n}" class="team-text" data-src="site.json#team_name">{esc(s["team_name"])}</a>'
+            else:
+                items = [f'<li><a href="builds/build-{n}.html#{st}">{esc(member_by(m, st)["name"])}</a></li>' for st in
+                         [x["stem"] for x in m.members if x["stem"] in m.papers[n]]]
+                items += [f'<li class="missing">{esc(x["name"])}{S("title_sep")}{S("not_posted")}</li>' for x in missing_members(m, n)]
+                links = '<ul class="inline">' + "".join(items) + "</ul>"
+            cells.append(f"<td>{links}</td>")
+        else:
+            cells.append(f'<td class="coming">{S("coming_due", due=esc(due(m, n)))}</td>')
+        rows.append("<tr>" + "".join(cells) + "</tr>")
+    body.append('<section id="papers"><h2>' + S("every_paper") + '</h2><div class="table-wrap"><table class="papers"><thead><tr>'
+                f'<th scope="col">{S("col_build")}</th><th scope="col">{S("col_kind")}</th><th scope="col">{S("col_due")}</th>'
+                f'<th scope="col">{S("col_papers")}</th></tr></thead><tbody>' + "\n".join(rows) + "</tbody></table></div></section>")
+    mem = "".join(f'<li><a href="members/{x["stem"]}.html">{esc(x["name"])}</a> '
+                  f'<span class="host">{S("host")}: <span class="team-text" data-src="members.json#{x["stem"]}">{esc(x["host"])}</span></span></li>'
+                  for x in m.members)
+    body.append(f'<section id="members"><h2>{S("members_h")}</h2><ul class="cards">{mem}</ul></section>')
+    body.append(f'<section id="more"><h2>{S("more_h")}</h2><ul class="cards">'
+                f'<li><a href="team.html">{S("team_builds_link")}</a></li>'
+                f'<li><a href="dreams.html">{S("dreams_link")}</a></li>'
+                f'<li><a href="cornerstone.html">{S("cornerstone_link")}</a></li></ul></section>')
+    return page(ctx, "", [S("archive_word")], "gate", "\n".join(body))
+
+
+def render_build(ctx, n):
+    m = ctx.m
+    body = [f'<p class="crumb"><a href="../index.html#papers">{S("all_papers_back")}</a></p>',
+            f'<h1>{S("build_n", n=n)}</h1>',
+            f'<p class="meta">{S("kind_due", kind=S("kind_individual"), due=esc(due(m, n)))}</p>']
+    if is_open(m, n):
+        have = m.papers[n]
+        items = []
+        for x in m.members:
+            if x["stem"] in have:
+                items.append(f'<li><a href="#{x["stem"]}">{esc(x["name"])}</a></li>')
+            else:
+                items.append(f'<li class="missing">{esc(x["name"])}{S("title_sep")}{S("not_posted")}</li>')
+        body.append(f'<nav class="contents" aria-label="{S("contents")}"><h2>{S("contents")}</h2><ul>{"".join(items)}</ul></nav>')
+        for x in m.members:
+            st = x["stem"]
+            if st in have:
+                body.append(paper_html(m, st, x["name"], n, have[st], 2,
+                                       f'<a href="../members/{st}.html">{esc(x["name"])}</a>', anchor=st))
+            else:
+                body.append(f'<article class="paper missing" id="{st}"><h2><a href="../members/{st}.html">{esc(x["name"])}</a></h2>'
+                            f'<p>{S("not_posted")}</p></article>')
+    else:
+        items = "".join(f'<li><a href="../members/{x["stem"]}.html">{esc(x["name"])}</a></li>' for x in m.members)
+        body.append(f'<p class="coming-note">{S("coming_due", due=esc(due(m, n)))}</p><ul class="cards">{items}</ul>')
+    return page(ctx, "../", [S("build_n", n=n), S("archive_word")], f"build-{n}", "\n".join(body))
+
+
+def journal_html(stem, entries):
+    out = []
+    for e in entries:
+        src = f"journals/{stem}.md#{slug(e['title'])}"
+        a = [f'<article class="entry" id="journal-{slug(e["title"])}">', tt("h3", e["title"], src)]
+        if e["status"]:
+            a.append(tt("p", e["status"], src, "status"))
+        for k, v in e["blocks"]:
+            if k == "p":
+                a.append(tt("p", v, src))
+            elif k == "quote":
+                a.append(tt("blockquote", v, src))
+            else:
+                a.append('<ul class="team-text-list">' + "".join(tt("li", i, src) for i in v) + "</ul>")
+        a.append("</article>")
+        out.append("\n".join(a))
+    return "\n".join(out)
+
+
+def render_member(ctx, mem):
+    m, st = ctx.m, mem["stem"]
+    src = f"members.json#{st}"
+    body = [f'<p class="crumb"><a href="../index.html#members">{S("nav_members")}</a></p>',
+            f'<h1>{esc(mem["name"])}</h1>',
+            f'<p class="hostline">{S("host")}: {tt("span", mem["host"], src, rich=False)}</p>']
+    if mem.get("facts"):
+        body.append("<dl class=\"facts\">" + "".join(
+            f'<div><dt>{tt("span", f["label"], src, rich=False)}</dt><dd>{tt("span", f["value"], src, rich=False)}</dd></div>'
+            for f in mem["facts"]) + "</dl>")
+    if mem.get("intro"):
+        body.append(tt("p", mem["intro"], src + "", "intro"))
+    else:
+        body.append(ctx.todo(S("todo_member_intro" if mem.get("intro_old") else "todo_member_intro_blank", name=mem["name"]),
+                             f"archive/members/{st}.html"))
+    items = []
+    for n in ALL_BUILDS:
+        k = kind(m, n)
+        if k == "team":
+            items.append(f'<section class="build-slot" id="build-{n}"><h3>{S("build_n", n=n)}</h3>'
+                         f'<p><a href="../team.html#build-{n}">{S("read_team_build", n=n)}</a></p></section>')
+        elif st in m.papers.get(n, {}):
+            items.append(paper_html(m, st, mem["name"], n, m.papers[n][st], 3, S("build_n", n=n)))
+        elif m.papers.get(n):
+            items.append(f'<section class="build-slot missing" id="build-{n}"><h3>{S("build_n", n=n)}</h3><p>{S("not_posted")}</p></section>')
+        else:
+            items.append(f'<section class="build-slot coming" id="build-{n}"><h3>{S("build_n", n=n)}</h3>'
+                         f'<p>{S("coming_due", due=esc(due(m, n)))}</p></section>')
+    body.append(f'<section id="builds"><h2>{S("builds_h")}</h2>' + "\n".join(items) + "</section>")
+    ill = mem.get("illustration")
+    if ill:
+        cap = "".join(tt("p", c, src) for c in ill["caption"]) + (tt("p", ill["credit"], src, "credit") if ill.get("credit") else "")
+        body.append(f'<section id="illustration">{tt("p", ill["eyebrow"], src, "eyebrow")}{tt("h2", ill["title"], src)}'
+                    f'<figure><img src="../images/{ill["src"]}" width="{ill["width"]}" height="{ill["height"]}" '
+                    f'alt="{esc(ill["alt"])}" loading="lazy"><figcaption>{cap}</figcaption></figure></section>')
+    ents = m.journals.get(st, [])
+    jh = f'<section id="journal"><h2>{S("journal_h")}</h2><p class="meta">{S("journal_entries_n", n=len(ents))}</p>{journal_html(st, ents)}</section>'
+    body.append(jh)
+    return page(ctx, "../", [mem["name"], S("archive_word")], f"host-{st}", "\n".join(body))
+
+
+def team_build_html(ctx, n):
+    m = ctx.m
+    b = m.team[n]
+    src = f"team/build-{n}.md"
+    out = [f'<section class="team-build" id="build-{n}">', f'<p class="eyebrow">{S("kind_due", kind=S("kind_team"), due=esc(due(m, n)))}</p>']
+    if not b:
+        lab = m.table[n].get("label")
+        out.append(f'<h2>{S("build_n", n=n)}</h2>')
+        if lab:
+            out.append(tt("p", lab, "site.json#builds", "about", rich=False))
+        out.append(f'<p class="coming-note">{S("coming_due", due=esc(due(m, n)))}</p></section>')
+        return "\n".join(out)
+    meta = b["meta"]
+    out.append(f'<h2>{S("build_n", n=n)}</h2>')
+    if meta.get("about"):
+        out.append(tt("p", meta["about"], src, "about"))
+    if meta.get("title"):
+        out.append(tt("h3", meta["title"], src, "paper-title"))
+    if meta.get("pull"):
+        out.append(tt("blockquote", meta["pull"], src, "pull"))
+    out.append(blocks_html(b["blocks"], src, "h4"))
+    out.append(f'<p class="sources"><a href="cornerstone.html#bib">{S("sources")}</a></p></section>')
+    return "\n".join(out)
+
+
+def team_plate(ctx, g, extra_cls=""):
+    """Team-page figure for one Dream: image, short caption, the team's note, credits."""
+    src = f"gallery.json#{g['id']}"
+    img = next(i for i in g["images"] if i["role"] in ("after", "main"))
+    credits = "".join(tt("p", c, src) for c in g["credits"])
+    return (f'<figure class="plate {extra_cls}" id="{g["id"]}"><img src="images/{img["src"]}" width="{img["width"]}" '
+            f'height="{img["height"]}" alt="{esc(g["plate_alt"])}"><figcaption>{tt("p", g["plate_caption"], src, "plate-caption", rich=False)}'
+            f'{tt("p", g["note"], src, "dream-note")}{credits}</figcaption></figure>')
+
+
+def render_team(ctx):
+    m = ctx.m
+    g1, g2 = m.gallery[0], m.gallery[1]
+    body = [f'<h1>{S("team_h")}</h1>', team_plate(ctx, g1, "header-plate"), team_build_html(ctx, 2),
+            team_plate(ctx, g2, "second-plate"), team_build_html(ctx, 6), team_build_html(ctx, 8)]
+    return page(ctx, "", [S("nav_team"), S("archive_word")], "build-2", "\n".join(body),
+                extra=' data-places="build-2 build-6 build-8"')
+
+
+def render_dreams(ctx):
+    m = ctx.m
+    body = [f'<h1>{S("dreams_h")}</h1>']
+    for g in m.gallery:
+        src = f"gallery.json#{g['id']}"
+        sec = [f'<section class="dream" id="{g["id"]}">', tt("p", g["label"], src, "eyebrow", rich=False), tt("h2", g["title"], src, rich=False)]
+        by = {i["role"]: i for i in g["images"]}
+        if "before" in by:
+            sec.append('<div class="before-after">')
+            for role, key in (("before", "before"), ("after", "after")):
+                i = by[role]
+                sec.append(f'<figure><img src="images/{i["src"]}" width="{i["width"]}" height="{i["height"]}" alt="{esc(i["alt"])}" loading="lazy">'
+                           f'<figcaption>{S(key)}</figcaption></figure>')
+            sec.append("</div>")
+            st = by["style"]
+            sec.append(f'<figure class="style-fig"><img src="images/{st["src"]}" alt="{esc(st["alt"])}" loading="lazy">'
+                       f'<figcaption>{tt("span", st["caption"], src, rich=False)}</figcaption></figure>')
+        else:
+            i = by["main"]
+            sec.append(f'<figure><img src="images/{i["src"]}" width="{i["width"]}" height="{i["height"]}" alt="{esc(i["alt"])}" loading="lazy"></figure>')
+        sec.append(tt("p", g["note"], src, "dream-note"))
+        if g["credits"]:
+            sec.append('<div class="credits">' + "".join(tt("p", c, src) for c in g["credits"]) + "</div>")
+        sec.append("</section>")
+        body.append("\n".join(sec))
+    return page(ctx, "", [S("nav_dreams"), S("archive_word")], "dreams", "\n".join(body))
+
+
+def new_href(m, old):
+    """Rewrite an imported Maze href (e.g. ian.html#build-3) to a path relative to archive/ via the redirect table."""
+    tgt = m.redirects.get(old)
+    if tgt is None:
+        raise KeyError(f"no redirect for old link {old!r}")
+    assert tgt.startswith("archive/"), tgt
+    return tgt[len("archive/"):]
+
+
+def render_cornerstone(ctx):
+    m = ctx.m
+    bib = m.bib
+    body = [f'<h1>{S("nav_cornerstone")}</h1>', f'<section id="units"><h2>{S("units_h")}</h2>']
+    for u in bib["units"] + [bib["extra"]]:
+        src = f"bibliography.json#{u['id']}"
+        sec = [f'<section class="unit" id="unit-{u["id"]}">']
+        sec.append(f'<p class="eyebrow">{S("also_cited") if u.get("extra") else S("unit_n", unit=esc(u["unit"]))}</p>')
+        sec.append(tt("h3", u["title"], src, rich=False))
+        sec.append("<dl>" + "".join(f'<div><dt>{tt("span", t["name"], src, rich=False)}</dt><dd>{tt("span", t["work"], src, rich=False)}</dd></div>'
+                                    for t in u["thinkers"]) + "</dl>")
+        sec.append(f'<h4>{S("where_used")}</h4>')
+        if u["cites"]:
+            lis = []
+            for c in u["cites"]:
+                lab = S("cites_who_team", n=c["build"]) if c["who"] == "team" else S("cites_who", n=c["build"], who=esc(c["who"]))
+                href = new_href(m, c["href"]) if c.get("href") else None
+                head = f'<a href="{href}">{lab}</a>' if href else lab
+                lis.append(f'<li>{head} {S("cites_word")} {tt("span", c["thinker"], src, rich=False)}: {tt("span", c["text"], src, rich=False)}</li>')
+            sec.append("<ul class=\"cites\">" + "".join(lis) + "</ul>")
+        else:
+            sec.append(f'<p class="none">{S("none_cited")}</p>')
+        sec.append("</section>")
+        body.append("\n".join(sec))
+    body.append("</section>")
+    items = "".join(f'<li>{tt("span", e, "bibliography.json#entries", rich=False)}</li>' for e in bib["entries"])
+    body.append(f'<section id="bib"><h2>{S("bib_h")}</h2><p class="meta">{S("bib_count", n=len(bib["entries"]))}</p><ul class="bib-list">{items}</ul></section>')
+    return page(ctx, "", [S("nav_cornerstone"), S("archive_word")], "cornerstone", "\n".join(body))
+
+
+# ---------------------------------------------------------------- driver
+
+def todo_report(m):
+    r = []
+    if not m.site.get("team_intro"):
+        r.append("archive/index.html: team introduction (the Maze version talks about the maze)")
+    for x in m.members:
+        if not x.get("intro"):
+            r.append(f"archive/members/{x['stem']}.html: introduction by {x['name']}" + (" (old one held back: mentions the maze)" if x.get("intro_old") else ""))
+    for n in ALL_BUILDS:
+        if kind(m, n) == "team":
+            if not m.team[n]:
+                r.append(f"team Build {n}: no text yet (content/team/build-{n}.md), shown as coming")
+        else:
+            miss = [x["name"] for x in missing_members(m, n)]
+            if miss and m.papers.get(n):
+                r.append(f"Build {n}: no paper from {', '.join(miss)}")
+            elif not m.papers.get(n):
+                r.append(f"Build {n}: no papers yet, shown as coming")
+    return r
+
+
+def build(root=ROOT, release=False):
+    root = Path(root)
+    m = load_model(root)
+    ctx = Ctx(m, release)
+    out = root / "archive"
+    for need in ("archive.css", "archive.js"):
+        if not (out / need).exists():
+            sys.exit(f"missing {out / need} (hand-edited file)")
+    pages = {"index.html": render_index(ctx), "team.html": render_team(ctx), "dreams.html": render_dreams(ctx),
+             "cornerstone.html": render_cornerstone(ctx)}
+    for n in INDIVIDUAL:
+        pages[f"builds/build-{n}.html"] = render_build(ctx, n)
+    for mem in m.members:
+        pages[f"members/{mem['stem']}.html"] = render_member(ctx, mem)
+    keep = set(pages)
+    for rel, html_text in pages.items():
+        p = out / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        if not p.exists() or p.read_text(encoding="utf-8") != html_text:
+            p.write_text(html_text, encoding="utf-8")
+    for p in list(out.rglob("*.html")):  # drop pages that are no longer generated
+        if str(p.relative_to(out)) not in keep:
+            p.unlink()
+    (out / "images").mkdir(exist_ok=True)
+    src_imgs = root / "content" / "images"
+    for f in sorted(src_imgs.iterdir()):
+        dst = out / "images" / f.name
+        if not dst.exists() or dst.read_bytes() != f.read_bytes():
+            shutil.copyfile(f, dst)
+    return m, ctx, sorted(keep)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    g = ap.add_mutually_exclusive_group()
+    g.add_argument("--draft", action="store_true", help="default: show TODO boxes for missing team text")
+    g.add_argument("--release", action="store_true", help="omit TODO boxes")
+    ap.add_argument("--root", default=str(ROOT), help="directory holding content/ and archive/ (default: this repo)")
+    a = ap.parse_args()
+    m, ctx, pages = build(a.root, release=a.release)
+    print(f"{'release' if a.release else 'draft'}: wrote {len(pages)} pages to {Path(a.root) / 'archive'}")
+    print("TODO report (team text still missing):")
+    for line in todo_report(m):
+        print("  - " + line)
+
+
+if __name__ == "__main__":
+    main()
