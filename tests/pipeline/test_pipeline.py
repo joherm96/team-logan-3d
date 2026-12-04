@@ -383,6 +383,7 @@ class Rehearsal(unittest.TestCase):
         d = temp_copy()
         for f in (d / "content" / "builds").glob("*.md"):
             f.write_text("# x\n", encoding="utf-8")
+        (d / "content" / "quotes.json").write_text("[]\n", encoding="utf-8")   # their source text is gone
         run_build(d)
         idx = (d / "archive" / "index.html").read_text(encoding="utf-8")
         self.assertEqual(len(re.findall("Coming · due", idx)), 6)   # Builds 1, 3, 4, 5, 7 and 8 coming; team 2 and 6 stay open

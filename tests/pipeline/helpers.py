@@ -98,6 +98,7 @@ def temp_copy():
     d = Path(tempfile.mkdtemp(prefix="wp2-"))
     shutil.copytree(ROOT / "tools", d / "tools", ignore=shutil.ignore_patterns("__pycache__"))
     shutil.copytree(ROOT / "content", d / "content")
+    shutil.copytree(ROOT / "data", d / "data")
     (d / "archive").mkdir()
     for f in ("archive.css", "archive.js"):
         shutil.copyfile(ROOT / "archive" / f, d / "archive" / f)

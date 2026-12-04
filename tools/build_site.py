@@ -22,6 +22,8 @@ from string import Template
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lib_parse import ALL_BUILDS, INDIVIDUAL, TEAM, inline, paper_posted, parse_builds, parse_journals, read, slug  # noqa: E402
+import pipeline_fields  # noqa: E402
+import pipeline_quotes  # noqa: E402
 from ui_strings import S  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -403,6 +405,10 @@ def todo_report(m):
                 r.append(f"Build {n}: no paper from {', '.join(miss)}")
             elif not m.papers.get(n):
                 r.append(f"Build {n}: no papers yet, shown as coming")
+    approved = {q["stem"] for q in pipeline_quotes.load_content_quotes(m.root) if q.get("approved") is True}
+    for x in m.members:
+        if x["stem"] not in approved:
+            r.append(f"host-{x['stem']}: no approved quote for {x['name']} (candidates in content/quotes.json, Jonah sets approved:true); the host shows only its page link")
     return r
 
 
@@ -435,6 +441,11 @@ def build(root=ROOT, release=False):
         dst = out / "images" / f.name
         if not dst.exists() or dst.read_bytes() != f.read_bytes():
             shutil.copyfile(f, dst)
+    # pipeline data (WP3): town.json fields, manifest, approved-only quotes; invalid quotes fail the build
+    ctx.pipeline = {"town": pipeline_fields.write_town(m, root), "manifest": pipeline_fields.write_manifest(m, root)}
+    errs, ctx.pipeline["quotes"] = pipeline_quotes.write_data(root)
+    if errs:
+        sys.exit("quote validation failed:\n  " + "\n  ".join(errs))
     return m, ctx, sorted(keep)
 
 
@@ -447,6 +458,7 @@ def main():
     a = ap.parse_args()
     m, ctx, pages = build(a.root, release=a.release)
     print(f"{'release' if a.release else 'draft'}: wrote {len(pages)} pages to {Path(a.root) / 'archive'}")
+    print("pipeline: " + ", ".join(f"{k} {v}" for k, v in ctx.pipeline.items()))
     print("TODO report (team text still missing):")
     for line in todo_report(m):
         print("  - " + line)
