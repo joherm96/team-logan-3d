@@ -81,7 +81,7 @@ export const GLOWS = Object.freeze({
   ]),
   cabins: Object.freeze([[420, -180], [-420, 520]].map((p) => Object.freeze(p))),
   colors: Object.freeze({ camp: 0xff8a3a, ranch: 0xffc46a, cabins: 0xffc46a }),
-  sizePx: 6,
+  sizePx: 8,
 });
 
 // Baked colours. Night rock is kept darker than the spec's PAL.mesa so far buttes read DARKER than the sky behind them

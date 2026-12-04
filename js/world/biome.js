@@ -20,7 +20,7 @@ const COARSE = { river: coarse(riverPath, 2), road: coarse(roadPath, 4), ranchRo
 function softDot() {
   const n = 32, data = new Uint8Array(n * n * 4);
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-    const d = Math.hypot(x - 15.5, y - 15.5) / 16, a = clamp01(1 - d), k = Math.round(255 * Math.pow(a, 1.6));
+    const d = Math.hypot(x - 15.5, y - 15.5) / 16, a = clamp01(1.7 * (1 - d)), k = Math.round(255 * Math.min(1, a * a * (3 - 2 * a)));
     data.set([255, 255, 255, k], (y * n + x) * 4);
   }
   const t = new THREE.DataTexture(data, n, n, THREE.RGBAFormat);
