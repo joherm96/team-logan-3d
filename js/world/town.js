@@ -2,53 +2,19 @@
 //   app.world = await initWorld(app) -> {targets, setVisited(id), setRig(name), update(dt), pause(), resume(), setTier(t)}
 // World = ground + road, merged vertex-colour chunks (4 quadrants + church + hosts + props), one windowGlow mesh,
 // one lantern-pool InstancedMesh, sky/stars/moon/mesas, the light rig, and invisible footprint proxies (conv. 22).
-// Hooks for WP5: world.signs (mount points), world.placeholders (props/hosts gray boxes to swap out), world.pools.
+// WP5 dressing: signs (one atlas, one mesh) from style/signs.js, props from props.js, hosts from hosts.js, pools from pools.js.
+// world.signs = mount points; world.signMesh / signAtlas = the drawn signs; world.hostParts = per-host info.
 import * as THREE from "three";
-import { makeBuilding, makeHostPlaceholder, makePropPlaceholder } from "./buildings.js";
+import { makeBuilding } from "./buildings.js";
+import { makeHost } from "./hosts.js";
+import { buildProps } from "./props.js";
+import { makePools, poolColor } from "./pools.js";
+import { createSigns } from "../style/signs.js";
 import { mergeChunk, mergeGlow, chunkKey } from "./merge.js";
 import { addHull } from "../style/outline.js";
 import { toon, PAL } from "../style/materials.js";
 import { setupLighting, TIERS } from "../style/lighting.js";
 import { makeSky, makeStars, makeMoon, makeMesas } from "../style/sky.js";
-
-const POOL_FULL = 0.6; // pool colour scale at "unvisited"; visited is 35% of that (02 decision 10/13)
-const VISITED_FACTOR = 0.35;
-
-/** Flat radial falloff as a DataTexture (no canvas, so it also works in node tests). */
-function radialTexture(size = 64) {
-  const data = new Uint8Array(size * size * 4);
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    const r = Math.hypot((x + 0.5) / size - 0.5, (y + 0.5) / size - 0.5) * 2;
-    const v = Math.max(0, 1 - r); const f = Math.round(255 * v * v * (3 - 2 * v));
-    data.set([f, f, f, 255], (y * size + x) * 4);
-  }
-  const t = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
-  t.minFilter = t.magFilter = THREE.LinearFilter;
-  t.generateMipmaps = false;
-  t.needsUpdate = true;
-  return t;
-}
-
-function makePools(list) {
-  const geo = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
-  const mat = new THREE.MeshBasicMaterial({ map: radialTexture(), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, toneMapped: false });
-  const mesh = new THREE.InstancedMesh(geo, mat, Math.max(1, list.length));
-  mesh.name = "lantern-pools";
-  mesh.userData.pool = true;
-  mesh.userData.noOutline = true;
-  mesh.frustumCulled = false;
-  mesh.renderOrder = 2;
-  const m = new THREE.Matrix4(), c = new THREE.Color(PAL.pool).multiplyScalar(POOL_FULL);
-  list.forEach((p, i) => {
-    m.makeScale(p.r, 1, p.r).setPosition(p.x, p.y ?? 0.22, p.z); // y 0.22 clears the boardwalk deck (02 says 0.04, which would hide under it)
-    mesh.setMatrixAt(i, m);
-    mesh.setColorAt(i, c);
-  });
-  mesh.count = list.length;
-  mesh.instanceMatrix.needsUpdate = true;
-  if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-  return mesh;
-}
 
 export async function initWorld(app) {
   const { scene, renderer } = app.three;
@@ -101,6 +67,7 @@ export async function initWorld(app) {
   const doors = []; // open door positions for the door PointLight
   const signs = new Map();
   const targets = [];
+  const hostInfo = new Map();
   const proxyMat = new THREE.MeshBasicMaterial({ visible: false });
   const proxyGroup = new THREE.Group();
   proxyGroup.name = "proxies";
@@ -109,9 +76,10 @@ export async function initWorld(app) {
   for (const p of L.places()) {
     let proxyGeo;
     if (p.kind === "host") {
-      const h = makeHostPlaceholder(p);
+      const h = makeHost(p);
       put("hosts", h.solid); glowParts.push(...h.glow);
       addPool(p.id, h.pool, 2.4);
+      hostInfo.set(p.id, { stem: h.stem, yaw: h.yaw });
       proxyGeo = new THREE.CylinderGeometry(p.r, p.r, p.h, 8).translate(0, p.h / 2, 0);
     } else {
       const bd = makeBuilding(p);
@@ -145,11 +113,9 @@ export async function initWorld(app) {
   }
   root.add(proxyGroup);
 
-  for (const pr of L.props()) {
-    const pp = makePropPlaceholder(pr);
-    put("props", pp.solid); glowParts.push(...pp.glow);
-    if (pp.pool) addPool(null, pp.pool, 4);
-  }
+  const props = buildProps(L);
+  put("props", props.solid); glowParts.push(...props.glow);
+  for (const pl of props.pools) addPool(null, pl, pl.r);
 
   const chunks = [];
   for (const [key, parts] of buckets) {
@@ -157,7 +123,6 @@ export async function initWorld(app) {
     const mesh = mergeChunk(parts, { name: "chunk:" + key, outline });
     if (key === "hosts") mesh.castShadow = false; // hosts get no cast shadow (07 decision 6)
     if (key === "props") mesh.userData.noOutline = true;
-    if (key === "hosts" || key === "props") mesh.userData.placeholder = true;
     if (outline) addHull(mesh);
     root.add(mesh);
     chunks.push(mesh);
@@ -166,10 +131,12 @@ export async function initWorld(app) {
   if (windowGlow) root.add(windowGlow);
   const pools = makePools(poolList);
   root.add(pools);
+  const signSet = createSigns({ places: L.places(), mounts: signs, renderer });
+  if (signSet) root.add(signSet.mesh);
 
   // ---- visited ----
   const visited = new Set();
-  const dim = new THREE.Color(PAL.pool).multiplyScalar(POOL_FULL * VISITED_FACTOR);
+  const dim = poolColor(true);
   function setVisited(id) {
     visited.add(id);
     const i = poolIndex.get(id);
@@ -206,7 +173,10 @@ export async function initWorld(app) {
     targets,
     root, chunks, windowGlow, pools, proxies: proxyGroup, sky: skyGroup, mesas, light,
     signs, // place id -> {x,y,z,w,h,yaw} mount point for WP5's sign atlas
-    placeholders: chunks.filter((m) => m.userData.placeholder),
+    signMesh: signSet ? signSet.mesh : null,
+    signAtlas: signSet ? { texture: signSet.texture, signs: signSet.signs, cells: signSet.cells } : null,
+    hostParts: hostInfo,
+    propCounts: props.counts,
     doors,
     get tier() { return state.tier; },
     get rig() { return state.rig; },
