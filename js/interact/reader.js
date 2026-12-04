@@ -6,7 +6,7 @@
 // The iframe's own navigation uses location.replace (archive.js), so it adds no history. The top window never
 // navigates, so the music keeps playing. The shell carries data-reader and data-no-game-keys (sound.js and input.js).
 import { STR } from "./strings.js";
-import { displaySub, devWalk } from "./places.js";
+import { displaySub } from "./places.js";
 
 const STYLE_ID = "logan-reader-style";
 // top: 3.5rem keeps the page header strip (title + the Skip link, z-index 100) free of the overlay in every mode.
@@ -163,7 +163,7 @@ export function createReader({ app, registry, visited, win, doc, toast }) {
         let usedMode = false;
         if (mode) {
           usedMode = mode.request("READER"); // cancels walks, emits mode:exit/enter, controls.onMode pauses
-          if (!usedMode && !devWalk(app, win)) return false; // not WALK or MAP: refuse (a click-arrival that lost its mode)
+          if (!usedMode) return false; // not WALK or MAP: refuse (a click-arrival that lost its mode)
         }
         const c = app.controls;
         const wasLook = !!(c && typeof c.lookMode === "function" && c.lookMode());

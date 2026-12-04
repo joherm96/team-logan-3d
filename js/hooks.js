@@ -1,7 +1,7 @@
 // js/hooks.js: test/observability hooks (master conv. 19).
 //   ?obs=1  read-only window.__logan {ready, mode, places(), pose(), state(), screenPos(id), stats()} and window.__music()
 //   ?test=1 = obs + fixed seed + fixed timestep (the loop never advances time by itself; use step(dt)) + no audio
-//             + mutators step(dt), setPose(pose), teleport(id)
+//             + mutators step(dt), setPose(pose), teleport(id), requestMode(name, args)
 //   ?perf=1 is WP13's (__perf), not here.
 import * as THREE from "three";
 
@@ -37,7 +37,10 @@ export function installHooks(app, flags, win = window) {
     get mode() { return app.mode.current; },
     places,
     pose: () => app.controls.pose(),
-    state: () => ({ mode: app.mode.current, test: flags.test, visited: app.store.visited(), tier: (win.LOGAN_CAPS || {}).startTier || null }),
+    state: () => {
+      const i = app.interact && app.interact.state ? app.interact.state() : { prompt: null, readerOpen: false, visited: app.store.visited(), loop: 1 };
+      return { mode: app.mode.current, test: flags.test, prompt: i.prompt, readerOpen: i.readerOpen, visited: i.visited, loop: i.loop, tier: (win.LOGAN_CAPS || {}).startTier || null };
+    },
     screenPos(id) {
       const p = app.layout.place(id);
       const { camera, renderer } = app.three;
@@ -56,6 +59,7 @@ export function installHooks(app, flags, win = window) {
     hooks.step = (dt) => { app.tick(dt); };
     hooks.setPose = (pose) => app.controls.setPose(pose);
     hooks.teleport = (id) => app.controls.setPose(app.layout.approach(id));
+    hooks.requestMode = (name, args) => app.mode.request(name, args); // test only: the same legal-transition check as the app
   }
   Object.defineProperty(win, "__logan", { value: Object.freeze(hooks), configurable: true });
   Object.defineProperty(win, "__music", { value: () => (app.sound && app.sound.status ? app.sound.status() : null), configurable: true });
