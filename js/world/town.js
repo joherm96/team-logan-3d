@@ -1,7 +1,7 @@
 // js/world/town.js (WP4a): builds the night town from layout.js. Pinned signature (master 3.2):
 //   app.world = await initWorld(app) -> {targets, setVisited(id), setRig(name), update(dt), pause(), resume(), setTier(t)}
 // World = ground + road, merged vertex-colour chunks (4 quadrants + church + hosts + props), one windowGlow mesh,
-// one lantern-pool InstancedMesh, sky/stars/moon/mesas, the light rig, and invisible footprint proxies (conv. 22).
+// one lantern-pool InstancedMesh, sky/stars/moon, the polar terrain (p2-03: replaces the flat plane and the mesas), the light rig, and invisible footprint proxies (conv. 22).
 // WP5 dressing: signs (one atlas, one mesh) from style/signs.js, props from props.js, hosts from hosts.js, pools from pools.js.
 // world.signs = mount points; world.signMesh / signAtlas = the drawn signs; world.hostParts = per-host info.
 import * as THREE from "three";
@@ -14,7 +14,8 @@ import { mergeChunk, mergeGlow, chunkKey } from "./merge.js";
 import { addHull } from "../style/outline.js";
 import { toon, PAL } from "../style/materials.js";
 import { setupLighting, TIERS } from "../style/lighting.js";
-import { makeSky, makeStars, makeMoon, makeMesas } from "../style/sky.js";
+import { makeSky, makeStars, makeMoon } from "../style/sky.js";
+import { makeTerrain } from "./terrain.js";
 
 export async function initWorld(app) {
   const { scene, renderer } = app.three;
@@ -44,13 +45,12 @@ export async function initWorld(app) {
     this.updateMatrixWorld();
   };
   for (const o of [sky, stars, moon]) { o.userData.base = o === moon ? moon.position.clone() : new THREE.Vector3(); o.onBeforeRender = follow; skyGroup.add(o); }
-  const mesas = makeMesas(0);
-  root.add(skyGroup, mesas);
+  root.add(skyGroup);
 
   // ---- ground, road, plaza ----
   const b = L.bounds, st = L.street;
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400).rotateX(-Math.PI / 2), toon(PAL.ground));
-  ground.name = "ground"; ground.receiveShadow = true; ground.userData.noOutline = true;
+  const terrain = makeTerrain(state.tier);
+  const ground = terrain.mesh;
   const road = new THREE.Mesh(new THREE.PlaneGeometry(st.x[1] - st.x[0], st.z_from - st.z_to).rotateX(-Math.PI / 2), toon(PAL.road));
   road.name = "road"; road.position.set((st.x[0] + st.x[1]) / 2, 0.02, (st.z_from + st.z_to) / 2); road.receiveShadow = true; road.userData.noOutline = true;
   const plaza = new THREE.Mesh(new THREE.CircleGeometry(L.plate.plazaR, 40).rotateX(-Math.PI / 2), toon(PAL.road));
@@ -151,6 +151,7 @@ export async function initWorld(app) {
   function setTier(name) {
     const t = TIERS[name] ? name : "high";
     state.tier = t;
+    terrain.rebuild(t);
     light.applyTier(t);
     if (renderer && renderer.shadowMap) renderer.shadowMap.enabled = TIERS[t].shadow > 0; // pixel ratio / fog far: WP13 + lighting.js
     needShadowRender();
@@ -171,7 +172,7 @@ export async function initWorld(app) {
   const playerPos = new THREE.Vector3();
   const world = {
     targets,
-    root, chunks, windowGlow, pools, proxies: proxyGroup, sky: skyGroup, mesas, light,
+    root, chunks, windowGlow, pools, proxies: proxyGroup, sky: skyGroup, terrain, surfaceAt: terrain.surfaceAt, light,
     signs, // place id -> {x,y,z,w,h,yaw} mount point for WP5's sign atlas
     signMesh: signSet ? signSet.mesh : null,
     signAtlas: signSet ? { texture: signSet.texture, signs: signSet.signs, cells: signSet.cells } : null,

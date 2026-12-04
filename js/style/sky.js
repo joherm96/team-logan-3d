@@ -1,9 +1,9 @@
-// js/style/sky.js (WP4a first pass, WP4b refines mesas): gradient dome, stars, moon, mesas (02 decision 9).
-// Everything sky-like follows the camera (a `sky` group) and sits inside the camera far plane (500 in main.js).
+// js/style/sky.js (WP4a first pass; the old mesas moved into the far biome, p2-03): gradient dome, stars, moon.
+// Everything sky-like follows the camera (a `sky` group) and sits inside the camera far plane (CAMERA_FAR 1400, biome-data.js).
 import * as THREE from "three";
-import { PAL, toon } from "./materials.js";
+import { PAL } from "./materials.js";
 
-export const SKY_RADIUS = 440;
+export const SKY_RADIUS = 1300; // inside the camera far plane (1400)
 const RIGS = {
   night: { top: PAL.sky, bottom: PAL.horizon },
   day: { top: 0xf4ead6, bottom: 0xefe3c8 },
@@ -55,19 +55,4 @@ export function makeMoon() {
   m.renderOrder = -8;
   m.frustumCulled = false;
   return m;
-}
-
-/** Dark mesas on the horizon behind the town (north). Positions are absolute world metres; WP4b may restyle. */
-export function makeMesas(centerZ = 0) {
-  const g = new THREE.Group();
-  g.name = "mesas";
-  const spots = [[-150, -170, 40, 34], [-60, -215, 55, 28], [70, -200, 45, 40], [170, -150, 35, 30], [-230, -90, 30, 22], [250, -60, 40, 26], [10, -250, 70, 24], [-110, -120, 26, 18]];
-  spots.forEach(([x, z, r, h], i) => {
-    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.72, r, h, 7, 1), toon(PAL.mesa[i % PAL.mesa.length]));
-    mesh.position.set(x, h / 2 - 1, z + centerZ);
-    mesh.rotation.y = i;
-    mesh.userData.noOutline = true;
-    g.add(mesh);
-  });
-  return g;
 }
