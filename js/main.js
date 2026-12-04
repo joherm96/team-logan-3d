@@ -1,5 +1,5 @@
-// js/main.js: SKELETON (WP1). Builds `app`, runs the master 3.2 init sequence, drives the render loop.
-// WP12a fills the mode machine (js/mode.js) and Enter; WP16 stamps index.html. Nothing else edits this file.
+// js/main.js: builds `app`, runs the master 3.2 init sequence, drives the render loop. The mode machine is js/mode.js (WP12a).
+// WP16 stamps index.html. Nothing else edits this file.
 import * as THREE from "three";
 import { createBus } from "./bus.js";
 import { createStore } from "./store.js";
@@ -8,7 +8,6 @@ import { createLayout } from "./world/layout.js";
 import { initApp } from "./app.js";
 import { installHooks, parseFlags } from "./hooks.js";
 
-const EYE = 1.6;
 const progressEl = document.getElementById("progress");
 const setProgress = (f) => progressEl && progressEl.style.setProperty("--p", String(Math.round(f * 100)) + "%");
 
@@ -52,6 +51,7 @@ async function boot() {
   };
   app.mode = createMode(app);
   await initApp(app);
+  app.mode.init(); // opening rig: day for LANDING
   setProgress(0.8);
 
   // Camera: first person from controls.pose() once WALK exists; until then an overview of the town (WP1 only).
@@ -61,13 +61,19 @@ async function boot() {
   };
   const applyCamera = () => {
     if (flags.view === "top") { camera.position.set(0, 190, 40); camera.up.set(0, 0, -1); camera.lookAt(0, 0, 40); return; }
-    if (app.mode.current === "LANDING" && flags.view !== "fp") return overview();
+    if (app.mode.overview()) return overview();
     const p = app.controls.pose();
-    camera.position.set(p.x, EYE, p.z);
+    camera.position.set(p.x, app.controls.eyeHeight, p.z);
     camera.rotation.set(p.pitch || 0, p.yaw, 0, "YXZ");
   };
   const render = () => { applyCamera(); renderer.render(scene, camera); };
-  app.tick = (dt) => { app.controls.update(dt); app.world.update(dt); render(); };
+  app.tick = (dt) => {
+    app.mode.update(dt);
+    app.controls.update(dt);
+    if (app.interact && app.interact.update) app.interact.update(dt);
+    app.world.update(dt);
+    render();
+  };
 
   window.addEventListener("resize", () => {
     renderer.setSize(window.innerWidth, window.innerHeight, false);

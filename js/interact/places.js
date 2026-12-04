@@ -84,13 +84,8 @@ export function createRegistry(layout, world = null) {
   };
 }
 
-const q = (win) => (win && win.location && win.location.search) || "";
-/** Mirrors the controller's dev affordance: ?view=fp lets the first-person view run while the mode is still LANDING. */
-export function devWalk(app, win) {
-  return !!(app.mode && app.mode.current === "LANDING" && /[?&]view=fp(&|$)/.test(q(win)));
-}
-export function canWalk(app, win) {
-  return !app.mode || app.mode.current === "WALK" || devWalk(app, win);
+export function canWalk(app) {
+  return !app.mode || app.mode.current === "WALK";
 }
 
 export function initInteract(app, env = {}) {
@@ -110,7 +105,7 @@ export function initInteract(app, env = {}) {
   const prompter = createPrompter({
     places: registry.list(),
     pose: () => (app.controls ? app.controls.pose() : null),
-    enabled: () => canWalk(app, win) && !reader.isOpen(),
+    enabled: () => canWalk(app) && !reader.isOpen(),
     show: (model) => { if (app.hud && typeof app.hud.setPrompt === "function") app.hud.setPrompt(model); },
   });
 
@@ -138,7 +133,7 @@ export function initInteract(app, env = {}) {
     onMode(next, prev) {
       void prev;
       if (next !== "READER" && reader.isOpen()) reader.close({ fromMode: true });
-      if (!canWalk(app, win)) prompter.reset();
+      if (!canWalk(app)) prompter.reset();
     },
   };
 
@@ -150,7 +145,7 @@ export function initInteract(app, env = {}) {
   const input = app.controls && app.controls.input;
   if (input && typeof input.on === "function") {
     input.on("KeyE", () => {
-      if (reader.isOpen() || !canWalk(app, win)) return;
+      if (reader.isOpen() || !canWalk(app)) return;
       prompter.update();
       const cur = prompter.current();
       if (cur) interact.openPlace(cur.id);

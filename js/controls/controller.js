@@ -44,15 +44,7 @@ export function initControls(app, env = {}) {
   const saved = app.store && app.store.get ? app.store.get("controls", null) : null;
   if (saved && typeof saved.lookSpeed === "number") lookSpeed = clamp(saved.lookSpeed, 1, 3);
 
-  const testWalk = () => {
-    // WP1 dev affordance: ?view=fp renders from controls.pose() even in LANDING; allow walking there (no mode machine yet).
-    const s = (win && win.location && win.location.search) || "";
-    return /[?&]view=fp(&|$)/.test(s);
-  };
-  const isWalkMode = () => {
-    const m = app.mode && app.mode.current;
-    return !app.mode || m === "WALK" || (m === "LANDING" && testWalk());
-  };
+  const isWalkMode = () => !app.mode || app.mode.current === "WALK";
   const active = () => !paused && isWalkMode();
 
   const toast = (text) => {
