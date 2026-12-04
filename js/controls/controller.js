@@ -6,6 +6,8 @@
 import { createInput } from "./input.js";
 import { createCollision, PLAYER_RADIUS } from "./collide.js";
 import { createPointer } from "./pointer.js";
+import { createWalk, createFadeTeleport, rayFromPose, pickPoint } from "./path.js";
+import { createMarker, createFadeOverlay } from "./marker.js";
 
 export const EYE_HEIGHT = 1.65;
 export const WALK_SPEED = 4.5;
@@ -17,8 +19,6 @@ export const MAX_DT = 0.1;
 const ACCEL_TIME = 0.08;
 const WHEEL_TAU = 0.12;
 const WHEEL_PX_TO_MPS = 0.05; // 90 px of deltaY = 4.5 m/s
-const ARRIVE = 0.15;
-const STUCK_SECONDS = 1;
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const wrap = (a) => { a %= Math.PI * 2; return a > Math.PI ? a - Math.PI * 2 : a < -Math.PI ? a + Math.PI * 2 : a; };
@@ -35,7 +35,10 @@ export function initControls(app, env = {}) {
   let paused = false;
   let vx = 0, vz = 0; // smoothed key velocity
   let wheelV = 0; // decaying forward velocity from the wheel (m/s, signed)
-  let walk = null; // {x,z,yaw,onArrive,id,stuck}
+  let walk = null; // {w: path.createWalk | fade: path.createFadeTeleport, onArrive, id}
+  const marker = env.marker !== undefined ? env.marker : (app.three && app.three.scene ? createMarker(app.three.scene) : null);
+  const fadeOverlay = env.fade || createFadeOverlay(doc);
+  const reducedMotion = env.reducedMotion || (() => !!(win && typeof win.matchMedia === "function" && win.matchMedia("(prefers-reduced-motion: reduce)").matches));
   let lookSpeed = 1;
   let removeLookEsc = null;
   const saved = app.store && app.store.get ? app.store.get("controls", null) : null;
@@ -61,7 +64,7 @@ export function initControls(app, env = {}) {
     canvas, doc,
     active,
     lookSpeed: () => lookSpeed,
-    look(dyaw, dpitch) { pose.yaw = wrap(pose.yaw + dyaw); pose.pitch = clamp(pose.pitch + dpitch, -PITCH_LIMIT, PITCH_LIMIT); },
+    look(dyaw, dpitch) { cancelWalkImpl(); pose.yaw = wrap(pose.yaw + dyaw); pose.pitch = clamp(pose.pitch + dpitch, -PITCH_LIMIT, PITCH_LIMIT); },
     wheel(dyPx, dyaw) {
       wheelV = clamp(wheelV + dyPx * WHEEL_PX_TO_MPS, -WALK_SPEED, WALK_SPEED);
       pose.yaw = wrap(pose.yaw + dyaw);
@@ -90,29 +93,68 @@ export function initControls(app, env = {}) {
   input.on("KeyL", toggleLook);
   input.on("KeyG", () => { if (active()) controls.setPose(layout.spawn()); }); // respawn = setPose(layout.spawn())
 
+  // Cancelling also drops the pending open (onArrive lives on the walk record) and starts the marker fade.
   function cancelWalkImpl() {
-    if (walk) { walk.cancelled = true; walk = null; }
+    if (!walk) return;
+    walk.cancelled = true;
+    walk = null;
+    fadeOverlay.set(0);
+    if (marker) marker.cancel();
   }
 
   function advanceWalk(dt) {
-    const dx = walk.x - pose.x, dz = walk.z - pose.z;
-    const dist = Math.hypot(dx, dz);
-    if (dist <= ARRIVE) return finishWalk();
-    const step = Math.min(dist, AUTO_SPEED * dt);
-    const r = collision.move(pose.x, pose.z, (dx / dist) * step, (dz / dist) * step, PLAYER_RADIUS);
-    const moved = Math.hypot(r.x - pose.x, r.z - pose.z);
-    pose.x = r.x; pose.z = r.z;
-    // face the way we walk (smoothly), the arrival turns to the target yaw
-    const want = Math.atan2(-dx, -dz);
-    pose.yaw = wrap(pose.yaw + clamp(wrap(want - pose.yaw), -6 * dt, 6 * dt));
-    walk.stuck = moved < step * 0.2 ? walk.stuck + dt : 0;
-    if (walk.stuck >= STUCK_SECONDS) finishWalk(); // blocked target: stop at the last free point
-  }
-  function finishWalk() {
     const w = walk;
+    if (w.fade) {
+      const f = w.fade.step(dt);
+      if (f.jump) {
+        const t = w.fade.target;
+        pose = { x: t.x, z: t.z, yaw: t.yaw ?? pose.yaw, pitch: pose.pitch };
+        vx = vz = wheelV = 0;
+      }
+      fadeOverlay.set(f.alpha);
+      if (f.done) finishWalk(w);
+      return;
+    }
+    const r = w.path.step(pose, dt, collision, PLAYER_RADIUS);
+    if (r === "arrived") finishWalk(w);
+    else if (r === "stuck") { // blocked target: stop at the last free point, no open
+      walk = null;
+      if (marker) { marker.shake(); marker.cancel(); }
+    }
+  }
+  function finishWalk(w) {
     walk = null;
-    if (w.yaw !== undefined) pose.yaw = wrap(w.yaw);
+    fadeOverlay.set(0);
+    if (marker) marker.arrive();
     if (w.onArrive) w.onArrive();
+  }
+
+  // -- click-to-walk (conv. 12): ground -> walk there; place -> walk to its approach, turn, then interact.openPlace(id)
+  function clickRay(ev) {
+    const cam = app.three && app.three.camera;
+    const r = canvas && typeof canvas.getBoundingClientRect === "function" ? canvas.getBoundingClientRect() : null;
+    const w = (r && r.width) || (win && win.innerWidth) || 1280, h = (r && r.height) || (win && win.innerHeight) || 720;
+    const nx = ((ev.x - ((r && r.left) || 0)) / w) * 2 - 1, ny = 1 - ((ev.y - ((r && r.top) || 0)) / h) * 2;
+    const eye = cam && cam.position ? cam.position.y : EYE_HEIGHT;
+    return rayFromPose(pose, eye, (cam && cam.fov) || 70, (cam && cam.aspect) || w / h, nx, ny);
+  }
+  function handleClick(ev) {
+    if (!active()) return;
+    cancelWalkImpl(); // a new click replaces the walk and any pending open
+    const hit = pickPoint(layout, clickRay(ev));
+    if (!hit) return; // sky
+    if (hit.type === "place") {
+      if (hit.id && layout.has(hit.id)) {
+        controls.walkTo(hit.id, { onArrive: () => { const i = app.interact; if (i && typeof i.openPlace === "function") i.openPlace(hit.id); } });
+      }
+    } else controls.walkTo({ x: hit.x, z: hit.z });
+  }
+  pointer.onClick(handleClick);
+  // any key cancels a walk (movement keys also do inside update)
+  if (win && typeof win.addEventListener === "function") {
+    win.addEventListener("keydown", (e) => {
+      if (walk && !/^(Shift|Control|Alt|Meta)/.test(e.code || "")) cancelWalkImpl();
+    }, true);
   }
 
   const controls = {
@@ -128,14 +170,17 @@ export function initControls(app, env = {}) {
     },
     pose: () => ({ ...pose }),
     /**
-     * Minimal straight walk with sliding (WP7 replaces/extends: marker, path). opts.onArrive runs once on arrival.
-     * Any key, wheel, setPose, pause, or mode change cancels it.
+     * Straight walk with sliding (path.js), ground marker, stuck stop (> 1 s). opts.onArrive runs once on arrival.
+     * Reduced motion: fade-teleport instead. Any key, wheel, drag-look, setPose, pause, mode change or new click
+     * cancels it (and its onArrive).
      */
     walkTo(idOrPose, opts = {}) {
       cancelWalkImpl();
       const t = typeof idOrPose === "string" ? layout.approach(idOrPose) : idOrPose;
-      const mine = { x: t.x, z: t.z, yaw: t.yaw, onArrive: opts.onArrive, stuck: 0, cancelled: false };
+      const mine = { onArrive: opts.onArrive, cancelled: false };
+      if (reducedMotion()) mine.fade = createFadeTeleport(t); else mine.path = createWalk(t);
       walk = mine;
+      if (marker) marker.show(t.x, t.z);
       if (app.bus) app.bus.emit("walk:start", { id: typeof idOrPose === "string" ? idOrPose : null, x: t.x, z: t.z });
       return {
         cancel() { if (walk === mine) cancelWalkImpl(); },
@@ -146,6 +191,7 @@ export function initControls(app, env = {}) {
     get walking() { return !!walk; },
     /** WP7 hook: fn({x,y,event}) on a click (press+release without a drag) on the canvas, only while in WALK. */
     onClick: (fn) => pointer.onClick(fn),
+    marker,
     pause() {
       paused = true;
       cancelWalkImpl();
@@ -167,8 +213,9 @@ export function initControls(app, env = {}) {
       if (next === "WALK") controls.resume(); else controls.pause();
     },
     update(dt) {
-      if (!active()) { vx = vz = wheelV = 0; return; }
       dt = clamp(Number.isFinite(dt) ? dt : 0, 0, MAX_DT);
+      if (marker && dt > 0) marker.update(dt, app.three && app.three.camera); // keeps fading while paused
+      if (!active()) { vx = vz = wheelV = 0; return; }
       if (dt === 0) return;
 
       const k = (c) => (input.isDown(c) ? 1 : 0);
