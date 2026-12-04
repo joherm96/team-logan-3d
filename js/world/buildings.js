@@ -1,7 +1,8 @@
 // js/world/buildings.js (WP4a): the building kit. makeBuilding(spec) turns one layout place record into
 // world-space, vertex-coloured parts: `solid` (merged into chunks, rim on walls/roofs) and `glow` (one windowGlow mesh).
 // Variants built here: falsefront, gable, church, plus arch (the gate) and gray-box fallbacks for corner/scaffold
-// (WP4b replaces them). Signs, props and hosts are WP5: makeBuilding only returns `sign` and `door` mount points.
+// (WP4b replaces them). Signs, props and hosts are WP5 (style/signs.js, world/props.js, world/hosts.js): makeBuilding only
+// returns `sign` (4:1 mount point, `both` = readable from both faces) and `door` mount points.
 //
 // Local frame: origin at footprint centre on the ground, front face at +z (rot 0 faces +z), rot turns it (layout.js).
 import * as THREE from "three";
@@ -120,7 +121,7 @@ function buildFalsefront(kit, spec, open) {
   kit.box(w + 0.7, 0.3, 0.55, 0, h + tall + 0.1, d / 2 + 0.03, open ? PAL.trim : PAL.comingStrip);
   kit.box(w + 0.3, 0.2, d + 0.3, 0, h + 0.05, 0, PAL.roof, { outline: true });
   frontage(kit, spec, open, h > 9.5 ? [5.2, 7.7] : [5.2]);
-  return { x: 0, y: h + tall / 2 - 0.05, z: d / 2 + 0.28, w: w * 0.82, h: Math.min(2.0, tall - 0.4) };
+  return { x: 0, y: h + tall / 2 - 0.05, z: d / 2 + 0.33, w: 8, h: 2.0 };
 }
 
 function buildGable(kit, spec, open) {
@@ -135,7 +136,7 @@ function buildGable(kit, spec, open) {
     kit.box(L, 0.26, d + 0.7, cx, cy - 0.02, 0, PAL.roof, { rot: [0, 0, -s * a], outline: true });
   }
   frontage(kit, spec, open, h > 9.5 ? [5.2, 7.7] : [5.2]);
-  return { x: 0, y: h + 1.1, z: d / 2 + 0.42, w: w * 0.4, h: 1.4 };
+  return { x: 0, y: h + 1.0, z: d / 2 + 0.45, w: 5.6, h: 1.4 };
 }
 
 function buildChurch(kit, spec, open) {
@@ -164,7 +165,7 @@ function buildChurch(kit, spec, open) {
   kit.geo(new THREE.CylinderGeometry(1.0, 1.0, 0.1, 18), 0, 7.4, d / 2 + 0.12, open ? PAL.rose : PAL.roseComing, { rot: [Math.PI / 2, 0, 0], glow: open });
   // nave windows
   for (const face of ["left", "right"]) for (const z of [-6.5, -2.5, 1.5]) pane(kit, spec, open, face, z, 3.4, 1.3, 3.2);
-  return { x: 0, y: 5.0, z: d / 2 + 0.3, w: 4.0, h: 1.2 };
+  return { x: 0, y: 5.0, z: d / 2 + 0.3, w: 4.8, h: 1.2 };
 }
 
 function buildArch(kit, spec, open) {
@@ -177,7 +178,7 @@ function buildArch(kit, spec, open) {
   }
   kit.box(w + 0.6, 1.2, d, 0, h - 0.6, 0, wood, { outline: true });
   kit.box(w + 1.0, 0.3, d + 0.5, 0, h + 0.15, 0, PAL.roof, { outline: true });
-  return { x: 0, y: 6.7, z: 0.15, w: 9, h: 1.6 };
+  return { x: 0, y: 6.85, z: 0, w: 7.2, h: 1.8, both: true }; // hangs under the lintel, text on both faces
 }
 
 /** Gray-box: a plain box with a flat roof and a door; stands in for corner/scaffold until WP4b. */
@@ -189,7 +190,7 @@ function buildGrayBox(kit, spec, open) {
   kit.box(w + 0.6, 0.18, 2.8, 0, 0.1, d / 2 + 1.4, PAL.boardwalk);
   if (open) kit.glowBox(1.4, 2.4, 0.05, 0, 1.3, d / 2 + 0.05, PAL.litDoor);
   else kit.box(1.4, 2.4, 0.05, 0, 1.3, d / 2 + 0.05, PAL.door);
-  return { x: 0, y: h * 0.7, z: d / 2 + 0.1, w: w * 0.7, h: 1.4 };
+  return { x: 0, y: h * 0.7, z: d / 2 + 0.1, w: 5.6, h: 1.4 };
 }
 
 const BUILDERS = { falsefront: buildFalsefront, gable: buildGable, church: buildChurch, arch: buildArch, corner: buildGable /* cut list 6 fallback */, scaffold: buildGrayBox };
@@ -218,74 +219,6 @@ export function makeBuilding(spec) {
     placeholder: !["falsefront", "gable", "church", "arch"].includes(spec.variant),
     door: open ? { ...world(0, doorLocal), yaw: spec.rot || 0 } : null,
     pool: open ? world(0, isArch ? -3 : spec.d / 2 + 4.4) : null,
-    sign: { ...world(s.x, s.z), y: s.y, w: s.w, h: s.h, yaw: spec.rot || 0 },
+    sign: { ...world(s.x, s.z), y: s.y, w: s.w, h: s.h, yaw: spec.rot || 0, both: !!s.both },
   };
-}
-
-// ---------------------------------------------------------------------------------------------------------
-// Gray-box placeholders for props and hosts. WP5 replaces these (instanced props, real hosts with lanterns);
-// they exist so the street is walkable and readable now. town.js tags the merged meshes `placeholder`.
-// ---------------------------------------------------------------------------------------------------------
-const HOST_COLORS = { aaron: 0x3f6fb0, ian: 0x4f8a5a, jonah: 0x9a3b32, kaylee: 0xd0a83a, neve: 0x7a4f9a, noah: 0xc4733a };
-
-/** One host figure at (x,z), facing `rot`. Returns kit parts: body + a lantern bulb in the glow list. */
-export function makeHostPlaceholder(host) {
-  const kit = new Kit(placementMatrix(host));
-  const c = HOST_COLORS[String(host.id).replace(/^host-/, "")] ?? PAL.grey;
-  const dark = 0x2a1a10, skin = 0xd9b08c;
-  for (const x of [-0.17, 0.17]) kit.box(0.28, 0.95, 0.3, x, 0.48, 0, 0x3a2a20, { outline: true });
-  kit.box(0.75, 0.85, 0.4, 0, 1.38, 0, c, { outline: true });
-  for (const x of [-0.5, 0.5]) kit.box(0.2, 0.8, 0.22, x, 1.4, 0, c, { outline: true });
-  kit.box(0.34, 0.34, 0.34, 0, 2.0, 0, skin, { outline: true });
-  kit.box(1.0, 0.05, 1.0, 0, 2.2, 0, dark, { outline: true });
-  kit.box(0.44, 0.28, 0.44, 0, 2.36, 0, dark, { outline: true });
-  kit.glowBox(0.2, 0.2, 0.2, 0.6, 1.1, 0.28, PAL.litDoor); // lantern in hand
-  return { id: host.id, solid: kit.solid, glow: kit.glow, pool: { x: host.x, z: host.z } };
-}
-
-/** Gray-box prop for layout.props() entries ({type,x,z,r} or fence {from,to}). Returns {solid, glow, pool?}. */
-export function makePropPlaceholder(pr) {
-  const fence = pr.type === "fence";
-  const x = fence ? (pr.from[0] + pr.to[0]) / 2 : pr.x, z = fence ? (pr.from[1] + pr.to[1]) / 2 : pr.z;
-  const kit = new Kit(new THREE.Matrix4().setPosition(x, 0, z));
-  let pool = null;
-  switch (pr.type) {
-    case "lamp":
-      kit.box(0.16, 3.2, 0.16, 0, 1.6, 0, PAL.wood);
-      kit.box(0.9, 0.12, 0.12, 0, 3.15, 0, PAL.wood);
-      kit.glowBox(0.4, 0.5, 0.4, 0, 2.85, 0, PAL.litDoor);
-      pool = { x, z };
-      break;
-    case "trough": kit.box(1.9, 0.7, 0.8, 0, 0.35, 0, PAL.wood); break;
-    case "cactus":
-      kit.box(0.6, 3.2, 0.6, 0, 1.6, 0, PAL.cactus);
-      kit.box(0.4, 1.2, 0.4, 0.6, 2.1, 0, PAL.cactus); kit.box(0.8, 0.4, 0.4, 0.35, 1.5, 0, PAL.cactus);
-      break;
-    case "well":
-      kit.box(2.4, 0.9, 2.4, 0, 0.45, 0, PAL.grey);
-      for (const sx of [-1, 1]) kit.box(0.2, 2.6, 0.2, sx * 1.0, 2.0, 0, PAL.wood);
-      kit.box(2.8, 0.2, 2.0, 0, 3.4, 0, PAL.roof);
-      break;
-    case "watertower":
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) kit.box(0.3, 8, 0.3, sx * 1.6, 4, sz * 1.6, PAL.wood);
-      kit.geo(new THREE.CylinderGeometry(2.6, 2.6, 3.6, 12), 0, 9.8, 0, PAL.brown, { outline: true });
-      kit.geo(new THREE.ConeGeometry(3, 1.8, 12), 0, 12.5, 0, PAL.roof, { outline: true });
-      break;
-    case "windmill":
-      kit.geo(new THREE.CylinderGeometry(0.7, 1.4, 9, 6), 0, 4.5, 0, PAL.wood, { outline: true });
-      for (let i = 0; i < 4; i++) { // blades: a box rotated about z around the hub, offset along its own length
-        const a = (i * Math.PI) / 2 + 0.4;
-        kit.box(0.2, 3.4, 0.08, -Math.sin(a) * 1.7, 9 + Math.cos(a) * 1.7, 1.1, PAL.trim, { rot: [0, 0, a] });
-      }
-      break;
-    case "fence": {
-      const dx = pr.to[0] - pr.from[0], dz = pr.to[1] - pr.from[1], len = Math.hypot(dx, dz), ry = Math.atan2(-dz, dx);
-      const k2 = new Kit(new THREE.Matrix4().makeRotationY(ry).setPosition(x, 0, z));
-      for (let t = -len / 2; t <= len / 2 + 0.01; t += 2) k2.box(0.14, 1.1, 0.14, t, 0.55, 0, PAL.wood);
-      for (const y of [0.45, 0.85]) k2.box(len, 0.08, 0.06, 0, y, 0, PAL.wood);
-      return { solid: k2.solid, glow: [], pool: null };
-    }
-    default: kit.box(0.8, 0.8, 0.8, 0, 0.4, 0, PAL.grey);
-  }
-  return { solid: kit.solid, glow: kit.glow, pool };
 }
