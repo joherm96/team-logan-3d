@@ -7,7 +7,11 @@
 // A* is cut (master cut list 1): a blocked target stops at the last free point.
 import { PLAYER_RADIUS } from "../world/layout.js";
 
-export const AUTO_SPEED = 5; // m/s
+export const AUTO_SPEED = 10; // m/s cruise (single source of truth; controller.js re-exports it)
+export const AUTO_ACCEL = 30; // m/s^2 ease-in
+export const AUTO_DECEL = 25; // m/s^2 ease-out (stopping limit sqrt(2 * decel * remaining))
+export const AUTO_START_FRAC = 0.25; // start at 25 percent of cruise so the first frame is not a dead stop
+export const AUTO_MIN_SPEED = 1.5; // floor so the walk still reaches ARRIVE_DIST
 export const ARRIVE_DIST = 0.15;
 export const STUCK_SECONDS = 1;
 export const FACE_RATE = 6; // rad/s: turning toward the walking direction
@@ -32,6 +36,7 @@ export function createWalk(target, opts = {}) {
   const speed = opts.speed ?? AUTO_SPEED;
   const stuckAfter = opts.stuckSeconds ?? STUCK_SECONDS;
   let stuck = 0;
+  let v = speed * AUTO_START_FRAC;
   let phase = "move";
   return {
     target: { x: target.x, z: target.z, yaw: target.yaw },
@@ -42,7 +47,9 @@ export function createWalk(target, opts = {}) {
         const dist = Math.hypot(dx, dz);
         if (dist <= ARRIVE_DIST) phase = "turn";
         else {
-          const step = Math.min(dist, speed * dt);
+          v = Math.min(speed, v + AUTO_ACCEL * dt);
+          const sp = Math.max(Math.min(v, Math.sqrt(2 * AUTO_DECEL * dist)), Math.min(AUTO_MIN_SPEED, speed));
+          const step = Math.min(dist, sp * dt);
           const r = collision.move(pose.x, pose.z, (dx / dist) * step, (dz / dist) * step, radius);
           const moved = Math.hypot(r.x - pose.x, r.z - pose.z);
           pose.x = r.x; pose.z = r.z;

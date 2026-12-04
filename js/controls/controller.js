@@ -6,19 +6,19 @@
 import { createInput } from "./input.js";
 import { createCollision, PLAYER_RADIUS } from "./collide.js";
 import { createPointer } from "./pointer.js";
-import { createWalk, createFadeTeleport, rayFromPose, pickPoint } from "./path.js";
+import { createWalk, createFadeTeleport, rayFromPose, pickPoint, AUTO_SPEED } from "./path.js";
 import { createMarker, createFadeOverlay } from "./marker.js";
 
 export const EYE_HEIGHT = 1.65;
-export const WALK_SPEED = 4.5;
-export const RUN_SPEED = 8;
-export const AUTO_SPEED = 5;
+export const WALK_SPEED = 7;
+export const RUN_SPEED = 13;
+export { AUTO_SPEED }; // single source of truth lives in path.js
 export const TURN_RATE = 1.8; // rad/s for the arrow keys
 export const PITCH_LIMIT = (60 * Math.PI) / 180;
 export const MAX_DT = 0.1;
-const ACCEL_TIME = 0.08;
+const ACCEL_TIME = 0.12;
 const WHEEL_TAU = 0.12;
-const WHEEL_PX_TO_MPS = 0.05; // 90 px of deltaY = 4.5 m/s
+const WHEEL_PX_TO_MPS = 0.078; // 90 px of deltaY = 7 m/s (WALK_SPEED)
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const wrap = (a) => { a %= Math.PI * 2; return a > Math.PI ? a - Math.PI * 2 : a < -Math.PI ? a + Math.PI * 2 : a; };
