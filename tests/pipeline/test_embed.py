@@ -163,6 +163,76 @@ class Embed(unittest.TestCase):
         self.assertEqual(pg.evaluate("history.length"), n0)
         pg.close()
 
+    def test_dreams_slider_keyboard_and_no_history(self):
+        pg = self.browser.new_page(viewport={"width": 1280, "height": 744})
+        origin = self.base.split("/sub/")[0]
+        off = []
+        pg.on("request", lambda r: off.append(r.url) if not r.url.startswith(origin) and not r.url.startswith("data:") else None)
+        pg.goto(self.base + "dreams.html?embed=1")
+        self.assertFalse(pg.is_visible(".site-head"))
+        n0 = pg.evaluate("history.length")
+        self.assertEqual(pg.get_attribute("#handle", "aria-valuenow"), "50")
+        pg.focus("#handle")
+        pg.keyboard.press("ArrowLeft")
+        self.assertEqual(pg.get_attribute("#handle", "aria-valuenow"), "48")
+        pg.keyboard.press("End")
+        self.assertEqual(pg.get_attribute("#handle", "aria-valuenow"), "100")
+        self.assertTrue(pg.is_visible("#dream-it"))
+        self.assertEqual(pg.evaluate("history.length"), n0)
+        self.assertEqual(off, [])
+        pg.close()
+
+    def test_dreams_without_javascript_shows_split_and_images(self):
+        ctx = self.browser.new_context(java_script_enabled=False)
+        pg = ctx.new_page()
+        pg.goto(self.base + "dreams.html")
+        self.assertTrue(pg.is_visible("#reveal .reveal-base"))
+        self.assertFalse(pg.is_visible("#dream-it"))      # inert without JS: hidden
+        self.assertEqual(pg.evaluate("[...document.querySelectorAll('#reveal img, #loupe-img')].every(i => i.alt.length > 20)"), True)
+        ctx.close()
+
+    def test_dreams_loupe_escape_posts_one_esc(self):
+        """Review item 28: Escape from a script-handled element in dreams.html still closes the reader once."""
+        pg = self.browser.new_page(viewport={"width": 1280, "height": 800})
+        pg.goto(self.base + "index.html")
+        pg.evaluate("""() => { const f = document.createElement('iframe'); f.src='dreams.html'; f.width=1280; f.height=744;
+            document.body.appendChild(f); window.msgs=[]; addEventListener('message', e => msgs.push(e.data)); }""")
+        frame = None
+        for _ in range(50):
+            frame = next((x for x in pg.frames if x.url.endswith("/dreams.html")), None)
+            if frame and frame.evaluate("document.readyState") == "complete":
+                break
+            pg.wait_for_timeout(100)
+        frame.focus("#loupe")
+        pg.keyboard.press("Enter")                      # loupe handles Enter itself
+        self.assertTrue(frame.evaluate("document.getElementById('loupe').classList.contains('zoomed')"))
+        pg.keyboard.press("Escape")
+        pg.wait_for_timeout(200)
+        self.assertEqual(pg.evaluate("msgs"), ["logan:esc"])
+        pg.close()
+
+    def test_cornerstone_map_filter_and_no_history(self):
+        pg = self.browser.new_page(viewport={"width": 1280, "height": 744})
+        pg.goto(self.base + "cornerstone.html?embed=1")
+        n0 = pg.evaluate("history.length")
+        self.assertEqual(pg.evaluate("document.querySelectorAll('.cnode').length"), 12)
+        self.assertTrue(pg.is_visible("#panel"))
+        pg.click(".cnode[data-id='scarry']")
+        self.assertIn("Scarry", pg.inner_text("#panel h3"))
+        total = pg.evaluate("document.querySelectorAll('#bib-list li').length")
+        pg.fill("#bib-q", "hegel")
+        shown = pg.evaluate("[...document.querySelectorAll('#bib-list li')].filter(li => !li.hidden).length")
+        self.assertTrue(0 < shown < total)
+        self.assertEqual(pg.evaluate("history.length"), n0)
+        pg.close()
+        ctx = self.browser.new_context(java_script_enabled=False)
+        pg = ctx.new_page()
+        pg.goto(self.base + "cornerstone.html")
+        self.assertFalse(pg.is_visible("#map"))
+        self.assertTrue(pg.is_visible("#unit-hegel"))
+        self.assertTrue(pg.is_visible("#bib-list"))
+        ctx.close()
+
     def test_no_audio_in_embed_and_none_requested(self):
         pg = self.browser.new_page()
         reqs = []

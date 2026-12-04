@@ -65,8 +65,8 @@ class MemberPages(unittest.TestCase):
 
     def test_back_to_town_for_embed_on_every_page(self):
         for p in ARCHIVE.rglob("*.html"):
-            if p.name in ("dreams.html", "cornerstone.html"):
-                continue                      # WP5c restyles these two
+            if p.name == "index.html" and p.parent != ARCHIVE:
+                continue
             self.assertEqual(p.read_text(encoding="utf-8").count('class="back-embed"'), 1, str(p))
 
     def test_member_js_logic_is_in_archive_js(self):
@@ -91,6 +91,43 @@ class IndexAndTeam(unittest.TestCase):
         self.assertEqual(order, ["dream-1", "build-2", "dream-2", "build-6", "build-8"])
         self.assertIn('class="plate header-plate"', t)
         self.assertEqual(t.count('class="team-build paper'), 3)
+
+
+class DreamsAndCornerstone(unittest.TestCase):
+    def test_dreams_reveal_markup(self):
+        t = text("dreams.html")
+        self.assertRegex(t, r'<div class="reveal-handle" id="handle" role="slider" tabindex="0"[^>]*aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"')
+        self.assertEqual(len(re.findall(r'<img class="reveal-(?:base|dream)"[^>]* alt="[^"]{20,}"', t)), 2)
+        self.assertIn('id="dream-it"', t)
+        self.assertIn('<link rel="stylesheet" href="dreams.css">', t)
+        self.assertIn('<script src="dreams.js" defer></script>', t)
+        self.assertIn('id="loupe"', t)
+        for f in ("dreams.css", "dreams.js"):
+            self.assertTrue((ARCHIVE / f).is_file())
+
+    def test_cornerstone_units_json_matches_content(self):
+        t = text("cornerstone.html")
+        m = re.search(r'<script type="application/json" id="units-data">(.*?)</script>', t, re.S)
+        self.assertTrue(m)
+        data = json.loads(m.group(1))
+        bib = json.loads((CONTENT / "bibliography.json").read_text(encoding="utf-8"))
+        self.assertEqual([u["id"] for u in data["units"]], [u["id"] for u in bib["units"]])
+        self.assertEqual(data["extra"]["id"], bib["extra"]["id"])
+        self.assertEqual(data["bib_keys"], bib["bib_keys"])
+        cites = [c for u in data["units"] + [data["extra"]] for c in u["cites"] if c.get("href")]
+        self.assertTrue(cites)
+        for c in cites:   # rewritten to archive-relative pages that exist
+            page = c["href"].split("#")[0]
+            self.assertTrue((ARCHIVE / page).is_file(), c["href"])
+            self.assertTrue(page.startswith(("members/", "builds/", "team.html")), c["href"])
+        self.assertIn('<script src="cornerstone.js" defer></script>', t)
+        self.assertTrue((ARCHIVE / "cornerstone.js").is_file())
+        self.assertEqual(t.count('class="unit paper"'), 12)
+
+    def test_cornerstone_js_has_no_unit_tables(self):
+        js = (ARCHIVE / "cornerstone.js").read_text(encoding="utf-8")
+        self.assertNotIn("var UNITS = [", js)
+        self.assertIn("units-data", js)
 
 
 if __name__ == "__main__":

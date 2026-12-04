@@ -372,31 +372,51 @@ def render_team(ctx):
 
 
 def render_dreams(ctx):
+    """Dream I is the Before/After reveal slider (both images in the HTML, JS-off shows the 50% split with alt text);
+    a Dream with a single image gets the loupe. dreams.js wires #reveal/#handle/#dream-it and #loupe/#zoom-btn."""
     m = ctx.m
-    body = [f'<h1>{S("dreams_h")}</h1>']
-    for g in m.gallery:
+    body = [head_band("band-1", f'<p class="crumb"><a href="index.html">{S("nav_home")}</a></p>', f'<p class="eyebrow">{S("nav_dreams")}</p>',
+                      f'<h1>{S("dreams_h")}</h1>', f'<p class="lede">{S("dreams_lede")}</p>')]
+    for i, g in enumerate(m.gallery, 1):
         src = f"gallery.json#{g['id']}"
-        sec = [f'<section class="dream" id="{g["id"]}">', tt("p", g["label"], src, "eyebrow", rich=False), tt("h2", g["title"], src, rich=False)]
-        by = {i["role"]: i for i in g["images"]}
+        by = {x["role"]: x for x in g["images"]}
+        last = i == len(m.gallery)
+        sec = [f'<section class="dream dream-{i}{" dark" if i > 1 else ""}" id="{g["id"]}" aria-labelledby="h-{g["id"]}"><div class="wrap">',
+               tt("p", g["label"], src, "eyebrow", rich=False),
+               f'<h2 id="h-{g["id"]}" class="team-text" data-src="{esc(src)}">{esc(g["title"])}</h2>']
+        credits = ('<div class="credits">' + "".join(tt("p", c, src) for c in g["credits"]) + "</div>") if g["credits"] else ""
         if "before" in by:
-            sec.append('<div class="before-after">')
-            for role, key in (("before", "before"), ("after", "after")):
-                i = by[role]
-                sec.append(f'<figure><img src="images/{i["src"]}" width="{i["width"]}" height="{i["height"]}" alt="{esc(i["alt"])}" loading="lazy">'
-                           f'<figcaption>{S(key)}</figcaption></figure>')
-            sec.append("</div>")
-            st = by["style"]
-            sec.append(f'<figure class="style-fig"><img src="images/{st["src"]}" alt="{esc(st["alt"])}" loading="lazy">'
-                       f'<figcaption>{tt("span", st["caption"], src, rich=False)}</figcaption></figure>')
+            bf, af, st = by["before"], by["after"], by["style"]
+            sec.append(f'<p class="lede">{S("reveal_lede")}</p>')
+            sec.append(
+                f'<figure class="reveal-fig"><div class="reveal" id="reveal" style="--pos:50%">'
+                f'<img class="reveal-base" src="images/{bf["src"]}" width="{bf["width"]}" height="{bf["height"]}" alt="{esc(bf["alt"])}">'
+                f'<img class="reveal-dream" src="images/{af["src"]}" width="{af["width"]}" height="{af["height"]}" alt="{esc(af["alt"])}">'
+                f'<span class="reveal-tag tag-before" aria-hidden="true">{S("before")}</span>'
+                f'<span class="reveal-tag tag-after" aria-hidden="true">{S("after")}</span>'
+                f'<div class="reveal-handle" id="handle" role="slider" tabindex="0" aria-label="{S("before")} / {S("after")}" '
+                f'aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span class="grip" aria-hidden="true"></span></div></div>'
+                f'<div class="reveal-bar" hidden><button type="button" class="btn dream-btn" id="dream-it">{S("dream_it")}</button>'
+                f'<span class="hint">{S("reveal_hint")}</span></div>'
+                f'<figcaption>{credits}</figcaption></figure>')
+            sec.append(f'<div class="d1-side"><figure class="style-fig"><img src="images/{st["src"]}" alt="{esc(st["alt"])}" loading="lazy">'
+                       f'<figcaption>{tt("span", st["caption"], src, rich=False)}</figcaption></figure>'
+                       f'{tt("p", g["note"], src, "dream-note")}</div>')
         else:
-            i = by["main"]
-            sec.append(f'<figure><img src="images/{i["src"]}" width="{i["width"]}" height="{i["height"]}" alt="{esc(i["alt"])}" loading="lazy"></figure>')
-        sec.append(tt("p", g["note"], src, "dream-note"))
-        if g["credits"]:
-            sec.append('<div class="credits">' + "".join(tt("p", c, src) for c in g["credits"]) + "</div>")
-        sec.append("</section>")
+            x = by["main"]
+            sec.append(
+                f'<div class="d2-grid"><figure class="loupe-fig"><div class="loupe" id="loupe">'
+                f'<img id="loupe-img" src="images/{x["src"]}" width="{x["width"]}" height="{x["height"]}" alt="{esc(x["alt"])}">'
+                f'<span class="lens" id="lens" aria-hidden="true"></span></div>'
+                f'<div class="loupe-bar" hidden><button type="button" class="btn" id="zoom-btn" aria-pressed="false">{S("zoom")}</button>'
+                f'<span class="hint">{S("loupe_hint")}</span></div></figure>'
+                f'<div class="d2-text">{tt("p", g["note"], src, "dream-note")}{credits}</div></div>')
+        if last:
+            sec.append(back_embed(""))
+        sec.append("</div></section>")
         body.append("\n".join(sec))
-    return page(ctx, "", [S("nav_dreams"), S("archive_word")], "dreams", "\n".join(body))
+    return page(ctx, "", [S("nav_dreams"), S("archive_word")], "dreams", "\n".join(body), main_cls="maze",
+                head_extra='\n<link rel="stylesheet" href="dreams.css">\n<script src="dreams.js" defer></script>')
 
 
 def new_href(m, old):
@@ -409,12 +429,29 @@ def new_href(m, old):
 
 
 def render_cornerstone(ctx):
+    """Generated unit and bibliography lists are the JS-off content. cornerstone.js draws the spiral map from #units-data
+    (the same units, hrefs already rewritten by new_href) and wires the filter box; both are hidden until it runs."""
     m = ctx.m
     bib = m.bib
-    body = [f'<h1>{S("nav_cornerstone")}</h1>', f'<section id="units"><h2>{S("units_h")}</h2>']
-    for u in bib["units"] + [bib["extra"]]:
+    units = bib["units"] + [bib["extra"]]
+
+    def with_hrefs(u):
+        return dict(u, cites=[dict(c, href=new_href(m, c["href"])) if c.get("href") else dict(c) for c in u["cites"]])
+
+    data = {"units": [with_hrefs(u) for u in bib["units"]], "extra": with_hrefs(bib["extra"]), "bib_keys": bib["bib_keys"]}
+    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    body = [head_band("band-1", f'<p class="crumb"><a href="index.html">{S("nav_home")}</a></p>', "", f'<h1>{S("nav_cornerstone")}</h1>')]
+    body.append(
+        f'<section class="cs-map" id="map-sec" aria-labelledby="map-heading" hidden><div class="wrap">'
+        f'<h2 id="map-heading" class="sr-only">{S("map_h")}</h2><div class="cs-grid"><div class="map-wrap">'
+        f'<svg id="map" class="map-svg" viewBox="0 0 760 760" role="group" aria-label="{S("map_h")}"></svg>'
+        f'<ol id="map-list" class="map-list" aria-label="{S("map_h")}"></ol>'
+        f'<p class="map-key" aria-hidden="true"><span class="k-lit">{S("map_key_lit")}</span><span class="k-extra">{S("map_key_extra")}</span></p></div>'
+        f'<aside id="panel" class="panel" tabindex="-1" aria-live="polite" aria-label="{S("units_h")}"></aside></div></div></section>')
+    cards = [f'<section class="bp-body band-1" id="units"><div class="wrap"><h2>{S("units_h")}</h2><div class="unit-grid">']
+    for u in units:
         src = f"bibliography.json#{u['id']}"
-        sec = [f'<section class="unit" id="unit-{u["id"]}">']
+        sec = [f'<section class="unit paper" id="unit-{u["id"]}">']
         sec.append(f'<p class="eyebrow">{S("also_cited") if u.get("extra") else S("unit_n", unit=esc(u["unit"]))}</p>')
         sec.append(tt("h3", u["title"], src, rich=False))
         sec.append("<dl>" + "".join(f'<div><dt>{tt("span", t["name"], src, rich=False)}</dt><dd>{tt("span", t["work"], src, rich=False)}</dd></div>'
@@ -431,11 +468,18 @@ def render_cornerstone(ctx):
         else:
             sec.append(f'<p class="none">{S("none_cited")}</p>')
         sec.append("</section>")
-        body.append("\n".join(sec))
-    body.append("</section>")
+        cards.append("\n".join(sec))
+    cards.append("</div></div></section>")
+    body.append("\n".join(cards))
     items = "".join(f'<li>{tt("span", e, "bibliography.json#entries", rich=False)}</li>' for e in bib["entries"])
-    body.append(f'<section id="bib"><h2>{S("bib_h")}</h2><p class="meta">{S("bib_count", n=len(bib["entries"]))}</p><ul class="bib-list">{items}</ul></section>')
-    return page(ctx, "", [S("nav_cornerstone"), S("archive_word")], "cornerstone", "\n".join(body))
+    body.append(f'<section class="cs-bib" id="bib" aria-labelledby="bib-heading"><div class="wrap"><p class="eyebrow">{S("bib_h")}</p>'
+                f'<h2 id="bib-heading">{S("bib_all_h")}</h2><p class="meta">{S("bib_count", n=len(bib["entries"]))}</p>'
+                f'<div class="bib-tools" hidden><label for="bib-q">{S("search_bib")}</label>'
+                f'<input id="bib-q" type="search" autocomplete="off"><span id="bib-count" role="status"></span></div>'
+                f'<p id="bib-none" hidden>{S("bib_none")}</p><ul class="bib-list" id="bib-list">{items}</ul>{back_embed("")}</div></section>')
+    return page(ctx, "", [S("nav_cornerstone"), S("archive_word")], "cornerstone", "\n".join(body), main_cls="maze",
+                head_extra='\n<link rel="stylesheet" href="dreams.css">\n<script type="application/json" id="units-data">'
+                           + payload + '</script>\n<script src="cornerstone.js" defer></script>')
 
 
 # ---------------------------------------------------------------- driver
