@@ -1,0 +1,22 @@
+#!/bin/sh
+# Enforce file ownership per worktree. A worktree may hold an untracked .owned-files (one glob per line).
+top=$(git rev-parse --show-toplevel)
+own="$top/.owned-files"
+files=$(git diff --cached --name-only)
+# FEATURES.json: verifier only
+if echo "$files" | grep -qx 'FEATURES.json'; then
+  [ "$LOGAN_ROLE" = "verifier" ] || [ ! -f "$own" ] || { echo "pre-commit: only the verifier may change FEATURES.json"; exit 1; }
+fi
+# secrets
+if git diff --cached -U0 | grep -E '^\+' | grep -qiE '(gh[pousr]_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY)'; then echo "pre-commit: looks like a secret"; exit 1; fi
+[ -f "$own" ] || exit 0
+bad=""
+for f in $files; do
+  ok=0
+  while IFS= read -r pat; do
+    [ -z "$pat" ] && continue
+    case "$f" in $pat) ok=1; break;; esac
+  done < "$own"
+  [ $ok = 1 ] || bad="$bad $f"
+done
+if [ -n "$bad" ]; then echo "pre-commit: files outside this worktree's ownership:$bad"; echo "Put needs for other files in your report instead."; exit 1; fi

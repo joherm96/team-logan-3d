@@ -1,0 +1,4 @@
+.owned-files
+.DS_Store
+node_modules/
+tests/out/

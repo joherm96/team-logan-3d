@@ -1,0 +1,167 @@
+{
+ "project": "Logan-3D",
+ "note": "Only the verifier may set passes=true. Details of each check: ../plans/08-testing.md + master 3.5.",
+ "checks": [
+  {
+   "id": "T01",
+   "name": "boot",
+   "type": "auto",
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "T02",
+   "name": "skip link visible in every mode",
+   "type": "auto",
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "T03",
+   "name": "town.json valid",
+   "type": "auto",
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "T04",
+   "name": "every place opens its paper",
+   "type": "auto",
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "T05",
+   "name": "two-click reach",
+   "type": "auto",
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "T06",
+   "name": "archive links",
+   "type": "auto",
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "T07",
+   "name": "no invented text",
+   "type": "auto",
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "T08",
+   "name": "walk-throughs",
+   "type": "agent-screen",
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "T09",
+   "name": "collisions",
+   "type": "auto",
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "T10",
+   "name": "draw-call/triangle budget",
+   "type": "auto",
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "T11",
+   "name": "phone/no-WebGL fallbacks",
+   "type": "auto",
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "T12",
+   "name": "visual regression (optional)",
+   "type": "auto",
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "T13",
+   "name": "visited/loop state",
+   "type": "auto",
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "T14r",
+   "name": "real audio",
+   "type": "auto",
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "T14s",
+   "name": "stub audio",
+   "type": "auto",
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "T15",
+   "name": "keys/Esc/Back",
+   "type": "auto",
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "T16",
+   "name": "Build 7 add rehearsal",
+   "type": "auto",
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "T17",
+   "name": "transfer budget",
+   "type": "auto",
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "T18",
+   "name": "live smoke (deploy)",
+   "type": "auto",
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "T19",
+   "name": "archive fidelity",
+   "type": "auto",
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "T20",
+   "name": "visual proofs (signs, palette)",
+   "type": "agent-screen",
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "O1",
+   "name": "Jonah play test #1",
+   "type": "owner-only",
+   "passes": false,
+   "evidence": null
+  },
+  {
+   "id": "O2",
+   "name": "Jonah play test #2 + go/no-go",
+   "type": "owner-only",
+   "passes": false,
+   "evidence": null
+  }
+ ]
+}
