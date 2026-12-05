@@ -71,8 +71,8 @@ export function initMap(app, env = {}) {
   }) : null;
   if (ui) ui.setVisited(visited);
 
-  function closeCard() {
-    if (ui) ui.closeCard();
+  function closeCard(restoreFocus = true) {
+    if (ui) ui.closeCard(restoreFocus);
     selected = null;
     if (markers) markers.paint(visited, null);
   }
@@ -217,7 +217,7 @@ export function initMap(app, env = {}) {
     },
     /** Card "Read it": the same openPlace as E (reader returns to MAP). */
     read(id) {
-      closeCard(); // the reader emits place:open itself
+      closeCard(false); // the reader emits place:open itself
       return !!(app.interact && app.interact.openPlace && app.interact.openPlace(id));
     },
     /** Select a place: card + highlighted marker. anchor = {x,y} CSS px or a panel button element. */
@@ -276,10 +276,8 @@ export function initMap(app, env = {}) {
       if (next === "MAP") {
         if (ui) { ui.show(true); ui.setVisited(visited); }
         pushEsc();
-        if (prev === "FLY_UP") {
-          if (app.bus) app.bus.emit("map:open", {});
-          if (ui) ui.focusHeading();
-        }
+        if (prev === "FLY_UP" && app.bus) app.bus.emit("map:open", {});
+        if ((prev === "FLY_UP" || prev === "READER") && ui) ui.focusHeading();
       } else if (prev === "MAP") {
         if (ui) ui.show(false);
         popEsc();

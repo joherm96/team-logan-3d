@@ -66,6 +66,7 @@ export function createMapUI(doc, places, on) {
   ]);
   card.hidden = true;
   let cardId = null;
+  let opener = null; // the panel button the card came from (focus goes back to it on close)
   bWalk.addEventListener("click", () => { if (cardId) on.walk(cardId); });
   bRead.addEventListener("click", () => { if (cardId) on.read(cardId); });
   bClose.addEventListener("click", () => on.closeCard());
@@ -102,13 +103,18 @@ export function createMapUI(doc, places, on) {
       bRead.hidden = !canRead(p);
       bRead.textContent = p.kind === "host" ? STR.member : STR.read;
       card.hidden = false;
+      opener = anchor && typeof anchor.getBoundingClientRect === "function" ? anchor : (buttons.get(p.id) || {}).b || null;
       place(anchor);
       for (const [id, { b }] of buttons) b.setAttribute("aria-current", id === p.id ? "true" : "false");
     },
-    closeCard() {
+    /** restoreFocus (default true): if focus is inside the card, hand it back to the opening panel button. */
+    closeCard(restoreFocus = true) {
       if (!cardId) return;
+      const had = !!doc.activeElement && typeof card.contains === "function" && card.contains(doc.activeElement);
       cardId = null;
       card.hidden = true;
+      if (had && restoreFocus && !root.hidden) (opener && opener.isConnected !== false ? opener : heading).focus({ preventScroll: true });
+      opener = null;
       delete card.dataset.place;
       for (const { b } of buttons.values()) b.setAttribute("aria-current", "false");
     },
