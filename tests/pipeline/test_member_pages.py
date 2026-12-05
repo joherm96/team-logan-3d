@@ -60,8 +60,9 @@ class MemberPages(unittest.TestCase):
 
     def test_team_builds_link_to_team_page(self):
         t = text("members/jonah.html")
-        for n in (2, 6, 8):
+        for n in (2, 6):
             self.assertIn(f'<a href="../team.html#build-{n}">', t)
+        self.assertNotIn("../team.html#build-8", t)   # Build 8 is individual: its own slot on the member page
 
     def test_back_to_town_for_embed_on_every_page(self):
         for p in ARCHIVE.rglob("*.html"):
@@ -88,9 +89,9 @@ class IndexAndTeam(unittest.TestCase):
     def test_team_page_order_and_cards(self):
         t = text("team.html")
         order = [i for i in re.findall(r'id="([^"]+)"', t) if i in ("dream-1", "build-2", "dream-2", "build-6", "build-8")]
-        self.assertEqual(order, ["dream-1", "build-2", "dream-2", "build-6", "build-8"])
+        self.assertEqual(order, ["dream-1", "build-2", "dream-2", "build-6"])
         self.assertIn('class="plate header-plate"', t)
-        self.assertEqual(t.count('class="team-build paper'), 3)
+        self.assertEqual(t.count('class="team-build paper'), 2)
 
 
 class DreamsAndCornerstone(unittest.TestCase):

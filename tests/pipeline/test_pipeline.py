@@ -155,10 +155,10 @@ class Fidelity(unittest.TestCase):
             for p in b["paras"] + [b["meta"]["title"], b["meta"]["pull"]]:
                 self.assertIn(norm(p), texts)
             self.assertIn(f"build-{n}", team.ids)
-        self.assertIn("build-8", team.ids)
+        self.assertNotIn("build-8", team.ids)   # Build 8 is individual (builds/build-8.html, member pages)
         order = [i for i in re.findall(r'id="([^"]+)"', (ARCHIVE / "team.html").read_text(encoding="utf-8"))
                  if i in ("dream-1", "build-2", "dream-2", "build-6", "build-8")]
-        self.assertEqual(order, ["dream-1", "build-2", "dream-2", "build-6", "build-8"])
+        self.assertEqual(order, ["dream-1", "build-2", "dream-2", "build-6"])
         g = json.loads((CONTENT / "gallery.json").read_text(encoding="utf-8"))
         html_ = (ARCHIVE / "team.html").read_text(encoding="utf-8")
         self.assertIn("images/deepdream.jpg", html_)
@@ -224,7 +224,10 @@ class NoInvention(unittest.TestCase):
         self.names.add(site["team_name"])   # the team's own name, from site.json (also used in <title>)
 
     def ok_piece(self, t):
-        t = t.strip().strip(":·,.;()—- ").strip()
+        raw = t.strip()
+        if any(m.fullmatch(raw) for m in self.matchers):   # e.g. "Conclusion (Build 6)": the stripping below would eat ")"
+            return True
+        t = raw.strip(":·,.;()—- ").strip()
         if not t or re.fullmatch(r"[\d\s,.#:/-]+", t) or t in self.names:
             return True
         if re.fullmatch(r"[A-Z][a-z]{2} \d{1,2}", t):
@@ -309,8 +312,9 @@ class Links(unittest.TestCase):
             for n, b in builds.items():
                 if b["paras"]:
                     self.assertIn((f"build-{n}.html", stem), direct, f"{stem} build {n} not one link from archive index")
-        for n in (2, 6, 8):
+        for n in (2, 6):
             self.assertIn(("team.html", f"build-{n}"), direct)
+        self.assertIn(("build-8.html", ""), direct)
         for stem in STEMS:
             self.assertIn((f"{stem}.html", ""), {(t.name, f or "") for t, f in edges[idx]})
         # every page is reachable from the index within two clicks
@@ -354,20 +358,28 @@ class Rehearsal(unittest.TestCase):
         idx = (d / "archive" / "index.html").read_text(encoding="utf-8")
         self.assertIn('href="builds/build-7.html#ian"', idx)
         self.assertEqual(len(re.findall("Coming · due", idx)), 1)     # only Build 8 still coming
-        self.assertIn("Coming · due Dec 18", (d / "archive" / "team.html").read_text(encoding="utf-8"))
+        self.assertIn("Coming · due Dec 18", (d / "archive" / "builds" / "build-8.html").read_text(encoding="utf-8"))
         self.assertIn("REHEARSAL-DUMMY", (d / "archive" / "members" / "ian.html").read_text(encoding="utf-8"))
         # the repo itself is untouched
         self.assertNotIn("REHEARSAL", (CONTENT / "builds" / "ian.md").read_text(encoding="utf-8"))
         self.assertIn("Coming · due Dec 11", (ARCHIVE / "index.html").read_text(encoding="utf-8"))
 
-    def test_build8_team_paper_in_one_step(self):
+    def test_build8_individual_paper_in_one_step(self):
+        """Build 8 is individual (Dec 18): pasted into the member's builds file, it opens builds/build-8.html and fills
+        the last Build slot on the member page; the team page never lists it."""
         d = temp_copy()
-        f = d / "content" / "team" / "build-8.md"
-        f.write_text(f.read_text(encoding="utf-8").rstrip("\n") + "\ntitle: Rehearsal title\n\nREHEARSAL-TEAM paragraph.\n", encoding="utf-8")
+        f = d / "content" / "builds" / "jonah.md"
+        f.write_text(f.read_text(encoding="utf-8").rstrip("\n") + "\n\n## Build 8\ndue: Dec 18\nabout: Individual · rehearsal\n\nREHEARSAL-B8 paragraph.\n", encoding="utf-8")
         run_build(d, "--release")
-        t = (d / "archive" / "team.html").read_text(encoding="utf-8")
-        self.assertIn("REHEARSAL-TEAM paragraph.", t)
-        self.assertNotIn("Coming · due Dec 18", t)
+        b8 = (d / "archive" / "builds" / "build-8.html").read_text(encoding="utf-8")
+        self.assertIn('id="jonah"', b8)
+        self.assertIn("REHEARSAL-B8 paragraph.", b8)
+        mem = (d / "archive" / "members" / "jonah.html").read_text(encoding="utf-8")
+        self.assertIn("REHEARSAL-B8 paragraph.", mem)
+        builds = [i for i in re.findall(r'id="(build-\d)"', mem)]
+        self.assertEqual(builds[-1], "build-8", "Build 8 is the last Build on the member page")
+        self.assertNotIn("build-8", (d / "archive" / "team.html").read_text(encoding="utf-8"))
+        self.assertIn('href="builds/build-8.html#jonah"', (d / "archive" / "index.html").read_text(encoding="utf-8"))
 
     def test_release_has_no_todo_and_draft_has(self):
         d = temp_copy()
@@ -376,8 +388,13 @@ class Rehearsal(unittest.TestCase):
         for p in (d / "archive").rglob("*.html"):
             self.assertNotIn("TODO", p.read_text(encoding="utf-8"), p.name)
         run_build(d)  # draft
-        self.assertIn("TODO (team):", (d / "archive" / "index.html").read_text(encoding="utf-8"))
         self.assertIn("TODO (team):", (d / "archive" / "members" / "noah.html").read_text(encoding="utf-8"))
+        s = d / "content" / "site.json"
+        site = json.loads(s.read_text(encoding="utf-8"))
+        site["team_intro"] = None
+        s.write_text(json.dumps(site, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        run_build(d)  # draft, team intro removed: the index shows its TODO box again
+        self.assertIn("TODO (team):", (d / "archive" / "index.html").read_text(encoding="utf-8"))
 
     def test_status_derived_from_text_only(self):
         d = temp_copy()

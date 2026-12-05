@@ -449,7 +449,12 @@
    "sub": "The Church",
    "build": 8,
    "members": [
-    "team"
+    "aaron",
+    "ian",
+    "jonah",
+    "kaylee",
+    "neve",
+    "noah"
    ],
    "pos": [
     0,
@@ -465,9 +470,16 @@
    "color": "white",
    "status": "coming",
    "due": "2026-12-18",
-   "href": "archive/team.html#build-8",
+   "href": "archive/builds/build-8.html",
    "papers": [],
-   "missing": [],
+   "missing": [
+    "aaron",
+    "ian",
+    "jonah",
+    "kaylee",
+    "neve",
+    "noah"
+   ],
    "note": "center of town; doors shut, windows dark until posted"
   },
   {

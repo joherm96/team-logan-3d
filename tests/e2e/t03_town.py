@@ -12,7 +12,7 @@ import inventory as inv  # noqa: E402
 from lib import Checks, exact_case_exists  # noqa: E402
 
 ID, NAME = "T03", "town.json valid"
-INDIVIDUAL, TEAM = [1, 3, 4, 5, 7], [2, 6, 8]  # master conv. 1 / 3.3 (which builds are individual vs team, not which are open)
+INDIVIDUAL, TEAM = [1, 3, 4, 5, 7, 8], [2, 6]  # Build 8 is individual (Build-Directions; R8 Q13) (which builds are individual vs team, not which are open)
 
 
 def has_body(md_path, n):

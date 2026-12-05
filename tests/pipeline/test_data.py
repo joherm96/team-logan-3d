@@ -149,9 +149,9 @@ class TownFields(unittest.TestCase):
 
     def test_hrefs_per_convention(self):
         by = places(J(ROOT / "data" / "town.json"))
-        for n in (1, 3, 4, 5, 7):
+        for n in (1, 3, 4, 5, 7, 8):
             self.assertEqual(by[f"build-{n}"]["href"], f"archive/builds/build-{n}.html")
-        for n in (2, 6, 8):
+        for n in (2, 6):
             self.assertEqual(by[f"build-{n}"]["href"], f"archive/team.html#build-{n}")
         self.assertEqual(by["gate"]["href"], "archive/index.html")
         for p in by.values():
@@ -265,7 +265,7 @@ class ReleaseReport(unittest.TestCase):
         out = run_build(d, "--release")
         for p in (d / "archive").rglob("*.html"):
             self.assertNotIn("TODO", p.read_text(encoding="utf-8"), p.name)
-        for needle in ("team introduction", "introduction by Noah Lowenthal", "Build 7", "team Build 8",
+        for needle in ("introduction by Noah Lowenthal", "Build 7", "Build 8: no papers yet",
                        "no paper from Aaron Mendoza", "no approved quote for Jonah Herman"):
             self.assertIn(needle, out)
 

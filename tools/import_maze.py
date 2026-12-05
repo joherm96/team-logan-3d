@@ -38,7 +38,7 @@ MEMBERS = [
 BUILD_TABLE = [
     (1, "individual", "Sep 11", None), (2, "team", "Sep 25", None), (3, "individual", "Oct 9", None),
     (4, "individual", "Oct 23", None), (5, "individual", "Nov 6", None), (6, "team", "Nov 20", None),
-    (7, "individual", "Dec 11", None), (8, "team", "Dec 18", "The center"),
+    (7, "individual", "Dec 11", None), (8, "individual", "Dec 18", "The center"),
 ]
 TEAM_ABOUT = {2: "Team · Hegel and Fanon on recognition", 6: "Team conclusion"}
 IMAGES_USED = None  # copy every image
@@ -170,7 +170,7 @@ def redirects(src, members, bib):
         s = m["stem"]
         r[f"{s}.html"] = f"archive/members/{s}.html"
         for n in range(1, 9):
-            tgt = "archive/team.html" if n in (2, 6, 8) else f"archive/members/{s}.html"
+            tgt = "archive/team.html" if n in (2, 6) else f"archive/members/{s}.html"
             r[f"{s}.html#build-{n}"] = f"{tgt}#build-{n}"
     # the Maze home page: its root URL becomes the new landing page; only its anchors map into the archive
     r["index.html#paths"] = "archive/index.html#members"
@@ -200,14 +200,12 @@ def main():
         if md is None:
             sys.exit(f"team Build {n} not found in team.html")
         (CONTENT / "team" / f"build-{n}.md").write_text(md, encoding="utf-8")
-    # Build 8: an empty slot (front matter only); its text is pasted here later
-    (CONTENT / "team" / "build-8.md").write_text(
-        "# Team Logan\n\n## Build 8\ndue: Dec 18\nabout: Team · The center\n", encoding="utf-8")
+    # Build 8 is individual (Dec 18): each member pastes it into content/builds/<stem>.md; no team file
     members = [member(src, s, n, h) for s, n, h in MEMBERS]
     dump(CONTENT / "members.json", members)
     dump(CONTENT / "site.json", {
         "team_name": "Team Logan", "course_line": "HP 241: Philosophy of Mind through Westworld · Fall 2026",
-        "team_intro": None,   # TODO (team): the Maze intro talks about the maze; the team rewrites it for the town
+        "team_intro": None,   # set by hand in content/site.json (the Maze intro, its ring sentence adapted to the town)
         "builds": [{"n": n, "kind": k, "due": d, **({"label": l} if l else {})} for n, k, d, l in BUILD_TABLE]})
     dump(CONTENT / "gallery.json", gallery(src))
     bib = bibliography(src)

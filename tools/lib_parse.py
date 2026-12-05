@@ -10,8 +10,8 @@ import html
 import re
 from pathlib import Path
 
-INDIVIDUAL = [1, 3, 4, 5, 7]
-TEAM = [2, 6, 8]
+INDIVIDUAL = [1, 3, 4, 5, 7, 8]   # Build 8 (Dec 18) is individual: it goes at the end of each member page
+TEAM = [2, 6]                      # team introduction (2) and conclusion (6)
 ALL_BUILDS = sorted(INDIVIDUAL + TEAM)
 META_KEYS = ("due", "about", "passage-label", "passage", "title", "pull")
 
