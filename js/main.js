@@ -27,7 +27,7 @@ async function boot() {
   const flags = parseFlags(location.search);
   setProgress(0.1);
 
-  const townRes = await fetch("data/town.json");
+  const townRes = await fetch("data/town.json", { cache: "no-cache" }); // revalidate: Pages max-age=600 kept old town data
   if (!townRes.ok) throw new Error("data/town.json: HTTP " + townRes.status);
   const town = await townRes.json();
   const [quotes, manifest] = await Promise.all([getJSON("data/quotes.json", {}), getJSON("archive/manifest.json", [])]);
@@ -76,7 +76,11 @@ async function boot() {
     // Test mode: step(dt) only advances time; the animation loop below still draws every real frame. Drawing on every
     // step queued hundreds of software-GL frames in T30 and stalled the compositor (no rAF, clicks and screenshots hung).
     if (!flags.test) render();
-    else { applyCamera(); camera.updateMatrixWorld(); } // picking (click-to-walk) still sees the stepped camera
+    else { // picking (click-to-walk) still sees the stepped camera, including the lens the map sets before a draw
+      applyCamera();
+      if (app.map && typeof app.map.applyCamera === "function") app.map.applyCamera(camera);
+      camera.updateMatrixWorld();
+    }
   };
 
   window.addEventListener("resize", () => {
