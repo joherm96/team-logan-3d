@@ -54,6 +54,13 @@ GRAB = """async (box) => {
   return Array.from(x.getImageData(x0, y0, w, h).data);
 }"""
 
+# stats() reports renderer.info of the loop's LAST render; step(0) only ticks, so wait two frames for a render of this pose
+# (headless SwiftShader renders few frames, and a stale baseline frame made the ?crowd=0 diff meaningless)
+STATS = """async () => {
+  __logan.step(0);
+  for (let i = 0; i < 2; i++) await new Promise((r) => requestAnimationFrame(() => r()));
+  return __logan.stats();
+}"""
 
 def diff_frac(a, b):
     n = len(a) // 4
@@ -86,9 +93,9 @@ with sync_playwright() as p:
         ctx0, pg0, errs0 = open_page(b, tier, "&crowd=0")
         pg0.evaluate("__logan.setPose({x: 0, z: 85.5, yaw: 0, pitch: 0}); __logan.step(0)")
         pg0.evaluate("for (let i = 0; i < 30; i++) __logan.step(1/60)")
-        base_gate = pg0.evaluate("(__logan.step(0), __logan.stats())")
+        base_gate = pg0.evaluate(STATS)
         pg0.evaluate("__logan.setPose({x: -4.4, z: 60, yaw: 0, pitch: 0}); __logan.step(0)")
-        base_walk = pg0.evaluate("(__logan.step(0), __logan.stats())")
+        base_walk = pg0.evaluate(STATS)
         REGION = [320, 300, 640, 350]
         f0 = pg0.evaluate(GRAB, REGION)
         pg0.evaluate("__logan.setPose({x: 0, z: 85.5, yaw: 0, pitch: 0}); for (let i = 0; i < 120; i++) __logan.step(1/60)")
@@ -114,7 +121,7 @@ with sync_playwright() as p:
             steps(1)
 
         def stats():
-            return pg.evaluate("(__logan.step(0), __logan.stats())")
+            return pg.evaluate(STATS)
 
         def crowd():
             return pg.evaluate("__logan.crowd()")

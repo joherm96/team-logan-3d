@@ -93,7 +93,8 @@ test("11: initWorld has no mesas and no 1400 m plane; terrain covers the far rin
   assert.ok(CAMERA_FAR >= 1400 && CAMERA_FAR > SKY_RADIUS && SKY_RADIUS === 1300);
   assert.equal(typeof w.surfaceAt, "function");
   assert.equal(w.surfaceAt(0, 0), 0);
-  const visible = meshes.filter((m) => m.material.visible !== false);
+  const crowdObjs = new Set(); const crowdRoot = app.three.scene.getObjectByName("crowd"); if (crowdRoot) crowdRoot.traverse((o) => crowdObjs.add(o));
+  const visible = meshes.filter((m) => m.material.visible !== false && !crowdObjs.has(m)); // p2-02 crowd meshes have their own budget (T33 c)
   assert.ok(visible.length <= 29 - 8, "visible meshes: " + visible.length); // today's 29 with the 8 mesas out (R3b adds 2 net)
   w.setTier("low"); assert.equal(w.terrain.tier, "low"); w.setTier("high"); assert.equal(w.terrain.tier, "high");
   assert.equal(app.three.scene.getObjectByName("ground"), ground[0], "tier change keeps the ground mesh object");
