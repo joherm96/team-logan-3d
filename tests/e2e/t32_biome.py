@@ -3,8 +3,10 @@ Run: heavy python3 -P tests/e2e/t32_biome.py [outdir] [tiers]   (tiers: comma li
 Serves this checkout over local http and opens index.html?test=1&force3d=1&quality=<tier>; time moves only through
 __logan.step(). Per tier:
   a. gate pose (0, 85.5, yaw 0), night: butte F2 projects on screen and its silhouette is darker than the sky above it.
-  b. pose (-20, -40) facing the Ghost Nation camp: the 3 fire points read orange (lum > 0.5, r > b + 40) at night; on the
-     day rig (FLY_UP -> MAP) the same pixels and the fires' new screen points are not orange. (Fails on main: no fires.)
+  b. pose (-20, -40) facing the Ghost Nation camp: the 3 fire points read orange (lum > 0.5, r > b + 40) at night and the
+     glows are drawn (biome counts.calls == 3); on the day rig (FLY_UP -> MAP) the glows are hidden (counts.calls == 2,
+     read live from glows.visible), and any fire point that projects on screen in the map frame, away from the place
+     markers, is not orange. (Fails on main: no fires. Fails if the glows stay visible by day: calls == 3.)
   c. station: walk from the street onto the platform and along it (reachable, nothing in the way on the boards); facing
      north on the platform, hold D 2 s: x stops at the x = 60 bound (59.6 >= x > 59.4, so the edge stays open);
      invisible perimeter fence holds at x -59.4 (west), x 59.4 (east, z < 40) and z -49.4 (north) at run speed; gate apron:
@@ -16,33 +18,16 @@ __logan.step(). Per tier:
       bb3e0a1: town.js never passed the extra signs.)
   e. renders: gate night, platform night, station from the street night, sign views, camp night, map day (saved to outdir).
 Pixels are read from the WebGL canvas in the same task as the render (drawImage), so HUD overlays never count."""
-import sys, os, math, json, threading, functools, http.server, socketserver
-from playwright.sync_api import sync_playwright
+import sys, os, math, json
+from pathlib import Path
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import lib  # noqa: E402
+from lib import Checks  # noqa: E402
+
+ID, NAME = "T32", "far biome: butte, camp fires, station, fence, signs, budgets"
 PROGRESS = "/Users/jonahherman/Desktop/Michigan/Honors 241 - Westworld/Assignments/Course-wide/Team Portfolio/Logan-3D/progress"
-OUT = sys.argv[1] if len(sys.argv) > 1 else (PROGRESS if os.path.isdir(PROGRESS) else "/tmp")
-TIERS = (sys.argv[2] if len(sys.argv) > 2 else "low,medium,high").split(",")
 CAPS = {"high": (120, 200000), "medium": (90, 120000), "low": (60, 60000)}  # phase-1 caps (master section 3)
-class Quiet(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-
-
-H = functools.partial(Quiet, directory=ROOT)
-srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), H)
-port = srv.server_address[1]
-threading.Thread(target=srv.serve_forever, daemon=True).start()
-fails = []
-evidence = {}
-
-
-def check(name, ok, extra=""):
-    print(("PASS " if ok else "FAIL ") + name + (" " + str(extra) if extra != "" else ""), flush=True)
-    if not ok:
-        fails.append(name)
-
-
 DT = 1 / 60
 # step(0) only moves the camera in test mode (main's animation loop draws each real frame), so wait for a drawn frame:
 # the loop's rAF callback for a frame is queued before ours, so in our second rAF callback the canvas holds the frame just
@@ -76,8 +61,14 @@ def orange(c):
     return c is not None and lum(c) > 0.5 and c[0] > c[2] + 40
 
 
-with sync_playwright() as p:
-    b = p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
+def core(chk, b, site_base, OUT, TIERS):
+    evidence = {}
+
+    def check(name, ok, extra=""):
+        msg = name + (" " + str(extra) if extra != "" else "")
+        print(("PASS " if ok else "FAIL ") + msg, flush=True)
+        chk.ok(ok, msg)
+
     for tier in TIERS:
         print(f"--- tier {tier}", flush=True)
         ctx = b.new_context(viewport={"width": 1280, "height": 800})
@@ -85,7 +76,7 @@ with sync_playwright() as p:
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
-        pg.goto(f"http://127.0.0.1:{port}/index.html?test=1&force3d=1&quality={tier}")
+        pg.goto(f"{site_base}index.html?test=1&force3d=1&quality={tier}")
         pg.wait_for_function("window.__logan && window.__logan.ready === true", timeout=180000)
         pg.click("#entry-card button")
         for _ in range(60):
@@ -263,6 +254,8 @@ with sync_playwright() as p:
             check(f"[{tier}] b. camp fire {i} is on screen and reads orange at night", f["visible"] and orange(best),
                   (best, round(lum(best), 3) if best else None, "at", round(f["x"], 1), round(f["y"], 1)))
         ev["fires_night"] = night
+        bn = pg.evaluate("__logan.biome().counts")
+        check(f"[{tier}] b. night rig: the glow points are drawn (biome counts.calls == 3: ground, silhouettes, glows)", bn["rig"] == "night" and bn["calls"] == 3, (bn["rig"], bn["calls"]))
         shot(f"{OUT}/p2-camp-night-{tier}.png")
         pg.evaluate("__logan.requestMode('FLY_UP')")
         for _ in range(40):
@@ -277,9 +270,22 @@ with sync_playwright() as p:
         for _ in range(20):
             pg.evaluate("__logan.step(0.1)")  # let the fade finish before the screenshot
         check(f"[{tier}] b. MAP is on the day rig", pg.evaluate("__logan.mode") == "MAP" and pg.evaluate("__logan.biome().rig") == "day", pg.evaluate("__logan.mode"))
+        # The glows are hidden on the day rig (biome.js setRig: glows.visible = rig === "night"); stats().calls is
+        # 2 + (glows.visible ? 1 : 0), read live from the Points object, so 2 here means the fires are not drawn.
+        # (The old pixel check reused the fires' walk-view screen points on the MAP frame, where they land on the map's
+        # place-marker sprites, and the fires' real map positions are off screen, so it tested nothing.)
+        bd = pg.evaluate("__logan.biome().counts")
+        check(f"[{tier}] b. day rig: the fire glows are hidden (biome counts.calls == 2: ground + silhouettes only)", bd["rig"] == "day" and bd["calls"] == 2, (bd["rig"], bd["calls"]))
+        # Pixel cross-check with the camera that drew this frame: screenPos projects through app.three.camera, which the
+        # map also renders with. Only on-screen fire points are sampled, skipping any within 40 px of a place (where the
+        # cream/red place-marker sprites sit). From the default map view the camp is off screen, so this usually adds nothing.
         day_f = [sp(f"camp{i}") for i in range(3)]
-        dpx = sample(pts + [[f["x"], f["y"]] for f in day_f])
-        check(f"[{tier}] b. day rig: none of the night fire pixels and none of the fires' map points is orange", not any(orange(c) for c in dpx), [c for c in dpx if orange(c)][:3])
+        marks = [pg.evaluate(f"__logan.screenPos({json.dumps(pl['id'])})") for pl in pg.evaluate("__logan.places()")]
+        on = [f for f in day_f if f["visible"] and all(math.hypot(f["x"] - m["x"], f["y"] - m["y"]) > 40 for m in marks if m)]
+        if on:
+            dpx = sample([[f["x"] + dx, f["y"] + dy] for f in on for dx in (-2, 0, 2) for dy in (-2, 0, 2)])
+            check(f"[{tier}] b. day rig: no orange at the {len(on)} on-screen fire point(s) of the map frame", not any(orange(c) for c in dpx), [c for c in dpx if orange(c)][:3])
+        ev["fires_day_on_screen"] = len(on)
         shot(f"{OUT}/p2-map-day-{tier}.png")
         ev["stats_map"] = stats()
 
@@ -297,13 +303,41 @@ with sync_playwright() as p:
     # ---- ?biome=0 (review item 8): silhouettes and glows leave the scene, the town and terrain stay ----
     ctx = b.new_context(viewport={"width": 1280, "height": 800})
     pg = ctx.new_page()
-    pg.goto(f"http://127.0.0.1:{port}/index.html?test=1&force3d=1&quality=low&biome=0")
+    pg.goto(f"{site_base}index.html?test=1&force3d=1&quality=low&biome=0")
     pg.wait_for_function("window.__logan && window.__logan.ready === true", timeout=180000)
     check("?biome=0: biome().enabled is false", pg.evaluate("!!__logan.biome && __logan.biome().enabled === false") is True)
     ctx.close()
-    b.close()
-srv.shutdown()
-with open(os.path.join(OUT, "p2-biome-evidence.json"), "w") as f:
-    json.dump(evidence, f, indent=1, default=str)
-print("FAILED: " + ", ".join(fails) if fails else "ALL PASS")
-sys.exit(1 if fails else 0)
+    with open(os.path.join(OUT, "p2-biome-evidence.json"), "w") as f:
+        json.dump(evidence, f, indent=1, default=str)
+
+
+def run(ctx):
+    """Runner entry (tests/run.py): all three tiers; screenshots and evidence go to tests/out/t32 (T32_TIERS overrides)."""
+    c = Checks(ID, NAME)
+    out = Path(__file__).resolve().parent.parent / "out" / "t32"
+    out.mkdir(parents=True, exist_ok=True)
+    with ctx.playwright() as p:
+        b = lib.launch(p, gl=True)
+        try:
+            core(c, b, ctx.base, str(out), os.environ.get("T32_TIERS", "low,medium,high").split(","))
+        finally:
+            b.close()
+    return c
+
+
+if __name__ == "__main__":
+    from playwright.sync_api import sync_playwright
+    OUT = sys.argv[1] if len(sys.argv) > 1 else (PROGRESS if os.path.isdir(PROGRESS) else "/tmp")
+    TIERS = (sys.argv[2] if len(sys.argv) > 2 else "low,medium,high").split(",")
+    c = Checks(ID, NAME)
+    with lib.Site() as site, sync_playwright() as p:
+        b = lib.launch(p, gl=True)
+        try:
+            core(c, b, site.base, OUT, TIERS)
+        except Exception as e:  # report, do not hide
+            c.ok(False, f"exception: {type(e).__name__}: {str(e)[:300]}")
+        finally:
+            b.close()
+    print(c.summary())
+    print("FAILED: " + ", ".join(c.failures) if c.failures else "ALL PASS")
+    sys.exit(0 if c.passed else 1)
