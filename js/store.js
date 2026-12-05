@@ -1,0 +1,79 @@
+// js/store.js: the only door to localStorage / sessionStorage (master conv. 18).
+// Corrupt JSON, blocked storage, quota errors and wrong shapes never throw: callers get the fallback.
+// `raw` keys hold a plain string (not JSON) because js/perf/gate.js reads them without a JSON parser.
+export const LOCAL_KEYS = Object.freeze({
+  visited: { key: "logan3d.visited" },
+  loop: { key: "logan3d.loop" },
+  music: { key: "logan3d.music" },
+  controls: { key: "logan3d.controls" },
+  quality: { key: "logan3d.quality", raw: true }, // auto|low|medium|high
+  mode: { key: "logan3d.mode", raw: true }, // "archive" = always route to the archive
+});
+export const SESSION_KEYS = Object.freeze({
+  "music.pos": { key: "logan3d.music.pos" },
+  "music.playing": { key: "logan3d.music.playing" },
+  session: { key: "logan3d.session" },
+});
+
+function memoryStorage() {
+  const m = new Map();
+  return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => void m.set(k, String(v)), removeItem: (k) => void m.delete(k) };
+}
+
+function safeStorage(getter) {
+  try {
+    const s = getter();
+    if (!s) return memoryStorage();
+    const probe = "logan3d.__probe";
+    s.setItem(probe, "1");
+    s.removeItem(probe);
+    return s;
+  } catch {
+    return memoryStorage();
+  }
+}
+
+function area(storage, keys) {
+  const spec = (name) => {
+    const s = keys[name];
+    if (!s) throw new TypeError(`store: unknown key "${name}"`);
+    return s;
+  };
+  return {
+    /** Parsed value, or `fallback` when missing, corrupt or unreadable. */
+    get(name, fallback = null) {
+      const s = spec(name);
+      let text;
+      try { text = storage.getItem(s.key); } catch { return fallback; }
+      if (text === null || text === undefined) return fallback;
+      if (s.raw) return text;
+      try { return JSON.parse(text); } catch { return fallback; }
+    },
+    /** Returns true if stored. */
+    set(name, value) {
+      const s = spec(name);
+      try { storage.setItem(s.key, s.raw ? String(value) : JSON.stringify(value)); return true; } catch { return false; }
+    },
+    remove(name) {
+      const s = spec(name);
+      try { storage.removeItem(s.key); } catch { /* ignore */ }
+    },
+  };
+}
+
+export function createStore({ local, session } = {}) {
+  const ls = local || safeStorage(() => globalThis.localStorage);
+  const ss = session || safeStorage(() => globalThis.sessionStorage);
+  const store = { ...area(ls, LOCAL_KEYS), session: area(ss, SESSION_KEYS) };
+  /** Visited place ids: always an array of unique strings, whatever is stored. */
+  store.visited = () => {
+    const v = store.get("visited", []);
+    return Array.isArray(v) ? [...new Set(v.filter((x) => typeof x === "string"))] : [];
+  };
+  store.addVisited = (id) => {
+    const list = store.visited();
+    if (!list.includes(id)) { list.push(id); store.set("visited", list); }
+    return list;
+  };
+  return store;
+}

@@ -1,0 +1,825 @@
+{
+ "version": 1,
+ "units": "meters, y up, +z = south (toward gate), +x = east. rot = radians about y; 0 means the front faces +z.",
+ "bounds": {
+  "x": [
+   -60,
+   60
+  ],
+  "z": [
+   -50,
+   96
+  ]
+ },
+ "spawn": {
+  "pos": [
+   0,
+   84
+  ],
+  "yaw_deg": 0,
+  "note": "inside the gate arch, faces north up Main Street (master conv. 8)"
+ },
+ "street": {
+  "axis": "z",
+  "x": [
+   -6,
+   6
+  ],
+  "z_from": 88,
+  "z_to": 14,
+  "plaza": {
+   "center": [
+    0,
+    0
+   ],
+   "r": 14
+  }
+ },
+ "places": [
+  {
+   "id": "gate",
+   "kind": "landmark",
+   "label": "LOGAN",
+   "sub": "pop. 6 · est. 2026",
+   "build": null,
+   "members": [],
+   "pos": [
+    0,
+    88
+   ],
+   "rot": 0,
+   "footprint": {
+    "w": 14,
+    "d": 2,
+    "h": 9,
+    "solid": "posts"
+   },
+   "variant": "arch",
+   "color": "brown",
+   "status": "open",
+   "due": null,
+   "href": "archive/index.html",
+   "todo": "Team-written welcome text for the entry/gate card. Sign wording copied from mockup; team to approve."
+  },
+  {
+   "id": "build-1",
+   "kind": "building",
+   "label": "BUILD 1",
+   "sub": "The Saloon",
+   "build": 1,
+   "members": [
+    "ian",
+    "jonah",
+    "kaylee",
+    "neve"
+   ],
+   "pos": [
+    -15,
+    70
+   ],
+   "rot": 1.5707963267948966,
+   "footprint": {
+    "w": 11,
+    "d": 12,
+    "h": 8
+   },
+   "variant": "gable",
+   "color": "red",
+   "status": "open",
+   "due": "2026-09-11",
+   "href": "archive/builds/build-1.html",
+   "papers": [
+    {
+     "member": "ian",
+     "build": 1,
+     "href": "archive/builds/build-1.html#ian",
+     "title": null
+    },
+    {
+     "member": "jonah",
+     "build": 1,
+     "href": "archive/builds/build-1.html#jonah",
+     "title": null
+    },
+    {
+     "member": "kaylee",
+     "build": 1,
+     "href": "archive/builds/build-1.html#kaylee",
+     "title": null
+    },
+    {
+     "member": "neve",
+     "build": 1,
+     "href": "archive/builds/build-1.html#neve",
+     "title": null
+    }
+   ],
+   "missing": [
+    "aaron",
+    "noah"
+   ]
+  },
+  {
+   "id": "build-2",
+   "kind": "building",
+   "label": "BUILD 2",
+   "sub": "The Sheriff's Office",
+   "build": 2,
+   "members": [
+    "team"
+   ],
+   "pos": [
+    15,
+    65
+   ],
+   "rot": -1.5707963267948966,
+   "footprint": {
+    "w": 11,
+    "d": 12,
+    "h": 8
+   },
+   "variant": "falsefront",
+   "color": "blue",
+   "status": "open",
+   "due": "2026-09-25",
+   "href": "archive/team.html#build-2",
+   "papers": [
+    {
+     "member": "team",
+     "build": 2,
+     "href": "archive/team.html#build-2",
+     "title": "Consciousness needs another."
+    }
+   ],
+   "missing": []
+  },
+  {
+   "id": "build-3",
+   "kind": "building",
+   "label": "BUILD 3",
+   "sub": "The Hotel",
+   "build": 3,
+   "members": [
+    "ian",
+    "jonah",
+    "kaylee",
+    "neve"
+   ],
+   "pos": [
+    -15,
+    55
+   ],
+   "rot": 1.5707963267948966,
+   "footprint": {
+    "w": 11,
+    "d": 12,
+    "h": 10
+   },
+   "variant": "corner",
+   "color": "yellow",
+   "status": "open",
+   "due": "2026-10-09",
+   "href": "archive/builds/build-3.html",
+   "papers": [
+    {
+     "member": "ian",
+     "build": 3,
+     "href": "archive/builds/build-3.html#ian",
+     "title": null
+    },
+    {
+     "member": "jonah",
+     "build": 3,
+     "href": "archive/builds/build-3.html#jonah",
+     "title": null
+    },
+    {
+     "member": "kaylee",
+     "build": 3,
+     "href": "archive/builds/build-3.html#kaylee",
+     "title": null
+    },
+    {
+     "member": "neve",
+     "build": 3,
+     "href": "archive/builds/build-3.html#neve",
+     "title": null
+    }
+   ],
+   "missing": [
+    "aaron",
+    "noah"
+   ]
+  },
+  {
+   "id": "dreams",
+   "kind": "building",
+   "label": "THE DREAMS",
+   "sub": "Gallery",
+   "build": null,
+   "members": [],
+   "pos": [
+    15,
+    50
+   ],
+   "rot": -1.5707963267948966,
+   "footprint": {
+    "w": 11,
+    "d": 12,
+    "h": 8
+   },
+   "variant": "falsefront",
+   "color": "purple",
+   "status": "open",
+   "due": null,
+   "href": "archive/dreams.html",
+   "content": "dreams.html"
+  },
+  {
+   "id": "build-4",
+   "kind": "building",
+   "label": "BUILD 4",
+   "sub": "The Bank",
+   "build": 4,
+   "members": [
+    "ian",
+    "jonah",
+    "kaylee",
+    "neve"
+   ],
+   "pos": [
+    -15,
+    40
+   ],
+   "rot": 1.5707963267948966,
+   "footprint": {
+    "w": 11,
+    "d": 12,
+    "h": 8
+   },
+   "variant": "gable",
+   "color": "orange",
+   "status": "open",
+   "due": "2026-10-23",
+   "href": "archive/builds/build-4.html",
+   "papers": [
+    {
+     "member": "ian",
+     "build": 4,
+     "href": "archive/builds/build-4.html#ian",
+     "title": null
+    },
+    {
+     "member": "jonah",
+     "build": 4,
+     "href": "archive/builds/build-4.html#jonah",
+     "title": null
+    },
+    {
+     "member": "kaylee",
+     "build": 4,
+     "href": "archive/builds/build-4.html#kaylee",
+     "title": null
+    },
+    {
+     "member": "neve",
+     "build": 4,
+     "href": "archive/builds/build-4.html#neve",
+     "title": null
+    }
+   ],
+   "missing": [
+    "aaron",
+    "noah"
+   ]
+  },
+  {
+   "id": "cornerstone",
+   "kind": "building",
+   "label": "THE CORNERSTONE",
+   "sub": "Bibliography",
+   "build": null,
+   "members": [],
+   "pos": [
+    15,
+    35
+   ],
+   "rot": -1.5707963267948966,
+   "footprint": {
+    "w": 11,
+    "d": 12,
+    "h": 8
+   },
+   "variant": "gable",
+   "color": "green",
+   "status": "open",
+   "due": null,
+   "href": "archive/cornerstone.html",
+   "content": "cornerstone.html"
+  },
+  {
+   "id": "build-5",
+   "kind": "building",
+   "label": "BUILD 5",
+   "sub": "The General Store",
+   "build": 5,
+   "members": [
+    "jonah",
+    "kaylee",
+    "neve"
+   ],
+   "pos": [
+    -15,
+    25
+   ],
+   "rot": 1.5707963267948966,
+   "footprint": {
+    "w": 11,
+    "d": 12,
+    "h": 8
+   },
+   "variant": "falsefront",
+   "color": "teal",
+   "status": "open",
+   "due": "2026-11-06",
+   "href": "archive/builds/build-5.html",
+   "papers": [
+    {
+     "member": "jonah",
+     "build": 5,
+     "href": "archive/builds/build-5.html#jonah",
+     "title": null
+    },
+    {
+     "member": "kaylee",
+     "build": 5,
+     "href": "archive/builds/build-5.html#kaylee",
+     "title": null
+    },
+    {
+     "member": "neve",
+     "build": 5,
+     "href": "archive/builds/build-5.html#neve",
+     "title": null
+    }
+   ],
+   "missing": [
+    "aaron",
+    "ian",
+    "noah"
+   ]
+  },
+  {
+   "id": "build-6",
+   "kind": "building",
+   "label": "BUILD 6",
+   "sub": "The Telegraph Office",
+   "build": 6,
+   "members": [
+    "team"
+   ],
+   "pos": [
+    15,
+    20
+   ],
+   "rot": -1.5707963267948966,
+   "footprint": {
+    "w": 11,
+    "d": 12,
+    "h": 8
+   },
+   "variant": "corner",
+   "color": "pink",
+   "status": "open",
+   "due": "2026-11-20",
+   "href": "archive/team.html#build-6",
+   "papers": [
+    {
+     "member": "team",
+     "build": 6,
+     "href": "archive/team.html#build-6",
+     "title": "The self is never finished becoming."
+    }
+   ],
+   "missing": []
+  },
+  {
+   "id": "build-7",
+   "kind": "building",
+   "label": "BUILD 7",
+   "sub": "The Stable (under construction)",
+   "build": 7,
+   "members": [
+    "aaron",
+    "ian",
+    "jonah",
+    "kaylee",
+    "neve",
+    "noah"
+   ],
+   "pos": [
+    -22,
+    -2
+   ],
+   "rot": 1.5707963267948966,
+   "footprint": {
+    "w": 11,
+    "d": 12,
+    "h": 8
+   },
+   "variant": "scaffold",
+   "color": "grey",
+   "status": "coming",
+   "due": "2026-12-11",
+   "href": "archive/builds/build-7.html",
+   "papers": [],
+   "missing": [
+    "aaron",
+    "ian",
+    "jonah",
+    "kaylee",
+    "neve",
+    "noah"
+   ]
+  },
+  {
+   "id": "build-8",
+   "kind": "building",
+   "label": "BUILD 8",
+   "sub": "The Church",
+   "build": 8,
+   "members": [
+    "team"
+   ],
+   "pos": [
+    0,
+    0
+   ],
+   "rot": 0,
+   "footprint": {
+    "w": 14,
+    "d": 20,
+    "h": 9
+   },
+   "variant": "church",
+   "color": "white",
+   "status": "coming",
+   "due": "2026-12-18",
+   "href": "archive/team.html#build-8",
+   "papers": [],
+   "missing": [],
+   "note": "center of town; doors shut, windows dark until posted"
+  },
+  {
+   "id": "host-ian",
+   "kind": "host",
+   "label": "Ian Schwartz",
+   "sub": "Path 01 · Ford",
+   "build": null,
+   "members": [
+    "ian"
+   ],
+   "character": "Ford",
+   "pos": [
+    3.5,
+    79
+   ],
+   "rot": 0,
+   "footprint": {
+    "r": 0.6,
+    "h": 1.8
+   },
+   "variant": "host-ian",
+   "color": "host",
+   "status": "open",
+   "due": null,
+   "href": "archive/members/ian.html",
+   "todo": "quotes: approved quotes only, from data/quotes.json (master 3.3); none until Jonah approves"
+  },
+  {
+   "id": "host-kaylee",
+   "kind": "host",
+   "label": "Kaylee Schmid",
+   "sub": "Path 02 · Charlotte",
+   "build": null,
+   "members": [
+    "kaylee"
+   ],
+   "character": "Charlotte",
+   "pos": [
+    -3.5,
+    66
+   ],
+   "rot": 0,
+   "footprint": {
+    "r": 0.6,
+    "h": 1.8
+   },
+   "variant": "host-kaylee",
+   "color": "host",
+   "status": "open",
+   "due": null,
+   "href": "archive/members/kaylee.html",
+   "todo": "quotes: approved quotes only, from data/quotes.json (master 3.3); none until Jonah approves"
+  },
+  {
+   "id": "host-neve",
+   "kind": "host",
+   "label": "Neve Healy",
+   "sub": "Path 03 · Bernard",
+   "build": null,
+   "members": [
+    "neve"
+   ],
+   "character": "Bernard",
+   "pos": [
+    3.5,
+    53
+   ],
+   "rot": 0,
+   "footprint": {
+    "r": 0.6,
+    "h": 1.8
+   },
+   "variant": "host-neve",
+   "color": "host",
+   "status": "open",
+   "due": null,
+   "href": "archive/members/neve.html",
+   "todo": "quotes: approved quotes only, from data/quotes.json (master 3.3); none until Jonah approves"
+  },
+  {
+   "id": "host-aaron",
+   "kind": "host",
+   "label": "Aaron Mendoza",
+   "sub": "Path 04 · Elsie",
+   "build": null,
+   "members": [
+    "aaron"
+   ],
+   "character": "Elsie",
+   "pos": [
+    -3.5,
+    40
+   ],
+   "rot": 0,
+   "footprint": {
+    "r": 0.6,
+    "h": 1.8
+   },
+   "variant": "host-aaron",
+   "color": "host",
+   "status": "open",
+   "due": null,
+   "href": "archive/members/aaron.html",
+   "todo": "quotes: approved quotes only, from data/quotes.json (master 3.3); none until Jonah approves"
+  },
+  {
+   "id": "host-noah",
+   "kind": "host",
+   "label": "Noah Lowenthal",
+   "sub": "Path 05 · The Man in Black",
+   "build": null,
+   "members": [
+    "noah"
+   ],
+   "character": "The Man in Black",
+   "pos": [
+    3.5,
+    27
+   ],
+   "rot": 0,
+   "footprint": {
+    "r": 0.6,
+    "h": 1.8
+   },
+   "variant": "host-noah",
+   "color": "host",
+   "status": "open",
+   "due": null,
+   "href": "archive/members/noah.html",
+   "todo": "quotes: approved quotes only, from data/quotes.json (master 3.3); none until Jonah approves"
+  },
+  {
+   "id": "host-jonah",
+   "kind": "host",
+   "label": "Jonah Herman",
+   "sub": "Path 06 · Arnold",
+   "build": null,
+   "members": [
+    "jonah"
+   ],
+   "character": "Arnold",
+   "pos": [
+    -3.5,
+    14
+   ],
+   "rot": 0,
+   "footprint": {
+    "r": 0.6,
+    "h": 1.8
+   },
+   "variant": "host-jonah",
+   "color": "host",
+   "status": "open",
+   "due": null,
+   "href": "archive/members/jonah.html",
+   "todo": "quotes: approved quotes only, from data/quotes.json (master 3.3); none until Jonah approves"
+  }
+ ],
+ "props": [
+  {
+   "type": "lamp",
+   "pos": [
+    -6.8,
+    84
+   ]
+  },
+  {
+   "type": "lamp",
+   "pos": [
+    6.8,
+    84
+   ]
+  },
+  {
+   "type": "lamp",
+   "pos": [
+    -6.8,
+    72
+   ]
+  },
+  {
+   "type": "lamp",
+   "pos": [
+    6.8,
+    72
+   ]
+  },
+  {
+   "type": "lamp",
+   "pos": [
+    -6.8,
+    60
+   ]
+  },
+  {
+   "type": "lamp",
+   "pos": [
+    6.8,
+    60
+   ]
+  },
+  {
+   "type": "lamp",
+   "pos": [
+    -6.8,
+    48
+   ]
+  },
+  {
+   "type": "lamp",
+   "pos": [
+    6.8,
+    48
+   ]
+  },
+  {
+   "type": "lamp",
+   "pos": [
+    -6.8,
+    36
+   ]
+  },
+  {
+   "type": "lamp",
+   "pos": [
+    6.8,
+    36
+   ]
+  },
+  {
+   "type": "lamp",
+   "pos": [
+    -6.8,
+    24
+   ]
+  },
+  {
+   "type": "lamp",
+   "pos": [
+    6.8,
+    24
+   ]
+  },
+  {
+   "type": "lamp",
+   "pos": [
+    -6.8,
+    12
+   ]
+  },
+  {
+   "type": "lamp",
+   "pos": [
+    6.8,
+    12
+   ]
+  },
+  {
+   "type": "trough",
+   "pos": [
+    -7.2,
+    62
+   ]
+  },
+  {
+   "type": "trough",
+   "pos": [
+    7.2,
+    43
+   ]
+  },
+  {
+   "type": "well",
+   "pos": [
+    -11,
+    8
+   ],
+   "r": 1.4
+  },
+  {
+   "type": "watertower",
+   "pos": [
+    40,
+    -28
+   ],
+   "r": 4
+  },
+  {
+   "type": "windmill",
+   "pos": [
+    -38,
+    -30
+   ],
+   "r": 2.5
+  },
+  {
+   "type": "cactus",
+   "pos": [
+    30,
+    70
+   ]
+  },
+  {
+   "type": "cactus",
+   "pos": [
+    -34,
+    62
+   ]
+  },
+  {
+   "type": "cactus",
+   "pos": [
+    44,
+    10
+   ]
+  },
+  {
+   "type": "cactus",
+   "pos": [
+    -44,
+    -8
+   ]
+  },
+  {
+   "type": "cactus",
+   "pos": [
+    24,
+    -40
+   ]
+  },
+  {
+   "type": "fence",
+   "from": [
+    -40,
+    88
+   ],
+   "to": [
+    -7.3,
+    88
+   ]
+  },
+  {
+   "type": "fence",
+   "from": [
+    7.3,
+    88
+   ],
+   "to": [
+    40,
+    88
+   ]
+  }
+ ]
+}
