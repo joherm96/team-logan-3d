@@ -151,6 +151,21 @@ test("plate covers every footprint and the fitted camera keeps the rim inside th
   }
 });
 
+test("plate is finite with the station props, covers the depot and platform, and leaves the track out", () => {
+  const plate = plateFor(layout);
+  for (const k of ["cx", "cz", "r"]) assert.ok(Number.isFinite(plate[k]), `plate.${k} = ${plate[k]}`);
+  const props = layout.props();
+  const station = props.find((p) => p.type === "station");
+  const track = props.find((p) => p.type === "track");
+  assert.ok(station && track, "town has a station and a track");
+  const inside = (x, z) => Math.hypot(x - plate.cx, z - plate.cz) <= plate.r;
+  const half = Math.hypot(station.w, station.d) / 2;
+  assert.ok(Math.hypot(station.x - plate.cx, station.z - plate.cz) + half <= plate.r, "depot on the plate");
+  for (const x of station.platform.x) for (const z of station.platform.z) assert.ok(inside(x, z), `platform corner ${x},${z}`);
+  assert.ok(!inside(...track.from) || !inside(...track.to), "the track runs off the plate (not fitted into it)");
+  assert.ok(plate.r < 140, `plate not blown up by the track (r ${plate.r})`);
+});
+
 test("places panel order, names and card rules", () => {
   const ids = orderPlaces(layout.places()).map((p) => p.id);
   assert.deepEqual(ids.slice(0, 8), ["build-1", "build-2", "build-3", "build-4", "build-5", "build-6", "build-7", "build-8"]);

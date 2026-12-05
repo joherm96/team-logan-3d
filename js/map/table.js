@@ -10,6 +10,23 @@ export const PLATE_MARGIN = 10; // m of bare table around the outermost footprin
 export const FILL = Object.freeze({ x: 0.62, y: 0.74 }); // fraction of the viewport (NDC half-extent) the plate may use
 export const COLORS = Object.freeze({ top: 0xd4ad72, ring: 0xc49456, street: 0xe2c38f, wood: 0x5a3a22, here: 0x7a1f1a });
 
+/** Ground points a prop covers on the plate ([] for props that stay off it: track, board, unknown shapes). */
+export function propPoints(pr) {
+  if (!pr || pr.type === "track" || pr.type === "board") return [];
+  if (pr.type === "fence") return pr.invisible ? [] : [pr.from, pr.to];
+  if (Number.isFinite(pr.w) && Number.isFinite(pr.d)) { // rect prop (the depot), rotated like a place, plus its platform
+    const c = Math.cos(pr.rot || 0), s = Math.sin(pr.rot || 0), pts = [];
+    for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      const lx = (u * pr.w) / 2, lz = (v * pr.d) / 2;
+      pts.push([pr.x + lx * c + lz * s, pr.z - lx * s + lz * c]);
+    }
+    if (pr.platform) for (const x of pr.platform.x) for (const z of pr.platform.z) pts.push([x, z]);
+    return pts;
+  }
+  if (Number.isFinite(pr.r)) return [[pr.x - pr.r, pr.z - pr.r], [pr.x + pr.r, pr.z + pr.r]];
+  return [];
+}
+
 /** Plate centre and radius from every place footprint and prop, so the whole town stands on the table. */
 export function plateFor(layout) {
   let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
@@ -23,10 +40,13 @@ export function plateFor(layout) {
       x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z);
     }
   }
-  // props (windmill, water tower, cacti, fences) stand on the table too, or they would hang past its edge
+  // props (windmill, water tower, cacti, fences, the depot and its platform) stand on the table too, or they would
+  // hang past its edge. The track runs off the table to the horizon and a board hangs on a porch, so both stay out.
   for (const pr of typeof layout.props === "function" ? layout.props() : []) {
-    const pts = pr.type === "fence" ? [pr.from, pr.to] : [[pr.x - pr.r, pr.z - pr.r], [pr.x + pr.r, pr.z + pr.r]];
-    for (const [x, z] of pts) { corners.push([x, z]); x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+    for (const [x, z] of propPoints(pr)) {
+      if (!Number.isFinite(x) || !Number.isFinite(z)) continue;
+      corners.push([x, z]); x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z);
+    }
   }
   const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
   let r = 0;
