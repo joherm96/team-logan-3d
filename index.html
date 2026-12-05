@@ -33,6 +33,41 @@
   #fail { display: none; position: fixed; left: 1.5rem; bottom: 1.5rem; }
   html.boot-failed #fail { display: block; }
   #fail a { color: #ffd98a; }
+  /* M map (WP11): Places panel, place card, "You are here" label. Warm paper on the daytime diorama. */
+  html[data-view="diorama"] #landing h1 { color: #7a1f1a; }
+  #map { position: fixed; inset: 0; pointer-events: none; z-index: 40; font-family: Georgia, "Times New Roman", serif; color: #3a2216; }
+  #map[hidden], #map [hidden] { display: none !important; }
+  #map-panel { pointer-events: auto; position: absolute; left: 1rem; top: 5.2rem; width: 14.5rem; max-height: calc(100% - 9rem); overflow: auto; box-sizing: border-box;
+    padding: .7rem .8rem .8rem; background: rgba(245,234,210,.94); border: 1px solid #7a1f1a; border-radius: 6px; box-shadow: 0 10px 28px -14px rgba(58,34,22,.6); }
+  #map-panel .map-head { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
+  #map-heading { margin: 0; font-size: .82rem; letter-spacing: .22em; text-transform: uppercase; color: #7a1f1a; }
+  #map-heading:focus { outline: none; } #map-heading:focus-visible { outline: 2px solid #7a1f1a; outline-offset: 3px; }
+  #map-list { list-style: none; margin: .5rem 0 .6rem; padding: 0; }
+  #map-list li + li { margin-top: 2px; }
+  #map-panel button { font: inherit; color: inherit; cursor: pointer; }
+  #map-list button { width: 100%; display: flex; justify-content: space-between; align-items: baseline; gap: .4rem; text-align: left; padding: .28rem .45rem;
+    font-size: .88rem; background: transparent; border: 1px solid transparent; border-radius: 4px; }
+  #map-list button:hover, #map-list button[aria-current="true"] { background: #ead9b6; border-color: #c49456; }
+  #map-list button[data-status="coming"] { color: #6a5040; font-style: italic; }
+  #map-list .map-tick { flex: none; font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: #fff; background: #7a1f1a; padding: .05rem .35rem; border-radius: 3px; }
+  #map-panel button:focus-visible, #map-card button:focus-visible { outline: 2px solid #7a1f1a; outline-offset: 2px; }
+  .map-toggle { font-size: .75rem !important; padding: .1rem .4rem; background: transparent; border: 1px solid #c49456; border-radius: 3px; }
+  .map-back { width: 100%; padding: .45rem .6rem; font-weight: 600 !important; color: #f5ead2 !important; background: #7a1f1a; border: 0; border-radius: 4px; }
+  .map-back:hover { background: #8f2a22; }
+  .map-hint { margin: .5rem 0 0; font-size: .74rem; font-style: italic; color: #6a5040; }
+  #map-card { pointer-events: auto; position: absolute; width: 15rem; box-sizing: border-box; padding: .75rem .9rem .8rem; background: #f5ead2; border: 2px solid #7a1f1a;
+    border-radius: 6px; box-shadow: 0 14px 30px -12px rgba(58,34,22,.65); }
+  #map-card h3 { margin: 0 1.4rem 0 0; font-size: 1.05rem; color: #7a1f1a; }
+  #map-card p { margin: .25rem 0 0; font-size: .85rem; }
+  #map-card .map-card-detail { font-style: italic; color: #5a4030; }
+  #map-card .map-card-state { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: #7a1f1a; }
+  #map-card .map-card-acts { display: flex; gap: .5rem; margin-top: .7rem; flex-wrap: wrap; }
+  #map-card .map-card-acts button { font: 600 .9rem Georgia, "Times New Roman", serif; padding: .38rem .8rem; border-radius: 4px; cursor: pointer; border: 1px solid #7a1f1a; background: #fff8ea; color: #7a1f1a; }
+  #map-card .map-card-acts button[data-act="read"] { background: #7a1f1a; color: #f5ead2; }
+  .map-card-x { position: absolute; top: .3rem; right: .35rem; width: 1.6rem; height: 1.6rem; font: 1.1rem/1 Georgia, serif; color: #7a1f1a; background: transparent; border: 0; cursor: pointer; }
+  #map-here { position: absolute; left: 0; top: 0; padding: .15rem .45rem; font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap;
+    color: #f5ead2; background: #7a1f1a; border-radius: 3px; pointer-events: none; }
+  @media (max-width: 700px) { #map-panel { top: auto; bottom: 3.5rem; width: calc(100% - 2rem); max-height: 40%; } }
 </style>
 </head>
 <body>
