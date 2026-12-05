@@ -1,0 +1,50 @@
+{
+ "hegel": {
+  "name": "Hegel",
+  "unit": "I",
+  "reading": "Phenomenology of Spirit",
+  "builds": [
+   "build-1",
+   "build-2",
+   "build-3",
+   "build-4",
+   "build-5",
+   "build-6"
+  ]
+ },
+ "fanon": {
+  "name": "Fanon",
+  "unit": "II",
+  "reading": "Black Skin, White Masks",
+  "builds": [
+   "build-2",
+   "build-3",
+   "build-4",
+   "build-5"
+  ]
+ },
+ "dennett": {
+  "name": "Dennett",
+  "unit": "III",
+  "reading": "Consciousness Explained",
+  "builds": [
+   "build-2"
+  ]
+ },
+ "jaynes": {
+  "name": "Jaynes",
+  "unit": "III",
+  "reading": "The Origin of Consciousness in the Breakdown of the Bicameral Mind",
+  "builds": [
+   "build-2"
+  ]
+ },
+ "milton": {
+  "name": "Milton",
+  "unit": "IV",
+  "reading": "Paradise Lost",
+  "builds": [
+   "build-5"
+  ]
+ }
+}

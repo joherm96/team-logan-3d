@@ -9,10 +9,11 @@ export const SHAKE_SECONDS = 0.3;
 /** Pure state: show(x,z) at a click, arrive() / cancel() start the fade, shake() for a blocked walk, update(dt). */
 export function createMarkerState() {
   const s = {
-    visible: false, x: 0, z: 0, alpha: 0, scale: 1, offsetX: 0,
+    visible: false, x: 0, z: 0, y: 0, alpha: 0, scale: 1, offsetX: 0,
     phase: "hidden", // hidden | active | fading
     t: 0, shakeT: 0,
-    show(x, z) { s.x = x; s.z = z; s.phase = "active"; s.visible = true; s.alpha = 1; s.t = 0; s.shakeT = 0; s.offsetX = 0; },
+    groundHeight: null, // (x,z) -> y; set by the owner once terrain relief exists (flat = null)
+    show(x, z) { s.x = x; s.z = z; s.y = s.groundHeight ? s.groundHeight(x, z) : 0; s.phase = "active"; s.visible = true; s.alpha = 1; s.t = 0; s.shakeT = 0; s.offsetX = 0; },
     arrive() { if (s.phase === "active") { s.phase = "fading"; s.t = 0; } },
     cancel() { s.arrive(); },
     shake() { if (s.phase !== "hidden") s.shakeT = SHAKE_SECONDS; },
@@ -52,7 +53,7 @@ export function createMarker(scene, T = THREE) {
     ring.visible = state.visible;
     if (!state.visible) return;
     const far = camera && camera.position ? Math.max(1, Math.hypot(camera.position.x - state.x, camera.position.z - state.z) / 10) : 1;
-    ring.position.set(state.x + state.offsetX, 0.07, state.z);
+    ring.position.set(state.x + state.offsetX, 0.07 + state.y, state.z);
     ring.scale.setScalar(state.scale * far);
     mat.opacity = 0.95 * state.alpha;
     dotMat.opacity = 0.3 * state.alpha;

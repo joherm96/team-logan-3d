@@ -42,8 +42,8 @@ function lamp(kit) {
 }
 
 function trough(kit) {
-  kit.box(1.9, 0.5, 0.7, 0, 0.55, 0, PAL.wood);
-  kit.box(1.7, 0.02, 0.5, 0, 0.8, 0, WATER); // water
+  kit.box(1.9, 0.4, 0.7, 0, 0.5, 0, PAL.wood); // top at PROP_TOP.trough (0.7)
+  kit.box(1.7, 0.02, 0.5, 0, 0.7, 0, WATER); // water
   for (const sx of [-0.8, 0.8]) kit.box(0.14, 0.3, 0.6, sx, 0.15, 0, WOOD_LIGHT);
 }
 

@@ -5,7 +5,14 @@
 
 export const ORIGIN = Object.freeze([0, 23]); // centre of the town box
 export const RINGS = Object.freeze({ town: 150, near: 400, far: 1200, edge: 1300 });
-export const CAMERA_FAR = 1400;
+export const CAMERA_FAR = 1400; // P3-10 raises this to cover the farthest butte from the farthest place (pinned by two tests)
+
+// P3-08 world seam. FEATURES.radialLimit is THE single switch for the player limit: off = the old town box (nothing
+// visible changes), on = the radius LIMITS.player from ORIGIN. P3-10 flips it. Relief ramps up from RELIEF.from.
+export const FEATURES = Object.freeze({ radialLimit: false });
+export const LIMITS = Object.freeze({ player: 905, rimFrom: 900, rimTo: 960, rimMax: 40, townR: 150 });
+export const RELIEF = Object.freeze({ from: 150, full: 400, max: 25 });
+export const FORD = Object.freeze({ at: [[-215, 190], [-130, 295]], halfLen: 12 }); // river crossings the player may wade (pts of RIVER)
 export const SKY_RADIUS_FAR = 1300; // sky.js SKY_RADIUS; the dome must sit inside CAMERA_FAR
 export const MAP_EYE = Object.freeze([0, 220, 260]); // placeholder until the diorama camera is fixed (WP11)
 

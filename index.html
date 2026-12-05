@@ -71,15 +71,20 @@
     "three/addons/": "./vendor/three/addons/",
     "./js/app.js": "./js/app.js?v=d8b92c41",
     "./js/bus.js": "./js/bus.js?v=d606beda",
-    "./js/controls/collide.js": "./js/controls/collide.js?v=a2e9d764",
-    "./js/controls/controller.js": "./js/controls/controller.js?v=1ace4a52",
+    "./js/controls/collide.js": "./js/controls/collide.js?v=ffea4b2c",
+    "./js/controls/controller.js": "./js/controls/controller.js?v=b8b0c37e",
     "./js/controls/index.js": "./js/controls/index.js?v=cd6b1d27",
     "./js/controls/input.js": "./js/controls/input.js?v=a2f4e92d",
     "./js/controls/jump.js": "./js/controls/jump.js?v=69e0c1e8",
-    "./js/controls/marker.js": "./js/controls/marker.js?v=aa72e890",
-    "./js/controls/path.js": "./js/controls/path.js?v=04be3d2e",
+    "./js/controls/marker.js": "./js/controls/marker.js?v=cf31da55",
+    "./js/controls/path.js": "./js/controls/path.js?v=93446815",
     "./js/controls/pointer.js": "./js/controls/pointer.js?v=feb23a0f",
     "./js/data.js": "./js/data.js?v=e351ca0c",
+    "./js/dialogue/index.js": "./js/dialogue/index.js?v=a3c55724",
+    "./js/dialogue/panel.js": "./js/dialogue/panel.js?v=9473a194",
+    "./js/dialogue/runtime.js": "./js/dialogue/runtime.js?v=424d3577",
+    "./js/dialogue/store.js": "./js/dialogue/store.js?v=08e6c6df",
+    "./js/dialogue/talkable.js": "./js/dialogue/talkable.js?v=09a79ba7",
     "./js/hooks.js": "./js/hooks.js?v=98f63d5b",
     "./js/interact/pick.js": "./js/interact/pick.js?v=8ecf8073",
     "./js/interact/places.js": "./js/interact/places.js?v=56a50824",
@@ -88,8 +93,8 @@
     "./js/interact/strings.js": "./js/interact/strings.js?v=22149248",
     "./js/interact/threshold.js": "./js/interact/threshold.js?v=9e860feb",
     "./js/interact/visited.js": "./js/interact/visited.js?v=8607f425",
-    "./js/main.js": "./js/main.js?v=3b9323d3",
-    "./js/map/diorama.js": "./js/map/diorama.js?v=3f974320",
+    "./js/main.js": "./js/main.js?v=a807876c",
+    "./js/map/diorama.js": "./js/map/diorama.js?v=d4c150da",
     "./js/map/flight.js": "./js/map/flight.js?v=ff3c2c43",
     "./js/map/markers.js": "./js/map/markers.js?v=272897ca",
     "./js/map/panel.js": "./js/map/panel.js?v=b4df2ff3",
@@ -107,61 +112,63 @@
     "./js/style/sky.js": "./js/style/sky.js?v=1ed33c1c",
     "./js/ui/entry.js": "./js/ui/entry.js?v=c96e6838",
     "./js/ui/help.js": "./js/ui/help.js?v=177fffbc",
-    "./js/ui/hud.js": "./js/ui/hud.js?v=b9faf2c8",
+    "./js/ui/hud.js": "./js/ui/hud.js?v=f0a7efb1",
     "./js/ui/layers.js": "./js/ui/layers.js?v=5bb060d7",
     "./js/ui/nametags.js": "./js/ui/nametags.js?v=bc8b2c38",
     "./js/ui/sound-dock.js": "./js/ui/sound-dock.js?v=af5aea00",
     "./js/ui/sound.js": "./js/ui/sound.js?v=34550561",
-    "./js/version.js": "./js/version.js?v=8f83021f",
-    "./js/world/biome-data.js": "./js/world/biome-data.js?v=92398d2c",
+    "./js/version.js": "./js/version.js?v=140fc411",
+    "./js/world/biome-data.js": "./js/world/biome-data.js?v=61437732",
     "./js/world/biome-kit.js": "./js/world/biome-kit.js?v=d7044d1e",
     "./js/world/biome.js": "./js/world/biome.js?v=c22733cb",
     "./js/world/buildings.js": "./js/world/buildings.js?v=749613d3",
     "./js/world/crowd-looks-folk.js": "./js/world/crowd-looks-folk.js?v=0f627a51",
     "./js/world/crowd-sim.js": "./js/world/crowd-sim.js?v=c8fb2ef6",
-    "./js/world/crowd.js": "./js/world/crowd.js?v=23ad2f54",
+    "./js/world/crowd.js": "./js/world/crowd.js?v=63ca48b1",
+    "./js/world/height.js": "./js/world/height.js?v=bc61b40d",
     "./js/world/hosts.js": "./js/world/hosts.js?v=4629f3d3",
-    "./js/world/layout.js": "./js/world/layout.js?v=d9c64586",
+    "./js/world/layout.js": "./js/world/layout.js?v=125befed",
     "./js/world/merge.js": "./js/world/merge.js?v=dde9d1cd",
     "./js/world/pools.js": "./js/world/pools.js?v=934ec597",
-    "./js/world/props.js": "./js/world/props.js?v=d9e148ca",
+    "./js/world/props.js": "./js/world/props.js?v=0c89a428",
     "./js/world/terrain.js": "./js/world/terrain.js?v=ffbeb196",
-    "./js/world/town.js": "./js/world/town.js?v=85b0a57c",
+    "./js/world/town.js": "./js/world/town.js?v=0f29dddc",
     "./vendor/three/addons/utils/BufferGeometryUtils.js": "./vendor/three/addons/utils/BufferGeometryUtils.js?v=7bda2a8b",
     "./vendor/three/three.core.js": "./vendor/three/three.core.js?v=613e370f",
     "./vendor/three/three.module.js": "./vendor/three/three.module.js?v=104f5614"
   }
 }
 </script>
-<link rel="modulepreload" href="./js/main.js?v=3b9323d3">
+<link rel="modulepreload" href="./js/main.js?v=a807876c">
 <link rel="modulepreload" href="./vendor/three/three.module.js?v=104f5614">
 <link rel="modulepreload" href="./js/bus.js?v=d606beda">
 <link rel="modulepreload" href="./js/store.js?v=f18d4d47">
 <link rel="modulepreload" href="./js/mode.js?v=8e5026e2">
-<link rel="modulepreload" href="./js/world/layout.js?v=d9c64586">
+<link rel="modulepreload" href="./js/world/layout.js?v=125befed">
 <link rel="modulepreload" href="./js/controls/index.js?v=cd6b1d27">
 <link rel="modulepreload" href="./js/app.js?v=d8b92c41">
-<link rel="modulepreload" href="./js/world/biome-data.js?v=92398d2c">
+<link rel="modulepreload" href="./js/world/biome-data.js?v=61437732">
 <link rel="modulepreload" href="./js/hooks.js?v=98f63d5b">
 <link rel="modulepreload" href="./js/perf/tiers.js?v=3dc4d425">
 <link rel="modulepreload" href="./vendor/three/three.core.js?v=613e370f">
-<link rel="modulepreload" href="./js/controls/controller.js?v=1ace4a52">
-<link rel="modulepreload" href="./js/world/town.js?v=85b0a57c">
+<link rel="modulepreload" href="./js/world/height.js?v=bc61b40d">
+<link rel="modulepreload" href="./js/controls/controller.js?v=b8b0c37e">
+<link rel="modulepreload" href="./js/world/town.js?v=0f29dddc">
 <link rel="modulepreload" href="./js/interact/places.js?v=56a50824">
-<link rel="modulepreload" href="./js/map/diorama.js?v=3f974320">
+<link rel="modulepreload" href="./js/map/diorama.js?v=d4c150da">
 <link rel="modulepreload" href="./js/ui/sound.js?v=34550561">
 <link rel="modulepreload" href="./js/ui/entry.js?v=c96e6838">
-<link rel="modulepreload" href="./js/ui/hud.js?v=b9faf2c8">
+<link rel="modulepreload" href="./js/ui/hud.js?v=f0a7efb1">
 <link rel="modulepreload" href="./js/style/signs.js?v=1aa70c94">
 <link rel="modulepreload" href="./js/controls/input.js?v=a2f4e92d">
-<link rel="modulepreload" href="./js/controls/collide.js?v=a2e9d764">
+<link rel="modulepreload" href="./js/controls/collide.js?v=ffea4b2c">
 <link rel="modulepreload" href="./js/controls/jump.js?v=69e0c1e8">
 <link rel="modulepreload" href="./js/controls/pointer.js?v=feb23a0f">
-<link rel="modulepreload" href="./js/controls/path.js?v=04be3d2e">
-<link rel="modulepreload" href="./js/controls/marker.js?v=aa72e890">
+<link rel="modulepreload" href="./js/controls/path.js?v=93446815">
+<link rel="modulepreload" href="./js/controls/marker.js?v=cf31da55">
 <link rel="modulepreload" href="./js/world/buildings.js?v=749613d3">
 <link rel="modulepreload" href="./js/world/hosts.js?v=4629f3d3">
-<link rel="modulepreload" href="./js/world/props.js?v=d9e148ca">
+<link rel="modulepreload" href="./js/world/props.js?v=0c89a428">
 <link rel="modulepreload" href="./js/world/pools.js?v=934ec597">
 <link rel="modulepreload" href="./js/world/merge.js?v=dde9d1cd">
 <link rel="modulepreload" href="./js/style/outline.js?v=1ee3c265">
@@ -169,7 +176,7 @@
 <link rel="modulepreload" href="./js/style/lighting.js?v=981b06c1">
 <link rel="modulepreload" href="./js/style/sky.js?v=1ed33c1c">
 <link rel="modulepreload" href="./js/world/biome.js?v=c22733cb">
-<link rel="modulepreload" href="./js/world/crowd.js?v=23ad2f54">
+<link rel="modulepreload" href="./js/world/crowd.js?v=63ca48b1">
 <link rel="modulepreload" href="./js/interact/visited.js?v=8607f425">
 <link rel="modulepreload" href="./js/interact/prompt.js?v=2ada40ff">
 <link rel="modulepreload" href="./js/interact/reader.js?v=05f0cc4f">
@@ -191,7 +198,12 @@
 <link rel="modulepreload" href="./js/map/strings.js?v=6dead6a2">
 <link rel="modulepreload" href="./js/ui/nametags.js?v=bc8b2c38" fetchpriority="low">
 <link rel="modulepreload" href="./js/ui/help.js?v=177fffbc" fetchpriority="low">
+<link rel="modulepreload" href="./js/dialogue/index.js?v=a3c55724" fetchpriority="low">
 <link rel="modulepreload" href="./js/data.js?v=e351ca0c" fetchpriority="low">
+<link rel="modulepreload" href="./js/dialogue/runtime.js?v=424d3577" fetchpriority="low">
+<link rel="modulepreload" href="./js/dialogue/store.js?v=08e6c6df" fetchpriority="low">
+<link rel="modulepreload" href="./js/dialogue/panel.js?v=9473a194" fetchpriority="low">
+<link rel="modulepreload" href="./js/dialogue/talkable.js?v=09a79ba7" fetchpriority="low">
 <!-- importmap:end -->
 <style>
   :root { --p: 0%; color-scheme: dark; }
@@ -262,6 +274,6 @@
 <p id="fail"><a href="archive/index.html">Open the archive</a></p>
 <noscript><p style="position:fixed;left:1.5rem;bottom:1.5rem;margin:0"><a style="color:#ffd98a" href="archive/index.html">Open the archive</a></p></noscript>
 <script>document.documentElement.classList.add("js-on");</script>
-<script type="module" src="js/main.js?v=3b9323d3"></script>
+<script type="module" src="js/main.js?v=a807876c"></script>
 </body>
 </html>

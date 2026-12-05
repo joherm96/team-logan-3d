@@ -14,6 +14,7 @@ export const AUTO_START_FRAC = 0.25; // start at 25 percent of cruise so the fir
 export const AUTO_MIN_SPEED = 1.5; // floor so the walk still reaches ARRIVE_DIST
 export const ARRIVE_DIST = 0.15;
 export const STUCK_SECONDS = 1;
+export const DETOUR_SECONDS = 4; // longest total sidestep round an obstacle before the walk gives up
 export const FACE_RATE = 6; // rad/s: turning toward the walking direction
 export const TURN_RATE = 4; // rad/s: turning to the target yaw after arrival
 export const CLICK_THRESHOLD_PX = 4;
@@ -38,6 +39,9 @@ export function createWalk(target, opts = {}) {
   let stuck = 0;
   let v = speed * AUTO_START_FRAC;
   let phase = "move";
+  let best = Infinity; // closest distance to the target so far (stuck only clears on progress)
+  let side = 0; // detour side (+1 / -1) while a flat face blocks the straight line; 0 = none yet
+  let detour = 0; // seconds spent detouring (capped by DETOUR_SECONDS, then it counts as stuck)
   return {
     target: { x: target.x, z: target.z, yaw: target.yaw },
     get phase() { return phase; },
@@ -50,12 +54,19 @@ export function createWalk(target, opts = {}) {
           v = Math.min(speed, v + AUTO_ACCEL * dt);
           const sp = Math.max(Math.min(v, Math.sqrt(2 * AUTO_DECEL * dist)), Math.min(AUTO_MIN_SPEED, speed));
           const step = Math.min(dist, sp * dt);
-          const r = collision.move(pose.x, pose.z, (dx / dist) * step, (dz / dist) * step, radius, y);
+          let r = collision.move(pose.x, pose.z, (dx / dist) * step, (dz / dist) * step, radius, y);
           const moved = Math.hypot(r.x - pose.x, r.z - pose.z);
+          if (moved < step * 0.2 && detour < DETOUR_SECONDS) { // head-on against a flat face (trough, deck edge): step sideways round it
+            for (const s of side ? [side, -side] : [1, -1]) {
+              const r2 = collision.move(pose.x, pose.z, (-dz / dist) * step * s, (dx / dist) * step * s, radius, y);
+              const m2 = Math.hypot(r2.x - pose.x, r2.z - pose.z);
+              if (m2 >= step * 0.5) { r = r2; side = s; detour += dt; break; }
+            }
+          }
           pose.x = r.x; pose.z = r.z;
           const want = Math.atan2(-dx, -dz);
           pose.yaw = wrapAngle(pose.yaw + clamp(wrapAngle(want - pose.yaw), -FACE_RATE * dt, FACE_RATE * dt));
-          stuck = moved < step * 0.2 ? stuck + dt : 0;
+          if (dist - best > -step * 0.2) stuck += dt; else { stuck = 0; best = dist; } // only real progress toward the target clears it
           if (stuck >= stuckAfter) return "stuck"; // blocked target: stop at the last free point
           return "walking";
         }
@@ -109,11 +120,27 @@ export function rayFromPose(pose, eye, fovDeg, aspect, nx, ny) {
   return { o: { x: pose.x, y: eye, z: pose.z }, d: { x: dx / len, y: py / len, z: dz / len } };
 }
 
-/** Ray vs the ground plane y = 0. Returns {t,x,z} or null (sky / looking up). */
-export function intersectGround(ray) {
-  if (ray.d.y >= -1e-4) return null;
-  const t = -ray.o.y / ray.d.y;
-  return { t, x: ray.o.x + ray.d.x * t, z: ray.o.z + ray.d.z * t };
+/**
+ * Ray vs the ground. Without `groundHeight` it is the plane y = 0 (the town is flat). With `groundHeight(x,z)` the ray is
+ * marched along the heightfield (4 m steps, then 24 bisections). Returns {t,x,z,y} or null (sky / looking up).
+ */
+export function intersectGround(ray, groundHeight = null, maxT = 2500) {
+  if (!groundHeight) {
+    if (ray.d.y >= -1e-4) return null;
+    const t = -ray.o.y / ray.d.y;
+    return { t, x: ray.o.x + ray.d.x * t, z: ray.o.z + ray.d.z * t, y: 0 };
+  }
+  const f = (t) => ray.o.y + ray.d.y * t - groundHeight(ray.o.x + ray.d.x * t, ray.o.z + ray.d.z * t);
+  let a = 0;
+  if (f(0) <= 0) return null; // the eye is under the ground
+  for (let b = 4; a < maxT; a = b, b += 4) {
+    if (f(b) > 0) continue;
+    let lo = a, hi = b;
+    for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (f(m) > 0) lo = m; else hi = m; }
+    const t = (lo + hi) / 2, x = ray.o.x + ray.d.x * t, z = ray.o.z + ray.d.z * t;
+    return { t, x, z, y: groundHeight(x, z) };
+  }
+  return null;
 }
 
 function slab(o, d, lo, hi, iv) {
@@ -167,16 +194,24 @@ export function pickPlace(layout, ray, margin = PICK_MARGIN) {
   return best;
 }
 
+/** Clamp (x,z) to the player area: the OLD box (shrunk by r) or the radial limit of the world object. */
+export function clampToArea(area, x, z, m = PLAYER_RADIUS) {
+  if (area.x && area.z) return { x: clamp(x, area.x[0] + m, area.x[1] - m), z: clamp(z, area.z[0] + m, area.z[1] - m) };
+  if (!Number.isFinite(area.limit)) { const [bx, bz] = [area.town.x, area.town.z]; return { x: clamp(x, bx[0] + m, bx[1] - m), z: clamp(z, bz[0] + m, bz[1] - m) }; }
+  const o = area.origin || [0, 23], dx = x - o[0], dz = z - o[1], d = Math.hypot(dx, dz), lim = area.limit - m;
+  return d <= lim ? { x, z } : { x: o[0] + (dx / d) * lim, z: o[1] + (dz / d) * lim };
+}
+
 /**
  * What did a click at this ray mean? -> {type:"place", id} | {type:"ground", x, z} | null (sky).
- * The nearest of place hit and ground hit wins. Ground hits are clamped to the layout bounds.
+ * The nearest of place hit and ground hit wins. Ground hits ride the heightfield (area.groundHeight, when given) and
+ * are clamped to the PLAYER area (layout.playerArea(): the town box while the radial limit flag is off, else the limit),
+ * no longer to the old box alone.
  */
-export function pickPoint(layout, ray) {
+export function pickPoint(layout, ray, area = layout.playerArea()) {
   const place = pickPlace(layout, ray);
-  const g = intersectGround(ray);
+  const g = intersectGround(ray, area.groundHeight || null);
   if (place && (!g || place.t <= g.t)) return { type: "place", id: place.id };
   if (!g) return null;
-  const [x0, x1] = layout.bounds.x, [z0, z1] = layout.bounds.z;
-  const m = PLAYER_RADIUS;
-  return { type: "ground", x: clamp(g.x, x0 + m, x1 - m), z: clamp(g.z, z0 + m, z1 - m) };
+  return { type: "ground", ...clampToArea(area, g.x, g.z) };
 }

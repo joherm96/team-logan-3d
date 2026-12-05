@@ -5,6 +5,8 @@
 // normal is (sin rot, cos rot). Yaw 0 looks toward -z; the look direction is (-sin yaw, -cos yaw).
 // Therefore the yaw that looks at a building's door from its approach point is exactly `rot`.
 
+import { FEATURES, LIMITS, ORIGIN } from "./biome-data.js";
+import { heightAt, terrain } from "./height.js";
 export const PLAYER_RADIUS = 0.4;
 export const FENCE_RADIUS = 0.2;
 export const APPROACH_DIST = 2.5; // buildings: from the door (middle of the front face)
@@ -13,6 +15,8 @@ export const GATE_POST = { w: 1.5, d: 2, dx: 6.25 }; // 1.5 x 2 m posts at x = +
 export const GATE_APPROACH = { x: 0, z: 85.5, yaw: 0 }; // inside the arch (z=88 is the arch, outside is south)
 export const PROP_RADIUS = { lamp: 0.2, trough: 0.8, cactus: 0.6 }; // defaults; others carry their own r
 export const DEFAULT_PROP_RADIUS = 0.5; // unknown prop type without r
+export const PROP_TOP = { deck: 0.19, trough: 0.7, crate: 0.7 }; // P3-04: standable surface heights (m); props.js meshes match within 0.05
+export const STAND_MAX = 1.0; // no standable top may exceed this (a jump apex is 1.1 m, so walls and roofs stay out of reach)
 export const BOARDWALK = { depth: 2.8, over: 0.6, top: 0.19 }; // buildings.js: box (w + 0.6) x 0.18 x 2.8 in front of the face, top at y 0.19
 
 const num = (v, what) => {
@@ -161,6 +165,8 @@ export function createLayout(town) {
       return rec;
     }
     rec.r = num(pr.r ?? PROP_RADIUS[pr.type] ?? DEFAULT_PROP_RADIUS, `prop${i}.r`);
+    if (pr.top !== undefined) rec.top = num(pr.top, `prop${i}.top`);
+    if (pr.standable !== undefined) rec.standable = pr.standable === true;
     return rec;
   });
   for (const pr of props) {
@@ -170,6 +176,8 @@ export function createLayout(town) {
       continue;
     } else if (pr.w !== undefined) {
       colliderList.push(rectCollider(`${pr.type}:${pr.index}`, pr.x, pr.z, pr.rot, pr.w, pr.d));
+    } else if (pr.type === "trough") { // a true 1.9 x 0.7 box you can stand on (r kept as the nominal radius)
+      colliderList.push({ ...rectCollider(`trough:${pr.index}`, pr.x, pr.z, 0, TROUGH.w, TROUGH.d), r: pr.r, top: pr.top ?? PROP_TOP.trough, standable: pr.standable ?? true });
     } else {
       colliderList.push({ kind: "circle", id: `${pr.type}:${pr.index}`, cx: pr.x, cz: pr.z, r: pr.r });
     }
@@ -183,6 +191,17 @@ export function createLayout(town) {
     for (const a of [-hw, hw]) for (const b of [near, far]) { xs.push(r.x + u[0] * a + n[0] * b); zs.push(r.z + u[1] * a + n[1] * b); }
     return { id: r.id, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs), y: BOARDWALK.top };
   });
+
+  // Standable colliders (P3-04): one rect per boardwalk deck (top 0.19, under STEP so it never blocks) and a circle per single crate.
+  // They live in standList, not colliderList: they are surfaces, not obstacles, so colliders() consumers that treat every shape as a
+  // wall (reachability, approach checks, the crowd) never see them. allColliders() is both lists, for the player's collision world.
+  const standList = [];
+  for (const d of decks) standList.push({ ...rectCollider(`deck:${d.id}`, (d.x0 + d.x1) / 2, (d.z0 + d.z1) / 2, 0, d.x1 - d.x0, d.z1 - d.z0), top: d.y, standable: true });
+  order.forEach((rec, i) => {
+    if (rec.status === "coming") return; // stacked crates are a wall, not a step
+    frontageClutter(rec, i).forEach((q, k) => { if (q.type === "crate") standList.push({ kind: "circle", id: `crate:${rec.id}:${k}`, cx: q.x, cz: q.z, r: q.r, top: PROP_TOP.crate, standable: true }); });
+  });
+  for (const c of [...colliderList, ...standList]) if (c.top === undefined) { c.top = Infinity; c.standable = false; } // everything else is a wall at every height
 
   // Crowd data (BUG-4): a walk graph (nodes + edges), figures and anchors. Validated numbers, fresh copies. No free text but a figure's `name`.
   const cr = town.crowd || {};
@@ -253,6 +272,10 @@ export function createLayout(town) {
   const plateSrc = (town.street && town.street.plaza) || { center: [0, 0] };
   const plate = { cx: 0, cz: 0, r: 100, plazaCenter: [...plateSrc.center], plazaR: plateSrc.r ?? 14 };
 
+  const tb = town.town || town.bounds;
+  const townBox = { x: [...tb.x], z: [...tb.z] };
+  const worldLimit = (town.world && town.world.limit) || LIMITS.player;
+
   const get = (id) => {
     const rec = places.get(id);
     if (!rec) throw new RangeError(`layout: unknown place id "${id}"`);
@@ -260,7 +283,16 @@ export function createLayout(town) {
   };
 
   return {
-    bounds: { x: [...town.bounds.x], z: [...town.bounds.z] },
+    town: townBox,
+    bounds: townBox, // alias of `town` (old readers); the PLAYER limit is `limit` / playerArea()
+    limit: worldLimit,
+    /**
+     * What controller.js hands to createCollision. FEATURES.radialLimit off (the shipped state): the OLD town box, so
+     * the player cannot leave town. On: the radius `limit` from ORIGIN with terrain.walkable and the heightfield.
+     */
+    playerArea: (flag = FEATURES.radialLimit) => (flag
+      ? { town: townBox, limit: worldLimit, origin: [...ORIGIN], groundHeight: heightAt, terrain }
+      : townBox),
     street: town.street,
     plate,
     ids: () => order.map((r) => r.id),
@@ -287,6 +319,10 @@ export function createLayout(town) {
     setCast,
     /** All colliders: rect {cx,cz,rot,hw,hd}, circle {cx,cz,r}, capsule {ax,az,bx,bz,r}. Fresh array. */
     colliders: () => colliderList.map((c) => ({ ...c })),
+    /** Standable surfaces that are not obstacles: boardwalk decks (rect, top 0.19) and single crates (circle, top 0.7). Fresh copies. */
+    standables: () => standList.map((c) => ({ ...c })),
+    /** colliders() + standables(): the player's collision world (every shape carries top and standable). */
+    allColliders: () => [...colliderList, ...standList].map((c) => ({ ...c })),
     distanceToCollider,
   };
 }

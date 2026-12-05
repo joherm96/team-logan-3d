@@ -87,6 +87,11 @@ export function createCrowd(app, layout, tier = "high") {
     tex.needsUpdate = true;
   }
 
+  // ---- P3-06: talkable and held figures. hold(id) stops a figure for TALK, release(id) lets it walk on from where it stood ----
+  const talk = new Map(); // figure id -> {name, char}
+  const held = new Set();
+  const byId = new Map(sim.figures.map((f) => [f.id, f]));
+
   const nodePts = data.graph.nodes.map((n) => [n.x, n.z]);
   const extent = (list) => nodePts.concat(list.map((f) => [f.x, f.z]));
 
@@ -144,6 +149,29 @@ export function createCrowd(app, layout, tier = "high") {
       syncColliders(inTier());
     },
     setTier,
+    /** P3-06: mark a figure as someone you can talk to ({name, char} = display name and dialogue id). Returns false for an unknown id. */
+    setTalkable(id, info) { if (!byId.has(id)) return false; if (info) talk.set(id, { name: String(info.name || id), char: String(info.char || id) }); else talk.delete(id); return true; },
+    /** Live talkables present at this tier: [{id, name, char, x, z}] (positions follow the walking figure). */
+    talkables() {
+      const out = [];
+      for (const [id, info] of talk) {
+        const f = byId.get(id);
+        if (!f || f.hidden || !f.tiers.includes(st.tier)) continue;
+        out.push({ id, name: info.name, char: info.char, x: f.x, z: f.z });
+      }
+      return out;
+    },
+    /** Stop a figure where it stands (it then turns to the player through holdTick). */
+    hold(id) {
+      const f = byId.get(id);
+      if (!f) return false;
+      held.add(id);
+      f.sp = 0; f.vx = 0; f.vz = 0;
+      return true;
+    },
+    release(id) { return held.delete(id); },
+    held: () => [...held],
+    holdTick(dt, player) { if (held.size) api.holdUpdate(dt, player, [...held]); },
     /** TALK: held figures (ids) stop and face `player`; any mode, the sim stays paused. */
     holdUpdate(dt, player, ids) {
       if (!st.enabled || !player || !ids || dt <= 0) return;
