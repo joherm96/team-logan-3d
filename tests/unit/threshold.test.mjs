@@ -197,12 +197,16 @@ test("6. push-back: WALK -> READER -> WALK via the door puts the player at the a
   assert.deepEqual(back, { x: a.x, z: a.z, yaw: a.yaw + Math.PI, pitch: 0 });
   assert.equal(Math.abs(layout.place(p.id).rot - a.yaw) < 1e-12, true); // yaw rot + pi per the plan
   for (let i = 0; i < 120; i++) assert.equal(th.update(back, 1 / 60, ACTIVE).fire, null); // 2 s, nothing held
-  // an E-opened reader (no opened() call) gets no push-back
+  // no opened() call (the places layer calls it for every route on place:open): nothing to push back
   assert.equal(th.modeEnter({ mode: "READER", prev: "WALK" }), null);
   assert.equal(th.modeEnter({ mode: "WALK", prev: "READER" }), null);
-  // a door reader that returns to MAP instead (not possible today) clears the pending push-back
+  // a map "Read it" reader that returns to MAP gets the same push-back, and it is spent once
   th.opened(p.id);
-  assert.equal(th.modeEnter({ mode: "MAP", prev: "READER" }), null);
+  assert.deepEqual(th.modeEnter({ mode: "MAP", prev: "READER" }), { x: a.x, z: a.z, yaw: a.yaw + Math.PI, pitch: 0 });
+  assert.equal(th.modeEnter({ mode: "WALK", prev: "READER" }), null);
+  // a mode that is neither WALK nor MAP clears the pending push-back
+  th.opened(p.id);
+  assert.equal(th.modeEnter({ mode: "LANDING", prev: "READER" }), null);
   assert.equal(th.modeEnter({ mode: "WALK", prev: "READER" }), null);
 });
 
