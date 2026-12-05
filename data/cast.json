@@ -1,3 +1,20 @@
 {
-  "figures": []
+  "figures": [
+    {
+      "id": "dolores",
+      "name": "Dolores"
+    },
+    {
+      "id": "teddy",
+      "name": "Teddy"
+    },
+    {
+      "id": "mib",
+      "name": "Man in Black"
+    },
+    {
+      "id": "maeve",
+      "name": "Maeve"
+    }
+  ]
 }
