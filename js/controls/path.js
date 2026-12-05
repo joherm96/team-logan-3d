@@ -29,7 +29,7 @@ export function isClick(dx, dy, threshold = CLICK_THRESHOLD_PX) {
 }
 
 /**
- * A straight walk. step(pose, dt, collision) mutates pose {x,z,yaw} and returns
+ * A straight walk. step(pose, dt, collision, radius, y) mutates pose {x,z,yaw} and returns
  * "walking" | "arrived" | "stuck". On arrival with a target yaw it keeps returning "walking" until the turn is done.
  */
 export function createWalk(target, opts = {}) {
@@ -41,7 +41,7 @@ export function createWalk(target, opts = {}) {
   return {
     target: { x: target.x, z: target.z, yaw: target.yaw },
     get phase() { return phase; },
-    step(pose, dt, collision, radius = PLAYER_RADIUS) {
+    step(pose, dt, collision, radius = PLAYER_RADIUS, y = 0) {
       if (phase === "move") {
         const dx = target.x - pose.x, dz = target.z - pose.z;
         const dist = Math.hypot(dx, dz);
@@ -50,7 +50,7 @@ export function createWalk(target, opts = {}) {
           v = Math.min(speed, v + AUTO_ACCEL * dt);
           const sp = Math.max(Math.min(v, Math.sqrt(2 * AUTO_DECEL * dist)), Math.min(AUTO_MIN_SPEED, speed));
           const step = Math.min(dist, sp * dt);
-          const r = collision.move(pose.x, pose.z, (dx / dist) * step, (dz / dist) * step, radius);
+          const r = collision.move(pose.x, pose.z, (dx / dist) * step, (dz / dist) * step, radius, y);
           const moved = Math.hypot(r.x - pose.x, r.z - pose.z);
           pose.x = r.x; pose.z = r.z;
           const want = Math.atan2(-dx, -dz);

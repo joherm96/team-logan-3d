@@ -5,6 +5,7 @@ import { createBus } from "./bus.js";
 import { createStore } from "./store.js";
 import { createMode } from "./mode.js";
 import { createLayout } from "./world/layout.js";
+import { createCameraRig } from "./controls/index.js";
 import { initApp } from "./app.js";
 import { CAMERA_FAR } from "./world/biome-data.js";
 import { installHooks, parseFlags } from "./hooks.js";
@@ -68,7 +69,9 @@ async function boot() {
     store: createStore(),
     world: null, controls: null, interact: null, map: null, sound: null, entry: null, hud: null,
     mode: null,
+    cameraRig: null,
   };
+  app.cameraRig = createCameraRig(app); // P3-01 seam: setOverride(fn) takes the camera (ride, cutscenes)
   app.mode = createMode(app);
   await initApp(app);
   app.mode.init(); // opening rig: day for LANDING
@@ -82,8 +85,10 @@ async function boot() {
   const applyCamera = () => {
     if (flags.view === "top") { camera.position.set(0, 190, 40); camera.up.set(0, 0, -1); camera.lookAt(0, 0, 40); return; }
     if (app.mode.overview()) return overview();
+    const o = app.cameraRig.frame(); // an override (train seat) supplies position and yaw/pitch itself
+    if (o) { camera.position.set(o.x, o.y, o.z); camera.rotation.set(o.pitch || 0, o.yaw || 0, 0, "YXZ"); return; }
     const p = app.controls.pose();
-    camera.position.set(p.x, app.controls.eyeHeight, p.z);
+    camera.position.set(p.x, app.controls.cameraY(), p.z); // feet height + eye height (jump, decks)
     camera.rotation.set(p.pitch || 0, p.yaw, 0, "YXZ");
   };
   const render = () => { applyCamera(); renderer.render(scene, camera); };

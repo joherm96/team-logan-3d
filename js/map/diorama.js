@@ -36,7 +36,7 @@ export function initMap(app, env = {}) {
     return !!(win && typeof win.matchMedia === "function" && win.matchMedia("(prefers-reduced-motion: reduce)").matches);
   });
   const modeNow = () => (app.mode ? app.mode.current : "LANDING");
-  const eyeH = () => (app.controls && app.controls.eyeHeight) || 1.65;
+  const eyeH = () => (app.controls && (typeof app.controls.cameraY === "function" ? app.controls.cameraY() : app.controls.eyeHeight)) || 1.65; // real camera height: a jump or deck counts
 
   const plate = layout ? plateFor(layout) : { cx: 0, cz: 0, r: 60 };
   const base = camera ? { fov: camera.fov, far: camera.far } : { fov: 70, far: 500 };
