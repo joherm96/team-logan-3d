@@ -16,7 +16,7 @@ export const DIORAMA_FAR = CAMERA_FAR;
 // Rig: the mode machine switches world.setRig('day'|'night') (rigFor); the table shows only on the day rig.
 import * as THREE from "three";
 import { createFlight, eyeCam, camState, FLY_UP_SECONDS, MAP_AT_SECONDS } from "./flight.js";
-import { plateFor, plateRim, fitDistance, dioramaCam, makeTable, makeHere, DIORAMA_FOV } from "./table.js";
+import { plateFor, plateRim, fitDistance, dioramaCam, landingCam, LANDING, makeTable, makeHere, DIORAMA_FOV } from "./table.js";
 import { createMarkers } from "./markers.js";
 import { createMapUI } from "./panel.js";
 
@@ -90,7 +90,8 @@ export function initMap(app, env = {}) {
     return fitD;
   }
   const sway = () => (modeNow() === "LANDING" && !reduced() ? Math.sin((swayT / SWAY_PERIOD) * Math.PI * 2) * SWAY_RAD : 0);
-  const dioCam = () => dioramaCam(plate, dioD(), sway());
+  const landingView = () => app.world && app.world.biome && (modeNow() === "LANDING" || modeNow() === "FLY_IN");
+  const dioCam = () => (landingView() ? landingCam(plate, dioD(), sway()) : dioramaCam(plate, dioD(), sway()));
 
   function setLens(fov, far) {
     if (!camera) return;
@@ -141,7 +142,7 @@ export function initMap(app, env = {}) {
       const c = dioCam();
       cam.position.copy(c.pos);
       cam.quaternion.copy(c.quat);
-      setLens(DIORAMA_FOV, DIORAMA_FAR);
+      setLens(c.fov, DIORAMA_FAR);
     }
     if (cam.far !== DIORAMA_FAR) { cam.far = DIORAMA_FAR; cam.updateProjectionMatrix(); }
     cam.updateMatrixWorld(true);

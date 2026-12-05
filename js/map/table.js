@@ -101,6 +101,19 @@ export function dioramaCam(plate, d, az = 0) {
   return { pos: tmpCam.position.clone(), quat: tmpCam.quaternion.clone(), fov: DIORAMA_FOV, target };
 }
 
+// LANDING framing (t44): a lower, wider, farther eye that keeps the town in the lower third and lets the far land
+// (buttes, river, ranch, camp, Maze hill, station and track out to ~1100 m) show beyond it, with sky room for the
+// named places P3-14/15/17 will add. Tunables are exported for the test.
+export const LANDING = Object.freeze({ fov: 50, elev: (21 * Math.PI) / 180, pull: 0.92, aim: Object.freeze({ dx: 0, dz: -40 }) });
+
+/** Camera state for the LANDING overview: from the south, low over the town, looking north across the far land. */
+export function landingCam(plate, d, az = 0) {
+  const target = new THREE.Vector3(plate.cx + LANDING.aim.dx, 0, plate.cz + LANDING.aim.dz);
+  tmpCam.position.copy(orbitPos(target, d * LANDING.pull, az, LANDING.elev));
+  tmpCam.lookAt(target);
+  return { pos: tmpCam.position.clone(), quat: tmpCam.quaternion.clone(), fov: LANDING.fov, target };
+}
+
 function topTexture(plate, layout, doc) {
   if (!doc || typeof doc.createElement !== "function") return null;
   const N = 1024;
