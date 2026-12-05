@@ -84,9 +84,18 @@ def run(ctx):
         pg, col = lib.new_page(b, viewport={"width": 1280, "height": 720})
         pg.add_init_script(NO_WEBGL)
         pg.goto(ctx.base + "index.html?force3d=1")
-        pg.wait_for_timeout(1500)
+        # the boot guard (BUG-3) retries once with ?_b=, then keeps boot-failed and shows its message; poll through the reload
+        failed = False
+        for _ in range(40):
+            try:
+                failed = pg.evaluate("document.documentElement.classList.contains('boot-failed') && /[?&]_b=/.test(location.search)")
+            except Exception:  # context torn down by the reload
+                failed = False
+            if failed:
+                break
+            pg.wait_for_timeout(250)
         c.ok(pg.locator("a#skip").is_visible(), "WebGL stubbed + force3d: Skip link still visible, page not blank")
-        c.ok(pg.evaluate("document.documentElement.classList.contains('boot-failed')"), "WebGL stubbed + force3d: boot-failed class shows the archive link")
+        c.ok(failed, "WebGL stubbed + force3d: boot-failed class shows the archive link (after the guard's one retry)")
         c.gap("reduced-motion camera bob / instant transitions and pointer-lock-throws click-to-walk: features not built yet")
         b.close()
     return c
