@@ -158,8 +158,9 @@ with sync_playwright() as p:
     setpose(h["x"], h["z"] + 15.5, 0); step(); step(0.3)
     check("15.5 m: quote hidden, name stays", (lambda c: c["shown"] == "1" and not c["qshown"])({x["id"]: x for x in cards()}["host-neve"]))
 
-    # behind a building: Kaylee from the west lot, 6.5 m on the far side of Build 1
-    setpose(-10, 70, -1.5707963, 0); step(); step(0.5)
+    # behind a building: Kaylee 11.9 m away (inside quote range), Build 1's NE corner in between; the pose is outside the
+    # building (inside it, the crowd's dynamic colliders turn on the controller's escape and push the camera out)
+    setpose(-15, 63, -1.5707963, 0); step(); step(0.5)
     kc = {x["id"]: x for x in cards()}["host-kaylee"]
     check("quote hidden behind Build 1", not kc["qshown"] and kc["shown"] == "0", kc)
     pg.screenshot(path=f"{OUT}/t42-quote-occluded.png")
