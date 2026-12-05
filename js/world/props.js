@@ -7,7 +7,7 @@
 // mesh here. Barrels and crates are decoration at boardwalk corners (no colliders, no town.json entry).
 import * as THREE from "three";
 import { Kit, prismGeometry } from "./buildings.js";
-import { PAL } from "../style/materials.js";
+import { PAL, RAIL_NIGHT } from "../style/materials.js";
 import { TERRAIN } from "./biome-data.js";
 
 const WOOD_LIGHT = 0x6b4e3a;
@@ -117,7 +117,7 @@ function fence(kit, pr) {
 }
 
 // ---- station (p2-03 2.2): depot 7 x 14 x 5.5 m gable, front (local +z) to the town, platform boards behind it ----
-const DEPOT_WALL = 0x7a5a44, DEPOT_TRIM = 0xc9b48a, PLATFORM = 0x5d4434, PLATFORM_EDGE = 0x8a8478;
+const DEPOT_WALL = 0x7a5a44, DEPOT_TRIM = 0xc9b48a, PLATFORM = 0x5d4434, PLATFORM_EDGE = 0x5e5a54;
 export const DEPOT_WALL_H = 4.0; // the depot name boards (signs.js DEPOT_SIGN) sit between the door tops (2.6) and the eave
 
 function depot(kit, w, d) {
@@ -132,7 +132,7 @@ function depot(kit, w, d) {
   for (const side of [1, -1]) { // front (town) and back (platform): a door and two lit windows each
     const z = side * (hd + 0.03);
     kit.box(1.7, 2.6, 0.08, side * 0.0, 1.3, z, PAL.trim);
-    kit.box(1.4, 2.4, 0.1, 0, 1.2, side * (hd + 0.05), PAL.door);
+    kit.box(1.4, 2.4, 0.1, 0, 1.2, side * (hd + 0.08), PAL.door); // front face past the sill (hd + 0.1): coplanar faces z-fought into dark hatching at the door foot
     for (const x of [-4.2, 4.2]) {
       kit.box(1.5, 1.6, 0.08, x, 1.9, z, PAL.trim);
       kit.glowBox(1.2, 1.3, 0.04, x, 1.9, side * (hd + 0.08), PAL.litWindow);
@@ -168,7 +168,7 @@ function track(kit, pr) {
   k.box(3.4, 0.3, len, 0, 0.15, 0, TERRAIN.ballast);
   const n = Math.floor(len / 2);
   for (let i = 0; i <= n; i++) k.box(2.5, 0.08, 0.28, 0, 0.34, -len / 2 + (i * len) / n, TERRAIN.tie);
-  for (const sx of [-0.72, 0.72]) k.box(0.1, 0.12, len, sx, 0.44, 0, TERRAIN.rail);
+  for (const sx of [-0.72, 0.72]) k.box(0.1, 0.12, len, sx, 0.44, 0, RAIL_NIGHT);
   kit.solid.push(...k.solid);
 }
 

@@ -1,0 +1,16 @@
+[heavy] queued (position 6 of 6); lock held by pid  ()
+[heavy] queued (position 5 of 5); lock held by pid 22424 (/Users/jonahherman/Projects/logan-3d-wt/bug4-crowd: npm test)
+[heavy] queued (position 4 of 5); lock held by pid 22591 (/Users/jonahherman/Projects/logan-3d-wt/bug4-crowd: python3 -P tests/e2e/t33_crowd.py /tmp/v4 low,medium,high)
+[heavy] queued (position 4 of 5); lock held by pid 22591 (/Users/jonahherman/Projects/logan-3d-wt/bug4-crowd: python3 -P tests/e2e/t33_crowd.py /tmp/v4 low,medium,high)
+[heavy] queued (position 3 of 4); lock held by pid 23612 (/Users/jonahherman/Projekts/Talktype-wt/cleanup-prompt: xcodebuild -project Talktype.xcodeproj -scheme Talktype -destina)
+[heavy] queued (position 3 of 4); lock held by pid 23612 (/Users/jonahherman/Projekts/Talktype-wt/cleanup-prompt: xcodebuild -project Talktype.xcodeproj -scheme Talktype -destina)
+PASS bug1 Mariposa board: no porch post crosses the sight line to it from the street 0 of 375 sight lines blocked, board x=-6.15
+PASS bug3 wall foot is not a pale strip (brightest foot pixel vs wall just above) foot 156 vs wall 122
+PASS bug3 street pools lie on the ground, door pools stay on the deck {'ground': 0.05, 'door': 0.22}
+PASS bug5 Build 7 wall is not near-black (mean luminance) mean 33.0
+PASS bug8 rails are not a glowing white line (max luminance on the far rail row) max 73
+PASS bug2/7 the hung porch lantern is housed (cap and base) and bracketed to its post {'build-5': {'bulbs': 1, 'attached': [True]}, 'cornerstone': {'bulbs': 1, 'attached': [True]}, 'dreams': {'bulbs': 1, 'attached': [True]}}
+PASS bug9 depot doors do not share a face plane with the sill (no z-fight) {'sill': [48.4, 0.0, 52.9, 55.6, 0.35, 67.1], 'doors': [[48.37, -0.0, 59.3, 48.47, 2.4, 60.7], [55.53, -0.0, 59.3, 55.63, 2.4, 60.7]]}
+PASS bug4 the shadow edge on the pink wall is a narrow band, not a wide gradient edge width 15px, wall 116 -> shadow 81
+PASS no page errors []
+T43 PASS []
