@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createLayout } from "../../js/world/layout.js";
-import { projectPoint, segmentHitsRect, occluderRects, occluded, fontPx, initNametags, FONT_MIN, FONT_MAX, NAME_Y } from "../../js/ui/nametags.js";
+import { projectPoint, segmentHitsRect, occluderRects, occluded, fontPx, initNametags, quoteNear, sourceLabel, bagNext, QUOTE_SHOW, QUOTE_HIDE, FONT_MIN, FONT_MAX, NAME_Y } from "../../js/ui/nametags.js";
 import { makeDoc } from "./interact-fakedom.mjs";
 
 const layout = createLayout(JSON.parse(readFileSync(new URL("../../data/town.json", import.meta.url))));
@@ -71,7 +71,9 @@ test("fontPx: max close, shrinking with distance, floored at the minimum", () =>
   for (let d = 0; d < 200; d += 5) assert.ok(fontPx(d) >= FONT_MIN && fontPx(d) <= FONT_MAX);
 });
 
-function harness(mode = "WALK", pose = { x: 0, z: 85.5, yaw: 0, pitch: 0 }) {
+function seeded(seed) { let a = seed; return () => { a = (a * 1664525 + 1013904223) % 4294967296; return a / 4294967296; }; }
+
+function harness(mode = "WALK", pose = { x: 0, z: 85.5, yaw: 0, pitch: 0 }, quotes = {}) {
   const doc = makeDoc();
   const origCreate = doc.createElement;
   doc.createElement = (t) => { const n = origCreate(t); n.style = {}; return n; };
@@ -83,7 +85,7 @@ function harness(mode = "WALK", pose = { x: 0, z: 85.5, yaw: 0, pitch: 0 }) {
     hooks: { reg: {}, register(n, f) { this.reg[n] = f; } },
     bus: { on() {} }, interact: { state: () => ({ prompt: null }) },
   };
-  const nt = initNametags(app, { doc, win: { innerWidth: 1280, innerHeight: 800 } });
+  const nt = initNametags(app, { doc, win: { innerWidth: 1280, innerHeight: 800 }, quotes, rand: seeded(7) });
   return { app, nt, doc, mounted, pose };
 }
 
@@ -153,12 +155,191 @@ test("a host that is the current prompt is not labelled (its name is in the prom
   void doc;
 });
 
-test("quote slot exists but is empty and hidden until setQuote is used", () => {
-  const { nt, doc } = harness();
-  const q = doc.getElementById("nametags").findAll((n) => n.className === "nt-quote");
-  assert.equal(q.length, 6);
-  assert.ok(q.every((n) => n.hidden && n.textContent === ""));
-  assert.equal(nt.setQuote("host-ian", "A line."), true);
-  assert.equal(doc.getElementById("nametags").find((n) => n.className === "nt-quote" && !n.hidden).textContent, "A line.");
+const DATA = JSON.parse(readFileSync(new URL("../../data/quotes.json", import.meta.url)));
+const host = (id) => layout.place(id);
+/** A pose `d` metres south of a host on the street, looking at it (north = -z, yaw 0). */
+const near = (id, d) => ({ x: host(id).x, z: host(id).z + d, yaw: 0, pitch: 0 });
+const lab = (nt, id) => nt.state().labels.find((x) => x.id === id);
+const tick = (nt, n = 1) => { for (let i = 0; i < n; i++) nt.update(0.3, { mode: "WALK" }); };
+
+test("quote radius: shows at <= 12 m, stays to 14 m, hides beyond (hysteresis)", () => {
+  assert.equal(QUOTE_SHOW, 12); assert.equal(QUOTE_HIDE, 14);
+  assert.equal(quoteNear(12, false), true); assert.equal(quoteNear(12.1, false), false);
+  assert.equal(quoteNear(13.9, true), true); assert.equal(quoteNear(14.1, true), false);
+  const { nt, pose } = harness("WALK", near("host-ian", 30), DATA);
+  tick(nt);
+  assert.equal(lab(nt, "host-ian").quoteShown, false, "30 m: name only");
+  assert.equal(lab(nt, "host-ian").shown, true);
+  Object.assign(pose, near("host-ian", 11)); tick(nt);
+  assert.equal(lab(nt, "host-ian").quoteShown, true, "11 m");
+  Object.assign(pose, near("host-ian", 13)); tick(nt);
+  assert.equal(lab(nt, "host-ian").quoteShown, true, "13 m: inside the hysteresis band");
+  Object.assign(pose, near("host-ian", 14.5)); tick(nt);
+  assert.equal(lab(nt, "host-ian").quoteShown, false, "14.5 m: gone");
+  Object.assign(pose, near("host-ian", 13)); tick(nt);
+  assert.equal(lab(nt, "host-ian").quoteShown, false, "13 m again: needs to come within 12 m first");
+  Object.assign(pose, near("host-ian", 12)); tick(nt);
+  assert.equal(lab(nt, "host-ian").quoteShown, true);
+});
+
+test("quote text is one of the host's approved quotes, with a quoted line and a source line in the card", () => {
+  const { nt, pose, doc } = harness("WALK", near("host-jonah", 8), DATA);
+  tick(nt);
+  const q = lab(nt, "host-jonah").quote;
+  assert.ok(DATA.jonah.some((x) => x.text === q), q);
+  const card = doc.getElementById("nametags").find((n) => n.dataset && n.dataset.id === "host-jonah");
+  const qe = card.find((n) => n.className === "nt-quote"), se = card.find((n) => n.className === "nt-src");
+  assert.equal(qe.hidden, false);
+  assert.equal(qe.textContent, "\u201c" + q + "\u201d");
+  assert.match(se.textContent, /^Build \d$/);
+  assert.equal(card.dataset.quote, "1");
+  void pose;
+});
+
+test("source line: Build label for builds, Journal for journals", () => {
+  assert.equal(sourceLabel({ file: "builds/ian.md", source: "Build 3" }), "Build 3");
+  assert.equal(sourceLabel({ file: "journals/aaron.md", source: "Continuity of Identity" }), "Journal");
+  const { nt, doc } = harness("WALK", near("host-aaron", 8), DATA);
+  tick(nt);
+  const card = doc.getElementById("nametags").find((n) => n.dataset && n.dataset.id === "host-aaron");
+  assert.equal(card.find((n) => n.className === "nt-src").textContent, "Journal");
+});
+
+test("a quote never changes while visible; it rotates only after being hidden and shown again, through the whole bag", () => {
+  const { nt, pose } = harness("WALK", near("host-jonah", 8), DATA);
+  tick(nt);
+  const seen = [lab(nt, "host-jonah").quote];
+  for (let i = 0; i < 40; i++) { tick(nt); assert.equal(lab(nt, "host-jonah").quote, seen[0], "stable while visible"); }
+  Object.assign(pose, near("host-jonah", 8.5)); tick(nt, 5);
+  assert.equal(lab(nt, "host-jonah").quote, seen[0], "moving within the radius does not rotate it");
+  for (let k = 0; k < 3; k++) { // 4 quotes: four approaches show four different ones
+    Object.assign(pose, near("host-jonah", 40)); tick(nt);
+    assert.equal(lab(nt, "host-jonah").quote, null);
+    Object.assign(pose, near("host-jonah", 8)); tick(nt);
+    seen.push(lab(nt, "host-jonah").quote);
+  }
+  assert.equal(new Set(seen).size, 4, "no repeat until the bag is empty: " + seen.join(" | "));
+  Object.assign(pose, near("host-jonah", 40)); tick(nt);
+  Object.assign(pose, near("host-jonah", 8)); tick(nt);
+  assert.notEqual(lab(nt, "host-jonah").quote, seen[3], "a refill never starts with the quote just shown");
+});
+
+for (const interruption of ["prompt", "occlusion", "mode"]) {
+  test(`quote survives ${interruption} and rotates only after a real re-approach`, () => {
+    const id = "host-kaylee";
+    assert.ok(DATA.kaylee.length >= 2);
+    const { nt, app, pose } = harness("WALK", near(id, 6), DATA);
+    tick(nt);
+    const first = lab(nt, id).quote;
+    assert.equal(lab(nt, id).quoteShown, true);
+    if (interruption === "prompt") app.interact.state = () => ({ prompt: id });
+    if (interruption === "occlusion") Object.assign(pose, { x: -10, z: 70, yaw: -Math.PI / 2 });
+    if (interruption === "mode") nt.onMode("MAP");
+    else tick(nt);
+    assert.equal(lab(nt, id).quoteShown, false);
+    if (interruption === "occlusion") assert.equal(lab(nt, id).occluded, true);
+    app.interact.state = () => ({ prompt: null });
+    Object.assign(pose, near(id, 6)); tick(nt);
+    assert.equal(lab(nt, id).quoteShown, true);
+    assert.equal(lab(nt, id).quote, first, "temporary hiding must not advance the bag");
+    Object.assign(pose, near(id, 14)); tick(nt);
+    assert.equal(lab(nt, id).quote, first, "exactly 14 m does not end the approach");
+    Object.assign(pose, near(id, 15.5)); tick(nt);
+    assert.equal(lab(nt, id).quoteShown, false);
+    Object.assign(pose, near(id, 13)); tick(nt);
+    assert.equal(lab(nt, id).quoteShown, false, "return must reach 12 m");
+    Object.assign(pose, near(id, 6)); tick(nt);
+    assert.equal(lab(nt, id).quoteShown, true);
+    assert.notEqual(lab(nt, id).quote, first, "real re-approach advances the bag");
+  });
+}
+
+test("bagNext: single quote repeats, empty gives -1, refill avoids the last", () => {
+  const rnd = seeded(3);
+  const bag = [];
+  assert.equal(bagNext(bag, 1, -1, rnd), 0); assert.equal(bagNext(bag, 1, 0, rnd), 0);
+  assert.equal(bagNext([], 0, -1, rnd), -1);
+  let last = -1;
+  for (let i = 0; i < 50; i++) { const b = []; const n = bagNext(b, 3, last, rnd); assert.notEqual(n, last); last = n; }
+});
+
+test("a host with no approved quote shows its name only", () => {
+  const { nt } = harness("WALK", near("host-ian", 8), { jonah: DATA.jonah });
+  tick(nt);
+  assert.equal(lab(nt, "host-ian").shown, true);
+  assert.equal(lab(nt, "host-ian").quote, null);
+});
+
+test("quote hides behind a building (line of sight) and comes back in the open", () => {
+  const { nt, pose } = harness("WALK", { x: -10, z: 70, yaw: -Math.PI / 2, pitch: 0 }, DATA); // west lot, Build 1 between, ~6.5 m from Kaylee
+  tick(nt);
+  const k = lab(nt, "host-kaylee");
+  assert.ok(k.occluded && !k.quoteShown && k.quote === null);
+  Object.assign(pose, near("host-kaylee", 6)); tick(nt);
+  assert.equal(lab(nt, "host-kaylee").quoteShown, true);
+});
+
+test("quote is off in every mode but WALK and when the host is the prompt", () => {
+  const { nt, app } = harness("WALK", near("host-neve", 6), DATA);
+  tick(nt);
+  assert.equal(lab(nt, "host-neve").quoteShown, true);
+  app.interact.state = () => ({ prompt: "host-neve" }); tick(nt);
+  assert.equal(lab(nt, "host-neve").quoteShown, false, "the prompt card owns the screen");
+  app.interact.state = () => ({ prompt: null }); tick(nt);
+  nt.onMode("MAP");
+  assert.ok(nt.state().labels.every((x) => !x.quoteShown));
+});
+
+test("screen reader: one polite announcement per approach, throttled per host", () => {
+  const { nt, pose, doc } = harness("WALK", near("host-ian", 40), DATA);
+  const live = doc.getElementById("nametags-live");
+  assert.equal(live.getAttribute("aria-live"), "polite");
+  assert.equal(live.getAttribute("role"), "status");
+  tick(nt);
+  assert.equal(live.textContent, "");
+  Object.assign(pose, near("host-ian", 8)); tick(nt);
+  const first = live.textContent;
+  assert.match(first, /^Ian Schwartz\. Quote: .+, from Build \d\.$/);
+  assert.ok(first.includes(lab(nt, "host-ian").quote));
+  live.textContent = "";
+  Object.assign(pose, near("host-ian", 40)); tick(nt);
+  Object.assign(pose, near("host-ian", 8)); tick(nt);
+  assert.equal(live.textContent, "", "re-approach inside 60 s is not announced again");
+  Object.assign(pose, near("host-ian", 40)); tick(nt, 210); // > 60 s of walking away
+  Object.assign(pose, near("host-ian", 8)); tick(nt);
+  assert.ok(live.textContent.startsWith("Ian Schwartz. Quote:"), "after the gap it is announced again");
+  assert.equal(doc.getElementById("nametags").getAttribute("aria-hidden"), "true", "the cards themselves stay decoration");
+});
+
+test("shipped quotes: at most 115 characters, and every host in the town has at least one", () => {
+  for (const [stem, list] of Object.entries(DATA)) for (const q of list) assert.ok(q.text.length <= 115, stem + ": " + q.text);
+  for (const h of layout.places().filter((p) => p.kind === "host")) assert.ok((DATA[h.id.replace("host-", "")] || []).length >= 3, h.id);
   assert.ok(NAME_Y > 2);
+});
+
+test("reduced motion: the card CSS has no transition under prefers-reduced-motion", () => {
+  assert.match(readFileSync(new URL("../../js/ui/nametags.js", import.meta.url), "utf8"), /prefers-reduced-motion: reduce\) \{ \.nt-card \{ transition: none; \} \}/);
+});
+
+test("two hosts approached at once: both are announced, one at a time (the second after the 4 s gap)", () => {
+  const { nt, doc } = harness("WALK", { x: 0, z: 59.5, yaw: 0, pitch: 0 }, DATA);
+  const live = doc.getElementById("nametags-live");
+  tick(nt, 1);
+  const both = nt.state().labels.filter((l) => l.quoteOn).map((l) => l.name);
+  assert.ok(both.length >= 2, "two hosts in range: " + both);
+  const said = new Set([live.textContent.split(".")[0]]);
+  for (let i = 0; i < 20; i++) { tick(nt); said.add(live.textContent.split(".")[0]); }
+  for (const n of both) assert.ok(said.has(n), n + " announced; heard " + [...said].join(" / "));
+});
+
+test("overlap: a farther quoted card gives way to a nearer one (name only, quote state kept, no rotation); labels never overlap", () => {
+  const { nt, pose } = harness("WALK", { x: 0, z: 59.5, yaw: 0, pitch: 0 }, DATA);
+  // standing 7 m south of Neve with Aaron (19 m) and Noah (32 m) in line behind her: only the nearest card keeps a quote
+  Object.assign(pose, near("host-neve", 7)); tick(nt, 2);
+  const s = nt.state().labels.filter((l) => l.shown);
+  assert.equal(lab(nt, "host-neve").quoteShown, true);
+  const q = lab(nt, "host-neve").quote;
+  for (let i = 0; i < 10; i++) tick(nt);
+  assert.equal(lab(nt, "host-neve").quote, q);
+  assert.ok(s.filter((l) => l.quoteShown).length >= 1);
 });

@@ -20,8 +20,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lib_parse import plain, read  # noqa: E402
-from pipeline_quotes import MAX_LEN, MIN_LEN, QUOTE_CHARS, check_quote, own_blocks  # noqa: E402
+from lib_parse import norm, plain, read  # noqa: E402
+from pipeline_quotes import OVERHEAD_MAX, MAX_LEN, MIN_LEN, QUOTE_CHARS, check_quote, own_blocks  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 BAD = re.compile(r"[\d()\[\]/<>@#_]|https?:|TODO|\bet al\b|\bFig\b", re.I)
@@ -68,6 +68,55 @@ def candidates(root, stem, limit):
     return picked
 
 
+# Jonah's approval (P3-09b): the 19 overhead quotes from plans/p3/R3-overhead-quotes.md section 4. Texts only; the section is
+# found by searching the member's own files, so a quote that is not verbatim cannot be approved.
+APPROVED_SELECTION = {
+    "aaron": ["I believe that I hold the same identity throughout life but not in another.",
+              "Repetitive behavior in the gym trained me physically to become stronger but to also value my time and self more.",
+              "I feel that what I do on the day to day is what explains what happens to me."],
+    "ian": ["How can the servant obtain self-consciousness while doing his work only on inanimate objects?",
+            "Is Hegel arguing that a person is what they do, or that a person does what they are?",
+            "Now, with no checks on his state of mind, the servant can regulate his thought, and with that, consciousness."],
+    "jonah": ["I believe, however, that the servant's surrender is a genuine choice.",
+              "Perhaps a life can also be staked slowly, through service, rather than all at once.",
+              "Deliberating is what consciousness does with fear.",
+              "Eve's weighing leads to the Fall, not because it is careless, but because it removes her fear of death."],
+    "kaylee": ["Hegel shows that self-consciousness cannot appear all at once as a finished achievement.",
+               "The contradictions that constrain consciousness also create the conditions for its development.",
+               "Beneath these differences lies a common insight: consciousness cannot fully understand itself in isolation."],
+    "neve": ["One self-consciousness meets another and sees itself reflected in the other.",
+             "Hegel traces the journey to self-consciousness; Fanon shows what happens when identity is shaped by the outside.",
+             "I previously claimed that the self is unstable because it depends on an other it cannot control."],
+    "noah": ["I used to believe that consciousness was just the term for being awake.",
+             "I associate freedom with autonomy.",
+             "I care more about their inner self, what they like and dislike, their attitude on a daily basis."],
+}
+
+
+def approve_selection(root=ROOT, selection=APPROVED_SELECTION):
+    """Set approved:true for the selected texts (adding the entry, with its real section, when it is not listed yet)."""
+    root = Path(root)
+    path = root / "content" / "quotes.json"
+    out = json.loads(read(path)) if path.exists() else []
+    for stem, texts in selection.items():
+        for t in texts:
+            if len(t) > OVERHEAD_MAX:
+                raise ValueError(f"{stem}: over {OVERHEAD_MAX} characters: {t}")
+            hit = next((b for b in own_blocks(root, stem) if norm(t) in norm(b[4])), None)
+            if hit is None:
+                raise ValueError(f"{stem}: not verbatim in the member's own files: {t}")
+            cur = next((q for q in out if q["stem"] == stem and norm(q["text"]) == norm(t)), None)
+            if cur is None:
+                out.append({"stem": stem, "text": t, "source_ref": hit[0], "approved": True})
+            else:
+                cur["approved"] = True
+    out.sort(key=lambda q: q["stem"])  # stable: keeps each member's order
+    text = json.dumps(out, indent=1, ensure_ascii=False) + "\n"
+    if not path.exists() or read(path) != text:
+        path.write_text(text, encoding="utf-8")
+    return out
+
+
 def run(root=ROOT, per_member=3):
     root = Path(root)
     members = [m["stem"] for m in json.loads(read(root / "content" / "members.json"))]
@@ -88,7 +137,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=str(ROOT))
     ap.add_argument("--per-member", type=int, default=3)
+    ap.add_argument("--approve-selected", action="store_true", help="apply Jonah's P3-09b approvals (APPROVED_SELECTION)")
     a = ap.parse_args()
+    if a.approve_selected:
+        approve_selection(a.root)
     for q in run(a.root, a.per_member):
         print(f"{q['stem']:7} approved={str(q['approved']).lower():5} {q['source_ref']}\n        {q['text']}")
 

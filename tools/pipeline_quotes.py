@@ -17,6 +17,7 @@ from pathlib import Path
 from lib_parse import INDIVIDUAL, TEAM, norm, parse_builds, parse_journals, plain, read, slug
 
 MIN_LEN, MAX_LEN, MAX_QUOTED = 30, 220, 0.40
+OVERHEAD_MAX = 115  # approved quotes are shown on a card over the host's head (P3-09b); longer ones fail the build
 QUOTE_CHARS = "\"“”‘’«»"
 
 
@@ -63,6 +64,8 @@ def check_quote(root, q):
         probs.append(f"length {len(text)} outside {MIN_LEN}-{MAX_LEN}")
     if quoted_share(text) > MAX_QUOTED:
         probs.append("more than 40 percent of the text is inside quotation marks (third-party material)")
+    if q.get("approved") is True and len(text) > OVERHEAD_MAX:
+        probs.append(f"approved quote is {len(text)} characters; the overhead card allows {OVERHEAD_MAX}")
     blocks = own_blocks(root, q["stem"])
     if not blocks:
         probs.append(f"no files for host {q['stem']}")
