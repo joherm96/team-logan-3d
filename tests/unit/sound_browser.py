@@ -53,7 +53,7 @@ with sync_playwright() as p:
     m = music(pg)
     check(m and m["playing"] is False and m["loaded"] is False and m["state"] == "none" and m["stub"] is True, f"T14s: silent before any gesture {m}")
     check(pg.locator(".entry-card").is_visible() and pg.locator(".entry-card button").inner_text() == "Enter the town", "entry card visible with Enter the town")
-    check(pg.locator(".entry-card h2").inner_text().strip().upper() == "LOGAN", "card title from town.json gate label")
+    check(pg.locator(".entry-card h2").inner_text().strip() == "Team Logan", "card title is the team name from town.json")
     check(pg.locator(".entry-card p").inner_text().startswith("Sound on"), "card note says Sound on")
     check(pg.evaluate("document.activeElement === document.body"), "nothing autofocused on landing")
     pg.screenshot(path=SHOT)

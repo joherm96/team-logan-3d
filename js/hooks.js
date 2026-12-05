@@ -96,6 +96,18 @@ export function installHooks(app, flags, win = window) {
       const r = renderer.domElement.getBoundingClientRect();
       return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height, visible: v.z > -1 && v.z < 1 && Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1 };
     },
+    /** Any world point on screen through the camera of the next frame: {x, y, visible} (CSS px). */
+    project: (x, y, z) => project(x, y, z),
+    /** The moon disc on screen: {x, y, r (px, approx.), visible, shown} (shown = drawn on this rig). null without a moon. */
+    moonScreenPos() {
+      const moon = app.three.scene.getObjectByName("moon");
+      if (!moon) return null;
+      const { camera } = app.three;
+      const c = moon.userData.base ? camera.position.clone().add(moon.userData.base) : moon.getWorldPosition(new THREE.Vector3());
+      const radius = moon.geometry && moon.geometry.parameters ? moon.geometry.parameters.radius : 9;
+      const p = project(c.x, c.y, c.z), q = project(c.x, c.y + radius, c.z);
+      return { ...p, r: Math.hypot(q.x - p.x, q.y - p.y), shown: moon.visible };
+    },
     /** Non-place signs (depot, boards): [{id, line1, quads, mounts: [{x,y,z,yaw, center, corners: [4 screen points]}]}]; quads = sign mesh quads drawn. */
     signs() {
       const mesh = app.three.scene.getObjectByName("signs");

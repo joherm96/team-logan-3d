@@ -20,8 +20,9 @@
   #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
   /* static landing: title + Skip, visible with no JS at all */
   #landing { position: fixed; left: 0; right: 0; top: 0; padding: 1.25rem 1.5rem; display: flex; align-items: baseline; gap: 1.5rem; flex-wrap: wrap; pointer-events: none; }
-  /* wordmark on its own dark plate (same family as #skip): cream on navy is >= 4.5:1 over any scene, day or night */
-  #landing h1 { margin: 0; font-size: 1.6rem; letter-spacing: .18em; font-weight: 600; text-transform: uppercase; color: #f5ead2; background: rgba(11,16,32,.82); padding: .1rem .6rem .1rem .75rem; border-radius: 4px; }
+  /* wordmark on its own opaque dark plate (same family as #skip): cream on navy is >= 4.5:1 over any scene, day or night,
+     and the cream moon never shows through or tints it (glitch issue 6) */
+  #landing h1 { margin: 0; font-size: 1.6rem; letter-spacing: .18em; font-weight: 600; text-transform: uppercase; color: #f5ead2; background: rgba(11,16,32,1); padding: .1rem .6rem .1rem .75rem; border-radius: 4px; box-shadow: 0 0 0 4px #0b1020, 0 0 16px 8px rgba(11,16,32,.55); }
   /* the reader owns the whole viewport: its bar sits at the very top, the strip is hidden (display:none also drops the Skip link from the tab order) */
   html[data-reader-open] #landing { display: none; }
   #skip { pointer-events: auto; color: #ffd98a; font-size: 1rem; padding: .35rem .6rem; border: 1px solid #ffd98a; border-radius: 4px; background: rgba(11,16,32,.75); text-decoration: none; position: relative; z-index: 100; }

@@ -118,7 +118,9 @@ function buildFalsefront(kit, spec, open) {
   const tall = 2.6;
   kit.box(w, h, d, 0, h / 2, 0, wall, { outline: true });
   kit.box(w + 0.2, tall, 0.4, 0, h + tall / 2, d / 2 - 0.05, wall, { outline: true });
-  kit.box(w + 0.7, 0.3, 0.55, 0, h + tall + 0.1, d / 2 + 0.03, open ? PAL.trim : PAL.comingStrip);
+  // cornice cap on the sign parapet: roof-dark and no wider than the roof (w + 0.3). A pale (PAL.trim, almost the rim
+  // colour), wider cap read from above as stray outline lines sticking off the Build signs (glitch issue 2).
+  kit.box(w + 0.3, 0.3, 0.55, 0, h + tall + 0.1, d / 2 + 0.03, PAL.roof);
   kit.box(w + 0.3, 0.2, d + 0.3, 0, h + 0.05, 0, PAL.roof, { outline: true });
   frontage(kit, spec, open, h > 9.5 ? [5.2, 7.7] : [5.2]);
   return { x: 0, y: h + tall / 2 - 0.05, z: d / 2 + 0.33, w: 8, h: 2.0 };

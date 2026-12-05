@@ -5,9 +5,10 @@ import { cardStrings } from "../../js/ui/entry.js";
 
 const town = JSON.parse(readFileSync(new URL("../../data/town.json", import.meta.url)));
 
-test("card title comes from the gate place in town.json", () => {
+test("card title is the team name from town.json (top-level team), the gate label only as a fallback", () => {
+  assert.equal(cardStrings(town, false).title, town.team);
   const gate = town.places.find((p) => p.id === "gate");
-  assert.equal(cardStrings(town, false).title, gate.label);
+  assert.equal(cardStrings({ places: town.places }, false).title, gate.label);
 });
 
 test("card words are the short factual labels, and flip to 'Sound off' when muted", () => {

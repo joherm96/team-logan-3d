@@ -1,5 +1,6 @@
 {
  "version": 1,
+ "team": "Team Logan",
  "units": "meters, y up, +z = south (toward gate), +x = east. rot = radians about y; 0 means the front faces +z.",
  "bounds": {
   "x": [

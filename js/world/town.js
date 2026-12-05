@@ -17,6 +17,9 @@ import { setupLighting, TIERS } from "../style/lighting.js";
 import { makeSky, makeStars, makeMoon } from "../style/sky.js";
 import { buildBiome } from "./biome.js";
 
+/** Street colour on the day rig (landing / map): a little lighter than the day desert (biome-data TERRAIN.desert). */
+export const DAY_STREET = 0x7d5a47;
+
 export async function initWorld(app) {
   const { scene, renderer } = app.three;
   const L = app.layout;
@@ -56,6 +59,9 @@ export async function initWorld(app) {
   const plaza = new THREE.Mesh(new THREE.CircleGeometry(L.plate.plazaR, 40).rotateX(-Math.PI / 2), toon(PAL.road));
   plaza.name = "plaza"; plaza.position.set(L.plate.plazaCenter[0], 0.025, L.plate.plazaCenter[1]); plaza.receiveShadow = true; plaza.userData.noOutline = true;
   root.add(ground, road, plaza);
+  // Day rig (landing / map): the street turns to sun-bleached dirt and the plaza disc is left out. Half hidden by the
+  // church, the disc read as a dome-shaped blob beside it on the landing view (glitch issue 3), dark or light.
+  const streetMat = { night: toon(PAL.road), day: toon(DAY_STREET) };
   void b;
 
   // ---- buildings, hosts, props -> chunks ----
@@ -164,6 +170,8 @@ export async function initWorld(app) {
     stars.visible = moon.visible = night;
     if (windowGlow) windowGlow.visible = night;
     pools.visible = night;
+    road.material = streetMat[state.rig];
+    plaza.visible = night;
     biome.setRig(state.rig);
     needShadowRender();
   }
