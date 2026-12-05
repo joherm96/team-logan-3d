@@ -73,7 +73,10 @@ async function boot() {
     app.controls.update(dt);
     if (app.interact && app.interact.update) app.interact.update(dt);
     app.world.update(dt);
-    render();
+    // Test mode: step(dt) only advances time; the animation loop below still draws every real frame. Drawing on every
+    // step queued hundreds of software-GL frames in T30 and stalled the compositor (no rAF, clicks and screenshots hung).
+    if (!flags.test) render();
+    else { applyCamera(); camera.updateMatrixWorld(); } // picking (click-to-walk) still sees the stepped camera
   };
 
   window.addEventListener("resize", () => {
