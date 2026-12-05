@@ -12,6 +12,7 @@ import { createMode, RIG_FADE_SECONDS } from "../../js/mode.js";
 import { createInput } from "../../js/controls/input.js";
 import { createLayout } from "../../js/world/layout.js";
 import { createBus } from "../../js/bus.js";
+import { CAMERA_FAR } from "../../js/world/biome-data.js";
 
 const town = JSON.parse(readFileSync(new URL("../../data/town.json", import.meta.url)));
 const layout = createLayout(town);
@@ -39,10 +40,10 @@ function makeApp({ reduced = false } = {}) {
   return app;
 }
 
-test("DIORAMA_FAR is the named constant 1400 at the top of js/map/diorama.js", () => {
+test("DIORAMA_FAR is CAMERA_FAR from biome-data.js (1400)", () => {
+  assert.equal(DIORAMA_FAR, CAMERA_FAR);
   assert.equal(DIORAMA_FAR, 1400);
-  const head = readFileSync(new URL("../../js/map/diorama.js", import.meta.url), "utf8").split("\n").slice(0, 8).join("\n");
-  assert.match(head, /^export const DIORAMA_FAR = 1400;$/m);
+  assert.match(readFileSync(new URL("../../js/map/diorama.js", import.meta.url), "utf8"), /^export const DIORAMA_FAR = CAMERA_FAR;$/m);
 });
 
 test("M in WALK opens the map: FLY_UP, then MAP, camera move done within 0.9 s", () => {

@@ -2,8 +2,9 @@
 // as the town (plan 03 decision 1). Pinned signature (master 3.2): app.map = initMap(app) ->
 //   {open(), close(), update(dt), setVisited(ids), setPlayer(x,z,yaw), pick(id), dispose(), onMode(next, prev)}
 // plus walkThere(id), read(id), state(), isOpen().
-// Far plane for the diorama camera. R3a swaps in CAMERA_FAR (biome-data.js) here as a one-word edit.
-export const DIORAMA_FAR = 1400;
+// Far plane for the diorama camera: the town camera's own far plane (biome-data.js), so the far landscape is not clipped.
+import { CAMERA_FAR } from "../world/biome-data.js";
+export const DIORAMA_FAR = CAMERA_FAR;
 
 // How it reaches the frame without editing main.js (owned elsewhere):
 //   * time: app.mode.update is wrapped once, so map.update(dt) runs right after the mode machine in every tick
