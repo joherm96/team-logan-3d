@@ -7,7 +7,7 @@
 //             names, screenPos(name)}; state().door passes the door trigger's state through from interact.
 //   ?perf=1 is WP13's (__perf), not here.
 import * as THREE from "three";
-import { BUTTES, NEAR_MESAS, LANDMARKS } from "./world/biome-data.js";
+import { BUTTES, NEAR_MESAS, LANDMARKS, CROSSINGS } from "./world/biome-data.js";
 
 export function parseFlags(search) {
   const q = new URLSearchParams(search);
@@ -45,7 +45,7 @@ export function installHooks(app, flags, win = window) {
     const r = renderer.domElement.getBoundingClientRect();
     return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height, visible: v.z > -1 && v.z < 1 && Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1 };
   };
-  /** Named biome points: {base:[x,y,z], top:[x,y,z]}. Buttes and mesas by id, camp0..2, ranch, maze-hill, cabin-e/w, station, track-stop. */
+  /** Named biome points: {base:[x,y,z], top:[x,y,z]}. Buttes and mesas by id, camp0..2, ranch, maze-hill, trestle, cabin-e/w, station, track-stop, track:<m past the stop>. */
   function biomePoints(name) {
     const at = (x, z, h = 0) => ({ base: [x, biome.surfaceAt(x, z), z], top: [x, biome.surfaceAt(x, z) + h, z] });
     const rock = [...BUTTES, ...NEAR_MESAS].find((b) => b.id === name);
@@ -54,13 +54,16 @@ export function installHooks(app, flags, win = window) {
     if (fire) { const f = biome.anchors.campFires[Number(fire[1])]; return { base: [f.x, f.y, f.z], top: [f.x, f.y, f.z] }; }
     if (name === "ranch") { const h = LANDMARKS.ranch.house; return at(h.x, h.z, h.h); }
     if (name === "maze-hill") { const m = LANDMARKS.mazeHill; return at(m.x, m.z, m.h); }
+    if (name === "trestle") { const t = CROSSINGS.trestle; return at(t.x, t.z, 6); }
+    const ts = /^track:(-?\d+(?:\.\d+)?)$/.exec(name); // track:<metres past the stop>
+    if (ts) { const s = biome.track.sample(biome.track.stopS + Number(ts[1])); return { base: [s.x, s.y, s.z], top: [s.x, s.y + 0.5, s.z] }; }
     const cabin = LANDMARKS.cabins.find((c) => c.id === name);
     if (cabin) return at(cabin.x, cabin.z, 4);
     if (name === "track-stop") { const s = biome.track.sample(biome.track.stopS); return { base: [s.x, s.y, s.z], top: [s.x, s.y + 4, s.z] }; }
     if (name === "station") { const st = app.layout.props().find((p) => p.type === "station"); return st ? at(st.x, st.z, st.h) : null; }
     return null;
   }
-  const biomeNames = () => [...BUTTES, ...NEAR_MESAS].map((b) => b.id).concat(["camp0", "camp1", "camp2", "ranch", "maze-hill", "cabin-e", "cabin-w", "station", "track-stop"]);
+  const biomeNames = () => [...BUTTES, ...NEAR_MESAS].map((b) => b.id).concat(["camp0", "camp1", "camp2", "ranch", "maze-hill", "trestle", "cabin-e", "cabin-w", "station", "track-stop"]);
   /** {x,y,visible} of the point's middle, plus base and top. null for an unknown name. */
   function biomeScreenPos(name) {
     const p = biomePoints(name);
