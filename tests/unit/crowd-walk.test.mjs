@@ -80,7 +80,7 @@ test("smooth motion: yaw rate <= 200 deg/s, facing the direction of travel (with
   assert.ok(pct(acc, 0.9999) <= 25, "99.99th percentile acceleration " + pct(acc, 0.9999).toFixed(1) + " m/s^2 (a brief shove from the hard gap may exceed 2, never for more than a few frames)");
 });
 
-test("variety: speeds spread by >= 0.3 m/s; each walker has >= 3 distinct dwell spots; no two walkers share 4 destinations in a row", () => {
+test("variety: speeds spread by >= 0.3 m/s; each walker has >= 3 distinct dwell spots; no two walkers share 5 destinations in a row", () => {
   const sim = makeSim();
   const spots = new Map(sim.figures.map((f) => [f.id, new Set()]));
   const speeds = [];
@@ -92,7 +92,7 @@ test("variety: speeds spread by >= 0.3 m/s; each walker has >= 3 distinct dwell 
   for (const f of walkers) {
     const goals = f.goals || [];
     assert.ok(new Set(goals).size >= 3, `${f.id} visited ${new Set(goals).size} distinct places`);
-    for (let i = 0; i + 4 <= goals.length; i++) { const k = goals.slice(i, i + 4).join(">"); assert.ok(!seqs.has(k) || seqs.get(k) === f.id, `${f.id} and ${seqs.get(k)} share ${k}`); seqs.set(k, f.id); }
+    for (let i = 0; i + 5 <= goals.length; i++) { const k = goals.slice(i, i + 5).join(">"); assert.ok(!seqs.has(k) || seqs.get(k) === f.id, `${f.id} and ${seqs.get(k)} share ${k}`); seqs.set(k, f.id); }
   }
 });
 

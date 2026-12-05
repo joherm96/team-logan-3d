@@ -103,7 +103,7 @@ export function createCrowdSim(opts) {
   }
   const isDest = (n) => n.k === "visit" || n.k === "lean" || n.k === "open" || n.k === "exit";
   const exits = gnodes.filter((n) => n.k === "exit");
-  const through = (n) => n.k !== "visit" && n.k !== "lean" && n.k !== "exit"; // a path never runs through these (dead ends)
+  const through = (n) => n.k !== "lean" && n.k !== "exit"; // a path never runs through these (dead ends; a visit spot leads on to its lean spot)
 
   /** Cheapest node path from node index `from` to `to`; `bias` perturbs edge costs so different walkers use different crossings. */
   function plan(from, to, bias) {
@@ -178,7 +178,9 @@ export function createCrowdSim(opts) {
       if (!isDest(n) || n.i === f.node || (n.claimed && n.claimed !== f)) continue;
       if (openOnly && n.k !== "open") continue; // a pair's leader stays in the open (the follower walks beside it)
       if (n.door && doors.some((d) => d.id === n.door && playerNear(d, p))) continue; // never head for a door the player is reading
-      const w = (n.k === "visit" ? 3 : n.k === "lean" ? 2 : n.k === "open" ? 2 : 1.2) / (1 + Math.hypot(n.x - f.x, n.z - f.z) / 60);
+      let crowded = 0;
+      for (const o of figs) if (o !== f && !o.hidden && Math.hypot(o.x - n.x, o.z - n.z) < 12) crowded++; // spread out: favour the quiet parts of town
+      const w = (n.k === "visit" ? 3 : n.k === "lean" ? 2 : n.k === "open" ? 2 : 1.2) / (1 + Math.hypot(n.x - f.x, n.z - f.z) / 60) / (1 + 0.6 * crowded);
       cands.push([n, w]); total += w;
     }
     let r = rng() * total;
@@ -200,7 +202,7 @@ export function createCrowdSim(opts) {
         return;
       }
     }
-    f.state = "dwell"; f.dwellT = 3; // nowhere to go: stand a moment
+    f.state = "dwell"; f.dwellT = 3; f.action = "idle"; f.hx = f.x; f.hz = f.z; f.ox = f.oz = 0; // nowhere to go: stand a moment where we are
   }
   function nearestNode(x, z) {
     let best = 0, bd = Infinity;
@@ -462,7 +464,7 @@ export function createCrowdSim(opts) {
           else if (f.state === "gone") { f.goneT -= h; if (f.goneT <= 0) respawn(f); }
           else {
             stepWalker(f, h);
-            if (f.state === "walk") { f.x += f.vx * h; f.z += f.vz * h; } else shuffle(f, h);
+            if (f.state === "walk") { f.x += f.vx * h; f.z += f.vz * h; } else if (f.state === "dwell") shuffle(f, h);
           }
         }
         for (const f of figs) {

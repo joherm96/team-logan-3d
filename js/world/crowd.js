@@ -61,7 +61,8 @@ export function createCrowd(app, layout, tier = "high") {
     graph: data.graph, figures: data.figures, obstacles: walls, doors: layout.doorLines(), bounds: layout.bounds, heightAt, seed: 1337,
     reducedMotion: !!caps.reducedMotion,
   });
-  if (app && app.hooks && typeof app.hooks.register === "function") app.hooks.register("crowdObstacles", () => layout.crowdObstacles()); // read-only, for tests
+  let hooked = false; // the hooks registry may not exist yet while the world is built: register on the first update
+  const hookUp = () => { if (!hooked && app && app.hooks && typeof app.hooks.register === "function") { hooked = true; app.hooks.register("crowdObstacles", () => layout.crowdObstacles()); } }; // read-only, for tests
   const width = Math.max(1, sim.figures.length);
   const tex = createStateTexture(width);
   const buf = tex.image.data;
@@ -129,6 +130,7 @@ export function createCrowd(app, layout, tier = "high") {
     get tier() { return st.tier; },
     /** One sim step. `player` {x,z} (vx,vz derived here when absent). WALK only. */
     update(dt, player) {
+      hookUp();
       if (!st.enabled || dt <= 0) return;
       const mode = app.mode && app.mode.current;
       if (mode && mode !== "WALK") return;

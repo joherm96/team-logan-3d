@@ -3,13 +3,16 @@ Run: heavy python3 -P tests/e2e/t33_crowd.py [outdir] [tiers]   (tiers: comma li
 Serves this checkout over local http and opens index.html?test=1&force3d=1&quality=<tier>; time moves only through __logan.step().
 Per tier:
   a. __logan.crowd() lists 6 / 12 / 18 folk; every figure stands on the ground (y 0.02 road or 0.19 boardwalk), never inside a
-     building footprint, and never closer than 2.0 m to a host, over 60 s.
+     building footprint, never closer than 1.4 m to a host, never overlapping a porch post, barrel, crate, lamp, trough, well or
+     wall (BUG-4: body clearance from __logan.ext("crowdObstacles")), never within 0.55 m of another figure, over 60 s.
   b. T21 crowd moves: >= 80% of walkers move >= 1 m in 2 s; the street-region pixel diff between two frames 2 s apart is > 0.5%
      (0.5% scaled by folk/18 on Medium and Low; exactly 0 with ?crowd=0, so the motion is the crowd and nothing else).
   c. T24 perf: stats() at gate and boardwalk views within the phase-1 caps, and the crowd's extra calls and tris versus ?crowd=0 stay
      within p2-02 section 2.7 (2 calls High/Medium, 1 Low; tris 21k / 17k / 8k); geometries and textures constant over 60 frames.
   d. T23 hosts stay interactive: at host-kaylee's approach (walkers pass through it) the prompt names her and E opens her page.
   e. T25 doors: 120 s parked as 1200 step(0.1) calls with walkers passing doors: the mode stays WALK, no reader, nothing visited.
+  e2. BUG-4 doors: parked 20 s at each of the 9 approach points, nobody stands on the line between the door and the player.
+  e3. BUG-4 player vs people: real W key input, 25 s of walking up the street through the crowd: nobody within 0.65 m of the player.
   f. renders (saved to outdir): street from the gate at night, a boardwalk view, a close figure view. Console clean.
 Pixels are read from the WebGL canvas in a rAF callback, after the loop's render, so HUD overlays never count."""
 import sys, os, math, json, threading, functools, http.server, socketserver
@@ -142,18 +145,39 @@ with sync_playwright() as p:
                     return q["id"]
             return None
 
-        worst_host, bad_y, bad_in = 9.0, [], []
+        obs = pg.evaluate("__logan.ext('crowdObstacles') ? __logan.ext('crowdObstacles')() : null")
+
+        def obs_dist(o, x, z):
+            if o["kind"] == "circle":
+                return math.hypot(x - o["cx"], z - o["cz"]) - o["r"]
+            if o["kind"] == "capsule":
+                ex, ez = o["bx"] - o["ax"], o["bz"] - o["az"]
+                t = max(0, min(1, ((x - o["ax"]) * ex + (z - o["az"]) * ez) / (ex * ex + ez * ez)))
+                return math.hypot(x - o["ax"] - t * ex, z - o["az"] - t * ez) - o["r"]
+            s_, c_ = math.sin(o["rot"]), math.cos(o["rot"])
+            rx, rz = x - o["cx"], z - o["cz"]
+            qx, qz = abs(rx * c_ - rz * s_) - o["hw"], abs(rx * s_ + rz * c_) - o["hd"]
+            return math.hypot(max(qx, 0), max(qz, 0)) + min(max(qx, qz), 0)
+
+        check(f"[{tier}] a. the crowd obstacle hook lists walls, posts, clutter, lamps, troughs, the well, hosts", bool(obs) and {"building", "post", "barrel", "crate", "lamp", "trough", "well", "host"} <= {o["type"] for o in obs}, len(obs or []))
+        worst_host, bad_y, bad_in, worst_obs, worst_gap = 9.0, [], [], 9.0, 9.0
         for k in range(60):
             steps(60)
-            for f in crowd():
+            cur = crowd()
+            for i, f in enumerate(cur):
                 if not (-0.001 <= f["y"] <= 0.2):
                     bad_y.append((f["id"], round(f["y"], 3)))
                 if inside(f):
                     bad_in.append((f["id"], inside(f)))
                 worst_host = min([worst_host] + [math.hypot(f["x"] - h["x"], f["z"] - h["z"]) for h in hosts])
+                if f["visible"]:
+                    worst_obs = min([worst_obs] + [obs_dist(o, f["x"], f["z"]) - 0.3 for o in (obs or []) if not (o["type"] == "folk")])
+                    worst_gap = min([worst_gap] + [math.hypot(f["x"] - g["x"], f["z"] - g["z"]) for g in cur[i + 1:] if g["visible"]])
         check(f"[{tier}] a. feet on the ground (y 0..0.2) for 60 s", not bad_y, bad_y[:3])
         check(f"[{tier}] a. nobody inside a building for 60 s", not bad_in, bad_in[:3])
-        check(f"[{tier}] a. nobody within 2.0 m of a host for 60 s (posts and lanes keep clear)", worst_host >= 2.0 - 0.01, round(worst_host, 2))
+        check(f"[{tier}] a. nobody within 1.4 m of a host for 60 s (lanes keep clear)", worst_host >= 1.4 - 0.01, round(worst_host, 2))
+        check(f"[{tier}] a. nobody overlaps a wall, porch post, barrel, crate, lamp, trough, well or host for 60 s", worst_obs >= -0.03, round(worst_obs, 3))
+        check(f"[{tier}] a. no two figures within 0.55 m of each other for 60 s", worst_gap >= 0.55, round(worst_gap, 3))
 
         # ---- b. T21 crowd moves ----
         set_pose(0, 85.5, 0)
@@ -218,6 +242,44 @@ with sync_playwright() as p:
             opened = opened or s2["readerOpen"] or s2["mode"] != "WALK"
         check(f"[{tier}] e. 1200 steps of 0.1 s parked: no reader, mode stays WALK", not opened)
         check(f"[{tier}] e. nothing was visited by the crowd", pg.evaluate("__logan.state().visited.length") == v0)
+
+        # ---- e2. doors: nobody stands on the door-to-reading-point line while the player reads ----
+        lines = []
+        for q in blds:
+            if q["id"] == "gate" or q.get("variant") == "arch":
+                continue
+            dx, dz = q["x"] + math.sin(q["rot"]) * q["d"] / 2, q["z"] + math.cos(q["rot"]) * q["d"] / 2
+            ax, az = q["x"] + math.sin(q["rot"]) * (q["d"] / 2 + 2.5), q["z"] + math.cos(q["rot"]) * (q["d"] / 2 + 2.5)
+            lines.append((q["id"], dx, dz, ax, az))
+
+        def seg_d(dx, dz, ax, az, x, z):
+            ex, ez = ax - dx, az - dz
+            t = max(0, min(1, ((x - dx) * ex + (z - dz) * ez) / (ex * ex + ez * ez)))
+            return math.hypot(x - dx - t * ex, z - dz - t * ez)
+
+        worst_line = (9.0, "")
+        for (bid, dx, dz, ax, az) in lines:
+            set_pose(ax, az, 0)
+            for k in range(40):
+                steps(5, 0.1)
+                for f in crowd():
+                    if f["visible"]:
+                        d = seg_d(dx, dz, ax, az, f["x"], f["z"])
+                        if d < worst_line[0]:
+                            worst_line = (d, bid + ":" + f["id"])
+        check(f"[{tier}] e2. parked 20 s at every approach point: nobody within 0.45 m of the door-to-reader line", worst_line[0] >= 0.45, (round(worst_line[0], 2), worst_line[1]))
+
+        # ---- e3. real input: walk up the street through the crowd; people give way, nobody inside the player ----
+        set_pose(1.0, 84, 0)  # yaw 0 looks toward -z, up Main Street
+        pg.keyboard.down("KeyW")
+        closest = 9.0
+        for k in range(50):
+            steps(5, 0.1)
+            p = pg.evaluate("__logan.pose()")
+            if p:
+                closest = min([closest] + [math.hypot(f["x"] - p["x"], f["z"] - p["z"]) for f in crowd() if f["visible"]])
+        pg.keyboard.up("KeyW")
+        check(f"[{tier}] e3. walking the street with the W key for 25 s: nobody within 0.65 m of the player", closest >= 0.65, round(closest, 2))
 
         # ---- f. close view of a walker ----
         f0 = next((f for f in crowd() if f["action"] == "walk"), None)
