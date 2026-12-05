@@ -120,3 +120,40 @@ test("R4 handles: track samples run portal to portal and stop at the platform, a
   assert.ok(b.road.length > 1000 && b.river.points.length > 100);
   void COLORS;
 });
+
+test("12: station, platform and perimeter fence collisions on the real town.json (fail-before: no depot or fence on main)", async () => {
+  const { createCollision, MAX_SUBSTEP } = await import("../../js/controls/collide.js");
+  const { RUN_SPEED } = await import("../../js/controls/controller.js");
+  const L = createLayout(town), c = createCollision(L.colliders(), L.bounds), R = 0.4;
+  assert.equal(c.blocked(52, 60, R), true, "the depot is solid");
+  assert.equal(c.blocked(57, 60, R), false, "the platform is walkable");
+  // the platform edge is the x = 60 bound: running east off it at RUN speed with the worst frame (dt 0.1) stops on the boards
+  let p = { x: 58, z: 60 };
+  for (let f = 0; f < 20; f++) p = c.move(p.x, p.z, RUN_SPEED * 0.1, 0, R);
+  assert.ok(p.x <= 59.6 + 1e-6, "platform edge x " + p.x);
+  // west: the invisible fence at x -59.4 (r 0.2) stops the player 0.6 m inside it, before the bound would (x -59.6)
+  p = c.move(-50, 0, -15, 0, R);
+  assert.ok(p.x >= -59.4 + 0.2 + R - 1e-3 && p.x <= -58.7, "west fence x " + p.x);
+  // the fence holds at run speed on both sides and in the north, frame by frame
+  for (const [sx, sz, dx, dz] of [[-50, 30, -1, 0], [50, 0, 1, 0], [50, 85, 1, 0], [0, -40, 0, -1], [30, 86, 0.3, 1], [-30, 86, -0.3, 1]]) {
+    p = { x: sx, z: sz };
+    for (let f = 0; f < 40; f++) p = c.move(p.x, p.z, dx * RUN_SPEED * 0.1, dz * RUN_SPEED * 0.1, R);
+    assert.ok(p.x >= -58.8 - 1e-3 && p.x <= 58.8 + 1e-3 && p.z >= -48.8 - 1e-3, `held at ${p.x.toFixed(2)},${p.z.toFixed(2)} from ${sx},${sz}`);
+    if (sz > 80) assert.ok(p.z <= 88 - 0.6 + 1e-3, "south fence " + p.z);
+  }
+  // walking from the platform straight into the depot slides along its back wall (x 55.5 + r) and keeps moving along z
+  p = { x: 58, z: 58 };
+  for (let f = 0; f < 10; f++) p = c.move(p.x, p.z, -RUN_SPEED * 0.1, 0.3, R);
+  assert.ok(Math.abs(p.x - 55.9) < 0.05 && p.z > 58.5, `slid to ${p.x.toFixed(2)},${p.z.toFixed(2)}`);
+  // the platform is reachable from the gate: the walk around the depot's north end is clear
+  assert.equal(c.segmentClear({ x: 0, z: 84 }, { x: 45, z: 76 }, R) && c.segmentClear({ x: 45, z: 76 }, { x: 58, z: 76 }, R) && c.segmentClear({ x: 58, z: 76 }, { x: 58, z: 44 }, R), true);
+  // thin-wall guard at RUN speed: every collider spans at least 4 sub-steps, and one worst frame (13 m/s x 0.1 s) is substepped
+  for (const col of L.colliders()) {
+    const half = col.kind === "rect" ? Math.min(col.hw, col.hd) : col.r;
+    assert.ok(2 * (half + R) >= 4 * MAX_SUBSTEP - 1e-9, col.id);
+  }
+  assert.ok(Math.ceil(RUN_SPEED * 0.1 / MAX_SUBSTEP) >= 7);
+  const fences = L.props().filter((pr) => pr.type === "fence" && pr.invisible);
+  assert.equal(fences.length, 8, "8 invisible perimeter segments");
+  assert.ok(L.colliders().length <= 60, "K11: total colliders " + L.colliders().length);
+});

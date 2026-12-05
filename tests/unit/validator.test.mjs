@@ -37,6 +37,19 @@ const bad = {
   "non-finite pose": [(t) => { t.places[1].pos = [null, 70]; }, /pos must be/],
   "leading slash href": [(t) => { t.places[1].href = "/archive/builds/build-1.html"; }, /href must be/],
   "missing gate": [(t) => { t.places = t.places.filter((p) => p.id !== "gate"); }, /'gate' missing/],
+  // p2-03 R3c rules
+  "visible perimeter fence": [(t) => { delete t.props.find((p) => p.type === "fence" && p.invisible).invisible; }, /must be invisible/],
+  "fence closes the platform edge": [(t) => { t.props.push({ type: "fence", from: [59.4, 40], to: [59.4, 80], invisible: true }); }, /closes the platform edge/],
+  "track inside the train clearance": [(t) => { t.props.find((p) => p.type === "track").from = [62, -60]; }, /track: .*passes 2\.\d+ m .*need 3\.4 /],
+  "station without w": [(t) => { delete t.props.find((p) => p.type === "station").w; }, /station needs positive w, d, h/],
+  "station on a building": [(t) => { t.props.find((p) => p.type === "station").pos = [15, 60]; }, /station:\d+ overlaps build-2/],
+  "board at an unknown place": [(t) => { t.props.find((p) => p.type === "board").at = "build-9"; }, /not a place id/],
+  "board without text": [(t) => { t.props.find((p) => p.type === "board").text = " "; }, /board needs text/],
+  "invisible on a lamp": [(t) => { t.props.find((p) => p.type === "track").invisible = true; }, /invisible must be/],
+  "too many colliders": [(t) => { for (let i = 0; i < 30; i++) t.props.push({ type: "lamp", pos: [-50 + i * 0.9, -40] }); }, /max 60/],
+  "platform walled off": [(t) => {
+    t.props.push(...[[[55.2, 40], [59.4, 40]], [[55.2, 40], [55.2, 80]], [[55.2, 80], [59.4, 80]]].map(([from, to]) => ({ type: "fence", from, to, invisible: true })));
+  }, /platform .* not reachable/],
 };
 for (const [name, [fn, re]] of Object.entries(bad)) {
   test("fixture must fail: " + name, () => {

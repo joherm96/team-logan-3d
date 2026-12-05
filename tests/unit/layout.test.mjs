@@ -70,12 +70,12 @@ test("props: default radii by type, own r for well/watertower/windmill, fences a
   assert.equal(byPrefix("watertower")[0].r, 4);
   assert.equal(byPrefix("windmill")[0].r, 2.5);
   const fences = byPrefix("fence");
-  assert.equal(fences.length, 2);
+  assert.equal(fences.length, 10); // 2 gate fences + 8 invisible perimeter segments (p2-03 2.6)
   for (const f of fences) { assert.equal(f.kind, "capsule"); assert.equal(f.r, 0.2); }
   const well = town.props.find((p) => p.type === "well");
   assert.deepEqual(well.pos, [-11, 8]);
   // fence ends clear the gate posts (x 5.5..7.0)
-  for (const f of fences) for (const x of [f.ax, f.bx]) if (Math.abs(x) < 10) assert.ok(Math.abs(x) - 0.2 >= 7.0);
+  for (const f of fences.filter((c) => c.az === 88 && c.bz === 88)) for (const x of [f.ax, f.bx]) if (Math.abs(x) < 10) assert.ok(Math.abs(x) - 0.2 >= 7.0);
 });
 
 test("distanceToCollider: rect, rotated rect, circle, capsule", () => {
@@ -129,4 +129,30 @@ test("old-well fixture (well at 0,6 inside the church rect) is caught", () => {
   const well = L2.colliders().find((c) => c.id.startsWith("well:"));
   const church = L2.colliders().find((c) => c.id === "build-8");
   assert.ok(distanceToCollider(church, well.cx, well.cz) < 0, "well center is inside the church rect");
+});
+
+test("R3c props: the station is a rotated rect collider (depot x 48.5-55.5, z 53-67); track and board add none; perimeter fence is invisible", () => {
+  const cs = L.colliders();
+  const st = cs.find((c) => c.id.startsWith("station:"));
+  assert.equal(st.kind, "rect");
+  for (const [x, z, inside] of [[48.6, 53.1, true], [55.4, 66.9, true], [56.0, 60, false], [52, 52.8, false], [48.3, 60, false]]) {
+    assert.equal(L.distanceToCollider(st, x, z) < 0, inside, `${x},${z}`);
+  }
+  assert.ok(!cs.some((c) => c.id.startsWith("track:") || c.id.startsWith("board:")));
+  const props = L.props();
+  const station = props.find((p) => p.type === "station");
+  assert.equal(station.sign, "SWEETWATER");
+  assert.deepEqual(station.platform, { x: [55.5, 59.6], z: [42, 78] });
+  const track = props.find((p) => p.type === "track");
+  assert.deepEqual([track.from, track.to], [[63.5, -60], [63.5, 130]]);
+  const board = props.find((p) => p.type === "board");
+  assert.equal(board.text, "Mariposa"); assert.equal(board.at, "build-3");
+  const perim = props.filter((p) => p.type === "fence" && p.invisible);
+  assert.equal(perim.length, 8);
+  for (const f of perim) for (const [x, z] of [f.from, f.to]) assert.ok(Math.abs(Math.abs(x) - 59.4) < 1e-9 || Math.abs(z + 49.4) < 1e-9 || z === 88, `${x},${z}`);
+  assert.equal(props.filter((p) => p.type === "fence" && !p.invisible).length, 2, "the two gate fences stay visible");
+  // gaps: the platform edge (x 59.4, z 40-80) is open
+  for (const f of perim) {
+    if (f.from[0] === 59.4 && f.to[0] === 59.4) { const [z0, z1] = [f.from[1], f.to[1]].sort((a, b) => a - b); assert.ok(z1 <= 40 || z0 >= 80, `${z0}-${z1}`); }
+  }
 });

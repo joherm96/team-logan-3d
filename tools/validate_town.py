@@ -28,7 +28,13 @@ KINDS = {"building", "host", "landmark"}
 VARIANTS = {"falsefront", "gable", "corner", "church", "scaffold", "arch"}
 COLORS = {"red", "blue", "yellow", "purple", "orange", "green", "teal", "pink", "grey", "brown", "white", "host"}
 STATUSES = {"open", "coming"}
-PROP_TYPES = {"lamp", "trough", "well", "watertower", "windmill", "cactus", "fence"}
+PROP_TYPES = {"lamp", "trough", "well", "watertower", "windmill", "cactus", "fence", "station", "track", "board"}
+RECT_PROPS = {"station"}  # props with w/d/rot: rect collider (layout.js)
+NO_COLLIDER_PROPS = {"track", "board"}  # rails outside the bounds; a name board hung overhead
+MAX_SUBSTEP = 0.2  # js/controls/collide.js: thinnest expanded obstacle must span 4 sub-steps
+MAX_COLLIDERS = 60  # master K11
+TRAIN_HALF_W, TRAIN_CLEAR = 1.6, 1.8  # master K3: train body edge at least 1.8 m outside the walk bounds
+EDGE_FENCE = 1.0  # a fence within this distance of the bounds edge is the perimeter fence: it must be invisible (K11)
 ID_RE = re.compile(r"^(gate|build-[1-8]|dreams|cornerstone|host-[a-z]+)$")
 
 
@@ -159,6 +165,10 @@ def expand(town):
     for i, pr in enumerate(town.get("props", [])):
         if pr["type"] == "fence":
             props.append(Capsule(f"fence:{i}", pr["from"][0], pr["from"][1], pr["to"][0], pr["to"][1], FENCE_R))
+        elif pr["type"] in NO_COLLIDER_PROPS:
+            continue
+        elif pr["type"] in RECT_PROPS:
+            props.append(Rect(f"{pr['type']}:{i}", pr["pos"][0], pr["pos"][1], pr.get("rot", 0), pr["w"], pr["d"]))
         else:
             r = pr.get("r", PROP_R.get(pr["type"], DEFAULT_PROP_R))
             props.append(Circle(f"{pr['type']}:{i}", pr["pos"][0], pr["pos"][1], r))
@@ -253,9 +263,35 @@ def check_schema(town, errs):
         t = pr.get("type") if isinstance(pr, dict) else None
         if t not in PROP_TYPES:
             errs.append(f"{where}: type must be one of {sorted(PROP_TYPES)}")
-        elif t == "fence":
+        elif t in ("fence", "track"):
             if "from_" in pr or not (pair(pr.get("from")) and pair(pr.get("to"))):
-                errs.append(f"{where}: fence needs from:[x,z] and to:[x,z] (key 'from', not 'from_')")
+                errs.append(f"{where}: {t} needs from:[x,z] and to:[x,z] (key 'from', not 'from_')")
+            if "invisible" in pr and (t != "fence" or not isinstance(pr["invisible"], bool)):
+                errs.append(f"{where}: invisible must be true/false, and only on a fence")
+        elif t in RECT_PROPS:
+            if not pair(pr.get("pos")):
+                errs.append(f"{where}: pos must be [x,z]")
+            if not all(finite(pr.get(k)) and pr[k] > 0 for k in ("w", "d", "h")):
+                errs.append(f"{where}: {t} needs positive w, d, h")
+            if not finite(pr.get("rot", 0)):
+                errs.append(f"{where}: rot must be finite")
+            if "sign" in pr and not (isinstance(pr["sign"], str) and pr["sign"].strip()):
+                errs.append(f"{where}: sign must be a non-empty string")
+            pf = pr.get("platform")
+            if pf is not None and not (isinstance(pf, dict) and pair(pf.get("x")) and pair(pf.get("z"))
+                                       and pf["x"][0] < pf["x"][1] and pf["z"][0] < pf["z"][1]):
+                errs.append(f"{where}: platform needs x:[min,max] and z:[min,max]")
+        elif t == "board":
+            if not pair(pr.get("pos")):
+                errs.append(f"{where}: pos must be [x,z]")
+            if not (isinstance(pr.get("text"), str) and pr["text"].strip()):
+                errs.append(f"{where}: board needs text")
+            if not (finite(pr.get("y")) and pr["y"] > 0 and all(finite(pr.get(k)) and pr[k] > 0 for k in ("w", "h"))):
+                errs.append(f"{where}: board needs positive y, w, h")
+            if not finite(pr.get("yaw", 0)):
+                errs.append(f"{where}: yaw must be finite")
+            if "at" in pr and pr["at"] not in seen:
+                errs.append(f"{where}: board at {pr['at']!r} is not a place id")
         else:
             if not pair(pr.get("pos")):
                 errs.append(f"{where}: pos must be [x,z]")
@@ -303,6 +339,8 @@ def check_props(town, buildings, hosts, posts, props, errs):
         if overlap(pr, street):
             errs.append(f"prop: {pr.id} intrudes into the street")
         for other in props[i + 1:]:
+            if pr.kind == "capsule" and other.kind == "capsule":
+                continue  # fence segments meet at their joints
             if overlap(pr, other):
                 errs.append(f"prop: {pr.id} overlaps {other.id}")
     for i, h in enumerate(hosts):
@@ -328,7 +366,7 @@ def check_poses(town, errs):
         errs.append("pose: spawn not finite")
 
 
-def check_reachability(town, all_colliders, errs):
+def check_reachability(town, all_colliders, errs, extra_points=()):
     bx, bz = town["bounds"]["x"], town["bounds"]["z"]
     nx, nz = int(math.ceil((bx[1] - bx[0]) / CELL)), int(math.ceil((bz[1] - bz[0]) / CELL))
     blocked = bytearray(nx * nz)
@@ -368,6 +406,51 @@ def check_reachability(town, all_colliders, errs):
         i, j = cell(ax, az)
         if not (0 <= i < nx and 0 <= j < nz) or not seen[j * nx + i]:
             errs.append(f"reach: {p['id']} approach ({ax:.2f},{az:.2f}) is not reachable from spawn")
+    for name, (px, pz) in extra_points:
+        i, j = cell(px, pz)
+        if not (0 <= i < nx and 0 <= j < nz) or not seen[j * nx + i]:
+            errs.append(f"reach: {name} ({px:.2f},{pz:.2f}) is not reachable from spawn")
+
+
+def check_station(town, all_colliders, errs):
+    """p2-03 R3c rules: thin walls, collider count, invisible perimeter fence, track clearance, platform open edge.
+    Returns the platform points that must be reachable from spawn."""
+    bx, bz = town["bounds"]["x"], town["bounds"]["z"]
+    for c in all_colliders:
+        half = min(c.hw, c.hd) if c.kind == "rect" else c.r
+        if 2 * (half + PLAYER_R) < 4 * MAX_SUBSTEP - 1e-9:
+            errs.append(f"thin: {c.id} expanded width {2 * (half + PLAYER_R):.2f} m is under 4 sub-steps ({4 * MAX_SUBSTEP} m)")
+    if len(all_colliders) > MAX_COLLIDERS:
+        errs.append(f"colliders: {len(all_colliders)} colliders (max {MAX_COLLIDERS}, K11)")
+    points = []
+    for i, pr in enumerate(town.get("props", [])):
+        t = pr["type"]
+        if t == "fence":
+            edge = min(min(abs(x - bx[0]), abs(x - bx[1])) for x in (pr["from"][0], pr["to"][0]))
+            edge_z = min(min(abs(z - bz[0]), abs(z - bz[1])) for z in (pr["from"][1], pr["to"][1]))
+            on_x = abs(pr["from"][0] - pr["to"][0]) < 1e-9 and edge <= EDGE_FENCE
+            on_z = abs(pr["from"][1] - pr["to"][1]) < 1e-9 and edge_z <= EDGE_FENCE
+            if (on_x or on_z) and pr.get("invisible") is not True:
+                errs.append(f"fence: props[{i}] runs along the bounds edge and must be invisible (K11)")
+        elif t == "track":
+            (ax, az), (qx, qz) = pr["from"], pr["to"]
+            n = max(1, int(math.ceil(math.hypot(qx - ax, qz - az))))
+            gap = min(math.hypot(max(bx[0] - x, 0, x - bx[1]), max(bz[0] - z, 0, z - bz[1]))
+                      for x, z in ((ax + (qx - ax) * k / n, az + (qz - az) * k / n) for k in range(n + 1)))
+            if gap < TRAIN_HALF_W + TRAIN_CLEAR - 1e-9:
+                errs.append(f"track: props[{i}] passes {gap:.2f} m from the walk bounds "
+                            f"(need {TRAIN_HALF_W + TRAIN_CLEAR:.1f} for the train, K3)")
+        elif t in RECT_PROPS and pr.get("platform"):
+            px, pz = pr["platform"]["x"], pr["platform"]["z"]
+            if px[0] < bx[0] or px[1] > bx[1] + 1e-9 or pz[0] < bz[0] or pz[1] > bz[1]:
+                errs.append(f"platform: props[{i}] platform lies outside the bounds")
+            zm = (pz[0] + pz[1]) / 2
+            for a in all_colliders:
+                if a.kind == "capsule" and a.dist(px[1], zm) < PLAYER_R + 0.2:
+                    errs.append(f"platform: {a.id} closes the platform edge at ({px[1]},{zm}) (it must stay open)")
+            for zz in (pz[0] + 1.5, zm - 9, zm + 9, pz[1] - 1.5):  # walkable boards along the edge, beside the depot
+                points.append((f"platform props[{i}]", (min(px[1], bx[1]) - PLAYER_R - 0.3, zz)))
+    return points
 
 
 def check_hrefs(town, root, errs):
@@ -394,7 +477,9 @@ def validate(town, hrefs_root=None):
     check_buildings(town, buildings, errs)
     check_props(town, buildings, hosts, posts, props, errs)
     check_poses(town, errs)
-    check_reachability(town, buildings + hosts + posts + props, errs)
+    allc = buildings + hosts + posts + props
+    plat = check_station(town, allc, errs)
+    check_reachability(town, allc, errs, plat)
     if hrefs_root:
         check_hrefs(town, hrefs_root, errs)
     return errs

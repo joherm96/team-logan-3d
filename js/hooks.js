@@ -2,13 +2,17 @@
 //   ?obs=1  read-only window.__logan {ready, mode, places(), pose(), state(), screenPos(id), stats()} and window.__music()
 //   ?test=1 = obs + fixed seed + fixed timestep (the loop never advances time by itself; use step(dt)) + no audio
 //             + mutators step(dt), setPose(pose), teleport(id), requestMode(name, args)
+//   ?biome=0 (p2-03 R3c, review item 8) leaves the far park out of the scene (silhouettes and fire glows; the terrain stays
+//             as the ground) so perf tests can diff against it. Read-only obs adds biome() -> {enabled, rig, tier, counts,
+//             names, screenPos(name)}; state().door passes the door trigger's state through from interact.
 //   ?perf=1 is WP13's (__perf), not here.
 import * as THREE from "three";
+import { BUTTES, NEAR_MESAS, LANDMARKS } from "./world/biome-data.js";
 
 export function parseFlags(search) {
   const q = new URLSearchParams(search);
   const test = q.get("test") === "1";
-  return { test, obs: test || q.get("obs") === "1", force3d: q.get("force3d") === "1", view: q.get("view") };
+  return { test, obs: test || q.get("obs") === "1", force3d: q.get("force3d") === "1", view: q.get("view"), biome: q.get("biome") !== "0" };
 }
 
 function mulberry32(seed) {
@@ -26,12 +30,44 @@ function mulberry32(seed) {
 export function installHooks(app, flags, win = window) {
   let ready = false;
   const api = { setReady() { ready = true; }, flags };
+  const biome = app.world && app.world.biome;
+  if (flags.biome === false && biome) for (const o of [biome.silhouettes, biome.glows]) if (o && o.parent) o.parent.remove(o);
   if (!flags.obs) return api;
   const v = new THREE.Vector3();
   const places = () => app.layout.places().map((p) => ({
     id: p.id, kind: p.kind, label: p.label, sub: p.sub, build: p.build, variant: p.variant, status: p.status, href: p.href,
     x: p.x, z: p.z, rot: p.rot, w: p.w, d: p.d, h: p.h, approach: { ...p.approach },
   }));
+  const project = (x, y, z) => {
+    const { camera, renderer } = app.three;
+    camera.updateMatrixWorld();
+    v.set(x, y, z).project(camera);
+    const r = renderer.domElement.getBoundingClientRect();
+    return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height, visible: v.z > -1 && v.z < 1 && Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1 };
+  };
+  /** Named biome points: {base:[x,y,z], top:[x,y,z]}. Buttes and mesas by id, camp0..2, ranch, maze-hill, cabin-e/w, station, track-stop. */
+  function biomePoints(name) {
+    const at = (x, z, h = 0) => ({ base: [x, biome.surfaceAt(x, z), z], top: [x, biome.surfaceAt(x, z) + h, z] });
+    const rock = [...BUTTES, ...NEAR_MESAS].find((b) => b.id === name);
+    if (rock) return at(rock.x, rock.z, rock.h);
+    const fire = /^camp([0-2])$/.exec(name);
+    if (fire) { const f = biome.anchors.campFires[Number(fire[1])]; return { base: [f.x, f.y, f.z], top: [f.x, f.y, f.z] }; }
+    if (name === "ranch") { const h = LANDMARKS.ranch.house; return at(h.x, h.z, h.h); }
+    if (name === "maze-hill") { const m = LANDMARKS.mazeHill; return at(m.x, m.z, m.h); }
+    const cabin = LANDMARKS.cabins.find((c) => c.id === name);
+    if (cabin) return at(cabin.x, cabin.z, 4);
+    if (name === "track-stop") { const s = biome.track.sample(biome.track.stopS); return { base: [s.x, s.y, s.z], top: [s.x, s.y + 4, s.z] }; }
+    if (name === "station") { const st = app.layout.props().find((p) => p.type === "station"); return st ? at(st.x, st.z, st.h) : null; }
+    return null;
+  }
+  const biomeNames = () => [...BUTTES, ...NEAR_MESAS].map((b) => b.id).concat(["camp0", "camp1", "camp2", "ranch", "maze-hill", "cabin-e", "cabin-w", "station", "track-stop"]);
+  /** {x,y,visible} of the point's middle, plus base and top. null for an unknown name. */
+  function biomeScreenPos(name) {
+    const p = biomePoints(name);
+    if (!p) return null;
+    const mid = p.base.map((b, k) => (b + p.top[k]) / 2);
+    return { ...project(...mid), base: project(...p.base), top: project(...p.top) };
+  }
   const hooks = {
     get ready() { return ready; },
     get mode() { return app.mode.current; },
@@ -39,7 +75,14 @@ export function installHooks(app, flags, win = window) {
     pose: () => app.controls.pose(),
     state: () => {
       const i = app.interact && app.interact.state ? app.interact.state() : { prompt: null, readerOpen: false, visited: app.store.visited(), loop: 1 };
-      return { mode: app.mode.current, test: flags.test, prompt: i.prompt, readerOpen: i.readerOpen, visited: i.visited, loop: i.loop, tier: (win.LOGAN_CAPS || {}).startTier || null };
+      return { mode: app.mode.current, test: flags.test, prompt: i.prompt, readerOpen: i.readerOpen, visited: i.visited, loop: i.loop, tier: (win.LOGAN_CAPS || {}).startTier || null, door: i.door ?? null };
+    },
+    biome: () => {
+      if (!biome) return null;
+      return {
+        enabled: !!biome.silhouettes.parent, rig: biome.rig, tier: biome.tier, counts: biome.stats(), names: biomeNames(),
+        screenPos: (name) => biomeScreenPos(name),
+      };
     },
     screenPos(id) {
       const p = app.layout.place(id);

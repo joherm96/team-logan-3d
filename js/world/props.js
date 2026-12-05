@@ -2,10 +2,13 @@
 // Everything is vertex-coloured geometry from the building Kit, merged by town.js into ONE "props" chunk (one draw call);
 // lantern bulbs go to the shared windowGlow mesh; lamps and the well get a lantern pool instance. Props carry no rim hull
 // (02 decision 3). Types come from data/town.json props via layout.props(): lamp, trough, well, watertower, windmill,
-// cactus, fence. Barrels and crates are decoration at boardwalk corners (no colliders, no town.json entry).
+// cactus, fence, station (p2-03 R3c: depot + platform, rect collider in layout.js), track (town section of the railroad,
+// no collider). Fences with `invisible: true` (the perimeter fence, K11) and name boards (`board`, drawn by signs.js) add no
+// mesh here. Barrels and crates are decoration at boardwalk corners (no colliders, no town.json entry).
 import * as THREE from "three";
 import { Kit, prismGeometry } from "./buildings.js";
 import { PAL } from "../style/materials.js";
+import { TERRAIN } from "./biome-data.js";
 
 const WOOD_LIGHT = 0x6b4e3a;
 const IRON = 0x2b2630;
@@ -113,12 +116,80 @@ function fence(kit, pr) {
   return k;
 }
 
+// ---- station (p2-03 2.2): depot 7 x 14 x 5.5 m gable, front (local +z) to the town, platform boards behind it ----
+const DEPOT_WALL = 0x7a5a44, DEPOT_TRIM = 0xc9b48a, PLATFORM = 0x5d4434, PLATFORM_EDGE = 0x8a8478;
+export const DEPOT_WALL_H = 4.0; // the depot name boards (signs.js DEPOT_SIGN) sit between the door tops (2.6) and the eave
+
+function depot(kit, w, d) {
+  const H = DEPOT_WALL_H, hw = w / 2, hd = d / 2;
+  kit.box(w, H, d, 0, H / 2, 0, DEPOT_WALL);
+  kit.box(w + 0.2, 0.35, d + 0.2, 0, 0.175, 0, PAL.wood); // sill
+  kit.box(w + 0.1, 0.16, d + 0.1, 0, H - 0.08, 0, DEPOT_TRIM); // eave trim
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) kit.box(0.22, H, 0.22, sx * (hw - 0.05), H / 2, sz * (hd - 0.05), DEPOT_TRIM); // corner boards
+  // gable roof, ridge along the long side (local x), overhanging 0.5 m
+  kit.geo(prismGeometry(d + 1.0, 1.5, w + 1.0), 0, H, 0, PAL.roof, { rot: [0, Math.PI / 2, 0], outline: true });
+  kit.box(0.5, 1.2, 0.5, hw - 2.5, H + 1.4, 0, PAL.brown); // chimney
+  for (const side of [1, -1]) { // front (town) and back (platform): a door and two lit windows each
+    const z = side * (hd + 0.03);
+    kit.box(1.7, 2.6, 0.08, side * 0.0, 1.3, z, PAL.trim);
+    kit.box(1.4, 2.4, 0.1, 0, 1.2, side * (hd + 0.05), PAL.door);
+    for (const x of [-4.2, 4.2]) {
+      kit.box(1.5, 1.6, 0.08, x, 1.9, z, PAL.trim);
+      kit.glowBox(1.2, 1.3, 0.04, x, 1.9, side * (hd + 0.08), PAL.litWindow);
+      kit.box(1.2, 0.06, 0.06, x, 1.9, side * (hd + 0.1), PAL.trim); // muntin
+    }
+  }
+  // platform-side canopy: cantilevered 2.4 m on braces (no posts on the walkway), its edge at about local z -(hd + 2.4)
+  kit.box(w + 1.0, 0.14, 2.5, 0, H - 0.25, -(hd + 1.2), PAL.roof, { rot: [-0.12, 0, 0] });
+  for (const x of [-hw + 0.6, -hw / 3, hw / 3, hw - 0.6]) kit.box(0.12, 0.12, 1.6, x, H - 0.8, -(hd + 0.6), PAL.wood, { rot: [-0.62, 0, 0] }); // braces stay above 2.5 m
+  // bench and baggage crates against the back wall, inside the 0.4 m band the player can never enter
+  for (const x of [-2.6, 2.6]) {
+    kit.box(2.2, 0.08, 0.38, x, 0.46, -(hd + 0.2), PAL.wood);
+    kit.box(2.2, 0.5, 0.06, x, 0.75, -(hd + 0.04), PAL.wood);
+    for (const lx of [-0.95, 0.95]) kit.box(0.08, 0.42, 0.32, x + lx, 0.21, -(hd + 0.2), IRON);
+  }
+  crate(kit, -hw + 0.9, 0, -(hd + 0.19), 0.34);
+  crate(kit, -hw + 1.32, 0, -(hd + 0.19), 0.3);
+  crate(kit, -hw + 1.05, 0.34, -(hd + 0.19), 0.26);
+}
+
+/** Platform boards in world space (x/z ranges), 0.05 m tall, with a pale edge strip on the track side. */
+function platform(kit, pf) {
+  const [x0, x1] = pf.x, [z0, z1] = pf.z, cz = (z0 + z1) / 2, len = z1 - z0;
+  kit.box(x1 - x0, 0.05, len, (x0 + x1) / 2, 0.025, cz, PLATFORM);
+  kit.box(0.22, 0.055, len, x1 - 0.11, 0.028, cz, PLATFORM_EDGE);
+  for (let z = z0 + 1.5; z < z1; z += 3) kit.box(x1 - x0 - 0.3, 0.012, 0.04, (x0 + x1) / 2 - 0.1, 0.056, z, PAL.wood); // board seams
+}
+
+/** Rails, ties and ballast for the straight town section (world space). Matches the biome ribbon heights at both ends. */
+function track(kit, pr) {
+  const [ax, az] = pr.from, [bx, bz] = pr.to, len = Math.hypot(bx - ax, bz - az), ry = Math.atan2(bx - ax, bz - az);
+  const k = new Kit(new THREE.Matrix4().makeRotationY(ry).setPosition((ax + bx) / 2, 0, (az + bz) / 2)); // local z along the track
+  k.box(3.4, 0.3, len, 0, 0.15, 0, TERRAIN.ballast);
+  const n = Math.floor(len / 2);
+  for (let i = 0; i <= n; i++) k.box(2.5, 0.08, 0.28, 0, 0.34, -len / 2 + (i * len) / n, TERRAIN.tie);
+  for (const sx of [-0.72, 0.72]) k.box(0.1, 0.12, len, sx, 0.44, 0, TERRAIN.rail);
+  kit.solid.push(...k.solid);
+}
+
 /**
  * makeProp(pr) -> {solid, glow, pool}. pr is a layout.props() entry ({type,x,z,r} or fence {from,to}).
  * Parts are world-space. `pool` is {x,z,r} for lamps and the well, else null.
  */
 export function makeProp(pr) {
-  if (pr.type === "fence") { const k = fence(new Kit(new THREE.Matrix4()), pr); return { solid: k.solid, glow: k.glow, pool: null }; }
+  if (pr.type === "fence") {
+    if (pr.invisible) return { solid: [], glow: [], pool: null }; // collider only (K11)
+    const k = fence(new Kit(new THREE.Matrix4()), pr); return { solid: k.solid, glow: k.glow, pool: null };
+  }
+  if (pr.type === "board") return { solid: [], glow: [], pool: null }; // drawn in the sign atlas (signs.js extra)
+  if (pr.type === "track") { const k = new Kit(new THREE.Matrix4()); track(k, pr); return { solid: k.solid, glow: [], pool: null }; }
+  if (pr.type === "station") {
+    const k = new Kit(new THREE.Matrix4().makeRotationY(pr.rot || 0).setPosition(pr.x, 0, pr.z));
+    depot(k, pr.w, pr.d);
+    const wk = new Kit(new THREE.Matrix4());
+    if (pr.platform) platform(wk, pr.platform);
+    return { solid: [...k.solid, ...wk.solid], glow: k.glow, pool: null };
+  }
   const kit = new Kit(new THREE.Matrix4().makeRotationY(pr.type === "windmill" ? 0.5 : pr.type === "cactus" ? (pr.index || 0) * 0.9 : 0).setPosition(pr.x, 0, pr.z));
   let pool = null;
   switch (pr.type) {
