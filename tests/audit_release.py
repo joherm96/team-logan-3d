@@ -14,7 +14,7 @@ Runs on a repo checkout or on release.py's exact staging tree. Exit 1 if any che
              import/fetch (plain <a href> links out are fine).
   secrets    no keys, tokens, private keys or .env files anywhere in the tree (runtime set + source set).
   attribution no AI-assistant attribution lines anywhere in the tree.
-  size       K20: own JS (js/**/*.js) per-file gzip sum <= 100,000 bytes; every file < 50 MB; runtime set < 25 MB.
+  size       K20: own JS (js/**/*.js) per-file gzip sum <= 140,000 bytes; every file < 50 MB; runtime set < 25 MB.
 Stdlib only."""
 import argparse
 import gzip
@@ -29,12 +29,14 @@ SKIP_DIRS = {".git", "node_modules", "__pycache__", "out"}
 TEXT_EXT = {".html", ".js", ".mjs", ".json", ".css", ".md", ".py", ".txt", ".svg", ".yml", ".yaml", ".toml", ".sh",
             ".cfg", ".ini", ".env", ""}
 
-OWN_JS_GZIP_MAX = 100_000  # K20: own JS <= 100 KB per-file gzip
+OWN_JS_GZIP_MAX = 140_000  # K20 (raised Dec 5 by the lead): own JS <= 140 KB per-file gzip; phase 2 adds map, crowd and ambient code
 FILE_MAX = 50 * 1024 * 1024  # GitHub warning limit (plan 09 dependency 07)
 RUNTIME_MAX = 25 * 1024 * 1024  # plan 09: keep the total under about 25 MB
 
 # K22: Jonah's Q1 override allows park characters, names and places. Still banned: Ford, Bernard, Delos, Mesa, lab kinds.
-BANNED_WORDS = re.compile(r"\b(delos|mesa|ford|bernard|lab|laboratory|cold storage|livestock management)\b", re.I)
+# "mesa" as a landform (lowercase kind/label, e.g. "Low mesa") is allowed scenery; the Delos HQ "Mesa" (capitalised,
+# "the Mesa", "Mesa Hub/HQ") is banned. Phase-2 biome uses the landform word (merge Dec 5).
+BANNED_WORDS = re.compile(r"\b(delos|ford|bernard|lab|laboratory|cold storage|livestock management|the mesa|mesa\s+(?:hub|hq|gold))\b|(?-i:\bMesa\b)", re.I)
 MODERN_KINDS = re.compile(r"\b(lab|elevator|tablet|car|truck|helicopter|drone|laptop|computer|phone|screen|monorail|"
                           r"server|robot|android)\b", re.I)
 PARK_CAST = {"Dolores", "Teddy", "Man in Black", "Maeve", "Clementine", "Sheriff", "William", "Logan", "Hector",

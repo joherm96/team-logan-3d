@@ -278,12 +278,11 @@ test("focus trap listeners are gone after close (focusing elsewhere is free agai
   assert.equal((r.doc.listeners.focusin || new Set()).size, 0);
 });
 
-test("pose is unchanged by a round trip, and the mode returns to where it came from (WALK or MAP)", () => {
+test("the mode returns to where it came from (WALK or MAP) after a round trip", () => {
   const r = rig();
-  const before = r.controls.pose();
   r.interact.openPlace("build-3");
   r.interact.closeReader();
-  assert.deepEqual(r.controls.pose(), before);
+  assert.equal(r.app.mode.current, "WALK");
   const m = rig({ mode: "MAP" });
   m.interact.openPlace("build-3");
   assert.equal(m.app.mode.current, "READER");
@@ -375,15 +374,68 @@ test("R6: walking into a door opens the reader like E, with via door, then closi
   assert.equal(r.interact.isOpen(), false, "nothing re-opens by itself");
 });
 
-test("R6: an E-opened reader is not a door open (via null) and gets no push-back", () => {
+test("polish: close after ANY open leaves the player at the approach point facing the street (E, click-arrival, door, map Read it)", () => {
+  const ids = ["build-3", "build-1", "host-ian"];
+  const checkPose = (r, id, label) => {
+    const a = r.layout.approach(id), p = r.controls.pose();
+    assert.ok(Math.hypot(p.x - a.x, p.z - a.z) < 1e-9, `${label}: at the approach point`);
+    assert.ok(Math.abs(Math.atan2(Math.sin(p.yaw - a.yaw - Math.PI), Math.cos(p.yaw - a.yaw - Math.PI))) < 1e-9, `${label}: facing away from the door`);
+  };
+  for (const id of ids) {
+    // E: openPlace with no via (the prompt route)
+    const e = rig();
+    e.controls.setPose({ ...e.layout.approach(id), pitch: 0 });
+    e.interact.openPlace(id);
+    e.interact.closeReader();
+    assert.equal(e.app.mode.current, "WALK");
+    checkPose(e, id, `E ${id}`);
+    // click-to-walk arrival: via "click", nose to the door (arrival yaw = approach yaw)
+    const c = rig();
+    c.controls.setPose({ ...c.layout.approach(id), pitch: 0 });
+    c.interact.openPlace(id, { via: "click" });
+    c.interact.closeReader();
+    checkPose(c, id, `click ${id}`);
+    // Esc closes the same way
+    const k = rig();
+    k.controls.setPose({ ...k.layout.approach(id), pitch: 0 });
+    k.interact.openPlace(id);
+    k.input.handleKeyDown({ code: "Escape", target: null });
+    checkPose(k, id, `Esc ${id}`);
+    // map "Read it": back on MAP, pose is the approach point so leaving the map lands in the street
+    const m = rig({ mode: "MAP" });
+    m.interact.openPlace(id, { via: "map" });
+    m.interact.closeReader();
+    assert.equal(m.app.mode.current, "MAP");
+    checkPose(m, id, `map ${id}`);
+  }
+  // the 1.5 s door cooldown still holds after any close
   const r = rig();
-  const opens = [];
-  r.app.bus.on("place:open", (e) => opens.push(e));
   r.interact.openPlace("build-3");
-  assert.equal(opens[0].via, null);
-  const before = r.controls.pose();
   r.interact.closeReader();
+  assert.equal(r.interact.threshold.cooldown(), 1.5);
+});
+
+test("polish: a place that did not open (coming) leaves no push-back behind", () => {
+  const r = rig();
+  const before = r.controls.pose();
+  assert.equal(r.interact.openPlace("build-7"), false);
+  assert.equal(r.interact.threshold.state().pending, null);
   assert.deepEqual(r.controls.pose(), before);
+});
+
+test("polish: the town's top strip hides while the reader is open and comes back on close (html[data-reader-open])", () => {
+  const r = rig();
+  const root = r.doc.documentElement;
+  assert.equal(root.getAttribute("data-reader-open"), null);
+  r.interact.openPlace("build-3");
+  assert.equal(root.getAttribute("data-reader-open"), "build-3");
+  r.interact.closeReader();
+  assert.equal(root.getAttribute("data-reader-open"), null);
+  const html = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
+  assert.match(html, /html\[data-reader-open\] #landing\s*\{\s*display:\s*none/);
+  assert.ok(/<a id="skip"/.test(html), "the Skip link stays in the page for every other mode");
+  const src = readFileSync(new URL("../../js/interact/reader.js", import.meta.url), "utf8");
+  assert.match(src, /\.reader \{[^}]*top: 0;/, "the reader overlay starts at the very top of the viewport");
 });
 
 test("R6: a coming building's door toasts and opens nothing; a host is unaffected", () => {

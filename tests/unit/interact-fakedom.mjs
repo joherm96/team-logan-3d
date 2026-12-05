@@ -35,6 +35,8 @@ export function makeDoc() {
   const doc = { listeners: {}, activeElement: null };
   doc.head = new Node_("head", doc);
   doc.body = new Node_("body", doc);
+  doc.documentElement = new Node_("html", doc);
+  doc.documentElement.removeAttribute = (k) => { delete doc.documentElement.attrs[k]; };
   doc.activeElement = doc.body;
   doc.createElement = (t) => {
     const n = new Node_(t, doc);

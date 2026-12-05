@@ -9,7 +9,7 @@ import { makeBuilding } from "./buildings.js";
 import { makeHost } from "./hosts.js";
 import { buildProps } from "./props.js";
 import { makePools, poolColor } from "./pools.js";
-import { createSigns } from "../style/signs.js";
+import { createSigns, extraSigns } from "../style/signs.js";
 import { mergeChunk, mergeGlow, chunkKey } from "./merge.js";
 import { addHull } from "../style/outline.js";
 import { toon, PAL } from "../style/materials.js";
@@ -132,7 +132,7 @@ export async function initWorld(app) {
   if (windowGlow) root.add(windowGlow);
   const pools = makePools(poolList);
   root.add(pools);
-  const signSet = createSigns({ places: L.places(), mounts: signs, renderer });
+  const signSet = createSigns({ places: L.places(), mounts: signs, renderer, extra: extraSigns(L.props()) }); // + SWEETWATER depot, Mariposa board
   if (signSet) root.add(signSet.mesh);
 
   // ---- crowd (p2-02): townsfolk, one merged mesh posed on the GPU; sim runs in WALK only ----

@@ -39,7 +39,30 @@
     return raw + '?' + q.join('&') + hash;
   }
 
+  /* Member pages: every Build is a <details class="build-full" open> in the HTML (JS-off keeps all the text). Here all but
+     the :target one collapse on load, and a hash change (chip, "More from", in-frame replace) opens the target's. */
+  function memberDetails() {
+    var all = document.querySelectorAll('details.build-full');
+    if (!all.length) return;
+    function targetCard() {
+      var id = location.hash.slice(1), el = null;
+      try { el = id ? document.getElementById(decodeURIComponent(id)) : null; } catch (e) { /* malformed hash */ }
+      return el && el.closest ? el.closest('.essay-card') : null;
+    }
+    function openTarget(collapse) {
+      var card = targetCard();
+      for (var i = 0; i < all.length; i++) {
+        var mine = !!card && card.contains(all[i]);
+        if (mine) all[i].open = true; else if (collapse) all[i].open = false;
+      }
+      if (card) card.scrollIntoView();
+    }
+    openTarget(true);
+    window.addEventListener('hashchange', function () { openTarget(false); });
+  }
+
   function init() {
+    memberDetails();
     if (!EMBED) return;
     // keep embed=1 on every internal link so state survives navigation even before a click is handled
     var links = document.querySelectorAll('a[href]');
@@ -165,7 +188,10 @@
           '.sound-dock button:hover,.sound-dock button:focus-visible{background:#ffd98a;color:#0b1020}' +
           '.sound-dock button:focus-visible{outline:2px solid #0b1020;outline-offset:2px}' +
           '.sound-dock i{width:.55rem;height:.55rem;border-radius:50%;border:1px solid currentColor;box-sizing:border-box}' +
-          '.sound-dock [data-state="playing"] i{background:currentColor}';
+          '.sound-dock [data-state="playing"] i{background:currentColor}' +
+          // phones: a compact round button (label stays for screen readers) and room under the page so text is never beneath it
+          '@media (max-width:40rem){.sound-dock{right:.5rem;bottom:.5rem}.sound-dock button{width:2.5rem;height:2.5rem;padding:0;justify-content:center;border-radius:50%}' +
+          '.sound-dock button span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}body{padding-bottom:0}.site-foot{padding-bottom:4rem}}';
         document.head.appendChild(st);
         var wrap = document.createElement('div');
         wrap.className = 'sound-dock';

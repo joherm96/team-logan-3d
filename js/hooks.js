@@ -10,6 +10,7 @@
 //   ?perf=1 is WP13's (__perf), not here.
 import * as THREE from "three";
 import { BUTTES, NEAR_MESAS, LANDMARKS, CROSSINGS } from "./world/biome-data.js";
+import { extraSigns, fitMount } from "./style/signs.js";
 
 export function parseFlags(search) {
   const q = new URLSearchParams(search);
@@ -98,6 +99,19 @@ export function installHooks(app, flags, win = window) {
       v.set(p.x, p.h / 2, p.z).project(camera);
       const r = renderer.domElement.getBoundingClientRect();
       return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height, visible: v.z > -1 && v.z < 1 && Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1 };
+    },
+    /** Non-place signs (depot, boards): [{id, line1, quads, mounts: [{x,y,z,yaw, center, corners: [4 screen points]}]}]; quads = sign mesh quads drawn. */
+    signs() {
+      const mesh = app.three.scene.getObjectByName("signs");
+      const quads = mesh && mesh.parent ? mesh.geometry.index.count / 6 : 0;
+      return extraSigns(app.layout.props()).map((sg) => ({
+        id: sg.id, line1: sg.line1, quads,
+        mounts: sg.mounts.map((m0) => {
+          const m = fitMount(m0), sn = Math.sin(m.yaw || 0), cs = Math.cos(m.yaw || 0);
+          const at = (lx, ly) => project(m.x + lx * cs, m.y + ly, m.z - lx * sn);
+          return { x: m.x, y: m.y, z: m.z, yaw: m.yaw, w: m.w, h: m.h, center: at(0, 0), corners: [at(-m.w / 2, -m.h / 2), at(m.w / 2, -m.h / 2), at(m.w / 2, m.h / 2), at(-m.w / 2, m.h / 2)] };
+        }),
+      }));
     },
     stats() {
       const i = app.three.renderer.info;

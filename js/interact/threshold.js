@@ -87,17 +87,17 @@ export function createThreshold(places, opts = {}) {
       }
       return out;
     },
-    /** The caller opened the reader for a door fire: remember it for the push-back. */
+    /** A reader opened (any route: click-arrival, E, door, map "Read it", history): remember it for the push-back. */
     opened(id) { pending = id; },
     /**
-     * Mode machine event {mode, prev}. Returns the pose to set when the reader the door opened has closed back to
-     * WALK ({x,z,yaw}: the approach point facing the street), else null.
+     * Mode machine event {mode, prev}. Returns the pose to set when a reader has closed back to WALK or MAP
+     * ({x,z,yaw}: the approach point facing the street, 2.5 m out is the approach itself), else null.
      */
     modeEnter(ev) {
       if (!ev || ev.mode === "READER") return null;
       const id = pending;
       pending = null;
-      if (!id || ev.mode !== "WALK" || ev.prev !== "READER") return null;
+      if (!id || (ev.mode !== "WALK" && ev.mode !== "MAP") || ev.prev !== "READER") return null;
       const p = places.find((e) => e.id === id);
       if (!p) return null;
       cooldown = DOOR_COOLDOWN;
