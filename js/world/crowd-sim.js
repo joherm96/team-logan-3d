@@ -83,7 +83,7 @@ function shaderPhase(foot, amp) {
 }
 
 export function createCrowdSim(opts) {
-  const { figures = [], hosts = [], seed = 1337, reducedMotion = false, beats = {}, doors = [] } = opts;
+  const { figures = [], seed = 1337, reducedMotion = false, beats = {}, doors = [] } = opts;
   const obstacles = (opts.obstacles || opts.colliders || []).map((c) => ({ c, b: boundsOf(c), owner: c.owner || null, id: c.id, type: c.type || "" }));
   const bounds = opts.bounds || { x: [-60, 60], z: [-50, 96] };
   const heightAt = opts.heightAt || (() => 0);
@@ -134,7 +134,7 @@ export function createCrowdSim(opts) {
       speed: f.speed || 1.2, wobble: rng() * TAU, x: 0, y: 0, z: 0, yaw: 0, vx: 0, vz: 0, sp: 0, headYaw: 0, headTo: 0, lookT: 6 + rng() * 4, lookHold: 0,
       state: f.post ? "post" : "walk", action: "walk", dwellT: 0, dwellFace: 0, hx: 0, hz: 0, ox: 0, oz: 0,
       tau: rng(), phase: 0, sweepPhase: rng() * TAU, amp: 0, legAmp: 0, armAmp: 0, bend: 0, lean: 0, raise: 0, hidden: false, sway: rng() * TAU,
-      node: -1, goal: -1, path: [], pi: 0, jitter: 0, dodge: rng() < 0.5 ? 1 : -1, picks: 0, goneT: 0, stuckT: 0, sx: 0, sz: 0,
+      node: -1, goal: -1, path: [], pi: 0, jitter: 0, dodge: rng() < 0.5 ? 1 : -1, picks: 0, goneT: 0, stuckT: 0, arriveT: 0, px: 0, pz: 0, claimedExit: -1, isLeader: false,
       leader: null, pairSide: 1, away: 0, near: false, post: null, waitT: 0, goals: [], trail: [], dist: 0,
     };
     if (f.post) {
@@ -447,7 +447,7 @@ export function createCrowdSim(opts) {
     f.y = heightAt(f.x, f.z);
   }
   for (const f of figs) if (f.leader) f.yaw = f.leader.yaw;
-  for (const f of figs) if (!f.post && !f.leader && !figs.some((o) => o.leader === f)) f.isLeader = false; else if (!f.post) f.isLeader = !!figs.some((o) => o.leader === f);
+  for (const f of figs) f.isLeader = figs.some((o) => o.leader === f);
 
   const sim = {
     figures: figs, graph: { nodes: gnodes },
@@ -486,6 +486,5 @@ export function createCrowdSim(opts) {
     state: () => figs.map((f) => ({ id: f.id, kind: f.kind, name: f.name, look: f.look, x: f.x, y: f.y, z: f.z, yaw: f.yaw, action: f.state === "walk" ? "walk" : f.action, visible: !f.hidden, headYaw: f.headYaw })),
     beatLog: () => log.slice(),
   };
-  void hosts;
   return sim;
 }
