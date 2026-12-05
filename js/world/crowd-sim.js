@@ -12,7 +12,7 @@
 
 // Twins of crowd-shader.js LEG_SWING and HIP_Y (this module stays free of three.js; crowd-sim.test.mjs pins them to the shader).
 export const LEG_SWING = (28 * Math.PI) / 180, HIP_Y = 0.9;
-export const BODY_R = 0.3, MIN_GAP = 0.64, PLAYER_GAP = 0.78, REACT_R = 4, HEAD_MAX = 70 * Math.PI / 180;
+export const BODY_R = 0.45, /* hat brim */ MIN_GAP = 0.64, PLAYER_GAP = 0.78, REACT_R = 4, HEAD_MAX = 70 * Math.PI / 180;
 export const ACCEL = 1.2, DECEL = 1.5, CENTRI = 1.3, TURN_MAX = 3.0; // m/s^2, m/s^2, m/s^2 (speed x turn rate), rad/s
 export const SEP_R = 1.1, PLAYER_R = 1.8, DOOR_R = 1.0, DOOR_ACTIVE = 4.0, SUBSTEP = 1 / 30;
 const TAU = Math.PI * 2;
@@ -221,8 +221,8 @@ export function createCrowdSim(opts) {
         if (o.owner === f.id) continue;
         if (Math.hypot(qx - o.b.x, qz - o.b.z) > o.b.r + 1.4) continue;
         const { d, nx, nz } = nearestOn(o.c, qx, qz), s = d - BODY_R;
-        if (s >= 0.7) continue;
-        const k = clamp((0.7 - s) / 0.7, 0, 1.4) * 1.5 * weight * staticW;
+        if (s >= 0.4) continue;
+        const k = clamp((0.4 - s) / 0.4, 0, 1.4) * 1.5 * weight * staticW;
         ax += nx * k; az += nz * k;
         const towards = dirx * -nx + dirz * -nz; // > 0: I want to go into it; flow along its surface (the way I was going) instead of stalling
         if (towards > -0.2) { const tdot = dirx * -nz + dirz * nx, sg = Math.abs(tdot) > 0.15 ? Math.sign(tdot) : f.dodge; ax += -nz * sg * k * 0.9; az += nx * sg * k * 0.9; }
@@ -355,7 +355,8 @@ export function createCrowdSim(opts) {
     if (leader && leader.state === "walk") { // stay level with the leader: ease off when ahead of it, catch up when behind
       const lh = leader.sp > 0.1 ? [leader.vx / leader.sp, leader.vz / leader.sp] : [Math.sin(leader.yaw), Math.cos(leader.yaw)];
       const ahead = (f.x - leader.x) * lh[0] + (f.z - leader.z) * lh[1];
-      v = clamp(leader.sp - 1.2 * ahead, 0, f.speed * 1.35);
+      const gap = Math.hypot(f.x - leader.x, f.z - leader.z);
+      v = gap > 4 ? f.speed * 1.35 : clamp(leader.sp - 1.2 * ahead, 0.15, f.speed * 1.35); // far behind or on another leg: just go; level: match
     }
     v = Math.min(v, followCap(f)); // queue behind someone slower or standing in the lane
     const dx = ((tx - f.x) / Math.max(dist, 1e-6)) * v, dz = ((tz - f.z) / Math.max(dist, 1e-6)) * v;

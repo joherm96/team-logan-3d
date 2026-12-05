@@ -54,14 +54,14 @@ test("the walk graph is one connected graph with several exits, destinations of 
   assert.ok(crossings.length >= 4 && crossings.every((z) => z < 80), "street crossings, none at the gate: " + crossings.join(","));
 });
 
-test("every graph edge, sampled every 0.25 m, is in bounds and at least 0.6 m (body 0.3 + margin) from every crowd obstacle", () => {
+test("every graph edge, sampled every 0.25 m, is in bounds and at least 0.75 m (hat-brim body 0.45 + margin; 0.65 for a lean spot against a wall) from every crowd obstacle", () => {
   for (const [a, b] of crowd.graph.edges) {
     const A = nodes.get(a), B = nodes.get(b), lean = A.k === "lean" || B.k === "lean";
     for (const [x, z] of edgeSamples(A, B)) {
       assert.ok(inBounds(x, z), `${a}-${b} (${x.toFixed(2)},${z.toFixed(2)}) in bounds`);
       for (const o of obstacles) {
-        if (o.type === "fence") continue;
-        const need = lean && o.type === "building" ? 0.5 : 0.6;
+        if (o.type === "fence" || o.type === "host") continue; // hosts: their own 1.5 m centre rule below
+        const need = lean ? 0.65 : 0.75;
         assert.ok(distanceToCollider(o, x, z) >= need - 1e-6, `${a}-${b} (${x.toFixed(2)},${z.toFixed(2)}) is ${distanceToCollider(o, x, z).toFixed(2)} m from ${o.id} (${o.type})`);
       }
     }
@@ -80,12 +80,12 @@ test("the obstacle list covers walls, porch posts, barrels, crates, lamps, troug
   }
 });
 
-test("standing figures: >= 0.5 m clear of barrels, crates and posts, >= 1.0 m from every lane, on a deck, facing the street or each other", () => {
+test("standing figures: >= 0.65 m clear of barrels, crates, posts and walls, >= 1.0 m from every lane, on a deck, facing the street or each other", () => {
   const decks = L.boardwalks();
   for (const f of crowd.figures.filter((g) => g.post)) {
     const [x, z, deg] = f.post;
     assert.ok(inBounds(x, z));
-    for (const o of obstacles) { if (o.owner === f.id || o.id === "folk:" + f.id) continue; assert.ok(distanceToCollider(o, x, z) >= 0.5 - 1e-6, `${f.id} is ${distanceToCollider(o, x, z).toFixed(2)} m from ${o.id}`); }
+    for (const o of obstacles) { if (o.owner === f.id || o.id === "folk:" + f.id) continue; assert.ok(distanceToCollider(o, x, z) >= 0.65 - 1e-6, `${f.id} is ${distanceToCollider(o, x, z).toFixed(2)} m from ${o.id}`); }
     for (const [a, b] of crowd.graph.edges) { const A = nodes.get(a), B = nodes.get(b); if (!LANE.includes(A.k) || !LANE.includes(B.k)) continue; assert.ok(segDist([A.x, A.z], [B.x, B.z], [x, z]) >= 1.0, `${f.id} is ${segDist([A.x, A.z], [B.x, B.z], [x, z]).toFixed(2)} m from lane ${a}-${b}`); }
     assert.ok(decks.some((d) => x >= d.x0 && x <= d.x1 && z >= d.z0 && z <= d.z1), f.id + " stands on a deck");
     const yaw = (deg * Math.PI) / 180, fx = Math.sin(yaw);
@@ -114,6 +114,19 @@ test("no lane crosses the line between any door and its reading point (the playe
     if (!LANE.includes(A.k) || !LANE.includes(B.k)) continue;
     for (const d of doorLines) assert.ok(!cross([A.x, A.z], [B.x, B.z], d.a, d.b), `lane ${a}-${b} crosses the door line of ${d.id}`);
   }
+});
+
+test("body-width clearance: no dwell spot or standing figure is pressed into a wall or inside a porch post (>= 0.65 m of any wall, porch post, barrel or crate)", () => {
+  const spots = crowd.graph.nodes.filter((n) => DWELL.includes(n.k) || n.k === "deck").map((n) => [n.id, n.x, n.z]).concat(crowd.figures.filter((f) => f.post).map((f) => [f.id, f.post[0], f.post[1]]));
+  assert.ok(spots.length > 40);
+  for (const [id, x, z] of spots) for (const o of obstacles) {
+    if (o.type === "folk" || o.type === "fence" || o.type === "host") continue; // hosts have their own 1.5 m rule
+    const need = 0.65;
+    assert.ok(distanceToCollider(o, x, z) >= need - 1e-6, `${id} is ${distanceToCollider(o, x, z).toFixed(2)} m from ${o.id} (${o.type})`);
+  }
+  const church = obstacles.find((o) => o.id === "build-8"), cornerPosts = obstacles.filter((o) => o.id.startsWith("post:cornerstone"));
+  assert.ok(church && cornerPosts.length === 4);
+  for (const [id, x, z] of spots) { assert.ok(distanceToCollider(church, x, z) >= 0.65, id + " vs the church"); for (const q of cornerPosts) assert.ok(distanceToCollider(q, x, z) >= 0.65, id + " vs " + q.id); }
 });
 
 test("hosts keep 1.5 m between their centre and every node and edge", () => {
@@ -152,7 +165,7 @@ test("validator: the real data passes; an edge through a trough, a non-park look
   assert.equal(validate(() => {}, "ok").code, 0);
   const node = (t, id) => t.crowd.graph.nodes.find((n) => n.id === id);
   const bad = {
-    "edge through the trough": [(t) => { node(t, "w-trough").p = [-7.2, 62.2]; }, /passes within 0\.6 m of trough/],
+    "edge through the trough": [(t) => { node(t, "w-trough").p = [-7.2, 62.2]; }, /passes within 0\.75 m of trough/],
     "non-park look": [(t) => { t.crowd.figures[0].look = "ford-1"; }, /non-park id/],
     "short low tier": [(t) => { t.crowd.figures[3].tiers = ["high"]; }, /6 \/ 12 \/ 18/],
     "post at a door": [(t) => { t.crowd.figures.at(-1).post = [8.45, 35, -90, "lean"]; }, /within 1\.2 m of the door line/],

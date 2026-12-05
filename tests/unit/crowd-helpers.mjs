@@ -10,7 +10,7 @@ export const town = JSON.parse(readFileSync(new URL("../../data/town.json", impo
 export const L = layoutMod.createLayout(town);
 export const DT = 1 / 30;
 export const FAR = { x: 1e6, z: 1e6, vx: 0, vz: 0 };
-export const BODY = 0.3; // metres, a person's radius
+export const BODY = 0.4; // metres, a person's radius (hat brim 0.45; the sim holds 0.45 from solids)
 const dist = layoutMod.distanceToCollider;
 
 export function obstacleList() {
