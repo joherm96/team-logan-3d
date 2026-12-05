@@ -36,7 +36,6 @@ E2E = {
     "T38": "t38_polish",
     "T37": "t37_glitch",
     "T39": "t39_boot_guard",
-    "T40": "t40_jump",
 }
 SOURCE = {
     "src:unit-contract (npm test)": (["npm", "test", "--silent"], "package.json"),
@@ -47,11 +46,13 @@ SOURCE = {
     # T30 is a standalone script (it exits the process), so it runs as a subprocess.
     "T30": ([sys.executable, "-P", "tests/e2e/t30_controls.py"], "tests/e2e/t30_controls.py"),
     # T33 (p2-02 C1 crowd) is standalone too: all three tiers; its renders go to a temp dir, not progress/.
+    "T40": ([sys.executable, "-P", "tests/e2e/t40_jump.py", tempfile.gettempdir()], "tests/e2e/t40_jump.py"),
+    "T42": ([sys.executable, "-P", "tests/e2e/t42_names.py", tempfile.gettempdir()], "tests/e2e/t42_names.py"),
     "T33": ([sys.executable, "-P", "tests/e2e/t33_crowd.py", os.path.join(tempfile.gettempdir(), "logan-t33"), "low,medium,high"], "tests/e2e/t33_crowd.py"),
     "src:audit_release": ([sys.executable, "-I", "tests/audit_release.py"], "tests/audit_release.py"),
 }
 # stamp --check runs on the staged release tree (tools/release.py), not on the dev repo, which is never stamped.
-QUICK = ["T01", "T02", "T03", "T05", "T06", "T07", "T11", "T13", "T14s", "T15", "T19", "T31", "T32", "T36", "T38", "T37", "T39", "T40"] + [k for k in SOURCE if k != "src:stamp --check"]
+QUICK = ["T01", "T02", "T03", "T05", "T06", "T07", "T11", "T13", "T14s", "T15", "T19", "T31", "T32", "T36", "T38", "T37", "T39"] + [k for k in SOURCE if k != "src:stamp --check"]
 FULL_EXTRA = ["T04", "T08", "T09", "T10", "T12", "T14r", "T16", "T17", "T20"]
 SUITES = {"quick": QUICK, "full": QUICK + FULL_EXTRA, "deploy": ["T18", "T01", "T02", "T05", "T06", "T11"]}
 # deregistered by master cut list item 2 (reported CUT, never MISSING). T12 is also only registered when baselines exist.
