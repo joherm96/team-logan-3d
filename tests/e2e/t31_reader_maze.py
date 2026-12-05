@@ -65,7 +65,8 @@ def run(ctx):
         chips = info["chips"]
         c.ok(len(chips) == 6 and chips == sorted(chips) and chips[-1] is True and chips[0] is False, f"6 chips, dashed ones last {chips}")
         c.ok(info["first"] == "ian", f"first card is a posted paper ({info['first']})")
-        c.ok(info["top"] <= 340 and info["headH"] <= 300, f"first paper top {info['top']:.0f}px, head band {info['headH']:.0f}px")
+        # 46rem centred Build column wraps the six name chips onto three rows (was 300 at 72rem); matches test_embed.
+        c.ok(info["top"] <= 360 and info["headH"] <= 330, f"first paper top {info['top']:.0f}px, head band {info['headH']:.0f}px")
         c.ok(info["back"] != "none", "embed-only 'Back to the town' link shows")
         c.ok(pg.evaluate("history.length") == hist0 + 1, "reader added exactly one history entry")
         c.ok(not off, f"nothing left the site origin {off[:3]}")
