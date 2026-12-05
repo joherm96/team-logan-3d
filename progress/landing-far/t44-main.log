@@ -1,0 +1,81 @@
+[heavy] queued (position 1 of 1); lock held by pid 36634 (/Users/jonahherman/Projects/logan-3d-wt/bug4-crowd: python3 -P /tmp/v4main-current/tests/e2e/t42_names.py /tmp/v4-main)
+[heavy] queued (position 1 of 1); lock held by pid 36634 (/Users/jonahherman/Projects/logan-3d-wt/bug4-crowd: python3 -P /tmp/v4main-current/tests/e2e/t42_names.py /tmp/v4-main)
+PASS [low] first mode is LANDING
+ground [120, 56, 40] ui [[432, 568, 848, 728], [0, 796, 1280, 800], [1184, 752, 1264, 784], [-9999, 0, -9998, 1], [193, 23, 345, 55]]
+FAIL [low] butte F1 is on screen, clear of the UI (283, -467)
+FAIL [low] butte F1 differs from the plain ground colour 0
+FAIL [low] butte F2 is on screen, clear of the UI (781, -556)
+FAIL [low] butte F2 differs from the plain ground colour 0
+FAIL [low] butte F3 is on screen, clear of the UI (1221, -457)
+FAIL [low] butte F3 differs from the plain ground colour 0
+FAIL [low] spire F4 is on screen, clear of the UI (-105, -436)
+FAIL [low] spire F4 differs from the plain ground colour 0
+FAIL [low] low mesa N1 is on screen, clear of the UI (365, -90)
+FAIL [low] low mesa N1 differs from the plain ground colour 0
+FAIL [low] low mesa N2 is on screen, clear of the UI (857, -127)
+FAIL [low] low mesa N2 differs from the plain ground colour 0
+FAIL [low] river is on screen, clear of the UI (-190, 115)
+FAIL [low] river differs from the plain ground colour 0
+FAIL [low] ranch house is on screen, clear of the UI (-265, 826)
+FAIL [low] ranch house differs from the plain ground colour 0
+FAIL [low] Maze hill is on screen, clear of the UI (2189, 884)
+FAIL [low] Maze hill differs from the plain ground colour 0
+FAIL [low] Ghost Nation camp is on screen, clear of the UI (-632, -95)
+FAIL [low] Ghost Nation camp differs from the plain ground colour 0
+FAIL [low] track far north is on screen, clear of the UI (1097, -67)
+FAIL [low] track far north differs from the plain ground colour 0
+FAIL [low] the frame is not mostly plain ground (top 70%) 0.918
+PASS [low] no page errors []
+PASS [medium] first mode is LANDING
+ground [120, 56, 40] ui [[432, 568, 848, 728], [0, 796, 1280, 800], [1184, 752, 1264, 784], [-9999, 0, -9998, 1], [193, 23, 345, 55]]
+FAIL [medium] butte F1 is on screen, clear of the UI (283, -467)
+FAIL [medium] butte F1 differs from the plain ground colour 0
+FAIL [medium] butte F2 is on screen, clear of the UI (781, -556)
+FAIL [medium] butte F2 differs from the plain ground colour 0
+FAIL [medium] butte F3 is on screen, clear of the UI (1221, -457)
+FAIL [medium] butte F3 differs from the plain ground colour 0
+FAIL [medium] spire F4 is on screen, clear of the UI (-105, -436)
+FAIL [medium] spire F4 differs from the plain ground colour 0
+FAIL [medium] low mesa N1 is on screen, clear of the UI (365, -90)
+FAIL [medium] low mesa N1 differs from the plain ground colour 0
+FAIL [medium] low mesa N2 is on screen, clear of the UI (857, -127)
+FAIL [medium] low mesa N2 differs from the plain ground colour 0
+FAIL [medium] river is on screen, clear of the UI (-190, 115)
+FAIL [medium] river differs from the plain ground colour 0
+FAIL [medium] ranch house is on screen, clear of the UI (-265, 826)
+FAIL [medium] ranch house differs from the plain ground colour 0
+FAIL [medium] Maze hill is on screen, clear of the UI (2189, 884)
+FAIL [medium] Maze hill differs from the plain ground colour 0
+FAIL [medium] Ghost Nation camp is on screen, clear of the UI (-632, -95)
+FAIL [medium] Ghost Nation camp differs from the plain ground colour 0
+FAIL [medium] track far north is on screen, clear of the UI (1097, -67)
+FAIL [medium] track far north differs from the plain ground colour 0
+FAIL [medium] the frame is not mostly plain ground (top 70%) 0.913
+PASS [medium] no page errors []
+PASS [high] first mode is LANDING
+ground [120, 56, 40] ui [[432, 568, 848, 728], [0, 796, 1280, 800], [1184, 752, 1264, 784], [-9999, 0, -9998, 1], [193, 23, 345, 55]]
+FAIL [high] butte F1 is on screen, clear of the UI (283, -467)
+FAIL [high] butte F1 differs from the plain ground colour 0
+FAIL [high] butte F2 is on screen, clear of the UI (781, -556)
+FAIL [high] butte F2 differs from the plain ground colour 0
+FAIL [high] butte F3 is on screen, clear of the UI (1221, -457)
+FAIL [high] butte F3 differs from the plain ground colour 0
+FAIL [high] spire F4 is on screen, clear of the UI (-105, -436)
+FAIL [high] spire F4 differs from the plain ground colour 0
+FAIL [high] low mesa N1 is on screen, clear of the UI (365, -90)
+FAIL [high] low mesa N1 differs from the plain ground colour 0
+FAIL [high] low mesa N2 is on screen, clear of the UI (857, -127)
+FAIL [high] low mesa N2 differs from the plain ground colour 0
+FAIL [high] river is on screen, clear of the UI (-190, 115)
+FAIL [high] river differs from the plain ground colour 0
+FAIL [high] ranch house is on screen, clear of the UI (-265, 826)
+FAIL [high] ranch house differs from the plain ground colour 0
+FAIL [high] Maze hill is on screen, clear of the UI (2189, 884)
+FAIL [high] Maze hill differs from the plain ground colour 0
+FAIL [high] Ghost Nation camp is on screen, clear of the UI (-632, -95)
+FAIL [high] Ghost Nation camp differs from the plain ground colour 0
+FAIL [high] track far north is on screen, clear of the UI (1097, -67)
+FAIL [high] track far north differs from the plain ground colour 0
+FAIL [high] the frame is not mostly plain ground (top 70%) 0.912
+PASS [high] no page errors []
+FAILS: ['[low] butte F1 is on screen, clear of the UI', '[low] butte F1 differs from the plain ground colour', '[low] butte F2 is on screen, clear of the UI', '[low] butte F2 differs from the plain ground colour', '[low] butte F3 is on screen, clear of the UI', '[low] butte F3 differs from the plain ground colour', '[low] spire F4 is on screen, clear of the UI', '[low] spire F4 differs from the plain ground colour', '[low] low mesa N1 is on screen, clear of the UI', '[low] low mesa N1 differs from the plain ground colour', '[low] low mesa N2 is on screen, clear of the UI', '[low] low mesa N2 differs from the plain ground colour', '[low] river is on screen, clear of the UI', '[low] river differs from the plain ground colour', '[low] ranch house is on screen, clear of the UI', '[low] ranch house differs from the plain ground colour', '[low] Maze hill is on screen, clear of the UI', '[low] Maze hill differs from the plain ground colour', '[low] Ghost Nation camp is on screen, clear of the UI', '[low] Ghost Nation camp differs from the plain ground colour', '[low] track far north is on screen, clear of the UI', '[low] track far north differs from the plain ground colour', '[low] the frame is not mostly plain ground (top 70%)', '[medium] butte F1 is on screen, clear of the UI', '[medium] butte F1 differs from the plain ground colour', '[medium] butte F2 is on screen, clear of the UI', '[medium] butte F2 differs from the plain ground colour', '[medium] butte F3 is on screen, clear of the UI', '[medium] butte F3 differs from the plain ground colour', '[medium] spire F4 is on screen, clear of the UI', '[medium] spire F4 differs from the plain ground colour', '[medium] low mesa N1 is on screen, clear of the UI', '[medium] low mesa N1 differs from the plain ground colour', '[medium] low mesa N2 is on screen, clear of the UI', '[medium] low mesa N2 differs from the plain ground colour', '[medium] river is on screen, clear of the UI', '[medium] river differs from the plain ground colour', '[medium] ranch house is on screen, clear of the UI', '[medium] ranch house differs from the plain ground colour', '[medium] Maze hill is on screen, clear of the UI', '[medium] Maze hill differs from the plain ground colour', '[medium] Ghost Nation camp is on screen, clear of the UI', '[medium] Ghost Nation camp differs from the plain ground colour', '[medium] track far north is on screen, clear of the UI', '[medium] track far north differs from the plain ground colour', '[medium] the frame is not mostly plain ground (top 70%)', '[high] butte F1 is on screen, clear of the UI', '[high] butte F1 differs from the plain ground colour', '[high] butte F2 is on screen, clear of the UI', '[high] butte F2 differs from the plain ground colour', '[high] butte F3 is on screen, clear of the UI', '[high] butte F3 differs from the plain ground colour', '[high] spire F4 is on screen, clear of the UI', '[high] spire F4 differs from the plain ground colour', '[high] low mesa N1 is on screen, clear of the UI', '[high] low mesa N1 differs from the plain ground colour', '[high] low mesa N2 is on screen, clear of the UI', '[high] low mesa N2 differs from the plain ground colour', '[high] river is on screen, clear of the UI', '[high] river differs from the plain ground colour', '[high] ranch house is on screen, clear of the UI', '[high] ranch house differs from the plain ground colour', '[high] Maze hill is on screen, clear of the UI', '[high] Maze hill differs from the plain ground colour', '[high] Ghost Nation camp is on screen, clear of the UI', '[high] Ghost Nation camp differs from the plain ground colour', '[high] track far north is on screen, clear of the UI', '[high] track far north differs from the plain ground colour', '[high] the frame is not mostly plain ground (top 70%)']
