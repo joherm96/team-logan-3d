@@ -1,0 +1,111 @@
+// js/world/crowd.js (p2-02 WP-C1): renders the crowd. createCrowd(app, layout, tier) ->
+//   {root, sim, update(dt, player), setTier(t), setEnabled(on), signal(name, detail), state(), stats(), enabled}
+// Townsfolk are ONE merged mesh (+ one rim hull on High and Medium) posed on the GPU from a state texture the sim fills
+// once per frame (js/style/crowd-shader.js): 2 draw calls on High and Medium, 1 on Low. No shadow casting (the moon shadow
+// map is static), no raycast, never in world.targets. The sim runs in WALK only (K9) and stops with world.pause().
+// C2 extension points: figure kinds other than "folk" get their own mesh from crowd-looks-named.js; `sim.figures` is shared.
+import * as THREE from "three";
+import { createCrowdSim } from "./crowd-sim.js";
+import { folkParts } from "./crowd-looks-folk.js";
+import { mergeParts } from "./merge.js";
+import { addHull } from "../style/outline.js";
+import { createStateTexture, crowdMaterial, crowdHullMaterial } from "../style/crowd-shader.js";
+import { distanceToCollider } from "./layout.js";
+
+export const TOWN_SPHERE = { center: [0, 2, 23], radius: 95 }; // one bounding sphere over the whole town: no per-figure culling
+const MAX_PLAYER_SPEED = 20; // above this (a teleport / setPose) the velocity estimate is dropped
+
+/** Merge the parts of every listed figure into one geometry carrying aFig / aPart / aPivot. */
+export function buildCrowdGeometry(list) {
+  const parts = [];
+  for (const { idx, look } of list) {
+    for (const p of folkParts(look)) {
+      const n = p.geo.getAttribute("position").count, fig = new Float32Array(n).fill(idx), part = new Float32Array(n).fill(p.part), piv = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) piv.set(p.pivot, i * 3);
+      p.geo.setAttribute("aFig", new THREE.BufferAttribute(fig, 1));
+      p.geo.setAttribute("aPart", new THREE.BufferAttribute(part, 1));
+      p.geo.setAttribute("aPivot", new THREE.BufferAttribute(piv, 3));
+      parts.push({ geo: p.geo, outline: true });
+    }
+  }
+  const geo = mergeParts(parts, { outline: true });
+  if (geo) geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(...TOWN_SPHERE.center), TOWN_SPHERE.radius);
+  return geo;
+}
+
+export function createCrowd(app, layout, tier = "high") {
+  const data = layout.crowd();
+  const decks = layout.boardwalks();
+  const caps = (typeof window !== "undefined" && window.LOGAN_CAPS) || {};
+  const heightAt = (x, z) => { for (const d of decks) if (x >= d.x0 && x <= d.x1 && z >= d.z0 && z <= d.z1) return d.y; return 0.02; };
+  const sim = createCrowdSim({
+    routes: data.routes, figures: data.figures, colliders: layout.colliders(), distanceToCollider, heightAt, seed: 1337,
+    reducedMotion: !!caps.reducedMotion,
+  });
+  const width = Math.max(1, sim.figures.length);
+  const tex = createStateTexture(width);
+  const buf = tex.image.data;
+  const root = new THREE.Group();
+  root.name = "crowd";
+  const mat = crowdMaterial(tex), hullMat = crowdHullMaterial(tex);
+  const mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat);
+  mesh.name = "crowd:folk";
+  mesh.castShadow = false; mesh.receiveShadow = true;
+  mesh.userData.noOutline = true; mesh.raycast = () => {};
+  root.add(mesh);
+  const st = { tier, enabled: true, count: 0, px: null, pz: null, vx: 0, vz: 0 };
+  let hull = null;
+
+  function writeState() {
+    for (const f of sim.figures) {
+      const i = f.idx, o = (r) => (r * width + i) * 4;
+      buf[o(0)] = f.x; buf[o(0) + 1] = f.y; buf[o(0) + 2] = f.z; buf[o(0) + 3] = f.yaw;
+      buf[o(1)] = f.phase; buf[o(1) + 1] = f.legAmp; buf[o(1) + 2] = f.headYaw; buf[o(1) + 3] = f.bend;
+      buf[o(2)] = f.armAmp; buf[o(2) + 1] = f.hidden ? 0 : 1; buf[o(2) + 2] = f.lean; buf[o(2) + 3] = f.raise;
+    }
+    tex.needsUpdate = true;
+  }
+
+  function setTier(name) {
+    st.tier = name;
+    const list = sim.figures.filter((f) => f.kind === "folk" && f.tiers.includes(name));
+    const old = mesh.geometry;
+    mesh.geometry = buildCrowdGeometry(list) || new THREE.BufferGeometry();
+    old.dispose();
+    st.count = list.length;
+    if (!hull && mesh.geometry.getAttribute("smoothN")) { hull = addHull(mesh); hull.material = hullMat; }
+    if (hull) { hull.geometry = mesh.geometry; hull.visible = name !== "low"; }
+    mesh.visible = st.count > 0;
+  }
+
+  writeState();
+  setTier(tier);
+
+  const api = {
+    root, sim, mesh,
+    get enabled() { return st.enabled; },
+    get tier() { return st.tier; },
+    /** One sim step. `player` {x,z} (vx,vz derived here when absent). WALK only. */
+    update(dt, player) {
+      if (!st.enabled || dt <= 0) return;
+      const mode = app.mode && app.mode.current;
+      if (mode && mode !== "WALK") return;
+      let vx = 0, vz = 0;
+      if (player) {
+        if (st.px !== null) { vx = (player.x - st.px) / dt; vz = (player.z - st.pz) / dt; if (Math.hypot(vx, vz) > MAX_PLAYER_SPEED) vx = vz = 0; }
+        st.px = player.x; st.pz = player.z;
+      }
+      sim.step(dt, player ? { x: player.x, z: player.z, vx, vz } : undefined);
+      writeState();
+    },
+    setTier,
+    setEnabled(on) { // ?crowd=0: out of the scene and out of the loop (perf diffs)
+      st.enabled = !!on;
+      if (!on && root.parent) root.parent.remove(root);
+    },
+    signal: (name, detail) => sim.signal(name, detail),
+    state: () => sim.state(),
+    stats: () => ({ tier: st.tier, folk: st.count, calls: !st.enabled || !mesh.visible ? 0 : hull && hull.visible ? 2 : 1, tris: mesh.geometry.getAttribute("position") ? mesh.geometry.getAttribute("position").count / 3 : 0 }),
+  };
+  return api;
+}
