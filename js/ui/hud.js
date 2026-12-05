@@ -95,10 +95,11 @@ export function initHud(app, env = {}) {
   const devFp = () => /[?&]view=fp(&|$)/.test((win && win.location && win.location.search) || "");
   // the counter and prompt belong to the town; the landing card keeps the screen to itself
   const inLanding = (mode) => mode === "LANDING" && !devFp();
+  const hideCount = (mode) => inLanding(mode) || mode === "TALK"; // P3-06: the panel owns the bottom of the screen in TALK
   function setProgress(loop, k, m) {
     progress = { loop, k, m };
     count.textContent = STR.progress(loop, k, m);
-    count.hidden = inLanding(app.mode && app.mode.current);
+    count.hidden = hideCount(app.mode && app.mode.current);
   }
   function pull() {
     const p = app.interact && typeof app.interact.progress === "function" ? app.interact.progress() : null;
@@ -127,7 +128,7 @@ export function initHud(app, env = {}) {
     get prompt() { return promptModel; },
     get progress() { return progress; },
     onMode(next) {
-      count.hidden = inLanding(next);
+      count.hidden = hideCount(next);
       if (next !== "WALK" && !devFp()) setPrompt(null);
     },
   };
