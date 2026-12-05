@@ -28,7 +28,9 @@ test("6 (placed meshes): every placed piece's lowest vertex is at or below the t
 test("7: per-tier triangle caps, 3 draw objects, 9 glow points, quick build", () => {
   const caps = { high: { terrain: 4500, sil: 14000 }, medium: { terrain: 4500, sil: 12000 }, low: { terrain: 2000, sil: 5000 } }; // low sil: master Section 3 (5k)
   for (const [tier, cap] of Object.entries(caps)) {
-    const t0 = performance.now(), b = buildBiome({ tier }), ms = performance.now() - t0;
+    // best of 3: a single run on a shared, loaded machine spiked past the limit (FLAKY-1); a real slowdown shows in all three
+    let b, ms = Infinity;
+    for (let i = 0; i < 3; i++) { const t0 = performance.now(); b = buildBiome({ tier }); ms = Math.min(ms, performance.now() - t0); }
     const st = b.stats();
     assert.ok(st.tris.terrain + st.tris.ribbons <= cap.terrain, `${tier} terrain ${st.tris.terrain + st.tris.ribbons}`);
     assert.ok(st.tris.silhouettes <= cap.sil, `${tier} silhouettes ${st.tris.silhouettes}`);
