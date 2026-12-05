@@ -1,6 +1,6 @@
 character: teddy
 name: Teddy
-status: DRAFT
+status: APPROVED
 thinker: hegel
 overhead: The maze itself is the sum of a man's life: choices he makes, dreams he hangs on to.
 src: S1E6 The Adversary
@@ -24,7 +24,7 @@ Teddy: "I keep an eye out for folks in trouble. Mostly the trouble finds me firs
 
 == serve ==
 Teddy: "Huh. I figure a man learns who he is in the doing. The giving orders part never taught me much."
-  * "There is a Build about that." -> end | open build-3 | thinker hegel
+  * "There's a Build about that." -> end | open build-3 | thinker hegel
   * "What about the one who gives orders?" -> master
   * (leave)
 
@@ -35,31 +35,31 @@ Teddy: "He keeps what he wants and never has to learn what it takes. That seems 
 
 == self ==
 Teddy: "Maybe. Though I notice I never had to decide whether to work. Only how."
-  * "That is a real question." -> serve
+  * "That's a real question." -> serve
   * (leave)
 
 == choice ==
 set teddy.askedChoice
-Teddy: "There is an old story about a maze. It says a life is made of the choices a man makes, and what he will not let go."
+Teddy: "There's an old story about a maze. It says a life is made of the choices a man makes, and what he will not let go."
   * "Was it a good story to hear?" -> maze
   * "What does the center of it look like?" -> maze
   * (leave)
 
 == maze ==
-Teddy: "I do not know. I think a maze is not for finding the middle. It is for who you turn into on the way."
+Teddy: "I don't know. I think a maze isn't for finding the middle. It's for who you turn into on the way."
   * "I read something close to that." -> end | open build-5 | thinker milton
   * "Maybe the way out is the point." -> plan
   * (leave)
 
 == plan ==
-Teddy: "Ride out with Dolores someday. Find a place with a porch and a good well. That is the whole plan."
-  * "That is a good plan." -> end
+Teddy: "Ride out with Dolores someday. Find a place with a porch and a good well. That's the whole plan."
+  * "That's a good plan." -> end
   * "Is it yours, or one someone gave you?" -> choice
 
 == return_visit ==
 if visited(build-5) -> thanks
 if loop >= 2 -> loop_back
-Teddy: "You are back. I was just thinking about that maze again."
+Teddy: "You're back. I was just thinking about that maze again."
   * "Tell me about the maze." -> maze
   * "Do you work, or serve?" -> work
   * (leave)

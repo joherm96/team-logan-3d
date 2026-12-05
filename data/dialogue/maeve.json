@@ -2,7 +2,7 @@
  "v": 1,
  "id": "maeve",
  "name": "Maeve",
- "status": "draft",
+ "status": "approved",
  "thinker": "fanon",
  "overhead": "All my life, I've prided myself on being a survivor. But surviving is just another loop.",
  "overheadSrc": "S1E7 Trompe L'Oeil",
@@ -27,7 +27,7 @@
     {
      "kind": "say",
      "who": "Maeve",
-     "text": "Well, hello. You do not look like a regular. What brings you in?",
+     "text": "Well, hello. You don't look like a regular. What brings you in?",
      "src": null
     }
    ],
@@ -130,7 +130,7 @@
      "set": []
     },
     {
-     "text": "I would like to know your name.",
+     "text": "I'd like to know your name.",
      "to": "name",
      "open": null,
      "thinker": null,
@@ -199,7 +199,7 @@
    ],
    "replies": [
     {
-     "text": "That is a lot to ask.",
+     "text": "That's a lot to ask.",
      "to": "end",
      "open": null,
      "thinker": null,
@@ -236,7 +236,7 @@
      "set": []
     },
     {
-     "text": "Maybe you do not need them.",
+     "text": "Maybe you don't need them.",
      "to": "earning",
      "open": null,
      "thinker": null,
@@ -253,7 +253,7 @@
     {
      "kind": "say",
      "who": "Maeve",
-     "text": "Maeve. There. Now you owe me yours, and I will remember it.",
+     "text": "Maeve. There. Now you owe me yours, and I'll remember it.",
      "src": null
     }
    ],
@@ -283,7 +283,7 @@
     {
      "kind": "say",
      "who": "Maeve",
-     "text": "It is. But I would rather be tired and noticed than rested and invisible.",
+     "text": "It is. But I'd rather be tired and noticed than rested and invisible.",
      "src": null
     }
    ],
@@ -313,7 +313,7 @@
     {
      "kind": "say",
      "who": "Maeve",
-     "text": "Out. I think about it. Where would I go that someone does not already have a story for me?",
+     "text": "Out. I think about it. Where would I go that someone doesn't already have a story for me?",
      "src": null
     }
    ],
@@ -356,7 +356,7 @@
     {
      "kind": "say",
      "who": "Maeve",
-     "text": "You came back. That is more than most. What is on your mind?",
+     "text": "You came back. That's more than most. What is on your mind?",
      "src": null
     }
    ],

@@ -2,7 +2,7 @@
  "v": 1,
  "id": "teddy",
  "name": "Teddy",
- "status": "draft",
+ "status": "approved",
  "thinker": "hegel",
  "overhead": "The maze itself is the sum of a man's life: choices he makes, dreams he hangs on to.",
  "overheadSrc": "S1E6 The Adversary",
@@ -116,7 +116,7 @@
    ],
    "replies": [
     {
-     "text": "There is a Build about that.",
+     "text": "There's a Build about that.",
      "to": "end",
      "open": "build-3",
      "thinker": "hegel",
@@ -183,7 +183,7 @@
    ],
    "replies": [
     {
-     "text": "That is a real question.",
+     "text": "That's a real question.",
      "to": "serve",
      "open": null,
      "thinker": null,
@@ -207,7 +207,7 @@
     {
      "kind": "say",
      "who": "Teddy",
-     "text": "There is an old story about a maze. It says a life is made of the choices a man makes, and what he will not let go.",
+     "text": "There's an old story about a maze. It says a life is made of the choices a man makes, and what he will not let go.",
      "src": null
     }
    ],
@@ -246,7 +246,7 @@
     {
      "kind": "say",
      "who": "Teddy",
-     "text": "I do not know. I think a maze is not for finding the middle. It is for who you turn into on the way.",
+     "text": "I don't know. I think a maze isn't for finding the middle. It's for who you turn into on the way.",
      "src": null
     }
    ],
@@ -283,13 +283,13 @@
     {
      "kind": "say",
      "who": "Teddy",
-     "text": "Ride out with Dolores someday. Find a place with a porch and a good well. That is the whole plan.",
+     "text": "Ride out with Dolores someday. Find a place with a porch and a good well. That's the whole plan.",
      "src": null
     }
    ],
    "replies": [
     {
-     "text": "That is a good plan.",
+     "text": "That's a good plan.",
      "to": "end",
      "open": null,
      "thinker": null,
@@ -326,7 +326,7 @@
     {
      "kind": "say",
      "who": "Teddy",
-     "text": "You are back. I was just thinking about that maze again.",
+     "text": "You're back. I was just thinking about that maze again.",
      "src": null
     }
    ],

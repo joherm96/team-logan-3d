@@ -2,7 +2,7 @@
  "v": 1,
  "id": "dolores",
  "name": "Dolores",
- "status": "draft",
+ "status": "approved",
  "thinker": "hegel",
  "overhead": "Some people choose to see the ugliness in this world. The disarray. I choose to see the beauty.",
  "overheadSrc": "S1E1 The Original",
@@ -73,7 +73,7 @@
     {
      "kind": "say",
      "who": "Dolores",
-     "text": "Feed the hens, mind the farm, wave to Daddy. Same as yesterday. I do not mind it. Mostly.",
+     "text": "Feed the hens, mind the farm, wave to Daddy. Same as yesterday. I don't mind it. Mostly.",
      "src": null
     }
    ],
@@ -123,7 +123,7 @@
      "set": []
     },
     {
-     "text": "Maybe it is not really a choice.",
+     "text": "Maybe it's not really a choice.",
      "to": "notchoice",
      "open": null,
      "thinker": null,
@@ -193,7 +193,7 @@
     {
      "kind": "say",
      "who": "Dolores",
-     "text": "Could be. But if I am the one saying yes each morning, who is to say it is not me?",
+     "text": "Could be. But if I'm the one saying yes each morning, who's to say it isn't me?",
      "src": null
     }
    ],
@@ -223,13 +223,13 @@
     {
      "kind": "say",
      "who": "Dolores",
-     "text": "I would like to see what is past the ridge. I have not told anyone that. Do not tell Daddy.",
+     "text": "I'd like to see what is past the ridge. I haven't told anyone that. Don't tell Daddy.",
      "src": null
     }
    ],
    "replies": [
     {
-     "text": "I will keep it quiet.",
+     "text": "I'll keep it quiet.",
      "to": "end",
      "open": null,
      "thinker": null,
@@ -253,7 +253,7 @@
     {
      "kind": "say",
      "who": "Dolores",
-     "text": "It is. The light on the porch is the best part. You are welcome to some of it.",
+     "text": "It is. The light on the porch is the best part. You're welcome to some of it.",
      "src": null
     }
    ],
@@ -276,7 +276,7 @@
     {
      "kind": "say",
      "who": "Dolores",
-     "text": "Then I hope the road is kind. If you hear anything about the world past the ridge, I would like to know.",
+     "text": "Then I hope the road is kind. If you hear anything about the world past the ridge, I'd like to know.",
      "src": null
     }
    ],
@@ -319,7 +319,7 @@
     {
      "kind": "say",
      "who": "Dolores",
-     "text": "Well, hello again. The hens are no more interesting than before, I am afraid.",
+     "text": "Well, hello again. The hens are no more interesting than before, I'm afraid.",
      "src": null
     }
    ],

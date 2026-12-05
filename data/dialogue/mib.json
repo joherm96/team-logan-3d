@@ -2,11 +2,11 @@
  "v": 1,
  "id": "mib",
  "name": "Man in Black",
- "status": "draft",
+ "status": "approved",
  "thinker": "hegel",
  "overhead": "This whole world is a story. I've read every page except the last one.",
  "overheadSrc": "S1E4 Dissonance Theory",
- "farewell": "Go on. Do not let me hold you up.",
+ "farewell": "Go on. Don't let me hold you up.",
  "start": "start",
  "returnNode": "return_visit",
  "nodes": {
@@ -27,7 +27,7 @@
     {
      "kind": "say",
      "who": "Man in Black",
-     "text": "A new face. Good. They get dull. Sit, or do not. You are not bothering me.",
+     "text": "A new face. Good. They get dull. Sit, or don't. You're not bothering me.",
      "src": null
     }
    ],
@@ -73,7 +73,7 @@
     {
      "kind": "say",
      "who": "Man in Black",
-     "text": "They do what is asked. Funny thing is, I cannot tell if any of it is for me or just for the asking.",
+     "text": "They do what is asked. Funny thing is, I can't tell if any of it's for me or just for the asking.",
      "src": null
     }
    ],
@@ -112,7 +112,7 @@
     {
      "kind": "say",
      "who": "Man in Black",
-     "text": "Careful. That is a thought with teeth. A man who is only ever obeyed has nobody who can really tell him he is right.",
+     "text": "Careful. That's a thought with teeth. A man who is only ever obeyed has nobody who can really tell him he is right.",
      "src": null
     }
    ],
@@ -192,7 +192,7 @@
    ],
    "replies": [
     {
-     "text": "When it is too easy.",
+     "text": "When it's too easy.",
      "to": "bored",
      "open": null,
      "thinker": null,
@@ -246,20 +246,20 @@
     {
      "kind": "say",
      "who": "Man in Black",
-     "text": "Bored is a kind word. I would say hungry for anything that pushes back.",
+     "text": "Bored is a kind word. I'd say hungry for anything that pushes back.",
      "src": null
     }
    ],
    "replies": [
     {
-     "text": "Maybe that is what recognition is.",
+     "text": "Maybe that's what recognition is.",
      "to": "need",
      "open": null,
      "thinker": "hegel",
      "set": []
     },
     {
-     "text": "Then I will push back a little.",
+     "text": "Then I'll push back a little.",
      "to": "end",
      "open": null,
      "thinker": null,
@@ -296,7 +296,7 @@
     {
      "kind": "say",
      "who": "Man in Black",
-     "text": "Back again. At least you are not afraid of me, or you hide it well.",
+     "text": "Back again. At least you're not afraid of me, or you hide it well.",
      "src": null
     }
    ],
@@ -363,7 +363,7 @@
     {
      "kind": "say",
      "who": "Man in Black",
-     "text": "You keep coming back. I will say I do not mind it.",
+     "text": "You keep coming back. I'll say I don't mind it.",
      "src": null
     }
    ],
