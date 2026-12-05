@@ -45,6 +45,34 @@ export function distanceToCollider(c, x, z) {
   return outside + inside;
 }
 
+
+// ---- Frontage clutter and porch posts (the crowd's obstacle list shares these formulas with buildings.js / props.js) ----
+// buildings.js frontage(): four 0.2 m posts at local x = -w/2, -w/6, w/6, w/2, local z = d/2 + 2.6 (falsefront, gable, corner).
+// props.js makeClutter(place, i): `i` is the index in layout.places(); barrels and crates at the street-side corner of the deck.
+export const POST_R = 0.15, BARREL_R = 0.36, CRATE_K = 0.71; // crate circle radius = 0.71 x its size (half diagonal)
+export const POST_VARIANTS = ["falsefront", "gable", "corner"];
+const toWorld = (p, lx, lz) => [p.x + lx * Math.cos(p.rot) + lz * Math.sin(p.rot), p.z - lx * Math.sin(p.rot) + lz * Math.cos(p.rot)];
+
+/** Porch posts of a building as world circles [{x, z, r, lx}]; [] for places without a frontage. */
+export function porchPosts(p) {
+  if (p.kind !== "building" || !POST_VARIANTS.includes(p.variant)) return [];
+  return [-p.w / 2, -p.w / 6, p.w / 6, p.w / 2].map((lx) => { const [x, z] = toWorld(p, lx, p.d / 2 + 2.6); return { x, z, r: POST_R, lx }; });
+}
+
+/** Barrels and crates of makeClutter(place, i) as world circles [{x, z, r, lx, lz, type}] (lx along the front, lz out from the wall). */
+export function frontageClutter(p, i) {
+  if (p.kind !== "building" || p.variant === "church" || p.variant === "arch") return [];
+  const z = p.d / 2 + 0.75, x = p.w / 2 - 0.55, s = i % 2 ? -1 : 1, out = [];
+  const add = (type, lx, lz, r) => { const [wx, wz] = toWorld(p, lx, lz); out.push({ x: wx, z: wz, r, lx, lz: lz - p.d / 2, type }); };
+  if (p.status === "coming") { add("crate", s * x, z, 0.8 * CRATE_K); add("crate", s * x - s * 0.1, z, 0.6 * CRATE_K); }
+  else if (i % 3 === 0) { add("barrel", s * x, z, BARREL_R); add("barrel", s * (x - 0.7), z + 0.15, BARREL_R); }
+  else { add("crate", s * x, z, 0.7 * CRATE_K); add("barrel", s * (x - 0.75), z + 0.1, BARREL_R); }
+  return out;
+}
+export const HOST_KEEP_OUT = 1.2; // crowd keep-out radius round a host (physical r is 0.6)
+export const FOLK_POST_R = 0.35; // a standing figure as an obstacle
+export const TROUGH = { w: 1.9, d: 0.7 }; // props.js trough(): 1.9 x 0.7 box
+
 export function createLayout(town) {
   if (!town || !Array.isArray(town.places)) throw new TypeError("createLayout: town.json with places[] required");
   const places = new Map();
@@ -156,17 +184,33 @@ export function createLayout(town) {
     return { id: r.id, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs), y: BOARDWALK.top };
   });
 
-  // Crowd data (p2-02): validated numbers, fresh copies. No free text but a figure's `name`.
+  // Crowd data (BUG-4): a walk graph (nodes + edges), figures and anchors. Validated numbers, fresh copies. No free text but a figure's `name`.
   const cr = town.crowd || {};
+  const NODE_KINDS = ["lane", "cross", "deck", "visit", "lean", "open", "exit"];
+  const grNodes = ((cr.graph && cr.graph.nodes) || []).map((n) => {
+    if (!NODE_KINDS.includes(n.k)) throw new TypeError(`town.json: crowd node ${n.id} kind ${n.k} unknown`);
+    const [x, z] = pair(n.p, `crowd.${n.id}.p`);
+    return {
+      id: String(n.id), x, z, k: n.k,
+      ...(n.face !== undefined ? { face: num(n.face, `crowd.${n.id}.face`) } : {}),
+      ...(n.look !== undefined ? { look: pair(n.look, `crowd.${n.id}.look`) } : {}),
+      ...(n.s !== undefined ? { s: pair(n.s, `crowd.${n.id}.s`) } : {}),
+      ...(n.act !== undefined ? { act: n.act.map(String) } : {}),
+      ...(n.door !== undefined ? { door: String(n.door) } : {}),
+    };
+  });
+  const grIds = new Set(grNodes.map((n) => n.id));
+  const grEdges = ((cr.graph && cr.graph.edges) || []).map((e) => {
+    if (!grIds.has(e[0]) || !grIds.has(e[1])) throw new RangeError(`town.json: crowd edge ${e} names an unknown node`);
+    return [String(e[0]), String(e[1])];
+  });
   const crowd = {
-    routes: (cr.routes || []).map((r) => ({
-      id: String(r.id), loop: r.loop === true, pts: r.pts.map((p, i) => pair(p, `crowd.${r.id}.pts[${i}]`)),
-      dwell: (r.dwell || []).map((d) => ({ i: num(d.i, "dwell.i"), s: num(d.s, "dwell.s"), ...(d.face !== undefined ? { face: num(d.face, "dwell.face") } : {}), action: String(d.action || "idle") })),
-    })),
+    graph: { nodes: grNodes, edges: grEdges },
     figures: (cr.figures || []).map((f) => ({
       id: String(f.id), kind: f.kind === "named" ? "named" : "folk", look: String(f.look), tiers: [...f.tiers], react: f.react ?? "head",
       ...(f.name !== undefined ? { name: String(f.name) } : {}),
-      ...(f.route !== undefined ? { route: String(f.route), offset: num(f.offset ?? 0, `${f.id}.offset`), speed: num(f.speed, `${f.id}.speed`) } : {}),
+      ...(f.post === undefined ? { speed: num(f.speed, `${f.id}.speed`) } : {}),
+      ...(f.with !== undefined ? { with: String(f.with) } : {}),
       ...(f.post !== undefined ? { post: [num(f.post[0], `${f.id}.post`), num(f.post[1], `${f.id}.post`), num(f.post[2], `${f.id}.post`), String(f.post[3] || "idle")] } : {}),
     })),
     anchors: Object.fromEntries(Object.entries(cr.anchors || {}).map(([k, v]) => [k, pair(v, `crowd.anchors.${k}`)])),
@@ -180,6 +224,29 @@ export function createLayout(town) {
     if (new Set(list.map((f) => f.id)).size !== list.length) throw new RangeError("layout.setCast: duplicate figure id");
     castList = structuredClone(list);
   };
+
+  // Everything a townsperson must not walk into, one list (BUG-4): building walls and the other colliders, porch posts, barrels,
+  // crates, lamps, troughs (a true rect), the well, hosts (keep-out circle) and the standing figures. Same shapes as colliders().
+  const typeOf = (c) => (c.id.startsWith("host-") ? "host" : places.has(c.id) ? (places.get(c.id).kind === "landmark" ? "gate" : "building") : c.id.includes(":") ? c.id.split(":")[0] : "wall");
+  const crowdObstacles = () => {
+    const out = [];
+    for (const c of colliderList) {
+      const type = typeOf(c);
+      if (type === "host") out.push({ ...c, r: HOST_KEEP_OUT, type });
+      else if (type === "trough") { const pr = props[Number(c.id.split(":")[1])]; out.push({ ...rectCollider(c.id, pr.x, pr.z, 0, TROUGH.w, TROUGH.d), type }); }
+      else out.push({ ...c, type });
+    }
+    order.forEach((rec, i) => {
+      porchPosts(rec).forEach((q, k) => out.push({ kind: "circle", id: `post:${rec.id}:${k}`, cx: q.x, cz: q.z, r: q.r, type: "post" }));
+      frontageClutter(rec, i).forEach((q, k) => out.push({ kind: "circle", id: `clutter:${rec.id}:${k}`, cx: q.x, cz: q.z, r: q.r, type: q.type }));
+    });
+    for (const f of crowd.figures) if (f.post) out.push({ kind: "circle", id: `folk:${f.id}`, cx: f.post[0], cz: f.post[1], r: FOLK_POST_R, type: "folk", owner: f.id });
+    return out;
+  };
+  // Door lines: building door (middle of the front face) to its reading/approach point. Folk keep off them while the player reads.
+  const doorLines = order.filter((r) => r.kind === "building" && !isArch(r)).map((r) => ({
+    id: r.id, dx: r.x + Math.sin(r.rot) * r.d / 2, dz: r.z + Math.cos(r.rot) * r.d / 2, ax: r.approach.x, az: r.approach.z,
+  }));
 
   const sp = town.spawn || {};
   const spawnPose = { x: num(sp.pos[0], "spawn.pos"), z: num(sp.pos[1], "spawn.pos"), yaw: ((sp.yaw_deg ?? 0) * Math.PI) / 180, pitch: 0 };
@@ -209,8 +276,12 @@ export function createLayout(town) {
     props: () => props.slice(),
     /** Boardwalk decks: [{id,x0,x1,z0,z1,y}] (world rects, deck top y). Fresh copies. */
     boardwalks: () => decks.map((d) => ({ ...d })),
-    /** Crowd data: {routes:[{id,loop,pts,dwell}], figures:[{id,kind,look,tiers,react,name?,route?,offset?,speed?,post?}], anchors}. Fresh copy. */
+    /** Crowd data: {graph:{nodes:[{id,x,z,k,face?,look?,s?,act?,door?}],edges:[[a,b]]}, figures:[{id,kind,look,tiers,react,name?,speed?,with?,post?}], anchors}. Fresh copy. */
     crowd: () => structuredClone(crowd),
+    /** Obstacle list for the crowd: colliders() shapes plus porch posts, clutter, hosts (keep-out), troughs as rects and standing figures; each has `type`. */
+    crowdObstacles,
+    /** [{id, dx, dz, ax, az}]: each building's door and its reading (approach) point. */
+    doorLines: () => doorLines.map((d) => ({ ...d })),
     /** Cast figures (data/cast.json), [] until setCast. Fresh copy. */
     cast: () => structuredClone(castList),
     setCast,
