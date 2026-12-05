@@ -4,7 +4,7 @@
 // Class .sound-dock is what archive.css hides inside the reader (embed).
 const STYLE_ID = "logan-sound-dock-style";
 const CSS = `
-.sound-dock { position: fixed; right: 1rem; bottom: 1rem; z-index: 80; font: 400 .95rem/1 Georgia, "Times New Roman", serif; }
+.sound-dock { position: fixed; right: 1rem; bottom: 1rem; z-index: 95; font: 400 .95rem/1 Georgia, "Times New Roman", serif; }
 .sound-dock button { display: inline-flex; align-items: center; gap: .5rem; padding: .45rem .8rem; border-radius: 4px; cursor: pointer;
   color: #ffd98a; background: rgba(11,16,32,.82); border: 1px solid #ffd98a; font: inherit; }
 .sound-dock button:hover { background: #ffd98a; color: #0b1020; }
