@@ -29,6 +29,7 @@ E2E = {
     "T10": "t10_budget", "T12": "t12_visual", "T13": "t13_state", "T14r": "t14r_audio", "T14s": "t14s_audio_stub",
     "T15": "t15_keys", "T16": "t16_build7", "T17": "t17_transfer", "T18": "t18_live", "T20": "t20_visual_proofs",
     "T31": "t31_reader_maze",
+    "T36": "t36_map",
 }
 SOURCE = {
     "src:unit-contract (npm test)": (["npm", "test", "--silent"], "package.json"),
@@ -36,9 +37,12 @@ SOURCE = {
     "src:collide unit": (["node", "--import", "./tests/contract/register.mjs", "--test", "tests/unit/collide.test.mjs"], "tests/unit/collide.test.mjs"),
     "src:style/palette fixtures": (["node", "--import", "./tests/contract/register.mjs", "--test", "tests/unit/style.test.mjs"], "tests/unit/style.test.mjs"),
     "src:stamp --check": ([sys.executable, "-I", "tools/stamp.py", "--check"], "tools/stamp.py"),
+    # T30 is a standalone script (it exits the process), so it runs as a subprocess.
+    "T30": ([sys.executable, "-P", "tests/e2e/t30_controls.py"], "tests/e2e/t30_controls.py"),
     "src:audit_release": ([sys.executable, "-I", "tests/audit_release.py"], "tests/audit_release.py"),
 }
-QUICK = ["T01", "T02", "T03", "T05", "T06", "T07", "T11", "T13", "T14s", "T15", "T19", "T31"] + list(SOURCE)
+# stamp --check runs on the staged release tree (tools/release.py), not on the dev repo, which is never stamped.
+QUICK = ["T01", "T02", "T03", "T05", "T06", "T07", "T11", "T13", "T14s", "T15", "T19", "T31", "T36"] + [k for k in SOURCE if k != "src:stamp --check"]
 FULL_EXTRA = ["T04", "T08", "T09", "T10", "T12", "T14r", "T16", "T17", "T20"]
 SUITES = {"quick": QUICK, "full": QUICK + FULL_EXTRA, "deploy": ["T18", "T01", "T02", "T05", "T06", "T11"]}
 # deregistered by master cut list item 2 (reported CUT, never MISSING). T12 is also only registered when baselines exist.

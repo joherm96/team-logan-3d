@@ -39,7 +39,30 @@
     return raw + '?' + q.join('&') + hash;
   }
 
+  /* Member pages: every Build is a <details class="build-full" open> in the HTML (JS-off keeps all the text). Here all but
+     the :target one collapse on load, and a hash change (chip, "More from", in-frame replace) opens the target's. */
+  function memberDetails() {
+    var all = document.querySelectorAll('details.build-full');
+    if (!all.length) return;
+    function targetCard() {
+      var id = location.hash.slice(1), el = null;
+      try { el = id ? document.getElementById(decodeURIComponent(id)) : null; } catch (e) { /* malformed hash */ }
+      return el && el.closest ? el.closest('.essay-card') : null;
+    }
+    function openTarget(collapse) {
+      var card = targetCard();
+      for (var i = 0; i < all.length; i++) {
+        var mine = !!card && card.contains(all[i]);
+        if (mine) all[i].open = true; else if (collapse) all[i].open = false;
+      }
+      if (card) card.scrollIntoView();
+    }
+    openTarget(true);
+    window.addEventListener('hashchange', function () { openTarget(false); });
+  }
+
   function init() {
+    memberDetails();
     if (!EMBED) return;
     // keep embed=1 on every internal link so state survives navigation even before a click is handled
     var links = document.querySelectorAll('a[href]');
