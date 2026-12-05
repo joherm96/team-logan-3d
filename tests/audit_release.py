@@ -34,7 +34,9 @@ FILE_MAX = 50 * 1024 * 1024  # GitHub warning limit (plan 09 dependency 07)
 RUNTIME_MAX = 25 * 1024 * 1024  # plan 09: keep the total under about 25 MB
 
 # K22: Jonah's Q1 override allows park characters, names and places. Still banned: Ford, Bernard, Delos, Mesa, lab kinds.
-BANNED_WORDS = re.compile(r"\b(delos|mesa|ford|bernard|lab|laboratory|cold storage|livestock management)\b", re.I)
+# "mesa" as a landform (lowercase kind/label, e.g. "Low mesa") is allowed scenery; the Delos HQ "Mesa" (capitalised,
+# "the Mesa", "Mesa Hub/HQ") is banned. Phase-2 biome uses the landform word (merge Dec 5).
+BANNED_WORDS = re.compile(r"\b(delos|ford|bernard|lab|laboratory|cold storage|livestock management|the mesa|mesa\s+(?:hub|hq|gold))\b|(?-i:\bMesa\b)", re.I)
 MODERN_KINDS = re.compile(r"\b(lab|elevator|tablet|car|truck|helicopter|drone|laptop|computer|phone|screen|monorail|"
                           r"server|robot|android)\b", re.I)
 PARK_CAST = {"Dolores", "Teddy", "Man in Black", "Maeve", "Clementine", "Sheriff", "William", "Logan", "Hector",
