@@ -128,6 +128,7 @@ async function boot() {
   if (flags.test) perf.feed = (ms) => { for (const v of [].concat(ms)) probe.feed(+v); return perf.state(); };
   app.perf = perf;
   const hooks = installHooks(app, flags);
+  import("./ui/nametags.js").then((m) => { app.nametags = m.initNametags(app); }).catch((err) => console.error("nametags:", err)); // P3-09a: after hooks, so app.hooks exists
   if (flags.obs || /[?&]perf=1/.test(location.search)) exposePerf(window, perf);
   let last = performance.now();
   renderer.setAnimationLoop((now) => {
