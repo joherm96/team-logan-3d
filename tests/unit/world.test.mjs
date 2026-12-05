@@ -104,7 +104,11 @@ test("initWorld: one proxy per place with placeId, few chunks, one windowGlow, o
   assert.ok(w.chunks.length <= 8, "chunks: " + w.chunks.length);
   const meshes = []; app.three.scene.traverse((o) => { if (o.isMesh || o.isPoints) meshes.push(o); });
   const drawable = meshes.filter((m) => m.material && m.material.visible !== false);
-  assert.ok(drawable.length <= 40, "draw objects (before shadows): " + drawable.length);
+  assert.ok(drawable.length <= 40, "draw objects (before shadows): " + drawable.length); // p2-03: the cap does not rise (8 mesas out)
+  assert.equal(w.mesas, undefined, "the old mesas are gone (p2-03: the far biome replaces them)");
+  assert.equal(app.three.scene.getObjectByName("mesas"), undefined);
+  const ground = app.three.scene.getObjectByName("ground");
+  assert.ok(ground && ground.geometry.type === "BufferGeometry" && !(ground.geometry.parameters && ground.geometry.parameters.width === 1400), "ground is the polar terrain, not the 1400 m plane");
   assert.equal(meshes.filter((m) => m.userData.windowGlow).length, 1);
   assert.equal(countLights(app.three.scene).point, 2);
   for (const k of ["setVisited", "setRig", "update", "pause", "resume", "setTier"]) assert.equal(typeof w[k], "function", k);

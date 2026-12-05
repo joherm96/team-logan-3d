@@ -6,6 +6,7 @@ import { createStore } from "./store.js";
 import { createMode } from "./mode.js";
 import { createLayout } from "./world/layout.js";
 import { initApp } from "./app.js";
+import { CAMERA_FAR } from "./world/biome-data.js";
 import { installHooks, parseFlags } from "./hooks.js";
 
 const progressEl = document.getElementById("progress");
@@ -37,7 +38,7 @@ async function boot() {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 500);
+  const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, CAMERA_FAR);
 
   const layout = createLayout(town);
   const app = {
