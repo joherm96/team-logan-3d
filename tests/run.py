@@ -48,6 +48,7 @@ SOURCE = {
     # T33 (p2-02 C1 crowd) is standalone too: all three tiers; its renders go to a temp dir, not progress/.
     "T40": ([sys.executable, "-P", "tests/e2e/t40_jump.py", tempfile.gettempdir()], "tests/e2e/t40_jump.py"),
     "T42": ([sys.executable, "-P", "tests/e2e/t42_names.py", tempfile.gettempdir()], "tests/e2e/t42_names.py"),
+    "T43": ([sys.executable, "-P", "tests/e2e/t43_visual.py", tempfile.gettempdir()], "tests/e2e/t43_visual.py"),
     "T33": ([sys.executable, "-P", "tests/e2e/t33_crowd.py", os.path.join(tempfile.gettempdir(), "logan-t33"), "low,medium,high"], "tests/e2e/t33_crowd.py"),
     "src:audit_release": ([sys.executable, "-I", "tests/audit_release.py"], "tests/audit_release.py"),
 }
