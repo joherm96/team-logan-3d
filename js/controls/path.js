@@ -14,6 +14,7 @@ export const AUTO_START_FRAC = 0.25; // start at 25 percent of cruise so the fir
 export const AUTO_MIN_SPEED = 1.5; // floor so the walk still reaches ARRIVE_DIST
 export const ARRIVE_DIST = 0.15;
 export const STUCK_SECONDS = 1;
+export const DETOUR_SECONDS = 4; // longest total sidestep round an obstacle before the walk gives up
 export const FACE_RATE = 6; // rad/s: turning toward the walking direction
 export const TURN_RATE = 4; // rad/s: turning to the target yaw after arrival
 export const CLICK_THRESHOLD_PX = 4;
@@ -38,6 +39,9 @@ export function createWalk(target, opts = {}) {
   let stuck = 0;
   let v = speed * AUTO_START_FRAC;
   let phase = "move";
+  let best = Infinity; // closest distance to the target so far (stuck only clears on progress)
+  let side = 0; // detour side (+1 / -1) while a flat face blocks the straight line; 0 = none yet
+  let detour = 0; // seconds spent detouring (capped by DETOUR_SECONDS, then it counts as stuck)
   return {
     target: { x: target.x, z: target.z, yaw: target.yaw },
     get phase() { return phase; },
@@ -50,12 +54,19 @@ export function createWalk(target, opts = {}) {
           v = Math.min(speed, v + AUTO_ACCEL * dt);
           const sp = Math.max(Math.min(v, Math.sqrt(2 * AUTO_DECEL * dist)), Math.min(AUTO_MIN_SPEED, speed));
           const step = Math.min(dist, sp * dt);
-          const r = collision.move(pose.x, pose.z, (dx / dist) * step, (dz / dist) * step, radius, y);
+          let r = collision.move(pose.x, pose.z, (dx / dist) * step, (dz / dist) * step, radius, y);
           const moved = Math.hypot(r.x - pose.x, r.z - pose.z);
+          if (moved < step * 0.2 && detour < DETOUR_SECONDS) { // head-on against a flat face (trough, deck edge): step sideways round it
+            for (const s of side ? [side, -side] : [1, -1]) {
+              const r2 = collision.move(pose.x, pose.z, (-dz / dist) * step * s, (dx / dist) * step * s, radius, y);
+              const m2 = Math.hypot(r2.x - pose.x, r2.z - pose.z);
+              if (m2 >= step * 0.5) { r = r2; side = s; detour += dt; break; }
+            }
+          }
           pose.x = r.x; pose.z = r.z;
           const want = Math.atan2(-dx, -dz);
           pose.yaw = wrapAngle(pose.yaw + clamp(wrapAngle(want - pose.yaw), -FACE_RATE * dt, FACE_RATE * dt));
-          stuck = moved < step * 0.2 ? stuck + dt : 0;
+          if (dist - best > -step * 0.2) stuck += dt; else { stuck = 0; best = dist; } // only real progress toward the target clears it
           if (stuck >= stuckAfter) return "stuck"; // blocked target: stop at the last free point
           return "walking";
         }

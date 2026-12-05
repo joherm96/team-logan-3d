@@ -284,3 +284,14 @@ test("reduced motion: a click fade-teleports (no walking frames in between), the
   assert.deepEqual(opened, ["build-3"]);
   assert.ok(Math.max(...fades) >= 0.99 && fades.at(-1) === 0);
 });
+
+test("path: a click-walk to build-3's approach from 12 m south goes round the trough head-on in its line (fix-click-walk)", () => {
+  const col = createCollision(layout.allColliders(), layout.bounds);
+  const ap = layout.approach("build-3");
+  const pose = { x: ap.x, z: ap.z + 12, yaw: 0 };
+  const w = createWalk(ap);
+  let r = "walking", y = 0;
+  for (let i = 0; i < 600 && r === "walking"; i++) { y = col.groundAt(pose.x, pose.z, y); r = w.step(pose, 1 / 60, col, PLAYER_RADIUS, y); }
+  assert.equal(r, "arrived");
+  near(pose.x, ap.x, 0.2); near(pose.z, ap.z, 0.2);
+});
