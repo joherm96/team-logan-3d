@@ -109,11 +109,27 @@ export function rayFromPose(pose, eye, fovDeg, aspect, nx, ny) {
   return { o: { x: pose.x, y: eye, z: pose.z }, d: { x: dx / len, y: py / len, z: dz / len } };
 }
 
-/** Ray vs the ground plane y = 0. Returns {t,x,z} or null (sky / looking up). */
-export function intersectGround(ray) {
-  if (ray.d.y >= -1e-4) return null;
-  const t = -ray.o.y / ray.d.y;
-  return { t, x: ray.o.x + ray.d.x * t, z: ray.o.z + ray.d.z * t };
+/**
+ * Ray vs the ground. Without `groundHeight` it is the plane y = 0 (the town is flat). With `groundHeight(x,z)` the ray is
+ * marched along the heightfield (4 m steps, then 24 bisections). Returns {t,x,z,y} or null (sky / looking up).
+ */
+export function intersectGround(ray, groundHeight = null, maxT = 2500) {
+  if (!groundHeight) {
+    if (ray.d.y >= -1e-4) return null;
+    const t = -ray.o.y / ray.d.y;
+    return { t, x: ray.o.x + ray.d.x * t, z: ray.o.z + ray.d.z * t, y: 0 };
+  }
+  const f = (t) => ray.o.y + ray.d.y * t - groundHeight(ray.o.x + ray.d.x * t, ray.o.z + ray.d.z * t);
+  let a = 0;
+  if (f(0) <= 0) return null; // the eye is under the ground
+  for (let b = 4; a < maxT; a = b, b += 4) {
+    if (f(b) > 0) continue;
+    let lo = a, hi = b;
+    for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (f(m) > 0) lo = m; else hi = m; }
+    const t = (lo + hi) / 2, x = ray.o.x + ray.d.x * t, z = ray.o.z + ray.d.z * t;
+    return { t, x, z, y: groundHeight(x, z) };
+  }
+  return null;
 }
 
 function slab(o, d, lo, hi, iv) {
@@ -167,16 +183,24 @@ export function pickPlace(layout, ray, margin = PICK_MARGIN) {
   return best;
 }
 
+/** Clamp (x,z) to the player area: the OLD box (shrunk by r) or the radial limit of the world object. */
+export function clampToArea(area, x, z, m = PLAYER_RADIUS) {
+  if (area.x && area.z) return { x: clamp(x, area.x[0] + m, area.x[1] - m), z: clamp(z, area.z[0] + m, area.z[1] - m) };
+  if (!Number.isFinite(area.limit)) { const [bx, bz] = [area.town.x, area.town.z]; return { x: clamp(x, bx[0] + m, bx[1] - m), z: clamp(z, bz[0] + m, bz[1] - m) }; }
+  const o = area.origin || [0, 23], dx = x - o[0], dz = z - o[1], d = Math.hypot(dx, dz), lim = area.limit - m;
+  return d <= lim ? { x, z } : { x: o[0] + (dx / d) * lim, z: o[1] + (dz / d) * lim };
+}
+
 /**
  * What did a click at this ray mean? -> {type:"place", id} | {type:"ground", x, z} | null (sky).
- * The nearest of place hit and ground hit wins. Ground hits are clamped to the layout bounds.
+ * The nearest of place hit and ground hit wins. Ground hits ride the heightfield (area.groundHeight, when given) and
+ * are clamped to the PLAYER area (layout.playerArea(): the town box while the radial limit flag is off, else the limit),
+ * no longer to the old box alone.
  */
-export function pickPoint(layout, ray) {
+export function pickPoint(layout, ray, area = layout.playerArea()) {
   const place = pickPlace(layout, ray);
-  const g = intersectGround(ray);
+  const g = intersectGround(ray, area.groundHeight || null);
   if (place && (!g || place.t <= g.t)) return { type: "place", id: place.id };
   if (!g) return null;
-  const [x0, x1] = layout.bounds.x, [z0, z1] = layout.bounds.z;
-  const m = PLAYER_RADIUS;
-  return { type: "ground", x: clamp(g.x, x0 + m, x1 - m), z: clamp(g.z, z0 + m, z1 - m) };
+  return { type: "ground", ...clampToArea(area, g.x, g.z) };
 }

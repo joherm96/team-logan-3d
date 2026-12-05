@@ -131,15 +131,13 @@ test("12: station, platform and perimeter fence collisions on the real town.json
   let p = { x: 58, z: 60 };
   for (let f = 0; f < 20; f++) p = c.move(p.x, p.z, RUN_SPEED * 0.1, 0, R);
   assert.ok(p.x <= 59.6 + 1e-6, "platform edge x " + p.x);
-  // west: the invisible fence at x -59.4 (r 0.2) stops the player 0.6 m inside it, before the bound would (x -59.6)
+  // P3-08: the invisible perimeter fences are gone; the town box (flag off) is the wall: bound at -59.6 west, -49.6 north, 95.6 south
   p = c.move(-50, 0, -15, 0, R);
-  assert.ok(p.x >= -59.4 + 0.2 + R - 1e-3 && p.x <= -58.7, "west fence x " + p.x);
-  // the fence holds at run speed on both sides and in the north, frame by frame
+  assert.ok(Math.abs(p.x - -59.6) < 1e-3, "west bound x " + p.x);
   for (const [sx, sz, dx, dz] of [[-50, 30, -1, 0], [50, 0, 1, 0], [50, 85, 1, 0], [0, -40, 0, -1], [30, 86, 0.3, 1], [-30, 86, -0.3, 1]]) {
     p = { x: sx, z: sz };
     for (let f = 0; f < 40; f++) p = c.move(p.x, p.z, dx * RUN_SPEED * 0.1, dz * RUN_SPEED * 0.1, R);
-    assert.ok(p.x >= -58.8 - 1e-3 && p.x <= 58.8 + 1e-3 && p.z >= -48.8 - 1e-3, `held at ${p.x.toFixed(2)},${p.z.toFixed(2)} from ${sx},${sz}`);
-    if (sz > 80) assert.ok(p.z <= 88 - 0.6 + 1e-3, "south fence " + p.z);
+    assert.ok(p.x >= -59.6 - 1e-3 && p.x <= 59.6 + 1e-3 && p.z >= -49.6 - 1e-3 && p.z <= 95.6 + 1e-3, `held at ${p.x.toFixed(2)},${p.z.toFixed(2)} from ${sx},${sz}`);
   }
   // walking from the platform straight into the depot slides along its back wall (x 55.5 + r) and keeps moving along z
   p = { x: 58, z: 58 };
@@ -154,6 +152,6 @@ test("12: station, platform and perimeter fence collisions on the real town.json
   }
   assert.ok(Math.ceil(RUN_SPEED * 0.1 / MAX_SUBSTEP) >= 7);
   const fences = L.props().filter((pr) => pr.type === "fence" && pr.invisible);
-  assert.equal(fences.length, 8, "8 invisible perimeter segments");
+  assert.equal(fences.length, 0, "P3-08: no invisible perimeter segments any more");
   assert.ok(L.colliders().length <= 60, "K11: total colliders " + L.colliders().length);
 });

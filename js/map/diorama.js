@@ -240,6 +240,9 @@ export function initMap(app, env = {}) {
       if (ui) ui.setVisited(visited);
     },
     setPlayer(x, z, yaw) {
+      // P3-08: the player may leave town once the limit opens up; the "you are here" marker (and the map fit) stay on the plate
+      const d = Math.hypot(x - plate.cx, z - plate.cz), k = d > plate.r - 2 ? (plate.r - 2) / d : 1;
+      x = plate.cx + (x - plate.cx) * k; z = plate.cz + (z - plate.cz) * k;
       player = { x, z, yaw };
       if (here) here.set(x, z, yaw);
       if (ui) Object.assign(ui.root.dataset, { hereX: x.toFixed(3), hereZ: z.toFixed(3), hereYaw: yaw.toFixed(4) });

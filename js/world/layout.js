@@ -5,6 +5,8 @@
 // normal is (sin rot, cos rot). Yaw 0 looks toward -z; the look direction is (-sin yaw, -cos yaw).
 // Therefore the yaw that looks at a building's door from its approach point is exactly `rot`.
 
+import { FEATURES, LIMITS, ORIGIN } from "./biome-data.js";
+import { heightAt, terrain } from "./height.js";
 export const PLAYER_RADIUS = 0.4;
 export const FENCE_RADIUS = 0.2;
 export const APPROACH_DIST = 2.5; // buildings: from the door (middle of the front face)
@@ -270,6 +272,10 @@ export function createLayout(town) {
   const plateSrc = (town.street && town.street.plaza) || { center: [0, 0] };
   const plate = { cx: 0, cz: 0, r: 100, plazaCenter: [...plateSrc.center], plazaR: plateSrc.r ?? 14 };
 
+  const tb = town.town || town.bounds;
+  const townBox = { x: [...tb.x], z: [...tb.z] };
+  const worldLimit = (town.world && town.world.limit) || LIMITS.player;
+
   const get = (id) => {
     const rec = places.get(id);
     if (!rec) throw new RangeError(`layout: unknown place id "${id}"`);
@@ -277,7 +283,16 @@ export function createLayout(town) {
   };
 
   return {
-    bounds: { x: [...town.bounds.x], z: [...town.bounds.z] },
+    town: townBox,
+    bounds: townBox, // alias of `town` (old readers); the PLAYER limit is `limit` / playerArea()
+    limit: worldLimit,
+    /**
+     * What controller.js hands to createCollision. FEATURES.radialLimit off (the shipped state): the OLD town box, so
+     * the player cannot leave town. On: the radius `limit` from ORIGIN with terrain.walkable and the heightfield.
+     */
+    playerArea: (flag = FEATURES.radialLimit) => (flag
+      ? { town: townBox, limit: worldLimit, origin: [...ORIGIN], groundHeight: heightAt, terrain }
+      : townBox),
     street: town.street,
     plate,
     ids: () => order.map((r) => r.id),
