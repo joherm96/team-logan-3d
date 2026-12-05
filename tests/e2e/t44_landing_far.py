@@ -18,10 +18,10 @@ def check(name, ok, extra=""):
     print(("PASS " if ok else "FAIL ") + name + (" " + str(extra) if extra != "" else ""), flush=True)
     if not ok: fails.append(name)
 
-# [label, x, y, z] world landmarks (biome-data.js): butte tops, river, ranch house, Maze hill, camp, track, mesa
+# [label, x, y, z] world landmarks (biome-data.js): butte tops, river, track, mesas. The ranch house (-150,150), Maze hill (250,170) and the
+# Ghost Nation camp (-560,-330) are out of frame at the owner-chosen 'in between' landing framing (town about 2x larger), so they are not required.
 LAND = [("butte F1", -180, 120, -560), ("butte F2", 90, 150, -700), ("butte F3", 330, 110, -610), ("spire F4", -430, 95, -650),
-        ("low mesa N1", -100, 28, -250), ("low mesa N2", 100, 22, -315), ("river", -270, 0, -130), ("ranch house", -150, 4, 150),
-        ("Maze hill", 250, 18, 170), ("Ghost Nation camp", -560, 3, -330), ("track far north", 200, 5, -290)]
+        ("low mesa N1", -100, 28, -250), ("low mesa N2", 100, 22, -315), ("river", -270, 0, -130), ("track far north", 200, 5, -290)]
 
 def grab(pg, path):
     pg.screenshot(path=path)

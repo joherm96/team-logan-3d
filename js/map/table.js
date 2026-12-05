@@ -104,7 +104,7 @@ export function dioramaCam(plate, d, az = 0) {
 // LANDING framing (t44): a lower, wider, farther eye that keeps the town in the lower third and lets the far land
 // (buttes, river, ranch, camp, Maze hill, station and track out to ~1100 m) show beyond it, with sky room for the
 // named places P3-14/15/17 will add. Tunables are exported for the test.
-export const LANDING = Object.freeze({ fov: 50, elev: (22 * Math.PI) / 180, pull: 2.3, aim: Object.freeze({ dx: 0, dz: -200 }) });
+export const LANDING = Object.freeze({ fov: 50, elev: (21 * Math.PI) / 180, pull: 0.92, aim: Object.freeze({ dx: 0, dz: -40 }) });
 
 /** Camera state for the LANDING overview: from the south, low over the town, looking north across the far land. */
 export function landingCam(plate, d, az = 0) {
