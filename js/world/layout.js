@@ -13,6 +13,7 @@ export const GATE_POST = { w: 1.5, d: 2, dx: 6.25 }; // 1.5 x 2 m posts at x = +
 export const GATE_APPROACH = { x: 0, z: 85.5, yaw: 0 }; // inside the arch (z=88 is the arch, outside is south)
 export const PROP_RADIUS = { lamp: 0.2, trough: 0.8, cactus: 0.6 }; // defaults; others carry their own r
 export const DEFAULT_PROP_RADIUS = 0.5; // unknown prop type without r
+export const BOARDWALK = { depth: 2.8, over: 0.6, top: 0.19 }; // buildings.js: box (w + 0.6) x 0.18 x 2.8 in front of the face, top at y 0.19
 
 const num = (v, what) => {
   if (typeof v !== "number" || !Number.isFinite(v)) throw new TypeError(`town.json: ${what} must be a finite number`);
@@ -146,6 +147,31 @@ export function createLayout(town) {
     }
   }
 
+  // Boardwalk decks (world axis-aligned rects, top y) of every building that has one (not the church or the gate arch).
+  const decks = order.filter((r) => r.kind === "building" && r.variant !== "church" && !isArch(r)).map((r) => {
+    const sx = Math.sin(r.rot), cz = Math.cos(r.rot), u = [cz, -sx], n = [sx, cz];
+    const hw = (r.w + BOARDWALK.over) / 2, near = r.d / 2, far = r.d / 2 + BOARDWALK.depth;
+    const xs = [], zs = [];
+    for (const a of [-hw, hw]) for (const b of [near, far]) { xs.push(r.x + u[0] * a + n[0] * b); zs.push(r.z + u[1] * a + n[1] * b); }
+    return { id: r.id, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs), y: BOARDWALK.top };
+  });
+
+  // Crowd data (p2-02): validated numbers, fresh copies. No free text but a figure's `name`.
+  const cr = town.crowd || {};
+  const crowd = {
+    routes: (cr.routes || []).map((r) => ({
+      id: String(r.id), loop: r.loop === true, pts: r.pts.map((p, i) => pair(p, `crowd.${r.id}.pts[${i}]`)),
+      dwell: (r.dwell || []).map((d) => ({ i: num(d.i, "dwell.i"), s: num(d.s, "dwell.s"), ...(d.face !== undefined ? { face: num(d.face, "dwell.face") } : {}), action: String(d.action || "idle") })),
+    })),
+    figures: (cr.figures || []).map((f) => ({
+      id: String(f.id), kind: f.kind === "named" ? "named" : "folk", look: String(f.look), tiers: [...f.tiers], react: f.react ?? "head",
+      ...(f.name !== undefined ? { name: String(f.name) } : {}),
+      ...(f.route !== undefined ? { route: String(f.route), offset: num(f.offset ?? 0, `${f.id}.offset`), speed: num(f.speed, `${f.id}.speed`) } : {}),
+      ...(f.post !== undefined ? { post: [num(f.post[0], `${f.id}.post`), num(f.post[1], `${f.id}.post`), num(f.post[2], `${f.id}.post`), String(f.post[3] || "idle")] } : {}),
+    })),
+    anchors: Object.fromEntries(Object.entries(cr.anchors || {}).map(([k, v]) => [k, pair(v, `crowd.anchors.${k}`)])),
+  };
+
   const sp = town.spawn || {};
   const spawnPose = { x: num(sp.pos[0], "spawn.pos"), z: num(sp.pos[1], "spawn.pos"), yaw: ((sp.yaw_deg ?? 0) * Math.PI) / 180, pitch: 0 };
   const plateSrc = (town.street && town.street.plaza) || { center: [0, 0] };
@@ -172,6 +198,10 @@ export function createLayout(town) {
     spawn: () => ({ ...spawnPose }),
     /** Prop records: circle {type,x,z,r}, rect {type,x,z,rot,w,d,h,sign?,platform?}, fence {from,to,invisible}, track {from,to}, board {x,z,y,yaw,w,h,text}. */
     props: () => props.slice(),
+    /** Boardwalk decks: [{id,x0,x1,z0,z1,y}] (world rects, deck top y). Fresh copies. */
+    boardwalks: () => decks.map((d) => ({ ...d })),
+    /** Crowd data: {routes:[{id,loop,pts,dwell}], figures:[{id,kind,look,tiers,react,name?,route?,offset?,speed?,post?}], anchors}. Fresh copy. */
+    crowd: () => structuredClone(crowd),
     /** All colliders: rect {cx,cz,rot,hw,hd}, circle {cx,cz,r}, capsule {ax,az,bx,bz,r}. Fresh array. */
     colliders: () => colliderList.map((c) => ({ ...c })),
     distanceToCollider,
