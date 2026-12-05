@@ -112,20 +112,35 @@ export function createLayout(town) {
     }
   }
 
+  const pair = (v, what) => [num(v?.[0], what), num(v?.[1], what)];
   const props = (town.props || []).map((pr, i) => {
-    if (pr.type === "fence") {
-      return {
-        type: "fence", index: i,
-        from: [num(pr.from[0], "fence.from"), num(pr.from[1], "fence.from")],
-        to: [num(pr.to[0], "fence.to"), num(pr.to[1], "fence.to")],
-      };
+    if (pr.type === "fence") { // invisible: true = collider only, no mesh (the perimeter fence, p2-03 2.6 / K11)
+      return { type: "fence", index: i, from: pair(pr.from, "fence.from"), to: pair(pr.to, "fence.to"), invisible: pr.invisible === true };
     }
-    const r = pr.r ?? PROP_RADIUS[pr.type] ?? DEFAULT_PROP_RADIUS;
-    return { type: pr.type, index: i, x: num(pr.pos[0], `prop${i}.pos`), z: num(pr.pos[1], `prop${i}.pos`), r: num(r, `prop${i}.r`) };
+    if (pr.type === "track") { // rails + ties in the props chunk; outside the walk bounds, so no collider
+      return { type: "track", index: i, from: pair(pr.from, "track.from"), to: pair(pr.to, "track.to") };
+    }
+    const rec = { type: pr.type, index: i, x: num(pr.pos[0], `prop${i}.pos`), z: num(pr.pos[1], `prop${i}.pos`) };
+    if (pr.type === "board") { // a hanging name board (sign atlas cell only): no mesh in the props chunk, no collider
+      return { ...rec, text: String(pr.text ?? ""), y: num(pr.y, `prop${i}.y`), yaw: num(pr.yaw ?? 0, `prop${i}.yaw`), w: num(pr.w, `prop${i}.w`), h: num(pr.h, `prop${i}.h`), at: pr.at ?? null };
+    }
+    if (pr.w !== undefined || pr.d !== undefined) { // rect prop (the station depot): rect collider w x d, rotated like a place
+      rec.rot = num(pr.rot ?? 0, `prop${i}.rot`);
+      rec.w = num(pr.w, `prop${i}.w`); rec.d = num(pr.d, `prop${i}.d`); rec.h = num(pr.h ?? 3, `prop${i}.h`);
+      if (pr.sign !== undefined) rec.sign = String(pr.sign);
+      if (pr.platform) rec.platform = { x: pair(pr.platform.x, `prop${i}.platform.x`), z: pair(pr.platform.z, `prop${i}.platform.z`) };
+      return rec;
+    }
+    rec.r = num(pr.r ?? PROP_RADIUS[pr.type] ?? DEFAULT_PROP_RADIUS, `prop${i}.r`);
+    return rec;
   });
   for (const pr of props) {
     if (pr.type === "fence") {
       colliderList.push({ kind: "capsule", id: `fence:${pr.index}`, ax: pr.from[0], az: pr.from[1], bx: pr.to[0], bz: pr.to[1], r: FENCE_RADIUS });
+    } else if (pr.type === "track" || pr.type === "board") {
+      continue;
+    } else if (pr.w !== undefined) {
+      colliderList.push(rectCollider(`${pr.type}:${pr.index}`, pr.x, pr.z, pr.rot, pr.w, pr.d));
     } else {
       colliderList.push({ kind: "circle", id: `${pr.type}:${pr.index}`, cx: pr.x, cz: pr.z, r: pr.r });
     }
@@ -155,6 +170,7 @@ export function createLayout(town) {
     approach: (id) => ({ ...get(id).approach }),
     /** Fresh pose usable with controls.setPose: {x,z,yaw,pitch}. */
     spawn: () => ({ ...spawnPose }),
+    /** Prop records: circle {type,x,z,r}, rect {type,x,z,rot,w,d,h,sign?,platform?}, fence {from,to,invisible}, track {from,to}, board {x,z,y,yaw,w,h,text}. */
     props: () => props.slice(),
     /** All colliders: rect {cx,cz,rot,hw,hd}, circle {cx,cz,r}, capsule {ax,az,bx,bz,r}. Fresh array. */
     colliders: () => colliderList.map((c) => ({ ...c })),

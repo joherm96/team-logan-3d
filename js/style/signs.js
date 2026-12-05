@@ -3,7 +3,9 @@
 // decorative trade word or page subtitle). Nothing else is drawn: no "COMING" word, no dates, no host names.
 // Open places: dark board 0x2a1e16, gold text and frame 0xffc062 (unlit, toneMapped:false, about 10:1).
 // Coming places: dim plate 0x2a2a33, text 0xc4c4d0, diagonal strip 0x5a5a66 (no text on the strip).
-// The pure parts (signLines, collectSigns, layoutAtlas, drawSign, signGeometry) need no canvas, so node tests cover them.
+// Extra signs (p2-03 R3c, K15) come from town.json props, not places: the station's `sign` ("SWEETWATER", one cell drawn on
+// the depot's town face and its platform face) and `board` props (the "Mariposa" board at Build 3). Same colours as open signs.
+// The pure parts (signLines, extraSigns, collectSigns, layoutAtlas, drawSign, signGeometry) need no canvas, so node tests cover them.
 import * as THREE from "three";
 import { PAL } from "./materials.js";
 
@@ -24,6 +26,33 @@ export function signLines(place) {
 /** All signs, in layout order. */
 export function collectSigns(places) {
   return places.map(signLines).filter(Boolean);
+}
+
+/** Depot sign mounts, depot-local: the town face (front, +z) and the platform face (back). Heights in metres. */
+export const DEPOT_SIGN = Object.freeze({ front: Object.freeze({ y: 3.3, w: 6.4, h: 1.4 }), back: Object.freeze({ y: 3.15, w: 5.2, h: 1.1 }), off: 0.08 });
+
+/**
+ * Non-place signs from layout.props(): [{id, line1, line2: null, state: "open", mounts: [{x,y,z,w,h,yaw}]}].
+ * A station with `sign` gives one sign with two mounts (both depot faces, one atlas cell); a `board` gives one mount.
+ */
+export function extraSigns(props) {
+  const out = [];
+  for (const pr of props || []) {
+    if (pr.type === "board" && typeof pr.text === "string" && pr.text.trim()) {
+      out.push({ id: `board:${pr.index}`, line1: pr.text.trim(), line2: null, state: "open", mounts: [{ x: pr.x, y: pr.y, z: pr.z, w: pr.w, h: pr.h, yaw: pr.yaw || 0 }] });
+    } else if (typeof pr.sign === "string" && pr.sign.trim() && pr.w !== undefined) {
+      const rot = pr.rot || 0, nx = Math.sin(rot), nz = Math.cos(rot), reach = pr.d / 2 + DEPOT_SIGN.off;
+      const f = DEPOT_SIGN.front, b = DEPOT_SIGN.back;
+      out.push({
+        id: `${pr.type}:${pr.index}`, line1: pr.sign.trim(), line2: null, state: "open",
+        mounts: [
+          { x: pr.x + nx * reach, y: f.y, z: pr.z + nz * reach, w: f.w, h: f.h, yaw: rot },
+          { x: pr.x - nx * reach, y: b.y, z: pr.z - nz * reach, w: b.w, h: b.h, yaw: rot + Math.PI },
+        ],
+      });
+    }
+  }
+  return out;
 }
 
 /** Atlas cell rectangles (px, top-left origin) and UVs (flipY texture) for n signs. */
@@ -124,12 +153,15 @@ export function signGeometry(items) {
 }
 
 /**
- * createSigns({places, mounts: Map id -> {x,y,z,w,h,yaw}, renderer}) -> {mesh, texture, signs, cells} or null (no DOM).
- * One CanvasTexture, one mesh, one draw call. Skipped places have no sign or no mount.
+ * createSigns({places, mounts: Map id -> {x,y,z,w,h,yaw}, renderer, extra}) -> {mesh, texture, signs, cells} or null (no DOM).
+ * One CanvasTexture, one mesh, one draw call. Skipped places have no sign or no mount. `extra` = extraSigns(layout.props()):
+ * each takes one atlas cell after the place signs and one quad per mount.
  */
-export function createSigns({ places, mounts, renderer, makeCanvas }) {
+export function createSigns({ places, mounts, renderer, makeCanvas, extra = [] }) {
   if (!makeCanvas && typeof document === "undefined") return null;
-  const signs = collectSigns(places).filter((s) => mounts.has(s.id));
+  const placeSigns = collectSigns(places).filter((s) => mounts.has(s.id));
+  const extras = (extra || []).filter((s) => s && s.line1 && Array.isArray(s.mounts) && s.mounts.length);
+  const signs = [...placeSigns, ...extras];
   if (!signs.length) return null;
   const { canvas, cells } = drawAtlas(signs, makeCanvas);
   const texture = new THREE.CanvasTexture(canvas);
@@ -142,6 +174,7 @@ export function createSigns({ places, mounts, renderer, makeCanvas }) {
   texture.needsUpdate = true;
   const items = [];
   signs.forEach((s, i) => {
+    if (i >= placeSigns.length) { for (const m of s.mounts) items.push({ mount: m, cell: cells[i] }); return; }
     const m = mounts.get(s.id);
     if (!m.both) { items.push({ mount: m, cell: cells[i] }); return; }
     // gate: front and back quads 0.12 m apart, so the text reads from outside and from inside the arch
