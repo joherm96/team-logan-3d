@@ -4,9 +4,9 @@
 // One DOM card per host, in one layer ("overhead", z 45, app.ui.mount), pointer-events none, aria-hidden.
 // P3-09b: the same card carries an approved QUOTE under the name (name, then quote, then a small source line "Build 3" / "Journal").
 // Quotes come from data/quotes.json (generated from content/quotes.json by tools/pipeline_quotes.py; approved entries only). A quote shows
-// while the host is within QUOTE_SHOW m and in line of sight, and stays until the host is farther than QUOTE_HIDE m (hysteresis) or hidden
-// by a wall: no timer, no button. A member with several quotes rotates to the next (shuffle-bag, per session) only when the quote was
-// hidden and shown again; it never changes while visible. Screen readers: one polite announcement per approach (throttled per host).
+// while the host is within QUOTE_SHOW m and in line of sight. The selection stays until farther than QUOTE_HIDE m;
+// occlusion, prompts and mode changes only hide its card. A member with several quotes rotates to the next (shuffle-bag, per session)
+// only when the player went farther than 14 m and approached within 12 m again. Screen readers: one polite announcement per approach (throttled per host).
 // Fonts: Spectral 500 from archive/fonts (self-hosted, OFL), Georgia fallback. Reduced motion: no fade (CSS media query).
 // Perf: the per-frame path allocates nothing (preallocated entries and rects, numbers and cached strings only); DOM writes
 // happen only when a rounded value changed. Occlusion runs every OCCLUSION_EVERY seconds, not per frame.
@@ -219,9 +219,10 @@ export function initNametags(app, env = {}) {
     walking = on;
     if (root) root.hidden = !on;
     if (on) acc = OCCLUSION_EVERY; // fresh line-of-sight test on re-entry
-    else for (const e of entries) { hide(e); if (e.qOn) setQuoteOn(e, false); }
+    else for (const e of entries) hide(e);
   }
   function hide(e) {
+    showQuote(e, false);
     if (!e.shown) return;
     e.shown = false;
     if (e.el) e.el.dataset.shown = "0";
@@ -251,9 +252,10 @@ export function initNametags(app, env = {}) {
       e.onScreen = proj.inView;
       e.sx = proj.x; e.sy = proj.y;
       e.fs = Math.round(fontPx(e.dist) * 2) / 2;
-      const near = e.quotes.length > 0 && !e.occluded && e.id !== promptId && quoteNear(e.dist, e.qOn);
+      const visible = !e.occluded && e.id !== promptId;
+      const near = e.quotes.length > 0 && quoteNear(e.dist, e.qOn) && (e.qOn || visible);
       if (near !== e.qOn) setQuoteOn(e, near);
-      else if (e.pending && e.qOn) announce(e, sourceLabel(e.quote));
+      else if (e.pending && e.qOn && visible) announce(e, sourceLabel(e.quote));
       e.want = e.onScreen && !e.occluded && e.id !== promptId; // the prompted host already shows its name in the prompt card
     }
     // nearest first; a farther label that would overlap a nearer one is nudged up (declutter)

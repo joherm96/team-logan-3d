@@ -224,6 +224,36 @@ test("a quote never changes while visible; it rotates only after being hidden an
   assert.notEqual(lab(nt, "host-jonah").quote, seen[3], "a refill never starts with the quote just shown");
 });
 
+for (const interruption of ["prompt", "occlusion", "mode"]) {
+  test(`quote survives ${interruption} and rotates only after a real re-approach`, () => {
+    const id = "host-kaylee";
+    assert.ok(DATA.kaylee.length >= 2);
+    const { nt, app, pose } = harness("WALK", near(id, 6), DATA);
+    tick(nt);
+    const first = lab(nt, id).quote;
+    assert.equal(lab(nt, id).quoteShown, true);
+    if (interruption === "prompt") app.interact.state = () => ({ prompt: id });
+    if (interruption === "occlusion") Object.assign(pose, { x: -10, z: 70, yaw: -Math.PI / 2 });
+    if (interruption === "mode") nt.onMode("MAP");
+    else tick(nt);
+    assert.equal(lab(nt, id).quoteShown, false);
+    if (interruption === "occlusion") assert.equal(lab(nt, id).occluded, true);
+    app.interact.state = () => ({ prompt: null });
+    Object.assign(pose, near(id, 6)); tick(nt);
+    assert.equal(lab(nt, id).quoteShown, true);
+    assert.equal(lab(nt, id).quote, first, "temporary hiding must not advance the bag");
+    Object.assign(pose, near(id, 14)); tick(nt);
+    assert.equal(lab(nt, id).quote, first, "exactly 14 m does not end the approach");
+    Object.assign(pose, near(id, 15.5)); tick(nt);
+    assert.equal(lab(nt, id).quoteShown, false);
+    Object.assign(pose, near(id, 13)); tick(nt);
+    assert.equal(lab(nt, id).quoteShown, false, "return must reach 12 m");
+    Object.assign(pose, near(id, 6)); tick(nt);
+    assert.equal(lab(nt, id).quoteShown, true);
+    assert.notEqual(lab(nt, id).quote, first, "real re-approach advances the bag");
+  });
+}
+
 test("bagNext: single quote repeats, empty gives -1, refill avoids the last", () => {
   const rnd = seeded(3);
   const bag = [];
@@ -257,7 +287,7 @@ test("quote is off in every mode but WALK and when the host is the prompt", () =
   assert.equal(lab(nt, "host-neve").quoteShown, false, "the prompt card owns the screen");
   app.interact.state = () => ({ prompt: null }); tick(nt);
   nt.onMode("MAP");
-  assert.ok(nt.state().labels.every((x) => !x.quoteShown && x.quote === null));
+  assert.ok(nt.state().labels.every((x) => !x.quoteShown));
 });
 
 test("screen reader: one polite announcement per approach, throttled per host", () => {
