@@ -1,0 +1,96 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Dialogue scripts: review</title><style>body{font:16px/1.5 Georgia,serif;max-width:46em;margin:2em auto;padding:0 1em;color:#222;background:#faf6ee}h1{margin-bottom:0}h2{border-top:3px double #8a7a55;padding-top:.6em;margin-top:2.2em}.stamp{display:inline-block;border:3px solid #b33;color:#b33;font:700 14px monospace;padding:1px 8px;transform:rotate(-4deg);margin-left:.6em;letter-spacing:.1em}.stamp.REVIEWED{border-color:#a80;color:#a80}.stamp.APPROVED{border-color:#272;color:#272}.node{margin:1.2em 0 0;padding-left:1em;border-left:3px solid #ccb}.nid{font:12px monospace;color:#776}.narr{font-style:italic;color:#555}.say b{font-variant:small-caps}.src{font-size:13px;color:#666}.guard,.eff,.note{font:13px monospace;color:#555}.note{background:#eef;padding:2px 6px}ol.rep{margin:.4em 0 0 1.2em}ol.rep li{margin:.2em 0}.meta{font-size:14px;color:#555}</style></head><body><h1>Dialogue scripts</h1><p class="meta">Read each character like a play. Replies are numbered and show where they lead. To approve a script, change <code>status: DRAFT</code> in its .dlg file to REVIEWED or APPROVED. Lines marked <em>src</em> are short real quotes with an episode; everything else is written by us.</p>
+<h2>Sample Rancher<span class="stamp DRAFT">DRAFT</span></h2>
+<p class="meta">id: _sample_a | thinker: hegel | overhead quote: &ldquo;Some mornings it feels like someone is telling me what comes next.&rdquo; (S1E1 The Original) | farewell: &ldquo;Take care, now.&rdquo;</p>
+<div class="node"><div class="nid">scene: start (first visit)</div>
+<div class="guard">if the flag &#x27;_sample_a.first&#x27; is set, jump to return_visit</div>
+<div class="eff">sets flag _sample_a.first</div>
+<div class="narr">A figure looks up from a tin can and smiles as if this were a habit.</div>
+<div class="say"><b>Rancher:</b> &ldquo;Good morning. Are you new to Sweetwater?&rdquo; <span class="src">[src: S1E1 The Original]</span></div>
+<div class="note">note: Opening line is an invented sample, marked src only to exercise the field.</div>
+<ol class="rep">
+<li>&ldquo;Just looking around.&rdquo; &rarr; <b>looking</b><span class="eff"></span></li>
+<li>&ldquo;Does it feel the same, day after day?&rdquo; &rarr; <b>loop</b><span class="eff"> thinker card: hegel;</span></li>
+<li>&ldquo;Have you read anything about being recognised?&rdquo; &rarr; <b>recog</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: looking</div>
+<div class="say"><b>Rancher:</b> &ldquo;Plenty to see. The church, the street, the long road out.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Tell me about the day-to-day.&rdquo; &rarr; <b>loop</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: loop</div>
+<div class="eff">sets flag _sample_a.askedLoop</div>
+<div class="say"><b>Rancher:</b> &ldquo;Funny. Some mornings I think the day is telling me what I do next.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Is that a servant&#x27;s life?&rdquo; &rarr; <b>recog</b><span class="eff"> thinker card: hegel;</span></li>
+<li>&ldquo;That sounds lonely.&rdquo; &rarr; <b>start_again</b><span class="eff"></span></li>
+<li>&ldquo;Maybe it is just habit.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: recog</div>
+<div class="guard">if you have talked to _sample_b, jump to recog_b</div>
+<div class="say"><b>Rancher:</b> &ldquo;A master needs a servant to be seen, and the servant gets the real work.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Read what we wrote about that.&rdquo; &rarr; <b>(end)</b><span class="eff"> opens build-3; thinker card: hegel;</span></li>
+<li>&ldquo;I will think about it.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: recog_b</div>
+<div class="say"><b>Rancher:</b> &ldquo;I hear you have already spoken with the other one.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;I did.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: start_again</div>
+<div class="say"><b>Rancher:</b> &ldquo;It is. But the company helps.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Goodbye.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: return_visit (return visit)</div>
+<div class="guard">if you have opened build-3, jump to thanks</div>
+<div class="guard">if you have walked the loop 2 or more times, jump to loop_back</div>
+<div class="say"><b>Rancher:</b> &ldquo;Back again. The can is still here, as you can see.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Tell me again about the days.&rdquo; &rarr; <b>loop</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: thanks</div>
+<div class="say"><b>Rancher:</b> &ldquo;You opened the Build on that. Good.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;It was interesting.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: loop_back</div>
+<div class="say"><b>Rancher:</b> &ldquo;You keep coming round. So do I.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Fair enough.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<h2>Sample Traveller<span class="stamp REVIEWED">REVIEWED</span></h2>
+<p class="meta">id: _sample_b | thinker: milton | overhead quote: &ldquo;The road is long and the coin is light.&rdquo; (S1E2 Chestnut) | farewell: &ldquo;Safe roads.&rdquo;</p>
+<div class="node"><div class="nid">scene: start (first visit)</div>
+<div class="guard">if the flag &#x27;_sample_b.first&#x27; is set, jump to return_visit</div>
+<div class="eff">sets flag _sample_b.first</div>
+<div class="narr">He turns a coin over in his fingers.</div>
+<div class="say"><b>Traveller:</b> &ldquo;You look like someone with questions.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;What are you carrying?&rdquo; &rarr; <b>coin</b><span class="eff"></span></li>
+<li>&ldquo;Do you choose where you go?&rdquo; &rarr; <b>choice</b><span class="eff"> thinker card: milton;</span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: coin</div>
+<div class="say"><b>Traveller:</b> &ldquo;A coin. It lands the same way when I want it to.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Then do you choose?&rdquo; &rarr; <b>choice</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: choice</div>
+<div class="eff">sets flag _sample_b.askedChoice</div>
+<div class="say"><b>Traveller:</b> &ldquo;A fall, a garden, a long road after. People keep saying it was chosen.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Where did we write about this?&rdquo; &rarr; <b>(end)</b><span class="eff"> opens build-5; thinker card: milton;</span></li>
+<li>&ldquo;Hm.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: return_visit (return visit)</div>
+<div class="say"><b>Traveller:</b> &ldquo;You again. The coin still has not decided.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Ask it for me.&rdquo; &rarr; <b>coin</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+</body></html>
