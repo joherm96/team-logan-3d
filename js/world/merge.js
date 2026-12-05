@@ -28,7 +28,11 @@ export function bakeColor(geo, hex) {
  */
 export function mergeParts(parts, { outline = false } = {}) {
   if (!parts.length) return null;
+  if (parts.some((p) => p.geo.getAttribute("colorDay"))) { // day colours only where a part asked: others repeat `color`
+    for (const p of parts) if (!p.geo.getAttribute("colorDay")) p.geo.setAttribute("colorDay", p.geo.getAttribute("color").clone());
+  }
   const geo = mergeGeometries(parts.map((p) => p.geo), false);
+  if (geo && geo.getAttribute("colorDay")) geo.setAttribute("colorNight", geo.getAttribute("color").clone());
   if (!geo) throw new Error("merge: attribute mismatch");
   if (outline) {
     const flags = new Uint8Array(geo.getAttribute("position").count);

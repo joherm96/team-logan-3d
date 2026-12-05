@@ -178,6 +178,7 @@ export function buildBiome({ tier = "high" } = {}) {
     state.rig = name === "day" ? "day" : "night";
     const g = silhouettes.geometry;
     g.setAttribute("color", g.getAttribute(state.rig === "day" ? "colorDay" : "colorNight"));
+    terrain.setRig(state.rig);
     glows.visible = state.rig === "night";
     return biome;
   }

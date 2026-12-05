@@ -20,16 +20,21 @@ export class Kit {
     this.solid = [];
     this.glow = [];
   }
-  _push(list, geo, x, y, z, color, rot, outline) {
+  _push(list, geo, x, y, z, color, rot, outline, dayColor) {
     _e.set(rot?.[0] || 0, rot?.[1] || 0, rot?.[2] || 0, "XYZ");
     _q.setFromEuler(_e);
     _m.compose(new THREE.Vector3(x, y, z), _q, new THREE.Vector3(1, 1, 1)).premultiply(this.placement);
     geo.applyMatrix4(_m);
-    list.push({ geo: bakeColor(geo, color), outline: !!outline });
+    const baked = bakeColor(geo, color);
+    if (dayColor !== undefined) { // day-rig colour: merge.js keeps it as colorDay, town.js swaps `color` on setRig
+      const d = bakeColor(geo, dayColor).getAttribute("color");
+      baked.setAttribute("colorDay", d);
+    }
+    list.push({ geo: baked, outline: !!outline });
   }
   /** Box w x h x d centred at (x,y,z). opts {rot:[rx,ry,rz], outline}. */
   box(w, h, d, x, y, z, color, opts = {}) {
-    this._push(this.solid, new THREE.BoxGeometry(w, h, d), x, y, z, color, opts.rot, opts.outline);
+    this._push(this.solid, new THREE.BoxGeometry(w, h, d), x, y, z, color, opts.rot, opts.outline, opts.dayColor);
   }
   /** Same, but into the unlit windowGlow list. */
   glowBox(w, h, d, x, y, z, color, opts = {}) {
@@ -118,7 +123,9 @@ function buildFalsefront(kit, spec, open) {
   const tall = 2.6;
   kit.box(w, h, d, 0, h / 2, 0, wall, { outline: true });
   kit.box(w + 0.2, tall, 0.4, 0, h + tall / 2, d / 2 - 0.05, wall, { outline: true });
-  kit.box(w + 0.7, 0.3, 0.55, 0, h + tall + 0.1, d / 2 + 0.03, open ? PAL.trim : PAL.comingStrip);
+  // cornice cap on the sign parapet. Walk (night) view keeps main's pale cap; the day rig (landing / map) swaps it to
+  // roof-dark (dayColor), because the pale, wider cap read from above as stray outline lines off the Build signs.
+  kit.box(w + 0.7, 0.3, 0.55, 0, h + tall + 0.1, d / 2 + 0.03, open ? PAL.trim : PAL.comingStrip, { dayColor: PAL.roof });
   kit.box(w + 0.3, 0.2, d + 0.3, 0, h + 0.05, 0, PAL.roof, { outline: true });
   frontage(kit, spec, open, h > 9.5 ? [5.2, 7.7] : [5.2]);
   return { x: 0, y: h + tall / 2 - 0.05, z: d / 2 + 0.33, w: 8, h: 2.0 };
