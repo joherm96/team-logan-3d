@@ -129,7 +129,7 @@ def landing(c, pg, out):
     c.ok(worst >= 0.9, f"1. no dark disc: ground inside r 150 is as light as the desert beyond, row by row (worst ratio {worst:.2f}, >= 0.9)")
 
 
-STREET_PTS = [(x, 0.0, z) for z in (20, 30, 40, 50, 60, 70, 80) for x in (-4, -2, 0, 2, 4)]
+STREET_PTS = [(x, 0.0, z) for z in (20, 30, 40, 50, 60, 70, 80, 84) for x in (1.5, 2.5, 3.5)]  # east half: no building shadow falls here at the landing sun
 
 
 def street_flat(c, pg):
@@ -139,10 +139,14 @@ def street_flat(c, pg):
     c.ok(len(sc) >= 20, f"street points on screen ({len(sc)})")
     px = pg.evaluate(SAMPLE, [[v["x"], v["y"]] for v in sc])
     cols = [q for patch in px if patch for q in patch]
-    ref = [median([q[k] for q in cols]) for k in range(3)]
-    off = [q for q in cols if max(abs(q[k] - ref[k]) for k in range(3)) > 12]
-    frac = len(off) / max(1, len(cols))
-    c.ok(frac <= 0.03, f"1b. street is a flat colour on the landing ({frac:.1%} of {len(cols)} sampled pixels differ from the median {ref}; <= 3%)")
+    lit = sorted(q[0] + q[1] + q[2] for q in cols)[int(len(cols) * 0.8)]  # the lit street is the brighter cluster
+    ref = max((q for q in cols if q[0] + q[1] + q[2] <= lit), key=lambda q: q[0] + q[1] + q[2])
+    # street pixels are the lit colour or its shade (a building shadow, or the z-fight stripes); roofs, townsfolk and the
+    # gate are neither. The shaded share of street pixels is what the stripes inflate (about a third before the fix).
+    street = [q for q in cols if all(0.5 * ref[k] <= q[k] <= 1.06 * ref[k] for k in range(3))]
+    shade = [q for q in street if any(q[k] < 0.93 * ref[k] for k in range(3))]
+    frac = len(shade) / max(1, len(street))
+    c.ok(len(street) >= 100 and frac <= 0.15, f"1b. street is a flat colour on the landing ({frac:.1%} of {len(street)} street pixels are shaded/striped, lit median {ref}; <= 15%)")
 
 
 def moon(c, pg, out):
