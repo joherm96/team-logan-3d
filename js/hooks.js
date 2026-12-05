@@ -5,6 +5,8 @@
 //   ?biome=0 (p2-03 R3c, review item 8) leaves the far park out of the scene (silhouettes and fire glows; the terrain stays
 //             as the ground) so perf tests can diff against it. Read-only obs adds biome() -> {enabled, rig, tier, counts,
 //             names, screenPos(name)}; state().door passes the door trigger's state through from interact.
+//   ?crowd=0 (p2-02) leaves the townsfolk out (no mesh, no sim) for perf diffs. Read-only obs adds crowd() -> sim.state()
+//             (figures {id,kind,look,x,y,z,yaw,action,visible,headYaw}); test only: crowdSignal(name, detail) -> sim.signal.
 //   ?perf=1 is WP13's (__perf), not here.
 import * as THREE from "three";
 import { BUTTES, NEAR_MESAS, LANDMARKS, CROSSINGS } from "./world/biome-data.js";
@@ -13,7 +15,7 @@ import { extraSigns, fitMount } from "./style/signs.js";
 export function parseFlags(search) {
   const q = new URLSearchParams(search);
   const test = q.get("test") === "1";
-  return { test, obs: test || q.get("obs") === "1", force3d: q.get("force3d") === "1", view: q.get("view"), biome: q.get("biome") !== "0" };
+  return { test, obs: test || q.get("obs") === "1", force3d: q.get("force3d") === "1", view: q.get("view"), biome: q.get("biome") !== "0", crowd: q.get("crowd") !== "0" };
 }
 
 function mulberry32(seed) {
@@ -33,6 +35,7 @@ export function installHooks(app, flags, win = window) {
   const api = { setReady() { ready = true; }, flags };
   const biome = app.world && app.world.biome;
   if (flags.biome === false && biome) for (const o of [biome.silhouettes, biome.glows]) if (o && o.parent) o.parent.remove(o);
+  if (flags.crowd === false && app.world && app.world.crowd) app.world.crowd.setEnabled(false);
   if (!flags.obs) return api;
   const v = new THREE.Vector3();
   const places = () => app.layout.places().map((p) => ({
@@ -88,6 +91,7 @@ export function installHooks(app, flags, win = window) {
         screenPos: (name) => biomeScreenPos(name),
       };
     },
+    crowd: () => (app.world && app.world.crowd ? app.world.crowd.state() : []),
     screenPos(id) {
       const p = app.layout.place(id);
       const { camera, renderer } = app.three;
@@ -131,6 +135,7 @@ export function installHooks(app, flags, win = window) {
     hooks.step = (dt) => { app.tick(dt); };
     hooks.setPose = (pose) => app.controls.setPose(pose);
     hooks.teleport = (id) => app.controls.setPose(app.layout.approach(id));
+    hooks.crowdSignal = (name, detail) => { if (app.world && app.world.crowd) app.world.crowd.signal(name, detail); };
     hooks.requestMode = (name, args) => app.mode.request(name, args); // test only: the same legal-transition check as the app
   }
   Object.defineProperty(win, "__logan", { value: Object.freeze(hooks), configurable: true });

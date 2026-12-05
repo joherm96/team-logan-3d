@@ -16,6 +16,7 @@ import { toon, PAL } from "../style/materials.js";
 import { setupLighting, TIERS } from "../style/lighting.js";
 import { makeSky, makeStars, makeMoon } from "../style/sky.js";
 import { buildBiome } from "./biome.js";
+import { createCrowd } from "./crowd.js";
 
 /** Street colour on the day rig (landing / map): a little lighter than the day desert (biome-data TERRAIN.desert). */
 export const DAY_STREET = 0x7d5a47;
@@ -143,6 +144,10 @@ export async function initWorld(app) {
   const signSet = createSigns({ places: L.places(), mounts: signs, renderer, extra: extraSigns(L.props()) }); // + SWEETWATER depot, Mariposa board
   if (signSet) root.add(signSet.mesh);
 
+  // ---- crowd (p2-02): townsfolk, one merged mesh posed on the GPU; sim runs in WALK only ----
+  const crowd = createCrowd(app, L, state.tier);
+  root.add(crowd.root);
+
   // ---- visited ----
   const visited = new Set();
   const dim = poolColor(true);
@@ -161,6 +166,7 @@ export async function initWorld(app) {
     const t = TIERS[name] ? name : "high";
     state.tier = t;
     biome.setTier(t);
+    crowd.setTier(t);
     light.applyTier(t);
     if (renderer && renderer.shadowMap) renderer.shadowMap.enabled = TIERS[t].shadow > 0; // pixel ratio / fog far: WP13 + lighting.js
     needShadowRender();
@@ -188,7 +194,7 @@ export async function initWorld(app) {
   const playerPos = new THREE.Vector3();
   const world = {
     targets,
-    root, chunks, windowGlow, pools, proxies: proxyGroup, sky: skyGroup, biome, terrain, surfaceAt: biome.surfaceAt, light,
+    root, chunks, crowd, windowGlow, pools, proxies: proxyGroup, sky: skyGroup, biome, terrain, surfaceAt: biome.surfaceAt, light,
     signs, // place id -> {x,y,z,w,h,yaw} mount point for WP5's sign atlas
     signMesh: signSet ? signSet.mesh : null,
     signAtlas: signSet ? { texture: signSet.texture, signs: signSet.signs, cells: signSet.cells } : null,
@@ -201,10 +207,11 @@ export async function initWorld(app) {
     poolColor(id) { const i = poolIndex.get(id); if (i === undefined) return null; const c = new THREE.Color(); pools.getColorAt(i, c); return c; },
     setVisited, setRig, setTier,
     update(dt) {
-      void dt;
       if (state.paused) return;
       const cam = app.three.camera;
       if (cam) { playerPos.copy(cam.position); light.update(playerPos, doors); }
+      const pose = app.controls && app.controls.pose ? app.controls.pose() : cam ? cam.position : null; // the camera lags one frame behind the pose
+      if (pose) crowd.update(dt, { x: pose.x, z: pose.z });
     },
     pause() { state.paused = true; },
     resume() { state.paused = false; },
