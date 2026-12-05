@@ -164,10 +164,11 @@ def core(chk, b, site_base, OUT, TIERS):
         shot(f"{OUT}/p2-platform-night-{tier}.png")
         ev["stats_platform"] = stats()
         for name, (sx, sz, yaw, axis, lim, sign) in {
-            "west fence x -59.4": (-50, 30, math.pi / 2, "x", -58.8, -1),
-            "east fence x 59.4 (z < 40)": (50, 0, -math.pi / 2, "x", 58.8, 1),
-            "north fence z -49.4": (0, -40, 0, "z", -48.8, -1),
-            "east fence x 59.4 (z 80-88)": (50, 84, -math.pi / 2, "x", 58.8, 1),
+            # P3-08: the 8 invisible fence colliders became one box wall (layout.playerArea, flag off): the player stops at box - radius
+            "west edge x -60": (-50, 30, math.pi / 2, "x", -59.6, -1),
+            "east edge x 60 (z < 40)": (50, 0, -math.pi / 2, "x", 59.6, 1),
+            "north edge z -50": (0, -40, 0, "z", -49.6, -1),
+            "east edge x 60 (z 80-88)": (50, 84, -math.pi / 2, "x", 59.6, 1),
         }.items():
             set_pose(sx, sz, yaw)
             hold(["ShiftLeft", "KeyW"], 120)
