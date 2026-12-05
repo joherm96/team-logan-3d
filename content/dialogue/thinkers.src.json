@@ -1,0 +1,7 @@
+{
+  "hegel":  {"name": "Hegel",  "terms": ["Hegel"],  "unit": "I",   "reading": "Phenomenology of Spirit"},
+  "fanon":  {"name": "Fanon",  "terms": ["Fanon"],  "unit": "II",  "reading": "Black Skin, White Masks"},
+  "dennett":{"name": "Dennett","terms": ["Dennett"],"unit": "III", "reading": "Consciousness Explained"},
+  "jaynes": {"name": "Jaynes", "terms": ["Jaynes", "Jayne"], "unit": "III", "reading": "The Origin of Consciousness in the Breakdown of the Bicameral Mind"},
+  "milton": {"name": "Milton", "terms": ["Milton"], "unit": "IV",  "reading": "Paradise Lost"}
+}
