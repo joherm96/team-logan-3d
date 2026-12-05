@@ -9,8 +9,10 @@ Writes tests/out/<stamp>/report.json and report.md (gitignored)."""
 import argparse
 import importlib.util
 import json
+import os
 import subprocess
 import sys
+import tempfile
 import time
 from contextlib import contextmanager
 from pathlib import Path
@@ -42,6 +44,8 @@ SOURCE = {
     "src:stamp --check": ([sys.executable, "-I", "tools/stamp.py", "--check"], "tools/stamp.py"),
     # T30 is a standalone script (it exits the process), so it runs as a subprocess.
     "T30": ([sys.executable, "-P", "tests/e2e/t30_controls.py"], "tests/e2e/t30_controls.py"),
+    # T33 (p2-02 C1 crowd) is standalone too: all three tiers; its renders go to a temp dir, not progress/.
+    "T33": ([sys.executable, "-P", "tests/e2e/t33_crowd.py", os.path.join(tempfile.gettempdir(), "logan-t33"), "low,medium,high"], "tests/e2e/t33_crowd.py"),
     "src:audit_release": ([sys.executable, "-I", "tests/audit_release.py"], "tests/audit_release.py"),
 }
 # stamp --check runs on the staged release tree (tools/release.py), not on the dev repo, which is never stamped.
