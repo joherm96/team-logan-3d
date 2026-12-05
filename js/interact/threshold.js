@@ -10,6 +10,7 @@ export const DOOR_DEPTH = 1.1;
 export const HYSTERESIS = 0.3;
 export const MIN_INWARD = 0.5; // m/s toward the building, measured from real displacement
 export const TELEPORT_DIST = 2.5;
+export const AIR_MAX = 0.6; // m: feet more than this above the ground (pose.height) never open a door
 export const DOOR_COOLDOWN = 1.5; // s, after a fire and after the reader closes
 
 /** Face coordinates of (x,z) for a place {x,z,rot,d}: u along the face, v outward. */
@@ -72,6 +73,7 @@ export function createThreshold(places, opts = {}) {
       if (!last) { sync(pose); return out; }
       const dx = now.x - last.x, dz = now.z - last.z;
       if (Math.hypot(dx, dz) > TELEPORT_DIST) { sync(pose); return out; }
+      if ((pose.height || 0) > AIR_MAX) return out; // airborne at the arc top: hopping at a door is not walking through it
       for (const d of doors) {
         if (!d.armed) { if (!inBand(d.p, now)) d.armed = true; continue; } // re-arm once clear of the band
         if (cooldown > 0) continue;

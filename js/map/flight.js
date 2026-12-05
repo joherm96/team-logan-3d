@@ -16,7 +16,7 @@ export const easeInOut = (t) => {
   return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
 };
 
-/** Camera state {pos, quat, fov} for a first-person pose {x,z,yaw,pitch}. */
+/** Camera state {pos, quat, fov} for a first-person pose {x,z,yaw,pitch}. eyeHeight is the camera height above y = 0 (controls.cameraY(), which includes a jump or a deck). */
 export function eyeCam(pose, eyeHeight, fov) {
   const quat = new THREE.Quaternion().setFromEuler(new THREE.Euler(pose.pitch || 0, pose.yaw || 0, 0, "YXZ"));
   return { pos: new THREE.Vector3(pose.x, eyeHeight, pose.z), quat, fov };

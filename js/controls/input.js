@@ -9,11 +9,18 @@
 
 const FORM_TAGS = new Set(["INPUT", "TEXTAREA", "SELECT", "OPTION"]);
 export const GAME_KEYS = new Set([
-  "KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "ShiftLeft", "ShiftRight",
+  "KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "ShiftLeft", "ShiftRight", "Space",
 ]);
 
-function ignoreTarget(t) {
+// Space (and Enter) belong to a focused button, link or disclosure: it activates it, so the game must not also jump.
+const ACTIVATING_TAGS = new Set(["BUTTON", "A", "SUMMARY"]);
+export function activates(t) {
+  return ACTIVATING_TAGS.has(t.tagName) || (typeof t.getAttribute === "function" && t.getAttribute("role") === "button");
+}
+
+function ignoreTarget(t, code) {
   if (!t) return false;
+  if ((code === "Space" || code === "Enter") && activates(t)) return true;
   if (typeof t.closest === "function" && t.closest("[data-no-game-keys]")) return true;
   if (FORM_TAGS.has(t.tagName)) return true;
   return !!t.isContentEditable;
@@ -46,7 +53,7 @@ export function createInput(win = globalThis.window, doc = globalThis.document) 
         }
         return false;
       }
-      if (ignoreTarget(e.target)) return false;
+      if (ignoreTarget(e.target, e.code)) return false;
       if (e.metaKey || e.ctrlKey || e.altKey) return false; // browser / OS shortcuts stay theirs
       let used = false;
       if (enabled && GAME_KEYS.has(e.code)) { down.add(e.code); used = true; }

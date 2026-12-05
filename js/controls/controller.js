@@ -3,8 +3,9 @@
 //    update(dt)} plus onMode(next, prev), setLookSpeed(1..3), onClick(fn) (WP7 hook), input, eyeHeight, lookMode().
 // Fixed-step friendly: update(dt) clamps dt to 0.1 and holds no timers, so ?test=1 __logan.step(dt) drives it exactly.
 // Coordinates (master conv. 8): +z south, +x east; yaw 0 looks -z; forward = (-sin yaw, -cos yaw); yaw > 0 turns left.
-import { createInput } from "./input.js";
+import { createInput, activates } from "./input.js";
 import { createCollision, PLAYER_RADIUS } from "./collide.js";
+import { createJump, MAX_SUBSTEP, AIR_TAU, AIR_DECAY_TAU, DIP_TAU, STEP_SMOOTH_TAU, dipFor } from "./jump.js";
 import { createPointer } from "./pointer.js";
 import { createWalk, createFadeTeleport, rayFromPose, pickPoint, AUTO_SPEED } from "./path.js";
 import { createMarker, createFadeOverlay } from "./marker.js";
@@ -19,6 +20,7 @@ export const MAX_DT = 0.1;
 const ACCEL_TIME = 0.12;
 const WHEEL_TAU = 0.12;
 const WHEEL_PX_TO_MPS = 0.078; // 90 px of deltaY = 7 m/s (WALK_SPEED)
+export { JUMP_HEIGHT, GRAVITY } from "./jump.js";
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const wrap = (a) => { a %= Math.PI * 2; return a > Math.PI ? a - Math.PI * 2 : a < -Math.PI ? a + Math.PI * 2 : a; };
@@ -28,13 +30,18 @@ export function initControls(app, env = {}) {
   const doc = env.doc || globalThis.document;
   const canvas = env.canvas || (app.three && app.three.canvas);
   const layout = app.layout;
-  const collision = createCollision(layout.colliders(), layout.bounds);
+  const collision = createCollision(layout.colliders(), env.area || layout.bounds); // old box or the world object (collide.js)
   const input = createInput(win, doc);
 
   let pose = { ...layout.spawn() };
   let paused = false;
   let vx = 0, vz = 0; // smoothed key velocity
   let wheelV = 0; // decaying forward velocity from the wheel (m/s, signed)
+  const jmp = createJump(); // vertical half (jump.js): feet height y, vy, coyote, buffer
+  let eyeY = 0; // smoothed feet height the camera follows (steps ease; the physical y stays exact)
+  let dip = 0; // landing dip (m), springs back with DIP_TAU
+  let airSpeed = WALK_SPEED; // horizontal speed cap in the air = the speed on the ground just before
+  let clickResolver = null; // setClickResolver(fn): fn(hit, ev) -> true consumes the click
   let walk = null; // {w: path.createWalk | fade: path.createFadeTeleport, onArrive, id}
   const marker = env.marker !== undefined ? env.marker : (app.three && app.three.scene ? createMarker(app.three.scene) : null);
   const fadeOverlay = env.fade || createFadeOverlay(doc);
@@ -82,6 +89,7 @@ export function initControls(app, env = {}) {
     });
   }
 
+  input.on("Space", () => { if (active() && !(walk && walk.fade)) jmp.press(); }); // fresh keydown only (input.js drops repeats)
   input.on("KeyL", toggleLook);
   input.on("KeyG", () => { if (active()) controls.setPose(layout.spawn()); }); // respawn = setPose(layout.spawn())
 
@@ -102,12 +110,13 @@ export function initControls(app, env = {}) {
         const t = w.fade.target;
         pose = { x: t.x, z: t.z, yaw: t.yaw ?? pose.yaw, pitch: pose.pitch };
         vx = vz = wheelV = 0;
+        landAt(jmp.y); // the fade moves the feet to wherever the ground is at the target
       }
       fadeOverlay.set(f.alpha);
       if (f.done) finishWalk(w);
       return;
     }
-    const r = w.path.step(pose, dt, collision, PLAYER_RADIUS);
+    const r = w.path.step(pose, dt, collision, PLAYER_RADIUS, jmp.y);
     if (r === "arrived") finishWalk(w);
     else if (r === "stuck") { // blocked target: stop at the last free point, no open
       walk = null;
@@ -132,8 +141,15 @@ export function initControls(app, env = {}) {
   }
   function handleClick(ev) {
     if (!active()) return;
+    const ae = doc && doc.activeElement; // a HUD button that kept focus would eat Space: hand it back to the game
+    if (ae && typeof ae.blur === "function" && activates(ae)) ae.blur();
     cancelWalkImpl(); // a new click replaces the walk and any pending open
     const hit = pickPoint(layout, clickRay(ev));
+    if (clickResolver) { // click-to-talk and friends: a consumed click starts no walk
+      let used = false;
+      try { used = !!clickResolver(hit, ev); } catch (err) { console.error("clickResolver threw", err); }
+      if (used) return;
+    }
     if (!hit) return; // sky
     if (hit.type === "place") {
       if (hit.id && layout.has(hit.id)) {
@@ -145,9 +161,18 @@ export function initControls(app, env = {}) {
   // any key cancels a walk (movement keys also do inside update)
   if (win && typeof win.addEventListener === "function") {
     win.addEventListener("keydown", (e) => {
-      if (walk && !/^(Shift|Control|Alt|Meta)/.test(e.code || "")) cancelWalkImpl();
+      if (walk && !/^(Shift|Control|Alt|Meta|Space)/.test(e.code || "")) cancelWalkImpl(); // Space hops without cancelling a walk
     }, true);
+    win.addEventListener("blur", () => jmp.clearBuffer());
   }
+
+  /** Stand on the ground (or deck) under the pose: feet y from collision.groundAt, no velocity, camera snapped. */
+  function landAt(y0 = 0) {
+    jmp.reset(collision.groundAt(pose.x, pose.z, y0));
+    eyeY = jmp.y; dip = 0;
+  }
+  landAt(0);
+  const heightAbove = () => Math.max(0, jmp.y - collision.groundAt(pose.x, pose.z, jmp.y));
 
   const controls = {
     input,
@@ -159,8 +184,25 @@ export function initControls(app, env = {}) {
       cancelWalkImpl();
       vx = vz = wheelV = 0;
       pose = { x: p.x, z: p.z, yaw: p.yaw ?? pose.yaw, pitch: clamp(p.pitch ?? 0, -PITCH_LIMIT, PITCH_LIMIT) };
+      landAt(0); // never inherits a jump: feet on the ground at the new spot
     },
-    pose: () => ({ ...pose }),
+    /**
+     * Read-only copy {x,z,yaw,pitch}. Off the flat zero ground (airborne, or standing on a deck or prop) it also carries
+     * y (feet), height (feet above the ground under them) and airborne, so a pose on plain ground stays exactly the old
+     * four fields. vertical() always has them.
+     */
+    pose() {
+      const p = { ...pose };
+      if (jmp.y !== 0 || !jmp.grounded) { p.y = jmp.y; p.height = heightAbove(); p.airborne = !jmp.grounded; }
+      return p;
+    },
+    vertical: () => ({ y: jmp.y, vy: jmp.vy, height: heightAbove(), airborne: !jmp.grounded, eye: controls.cameraY() }),
+    /** Camera height: smoothed feet + eye height - landing dip (reduced motion: exactly y + eyeHeight). */
+    cameraY() { return (reducedMotion() ? jmp.y : eyeY) + EYE_HEIGHT - (reducedMotion() ? 0 : dip); },
+    /** Press Jump (what Space does); for tests. */
+    jump() { if (active() && !(walk && walk.fade)) jmp.press(); },
+    /** fn(hit, ev) -> true consumes a canvas click (no walk starts). hit: {type:"place",id}|{type:"ground",x,z}|null. */
+    setClickResolver(fn) { clickResolver = typeof fn === "function" ? fn : null; },
     /**
      * Straight walk with sliding (path.js), ground marker, stuck stop (> 1 s). opts.onArrive runs once on arrival.
      * Reduced motion: fade-teleport instead. Any key, wheel, drag-look, setPose, pause, mode change or new click
@@ -189,6 +231,7 @@ export function initControls(app, env = {}) {
       cancelWalkImpl();
       leaveLook();
       pointer.cancelDrag();
+      jmp.clearBuffer();
       input.clear();
       input.enabled = false;
       vx = vz = wheelV = 0;
@@ -202,43 +245,80 @@ export function initControls(app, env = {}) {
     /** The mode machine (WP12a) calls this inside the atomic transition: leaving WALK pauses, entering resumes. */
     onMode(next) {
       cancelWalkImpl();
+      jmp.clearBuffer();
       if (next === "WALK") controls.resume(); else controls.pause();
     },
     update(dt) {
       dt = clamp(Number.isFinite(dt) ? dt : 0, 0, MAX_DT);
       if (marker && dt > 0) marker.update(dt, app.three && app.three.camera); // keeps fading while paused
-      if (!active()) { vx = vz = wheelV = 0; return; }
+      if (!active()) { vx = vz = wheelV = 0; jmp.clearBuffer(); return; }
       if (dt === 0) return;
+      // On the ground and idle: one step, exactly as before. In the air (or about to jump): sub-steps of at most 1/60 s.
+      const n = !jmp.grounded || jmp.buffer > 0 ? Math.ceil(dt / MAX_SUBSTEP - 1e-9) : 1;
+      for (let i = 0; i < n; i++) stepOnce(dt / n, i === 0);
+    },
+  };
 
-      const k = (c) => (input.isDown(c) ? 1 : 0);
-      const turn = k("ArrowLeft") - k("ArrowRight");
-      const fwd = k("KeyW") + k("ArrowUp") - k("KeyS") - k("ArrowDown");
-      const str = k("KeyD") - k("KeyA");
-      if (turn) pose.yaw = wrap(pose.yaw + turn * TURN_RATE * dt);
-      if (fwd || str || turn) cancelWalkImpl();
+  /** One sub-step: horizontal (keys or auto-walk), then the vertical half, then camera smoothing. */
+  function stepOnce(h, first) {
+    const k = (c) => (input.isDown(c) ? 1 : 0);
+    const turn = k("ArrowLeft") - k("ArrowRight");
+    const fwd = k("KeyW") + k("ArrowUp") - k("KeyS") - k("ArrowDown");
+    const str = k("KeyD") - k("KeyA");
+    if (turn) pose.yaw = wrap(pose.yaw + turn * TURN_RATE * h);
+    if (first && (fwd || str || turn)) cancelWalkImpl();
 
-      if (walk) { advanceWalk(dt); return; }
-
-      const speed = k("ShiftLeft") || k("ShiftRight") ? RUN_SPEED : WALK_SPEED;
+    if (walk) {
+      advanceWalk(h);
+      if (walk && walk.fade) jmp.clearBuffer(); // a jump press during a fade is ignored
+    } else {
+      const air = !jmp.grounded;
+      const speed = air ? airSpeed : k("ShiftLeft") || k("ShiftRight") ? RUN_SPEED : WALK_SPEED;
+      if (!air) airSpeed = speed;
       const f = Math.sign(fwd), s = Math.sign(str);
       const n = Math.hypot(f, s) || 1;
       const sy = Math.sin(pose.yaw), cy = Math.cos(pose.yaw);
       // forward = (-sy, -cy), right = (cy, -sy)
       const tx = ((-sy * f + cy * s) / n) * speed;
       const tz = ((-cy * f - sy * s) / n) * speed;
-      const a = Math.min(1, dt / ACCEL_TIME);
-      if (!f && !s) { vx = vz = 0; } // let go = stop at once (also after a blur), only starting is eased
-      else { vx += (tx - vx) * a; vz += (tz - vz) * a; }
-      wheelV *= Math.exp(-dt / WHEEL_TAU);
+      if (air) { // keep momentum: steer with tau 0.5 s, drift to a stop with tau 0.8 s
+        const a = 1 - Math.exp(-h / (f || s ? AIR_TAU : AIR_DECAY_TAU));
+        vx += ((f || s ? tx : 0) - vx) * a; vz += ((f || s ? tz : 0) - vz) * a;
+      } else {
+        const a = Math.min(1, h / ACCEL_TIME);
+        if (!f && !s) { vx = vz = 0; } // let go = stop at once (also after a blur), only starting is eased
+        else { vx += (tx - vx) * a; vz += (tz - vz) * a; }
+      }
+      wheelV *= Math.exp(-h / WHEEL_TAU);
       if (Math.abs(wheelV) < 0.01) wheelV = 0;
       const wx = -sy * wheelV, wz = -cy * wheelV;
 
-      const dx = (vx + wx) * dt, dz = (vz + wz) * dt;
+      const dx = (vx + wx) * h, dz = (vz + wz) * h;
       if (dx || dz) {
-        const r = collision.move(pose.x, pose.z, dx, dz, PLAYER_RADIUS);
+        const r = collision.move(pose.x, pose.z, dx, dz, PLAYER_RADIUS, jmp.y);
         pose.x = r.x; pose.z = r.z;
       }
-    },
-  };
+    }
+
+    // vertical half
+    const v = jmp.step(h, {
+      groundY: collision.groundAt(pose.x, pose.z, jmp.y),
+      held: input.isDown("Space"),
+      landing: (a, b) => collision.landingOn(pose.x, pose.z, a, b),
+    });
+    if (v.fired && app.bus) app.bus.emit("player:jump", { y: jmp.y });
+    if (v.landed !== null) {
+      dip = reducedMotion() ? 0 : dipFor(v.landed);
+      if (app.bus) app.bus.emit("player:land", { speed: v.landed, surface: jmp.y > collision.groundHeight(pose.x, pose.z) + 0.01 ? "wood" : "ground" });
+    }
+    // never wedged: after a landing, a stand on a deck edge, or a moving collider arriving, push out
+    if ((v.landed !== null || collision.dynamicCount) && collision.blocked(pose.x, pose.z, PLAYER_RADIUS, jmp.y)) {
+      const p = collision.escape(pose.x, pose.z, PLAYER_RADIUS, jmp.y);
+      pose.x = p.x; pose.z = p.z;
+    }
+    // camera: exact in the air, eased over steps on the ground; the dip springs back
+    if (!jmp.grounded) eyeY = jmp.y; else eyeY += (jmp.y - eyeY) * (1 - Math.exp(-h / STEP_SMOOTH_TAU));
+    if (dip) { dip *= Math.exp(-h / DIP_TAU); if (dip < 1e-4) dip = 0; }
+  }
   return controls;
 }
