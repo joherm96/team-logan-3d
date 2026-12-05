@@ -103,7 +103,14 @@ export function makeTerrain(tier = "high") {
     addRibbons(B, detail);
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(B.pos, 3));
-    g.setAttribute("color", new THREE.Float32BufferAttribute(B.col, 3));
+    // Day rig (landing + map): the whole terrain is one desert colour. The night ground colour inside r 150-260 is dark
+    // by design for the lantern-lit town, but under the sun it read as a dark disc around the town (glitch issue 1).
+    const dayCol = B.col.slice(), desert = rgb(TERRAIN.desert);
+    for (let v = 0; v < api.ribbonVertexStart; v++) { dayCol[v * 3] = desert[0]; dayCol[v * 3 + 1] = desert[1]; dayCol[v * 3 + 2] = desert[2]; }
+    const night = new THREE.Float32BufferAttribute(B.col, 3), day = new THREE.Float32BufferAttribute(dayCol, 3);
+    g.setAttribute("colorNight", night);
+    g.setAttribute("colorDay", day);
+    g.setAttribute("color", api.rig === "day" ? day : night);
     g.setIndex(B.idx);
     g.computeVertexNormals();
     g.computeBoundingSphere();
@@ -204,6 +211,14 @@ export function makeTerrain(tier = "high") {
     }
   }
 
+  /** Day / night vertex colours: re-points `color` (no material change, no recompile). */
+  api.rig = "night";
+  api.setRig = (name) => {
+    api.rig = name === "day" ? "day" : "night";
+    const g = mesh.geometry;
+    if (g.getAttribute("colorDay")) g.setAttribute("color", g.getAttribute(api.rig === "day" ? "colorDay" : "colorNight"));
+    return api;
+  };
   build(tier);
   api.mesh = mesh;
   api.surfaceAt = surfaceAt;

@@ -18,6 +18,9 @@ import { makeSky, makeStars, makeMoon } from "../style/sky.js";
 import { buildBiome } from "./biome.js";
 import { createCrowd } from "./crowd.js";
 
+/** Street colour on the day rig (landing / map): a little lighter than the day desert (biome-data TERRAIN.desert). */
+export const DAY_STREET = 0x7d5a47;
+
 export async function initWorld(app) {
   const { scene, renderer } = app.three;
   const L = app.layout;
@@ -57,6 +60,12 @@ export async function initWorld(app) {
   const plaza = new THREE.Mesh(new THREE.CircleGeometry(L.plate.plazaR, 40).rotateX(-Math.PI / 2), toon(PAL.road));
   plaza.name = "plaza"; plaza.position.set(L.plate.plazaCenter[0], 0.025, L.plate.plazaCenter[1]); plaza.receiveShadow = true; plaza.userData.noOutline = true;
   root.add(ground, road, plaza);
+  // Day rig (landing / map): the street turns to sun-bleached dirt and the plaza disc is left out. Half hidden by the
+  // church, the disc read as a dome-shaped blob beside it on the landing view (glitch issue 3), dark or light.
+  const streetMat = { night: toon(PAL.road), day: toon(DAY_STREET) };
+  // z-fight fix (glitch issue 1): the day street sits 0.02 above the terrain and striped on the landing; pull it toward
+  // the camera in depth instead of lifting it (the night walk view stays untouched).
+  streetMat.day.polygonOffset = true; streetMat.day.polygonOffsetFactor = -4; streetMat.day.polygonOffsetUnits = -4;
   void b;
 
   // ---- buildings, hosts, props -> chunks ----
@@ -151,6 +160,26 @@ export async function initWorld(app) {
   }
   if (app.store && typeof app.store.visited === "function") for (const id of app.store.visited()) if (L.has(id)) setVisited(id);
 
+  // ---- registered modules (P3-02): lazy packages (train, ambient, chunks, landmarks) plug in without editing this file ----
+  // register({update(dt, ctx), setTier, setRig, meshes, runIn = ["WALK"]}) -> unregister(). update runs only in the modes in runIn
+  // (RIDE: only modules that list it); pause() freezes all. A module joins at the current tier and rig; a throw is logged only.
+  const modules = [];
+  function register(mod) {
+    if (!mod || typeof mod !== "object") throw new TypeError("world.register: module must be an object");
+    const entry = { mod, runIn: Array.isArray(mod.runIn) ? mod.runIn.slice() : ["WALK"] };
+    modules.push(entry);
+    for (const m of mod.meshes || []) root.add(m);
+    callModules((m) => { if (m === mod) { if (typeof m.setTier === "function") m.setTier(state.tier); if (typeof m.setRig === "function") m.setRig(state.rig); } });
+    return () => {
+      const i = modules.indexOf(entry);
+      if (i < 0) return false;
+      modules.splice(i, 1);
+      for (const m of mod.meshes || []) root.remove(m);
+      return true;
+    };
+  }
+  const callModules = (fn) => { for (const { mod } of modules.slice()) { try { fn(mod); } catch (err) { console.error("world.register: module threw", err); } } };
+
   // ---- tier / rig ----
   const needShadowRender = () => { if (renderer && renderer.shadowMap) renderer.shadowMap.needsUpdate = true; };
   function setTier(name) {
@@ -158,6 +187,7 @@ export async function initWorld(app) {
     state.tier = t;
     biome.setTier(t);
     crowd.setTier(t);
+    callModules((m) => { if (typeof m.setTier === "function") m.setTier(t); });
     light.applyTier(t);
     if (renderer && renderer.shadowMap) renderer.shadowMap.enabled = TIERS[t].shadow > 0; // pixel ratio / fog far: WP13 + lighting.js
     needShadowRender();
@@ -170,7 +200,14 @@ export async function initWorld(app) {
     stars.visible = moon.visible = night;
     if (windowGlow) windowGlow.visible = night;
     pools.visible = night;
+    road.material = streetMat[state.rig];
+    for (const c of chunks) { // chunks with day colours (sign caps): re-point `color`, no material change
+      const g = c.geometry;
+      if (g.getAttribute("colorDay")) g.setAttribute("color", g.getAttribute(night ? "colorNight" : "colorDay"));
+    }
+    plaza.visible = night;
     biome.setRig(state.rig);
+    callModules((m) => { if (typeof m.setRig === "function") m.setRig(state.rig); });
     needShadowRender();
   }
   setRig("night");
@@ -190,13 +227,22 @@ export async function initWorld(app) {
     get rig() { return state.rig; },
     get buildMs() { return state.buildMs; },
     poolColor(id) { const i = poolIndex.get(id); if (i === undefined) return null; const c = new THREE.Color(); pools.getColorAt(i, c); return c; },
-    setVisited, setRig, setTier,
+    setVisited, setRig, setTier, register,
+    modules: () => modules.map((e) => ({ runIn: e.runIn.slice() })),
     update(dt) {
       if (state.paused) return;
       const cam = app.three.camera;
       if (cam) { playerPos.copy(cam.position); light.update(playerPos, doors); }
       const pose = app.controls && app.controls.pose ? app.controls.pose() : cam ? cam.position : null; // the camera lags one frame behind the pose
       if (pose) crowd.update(dt, { x: pose.x, z: pose.z });
+      if (modules.length) {
+        const mode = (app.mode && app.mode.current) || "WALK";
+        const ctx = { mode, pose, camera: cam };
+        for (const e of modules.slice()) {
+          if (typeof e.mod.update !== "function" || !e.runIn.includes(mode)) continue;
+          try { e.mod.update(dt, ctx); } catch (err) { console.error("world.register: module threw", err); }
+        }
+      }
     },
     pause() { state.paused = true; },
     resume() { state.paused = false; },

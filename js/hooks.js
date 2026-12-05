@@ -8,6 +8,8 @@
 //   ?crowd=0 (p2-02) leaves the townsfolk out (no mesh, no sim) for perf diffs. Read-only obs adds crowd() -> sim.state()
 //             (figures {id,kind,look,x,y,z,yaw,action,visible,headYaw}); test only: crowdSignal(name, detail) -> sim.signal.
 //   ?perf=1 is WP13's (__perf), not here.
+// P3-02: app.hooks.register(name, fn) (always present); __logan.ext(name) reads it at call time, so lazy modules work after the freeze
+//   and exposePerf's copy. state() adds promptKind and talk / ride (hooks "talk.state" / "ride.state", else null).
 import * as THREE from "three";
 import { BUTTES, NEAR_MESAS, LANDMARKS, CROSSINGS } from "./world/biome-data.js";
 import { extraSigns, fitMount } from "./style/signs.js";
@@ -29,9 +31,24 @@ function mulberry32(seed) {
   };
 }
 
+/** Name -> fn registry for modules that load after first-frame. */
+export function createHookRegistry() {
+  const map = new Map();
+  return {
+    register(name, fn) {
+      if (typeof name !== "string" || !name || typeof fn !== "function") throw new TypeError("hooks.register(name, fn)");
+      map.set(name, fn);
+      return () => { if (map.get(name) === fn) map.delete(name); };
+    },
+    get: (name) => map.get(name) || null,
+    names: () => [...map.keys()],
+  };
+}
+
 /** Returns {setReady(), flags}. Installs nothing unless obs or test is on. */
 export function installHooks(app, flags, win = window) {
   let ready = false;
+  const registry = app.hooks || (app.hooks = createHookRegistry());
   const api = { setReady() { ready = true; }, flags };
   const biome = app.world && app.world.biome;
   if (flags.biome === false && biome) for (const o of [biome.silhouettes, biome.glows]) if (o && o.parent) o.parent.remove(o);
@@ -82,8 +99,10 @@ export function installHooks(app, flags, win = window) {
     pose: () => app.controls.pose(),
     state: () => {
       const i = app.interact && app.interact.state ? app.interact.state() : { prompt: null, readerOpen: false, visited: app.store.visited(), loop: 1 };
-      return { mode: app.mode.current, test: flags.test, prompt: i.prompt, readerOpen: i.readerOpen, visited: i.visited, loop: i.loop, tier: (win.LOGAN_CAPS || {}).startTier || null, door: i.door ?? null };
+      const sum = (name) => { const f = registry.get(name); return f ? f() : null; };
+      return { mode: app.mode.current, test: flags.test, prompt: i.prompt, promptKind: app.interact && typeof app.interact.promptKind === "function" ? app.interact.promptKind() : null, readerOpen: i.readerOpen, visited: i.visited, loop: i.loop, tier: (win.LOGAN_CAPS || {}).startTier || null, door: i.door ?? null, talk: sum("talk.state"), ride: sum("ride.state") };
     },
+    ext: (name) => registry.get(name),
     biome: () => {
       if (!biome) return null;
       return {
@@ -99,6 +118,18 @@ export function installHooks(app, flags, win = window) {
       v.set(p.x, p.h / 2, p.z).project(camera);
       const r = renderer.domElement.getBoundingClientRect();
       return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height, visible: v.z > -1 && v.z < 1 && Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1 };
+    },
+    /** Any world point on screen through the camera of the next frame: {x, y, visible} (CSS px). */
+    project: (x, y, z) => project(x, y, z),
+    /** The moon disc on screen: {x, y, r (px, approx.), visible, shown} (shown = drawn on this rig). null without a moon. */
+    moonScreenPos() {
+      const moon = app.three.scene.getObjectByName("moon");
+      if (!moon) return null;
+      const { camera } = app.three;
+      const c = moon.userData.base ? camera.position.clone().add(moon.userData.base) : moon.getWorldPosition(new THREE.Vector3());
+      const radius = moon.geometry && moon.geometry.parameters ? moon.geometry.parameters.radius : 9;
+      const p = project(c.x, c.y, c.z), q = project(c.x, c.y + radius, c.z);
+      return { ...p, r: Math.hypot(q.x - p.x, q.y - p.y), shown: moon.visible };
     },
     /** Non-place signs (depot, boards): [{id, line1, quads, mounts: [{x,y,z,yaw, center, corners: [4 screen points]}]}]; quads = sign mesh quads drawn. */
     signs() {
