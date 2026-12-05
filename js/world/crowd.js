@@ -104,7 +104,8 @@ export function createCrowd(app, layout, tier = "high") {
       if (!on && root.parent) root.parent.remove(root);
     },
     signal: (name, detail) => sim.signal(name, detail),
-    state: () => sim.state(),
+    /** Figures present at the current tier (read-only hook data). */
+    state: () => sim.state().filter((_, i) => sim.figures[i].tiers.includes(st.tier)),
     stats: () => ({ tier: st.tier, folk: st.count, calls: !st.enabled || !mesh.visible ? 0 : hull && hull.visible ? 2 : 1, tris: mesh.geometry.getAttribute("position") ? mesh.geometry.getAttribute("position").count / 3 : 0 }),
   };
   return api;
