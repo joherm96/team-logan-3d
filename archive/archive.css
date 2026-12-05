@@ -176,6 +176,10 @@ figcaption p { margin: 0 0 .5rem; }
 
 .bp-body { background: linear-gradient(var(--c0, var(--r1)), var(--c1, var(--r2))); padding-block: 1.6rem 3rem; }
 .bp-list { max-width: 50rem; margin: 0 auto 0 0; display: grid; gap: 1.4rem; }
+/* Build pages: one centred reading column (~44rem: about 80 characters a line) instead of a left strip with the right side empty.
+   The header block and the paper cards share it, so their left edges line up. */
+body[data-place^="build-"] .page-head > .wrap, body[data-place^="build-"] .bp-body > .wrap { max-width: 46rem; }
+body[data-place^="build-"] .bp-list { max-width: none; margin-inline: auto; }
 .paper { background: var(--bone); color: var(--ink); border-radius: .25rem; padding: 1.1rem 1.4rem .4rem; box-shadow: 0 14px 30px -22px rgb(0 0 0 / .6); }
 .paper .eyebrow { color: var(--ox); }
 .paper:target { outline: 2px solid var(--gold); outline-offset: 3px; }
@@ -211,7 +215,7 @@ html.embed { scroll-padding-top: .5rem; scroll-behavior: auto; }
 html.embed .site-head, html.embed .site-foot, html.embed .sound-dock, html.embed [data-dock] { display: none; }
 html.embed .back-embed { display: block; }
 html.embed .trail, html.embed .illustration { padding-block: 1.4rem 2rem; }
-html.embed .page-head { padding-block: 1.1rem 1.2rem; }
+html.embed .page-head { padding-block: .9rem 1rem; }
 html.embed .bp-body { padding-block: 1.4rem 2rem; }
 
 @media (max-width: 40rem) {
@@ -222,6 +226,15 @@ html.embed .bp-body { padding-block: 1.4rem 2rem; }
   .revs::before { left: .5rem; }
   .rev.l, .rev.r { justify-content: flex-end; }
   .rev article { width: calc(100% - 2rem); }
+}
+/* any data table stacks into labelled cards on phones (no one-word-per-line columns) */
+@media (max-width: 43.75rem) {
+  .table-wrap { overflow-x: visible; }
+  .table-wrap table, .table-wrap tbody, .table-wrap tr, .table-wrap td, .table-wrap th { display: block; width: 100%; }
+  .table-wrap thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .table-wrap tr { margin: 0 0 1rem; padding: .8rem 1rem; background: var(--bone); border-radius: .25rem; box-shadow: 0 14px 30px -22px rgb(0 0 0 / .6); }
+  .table-wrap td { padding: .15rem 0; border: 0; }
+  .table-wrap td[data-label]::before { content: attr(data-label) ": "; font: 400 .9rem var(--fellsc); color: var(--r4); }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 @media print { .site-head, .site-foot, .skip-link { display: none; } body { background: #fff; } }

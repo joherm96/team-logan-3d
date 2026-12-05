@@ -23,11 +23,11 @@
     "./js/controls/path.js": "./js/controls/path.js?v=b09df384",
     "./js/controls/pointer.js": "./js/controls/pointer.js?v=feb23a0f",
     "./js/hooks.js": "./js/hooks.js?v=77a6dbcc",
-    "./js/interact/places.js": "./js/interact/places.js?v=2d0d092f",
+    "./js/interact/places.js": "./js/interact/places.js?v=bb5e66f2",
     "./js/interact/prompt.js": "./js/interact/prompt.js?v=dd257eba",
-    "./js/interact/reader.js": "./js/interact/reader.js?v=389eee06",
+    "./js/interact/reader.js": "./js/interact/reader.js?v=05f0cc4f",
     "./js/interact/strings.js": "./js/interact/strings.js?v=22149248",
-    "./js/interact/threshold.js": "./js/interact/threshold.js?v=d5ecd08b",
+    "./js/interact/threshold.js": "./js/interact/threshold.js?v=985dfbd6",
     "./js/interact/visited.js": "./js/interact/visited.js?v=8607f425",
     "./js/main.js": "./js/main.js?v=3735e997",
     "./js/map/diorama.js": "./js/map/diorama.js?v=29c96be6",
@@ -49,7 +49,7 @@
     "./js/ui/hud.js": "./js/ui/hud.js?v=b9faf2c8",
     "./js/ui/sound-dock.js": "./js/ui/sound-dock.js?v=af5aea00",
     "./js/ui/sound.js": "./js/ui/sound.js?v=34550561",
-    "./js/version.js": "./js/version.js?v=ce417398",
+    "./js/version.js": "./js/version.js?v=4c0c718d",
     "./js/world/biome-data.js": "./js/world/biome-data.js?v=92398d2c",
     "./js/world/biome-kit.js": "./js/world/biome-kit.js?v=d7044d1e",
     "./js/world/biome.js": "./js/world/biome.js?v=ebacde53",
@@ -80,7 +80,7 @@
 <link rel="modulepreload" href="./vendor/three/three.core.js?v=613e370f">
 <link rel="modulepreload" href="./js/world/town.js?v=6394ffee">
 <link rel="modulepreload" href="./js/controls/index.js?v=9d3a5e7a">
-<link rel="modulepreload" href="./js/interact/places.js?v=2d0d092f">
+<link rel="modulepreload" href="./js/interact/places.js?v=bb5e66f2">
 <link rel="modulepreload" href="./js/map/diorama.js?v=29c96be6">
 <link rel="modulepreload" href="./js/ui/sound.js?v=34550561">
 <link rel="modulepreload" href="./js/ui/entry.js?v=f28480c1">
@@ -99,9 +99,9 @@
 <link rel="modulepreload" href="./js/controls/controller.js?v=b402df38">
 <link rel="modulepreload" href="./js/interact/visited.js?v=8607f425">
 <link rel="modulepreload" href="./js/interact/prompt.js?v=dd257eba">
-<link rel="modulepreload" href="./js/interact/reader.js?v=389eee06">
+<link rel="modulepreload" href="./js/interact/reader.js?v=05f0cc4f">
 <link rel="modulepreload" href="./js/interact/strings.js?v=22149248">
-<link rel="modulepreload" href="./js/interact/threshold.js?v=d5ecd08b">
+<link rel="modulepreload" href="./js/interact/threshold.js?v=985dfbd6">
 <link rel="modulepreload" href="./js/map/flight.js?v=6c651af1">
 <link rel="modulepreload" href="./js/map/table.js?v=e56c171e">
 <link rel="modulepreload" href="./js/map/markers.js?v=272897ca">
@@ -123,7 +123,10 @@
   #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
   /* static landing: title + Skip, visible with no JS at all */
   #landing { position: fixed; left: 0; right: 0; top: 0; padding: 1.25rem 1.5rem; display: flex; align-items: baseline; gap: 1.5rem; flex-wrap: wrap; pointer-events: none; }
-  #landing h1 { margin: 0; font-size: 1.6rem; letter-spacing: .18em; font-weight: 600; text-transform: uppercase; }
+  /* wordmark on its own dark plate (same family as #skip): cream on navy is >= 4.5:1 over any scene, day or night */
+  #landing h1 { margin: 0; font-size: 1.6rem; letter-spacing: .18em; font-weight: 600; text-transform: uppercase; color: #f5ead2; background: rgba(11,16,32,.82); padding: .1rem .6rem .1rem .75rem; border-radius: 4px; }
+  /* the reader owns the whole viewport: its bar sits at the very top, the strip is hidden (display:none also drops the Skip link from the tab order) */
+  html[data-reader-open] #landing { display: none; }
   #skip { pointer-events: auto; color: #ffd98a; font-size: 1rem; padding: .35rem .6rem; border: 1px solid #ffd98a; border-radius: 4px; background: rgba(11,16,32,.75); text-decoration: none; position: relative; z-index: 100; }
   #skip:hover, #skip:focus-visible { background: #ffd98a; color: #0b1020; outline: 2px solid #fff; outline-offset: 2px; }
   /* CSS progress bar: indeterminate with no JS, determinate once main.js sets --p */
@@ -137,7 +140,6 @@
   html.boot-failed #fail { display: block; }
   #fail a { color: #ffd98a; }
   /* M map (WP11): Places panel, place card, "You are here" label. Warm paper on the daytime diorama. */
-  html[data-view="diorama"] #landing h1 { color: #7a1f1a; }
   #map { position: fixed; inset: 0; pointer-events: none; z-index: 40; font-family: Georgia, "Times New Roman", serif; color: #3a2216; }
   #map[hidden], #map [hidden] { display: none !important; }
   #map-panel { pointer-events: auto; position: absolute; left: 1rem; top: 5.2rem; width: 14.5rem; max-height: calc(100% - 9rem); overflow: auto; box-sizing: border-box;
