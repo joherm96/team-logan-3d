@@ -1,0 +1,214 @@
+// js/world/chunks.js (P3-10a): terrain chunk system. NOT wired into the app yet (P3-10b does that).
+// 128 m square chunks on a grid anchored at ORIGIN. Three LOD rings by Chebyshev chunk distance d from the player's
+// chunk: ring 0 (d<=1), ring 1 (d<=3), ring 2 (beyond); grid segments per side come from perf/tiers.js CHUNK_TIERS.
+// Each chunk mesh is chunk-local (mesh.position = chunk corner) with a 2 m skirt on every edge to hide LOD cracks.
+// The ground is height.js heightAt sampled on the chunk grid; groundAt() interpolates the BUILT triangles (fixed
+// diagonal b-c per cell), so it equals what a ray hits on the mesh. Inside r 150 heightAt is 0, so the town ground is flat.
+import * as THREE from "three";
+import { ORIGIN } from "./biome-data.js";
+import { heightAt } from "./height.js";
+import { chunkSettings } from "../perf/tiers.js";
+
+export const CHUNK_SIZE = 128;
+export const SKIRT = 2;
+export const RING_EDGES = Object.freeze([1, 3]); // ring 0: d<=1, ring 1: d<=3, ring 2: rest
+export const ringOf = (d) => (d <= RING_EDGES[0] ? 0 : d <= RING_EDGES[1] ? 1 : 2);
+export const chunkIndex = (v, axis) => Math.floor((v - ORIGIN[axis]) / CHUNK_SIZE);
+const key = (cx, cz) => cx + "," + cz;
+
+/**
+ * Build one chunk's geometry. n = segments per side. Returns BufferGeometry (position, normal, index) in chunk-local
+ * coordinates; top grid vertex (i,j) is index j*(n+1)+i, followed by 4*(n+1) skirt bottom vertices.
+ * Normals come from a 1-cell margin of heightAt samples so they match across chunk borders and LOD-equal neighbours.
+ */
+export function buildChunkGeometry(cx, cz, n) {
+  const x0 = ORIGIN[0] + cx * CHUNK_SIZE, z0 = ORIGIN[1] + cz * CHUNK_SIZE, m = n + 3, step = CHUNK_SIZE / n;
+  const hs = new Float64Array(m * m); // sample (i,j) -> hs[(j+1)*m + (i+1)], i,j in -1..n+1
+  for (let j = -1; j <= n + 1; j++) {
+    const z = z0 + (j * CHUNK_SIZE) / n;
+    for (let i = -1; i <= n + 1; i++) hs[(j + 1) * m + i + 1] = heightAt(x0 + (i * CHUNK_SIZE) / n, z);
+  }
+  const w = n + 1, nTop = w * w, nSk = 4 * w;
+  const pos = new Float32Array((nTop + nSk) * 3), nor = new Float32Array((nTop + nSk) * 3);
+  const H = (i, j) => hs[(j + 1) * m + i + 1];
+  for (let j = 0; j <= n; j++) {
+    for (let i = 0; i <= n; i++) {
+      const v = (j * w + i) * 3, gx = (H(i + 1, j) - H(i - 1, j)) / (2 * step), gz = (H(i, j + 1) - H(i, j - 1)) / (2 * step);
+      const inv = 1 / Math.hypot(gx, 1, gz);
+      pos[v] = i * step; pos[v + 1] = H(i, j); pos[v + 2] = j * step;
+      nor[v] = -gx * inv; nor[v + 1] = inv; nor[v + 2] = -gz * inv;
+    }
+  }
+  const idx = new Uint32Array(n * n * 6 + n * 4 * 6);
+  let t = 0;
+  for (let j = 0; j < n; j++) {
+    for (let i = 0; i < n; i++) {
+      const a = j * w + i, b = a + 1, c = a + w, d = c + 1;
+      idx[t++] = a; idx[t++] = c; idx[t++] = b; idx[t++] = b; idx[t++] = c; idx[t++] = d;
+    }
+  }
+  // skirts: edge lists ordered so the triangles face outward (north i up, south i down, west j down, east j up)
+  const edges = [];
+  const north = [], south = [], west = [], east = [];
+  for (let k = 0; k <= n; k++) { north.push(k); south.push(n * w + n - k); west.push((n - k) * w); east.push(k * w + n); }
+  edges.push(north, south, west, east);
+  let sv = nTop;
+  for (const e of edges) {
+    const base = sv;
+    for (const top of e) {
+      const s = sv * 3, tp = top * 3;
+      pos[s] = pos[tp]; pos[s + 1] = pos[tp + 1] - SKIRT; pos[s + 2] = pos[tp + 2];
+      nor[s] = nor[tp]; nor[s + 1] = nor[tp + 1]; nor[s + 2] = nor[tp + 2];
+      sv++;
+    }
+    for (let k = 0; k < n; k++) {
+      const t0 = e[k], t1 = e[k + 1], b0 = base + k, b1 = base + k + 1;
+      idx[t++] = t0; idx[t++] = t1; idx[t++] = b0; idx[t++] = t1; idx[t++] = b1; idx[t++] = b0;
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  g.setAttribute("normal", new THREE.BufferAttribute(nor, 3));
+  g.setIndex(new THREE.BufferAttribute(idx, 1));
+  g.computeBoundingSphere();
+  g.userData = { cx, cz, n };
+  return g;
+}
+
+/** Triangles of a chunk with n segments: surface 2n^2 plus skirts 8n. */
+export const triCount = (n) => 2 * n * n + 8 * n;
+
+// ---------------------------------------------------------------- collider register + 32 m spatial hash
+function boundsOf(c) { // same circumscribed circles as controls/collide.js
+  if (c.kind === "circle") return { x: c.cx, z: c.cz, r: c.r };
+  if (c.kind === "capsule") return { x: (c.ax + c.bx) / 2, z: (c.az + c.bz) / 2, r: Math.hypot(c.bx - c.ax, c.bz - c.az) / 2 + c.r };
+  return { x: c.cx, z: c.cz, r: Math.hypot(c.hw, c.hd) };
+}
+/**
+ * Add/remove colliders by id; near(x,z,r) returns the colliders whose bounding circle is within r (+0.05, as
+ * collide.js near()), in insertion order, from a 32 m cell hash. nearLinear() is the reference scan (same result).
+ */
+export function createColliderRegister(cell = 32) {
+  const entries = new Map(); // id -> {c,b,seq,cells}
+  const grid = new Map();
+  let seq = 0;
+  const cellsOf = (b) => {
+    const out = [], x0 = Math.floor((b.x - b.r) / cell), x1 = Math.floor((b.x + b.r) / cell), z0 = Math.floor((b.z - b.r) / cell), z1 = Math.floor((b.z + b.r) / cell);
+    for (let i = x0; i <= x1; i++) for (let j = z0; j <= z1; j++) out.push(i + "," + j);
+    return out;
+  };
+  const hit = (e, x, z, r) => Math.hypot(x - e.b.x, z - e.b.z) <= e.b.r + r + 0.05;
+  const reg = {
+    add(id, c) {
+      if (entries.has(id)) reg.remove(id);
+      const b = boundsOf(c), e = { c, b, seq: seq++, cells: cellsOf(b) };
+      entries.set(id, e);
+      for (const k of e.cells) { let a = grid.get(k); if (!a) grid.set(k, (a = new Set())); a.add(e); }
+    },
+    remove(id) {
+      const e = entries.get(id);
+      if (!e) return false;
+      for (const k of e.cells) { const a = grid.get(k); if (a) { a.delete(e); if (!a.size) grid.delete(k); } }
+      return entries.delete(id);
+    },
+    has: (id) => entries.has(id),
+    get size() { return entries.size; },
+    near(x, z, r = 0) {
+      const seen = new Set(), out = [], reach = r + 0.05;
+      const x0 = Math.floor((x - reach) / cell), x1 = Math.floor((x + reach) / cell), z0 = Math.floor((z - reach) / cell), z1 = Math.floor((z + reach) / cell);
+      for (let i = x0; i <= x1; i++) for (let j = z0; j <= z1; j++) {
+        const a = grid.get(i + "," + j);
+        if (a) for (const e of a) if (!seen.has(e)) { seen.add(e); if (hit(e, x, z, r)) out.push(e); }
+      }
+      return out.sort((p, q) => p.seq - q.seq).map((e) => e.c);
+    },
+    nearLinear(x, z, r = 0) {
+      return [...entries.values()].filter((e) => hit(e, x, z, r)).sort((p, q) => p.seq - q.seq).map((e) => e.c);
+    },
+    all: () => [...entries.values()].sort((p, q) => p.seq - q.seq).map((e) => e.c),
+  };
+  return reg;
+}
+
+// ---------------------------------------------------------------- the chunk manager
+/**
+ * createChunks({material, colliderSource, maxBuilds}) -> {group, update, groundAt, colliders, stats, dispose, chunks}
+ *  group: THREE.Group the caller adds to the scene. material: shared, never disposed here.
+ *  colliderSource(cx, cz, bounds{x0,z0,x1,z1}) -> [{id?, ...collider}] optional, called on load; removed on unload.
+ *  maxBuilds: cap on chunk builds per update (nearest first); default unlimited.
+ */
+export function createChunks({ material = new THREE.MeshStandardMaterial({ color: 0xb59a6c, flatShading: false }), colliderSource = null, maxBuilds = Infinity } = {}) {
+  const group = new THREE.Group();
+  group.name = "terrain-chunks";
+  const loaded = new Map(); // key -> {cx,cz,n,mesh,geom,heights,colIds}
+  const colliders = createColliderRegister(32);
+  const stats = { loaded: 0, tris: 0, built: 0, disposed: 0, lastBuildMs: 0 };
+
+  function unload(c) {
+    group.remove(c.mesh);
+    c.geom.dispose();
+    for (const id of c.colIds) colliders.remove(id);
+    loaded.delete(key(c.cx, c.cz));
+    stats.disposed++;
+  }
+  function load(cx, cz, n) {
+    const t0 = performance.now();
+    const geom = buildChunkGeometry(cx, cz, n);
+    const mesh = new THREE.Mesh(geom, material);
+    mesh.position.set(ORIGIN[0] + cx * CHUNK_SIZE, 0, ORIGIN[1] + cz * CHUNK_SIZE);
+    mesh.name = "chunk " + key(cx, cz);
+    mesh.updateMatrixWorld();
+    group.add(mesh);
+    const c = { cx, cz, n, mesh, geom, heights: geom.attributes.position.array, colIds: [] };
+    if (colliderSource) {
+      const x0 = mesh.position.x, z0 = mesh.position.z;
+      (colliderSource(cx, cz, { x0, z0, x1: x0 + CHUNK_SIZE, z1: z0 + CHUNK_SIZE }) || []).forEach((col, k) => {
+        const id = col.id != null ? col.id : "chunk:" + key(cx, cz) + ":" + k;
+        colliders.add(id, col); c.colIds.push(id);
+      });
+    }
+    loaded.set(key(cx, cz), c);
+    stats.built++; stats.lastBuildMs = performance.now() - t0;
+    return c;
+  }
+  function recount() {
+    stats.loaded = loaded.size;
+    let t = 0;
+    for (const c of loaded.values()) t += triCount(c.n);
+    stats.tris = t;
+  }
+
+  /** Load/unload/re-LOD so exactly the chunks within chunkRadius of (playerX, playerZ) exist. Returns stats. */
+  function update(playerX, playerZ, tier = "high") {
+    const { chunkRadius, lod } = chunkSettings(tier);
+    const pcx = chunkIndex(playerX, 0), pcz = chunkIndex(playerZ, 1);
+    const want = new Map();
+    for (let dz = -chunkRadius; dz <= chunkRadius; dz++) for (let dx = -chunkRadius; dx <= chunkRadius; dx++) {
+      const d = Math.max(Math.abs(dx), Math.abs(dz));
+      want.set(key(pcx + dx, pcz + dz), { cx: pcx + dx, cz: pcz + dz, n: lod[ringOf(d)], d });
+    }
+    for (const c of [...loaded.values()]) {
+      const w = want.get(key(c.cx, c.cz));
+      if (!w || w.n !== c.n) unload(c);
+    }
+    const todo = [...want.values()].filter((w) => !loaded.has(key(w.cx, w.cz))).sort((a, b) => a.d - b.d);
+    for (let k = 0; k < todo.length && k < maxBuilds; k++) load(todo[k].cx, todo[k].cz, todo[k].n);
+    recount();
+    return stats;
+  }
+
+  /** Ground y at (x,z) from the built triangles of the loaded chunk; heightAt() where no chunk is loaded. */
+  function groundAt(x, z) {
+    const c = loaded.get(key(chunkIndex(x, 0), chunkIndex(z, 1)));
+    if (!c) return heightAt(x, z);
+    const n = c.n, w = n + 1, step = CHUNK_SIZE / n, p = c.heights;
+    const u = (x - c.mesh.position.x) / step, v = (z - c.mesh.position.z) / step;
+    const i = Math.min(n - 1, Math.max(0, Math.floor(u))), j = Math.min(n - 1, Math.max(0, Math.floor(v)));
+    const fx = u - i, fz = v - j, a = j * w + i;
+    const ha = p[a * 3 + 1], hb = p[(a + 1) * 3 + 1], hc = p[(a + w) * 3 + 1], hd = p[(a + w + 1) * 3 + 1];
+    return fx + fz <= 1 ? ha + fx * (hb - ha) + fz * (hc - ha) : hd + (1 - fx) * (hc - hd) + (1 - fz) * (hb - hd);
+  }
+
+  function dispose() { for (const c of [...loaded.values()]) unload(c); recount(); }
+  return { group, update, groundAt, colliders, stats, dispose, chunks: loaded };
+}
