@@ -38,7 +38,7 @@ const bad = {
   "leading slash href": [(t) => { t.places[1].href = "/archive/builds/build-1.html"; }, /href must be/],
   "missing gate": [(t) => { t.places = t.places.filter((p) => p.id !== "gate"); }, /'gate' missing/],
   // p2-03 R3c rules
-  "visible perimeter fence": [(t) => { delete t.props.find((p) => p.type === "fence" && p.invisible).invisible; }, /must be invisible/],
+  "visible perimeter fence": [(t) => { t.props.push({ type: "fence", from: [-59.4, -49.4], to: [0, -49.4] }); }, /must be invisible/],
   "fence closes the platform edge": [(t) => { t.props.push({ type: "fence", from: [59.4, 40], to: [59.4, 80], invisible: true }); }, /closes the platform edge/],
   "track inside the train clearance": [(t) => { t.props.find((p) => p.type === "track").from = [62, -60]; }, /track: .*passes 2\.\d+ m .*need 3\.4 /],
   "station without w": [(t) => { delete t.props.find((p) => p.type === "station").w; }, /station needs positive w, d, h/],

@@ -201,5 +201,5 @@ export function createCollision(colliders, area, opts = {}) {
 
 /** Convenience: collision world from a layout object. */
 export function buildColliders(layout) {
-  return createCollision(layout.colliders(), layout.bounds);
+  return createCollision(layout.colliders(), layout.playerArea());
 }

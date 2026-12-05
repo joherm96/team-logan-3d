@@ -52,7 +52,7 @@ export async function initWorld(app) {
   root.add(skyGroup);
 
   // ---- ground, road, plaza ----
-  const b = L.bounds, st = L.street;
+  const b = L.town, st = L.street; // L.town: the walled town box (L.bounds is its alias; the player limit is L.limit)
   const biome = buildBiome({ tier: state.tier }); // terrain ("ground"), fog-free silhouettes and glows: 3 draw objects
   const terrain = biome.terrain, ground = biome.group;
   const road = new THREE.Mesh(new THREE.PlaneGeometry(st.x[1] - st.x[0], st.z_from - st.z_to).rotateX(-Math.PI / 2), toon(PAL.road));
