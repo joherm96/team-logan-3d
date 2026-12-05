@@ -62,6 +62,9 @@ export async function initWorld(app) {
   // Day rig (landing / map): the street turns to sun-bleached dirt and the plaza disc is left out. Half hidden by the
   // church, the disc read as a dome-shaped blob beside it on the landing view (glitch issue 3), dark or light.
   const streetMat = { night: toon(PAL.road), day: toon(DAY_STREET) };
+  // z-fight fix (glitch issue 1): the day street sits 0.02 above the terrain and striped on the landing; pull it toward
+  // the camera in depth instead of lifting it (the night walk view stays untouched).
+  streetMat.day.polygonOffset = true; streetMat.day.polygonOffsetFactor = -4; streetMat.day.polygonOffsetUnits = -4;
   void b;
 
   // ---- buildings, hosts, props -> chunks ----
@@ -171,6 +174,10 @@ export async function initWorld(app) {
     if (windowGlow) windowGlow.visible = night;
     pools.visible = night;
     road.material = streetMat[state.rig];
+    for (const c of chunks) { // chunks with day colours (sign caps): re-point `color`, no material change
+      const g = c.geometry;
+      if (g.getAttribute("colorDay")) g.setAttribute("color", g.getAttribute(night ? "colorNight" : "colorDay"));
+    }
     plaza.visible = night;
     biome.setRig(state.rig);
     needShadowRender();

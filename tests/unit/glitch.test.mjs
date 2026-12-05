@@ -1,5 +1,5 @@
 // Landing-view glitches (p2-glitch): 1 dark disc, 2 stray pale lines off the Build signs, 3 dome blob by the church,
-// 4 entry card title. Each test fails on main c81cd44 and passes after the fix. Pixels: tests/e2e/t39_glitch.py.
+// 4 entry card title. Each test fails on main c81cd44 and passes after the fix. Pixels: tests/e2e/t37_glitch.py.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -49,22 +49,26 @@ test("1: the day colours survive a tier rebuild", () => {
   assert.ok(Math.abs(col.getX(0) - d.r) < 1e-6, "centre vertex is desert after setTier on the day rig");
 });
 
-test("2: nothing above a falsefront's roof (the sign parapet and its cap) is pale like the rim or wider than the roof", () => {
+test("2: the day rig colours everything above a falsefront's roof (parapet cap) dark; the night colours stay main's", () => {
   const rim = new THREE.Color(PAL.rim), rimL = lum(rim.r, rim.g, rim.b);
   const fronts = L.places().filter((p) => p.variant === "falsefront");
   assert.ok(fronts.length >= 3);
   for (const p of fronts) {
     const spec = { ...p, x: 0, z: 0, rot: 0 }; // local frame: front at +z, x across the front
     const bd = makeBuilding(spec);
+    let caps = 0;
     for (const part of bd.solid) {
       part.geo.computeBoundingBox();
-      const bb = part.geo.boundingBox;
-      if (bb.min.y < spec.h - 0.01) continue; // only what stands on or above the roof plane
-      const c = part.geo.getAttribute("color");
-      const l = lum(c.getX(0), c.getY(0), c.getZ(0));
-      assert.ok(part.outline || l < rimL * 0.5, `${p.id}: un-outlined part above the roof is pale (lum ${l.toFixed(3)} vs rim ${rimL.toFixed(3)})`);
-      assert.ok(bb.max.x <= (spec.w + 0.3) / 2 + 1e-6, `${p.id}: part above the roof sticks out past the roof (${bb.max.x.toFixed(2)} > ${((spec.w + 0.3) / 2).toFixed(2)})`);
+      if (part.geo.boundingBox.min.y < spec.h - 0.01 || part.outline) continue; // un-outlined parts on or above the roof plane
+      const c = part.geo.getAttribute("color"), d = part.geo.getAttribute("colorDay");
+      assert.ok(d, `${p.id}: the sign cap has a day colour`);
+      assert.ok(lum(d.getX(0), d.getY(0), d.getZ(0)) < rimL * 0.5, `${p.id}: day cap is dark`);
+      const want = new THREE.Color(spec.state === "coming" ? PAL.comingStrip : PAL.trim);
+      assert.ok(Math.abs(c.getX(0) - want.r) < 1e-6 && Math.abs(c.getY(0) - want.g) < 1e-6, `${p.id}: night colour is main's (${spec.state === "coming" ? "comingStrip" : "trim"})`);
+      assert.ok(part.geo.boundingBox.max.x > (spec.w + 0.3) / 2, `${p.id}: night cap keeps main's width`);
+      caps++;
     }
+    assert.ok(caps >= 1, `${p.id}: cap found`);
   }
 });
 
@@ -74,7 +78,9 @@ test("3: on the day rig the plaza disc is not drawn and the street is not the ni
   w.setRig("day");
   assert.equal(plaza.visible, false, "plaza hidden by day");
   assert.notEqual(road.material.color.getHex(), new THREE.Color(PAL.road).getHex(), "street is not the dark night colour by day");
+  assert.equal(road.material.polygonOffset, true, "day street is depth-offset (z-fight with the terrain)");
   w.setRig("night");
+  assert.equal(road.material.polygonOffset, false, "night street material is untouched");
   assert.equal(plaza.visible, true, "plaza back at night");
   assert.equal(road.material.color.getHex(), new THREE.Color(PAL.road).getHex(), "night street colour");
 });

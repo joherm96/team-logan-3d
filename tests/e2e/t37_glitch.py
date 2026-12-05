@@ -1,4 +1,4 @@
-"""T39 landing glitches and the wordmark over the moon (p2-glitch). Runs under ?test=1 (time moves through __logan.step).
+"""T37 landing glitches and the wordmark over the moon (p2-glitch). Runs under ?test=1 (time moves through __logan.step).
 
   1. Landing (day rig, diorama camera): in each of two ground rows of equal depth, the ground inside r 150 m of the town
      centre is as light as the desert beyond r 210 m (median luminance ratio >= 0.9). Main drew a dark disc there.
@@ -10,9 +10,9 @@
      every plate pixel outside the text line box, has >= 4.5:1 contrast with the wordmark colour. Main's translucent
      plate let the cream moon show right against the letters (about 1:1 in the band).
 Issues 2 (sign cap) and 3 (plaza disc) are geometry/state checks in tests/unit/glitch.test.mjs.
-Screenshots: <outdir>/t39-*.png (outdir = argv[1] or $T39_OUT, default tests/out/t39; T39_ROOT serves another checkout).
+Screenshots: <outdir>/t37-*.png (outdir = argv[1] or $T37_OUT, default tests/out/t37; T37_ROOT serves another checkout).
 
-Run alone: python3 -P tests/e2e/t39_glitch.py [outdir]     (in the runner: module run(ctx))."""
+Run alone: python3 -P tests/e2e/t37_glitch.py [outdir]     (in the runner: module run(ctx))."""
 import math
 import os
 import struct
@@ -24,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import lib  # noqa: E402
 from lib import Checks  # noqa: E402
 
-ID, NAME = "T39", "landing glitches: no dark disc, team title, wordmark readable over the moon"
+ID, NAME = "T37", "landing glitches: no dark disc, team title, wordmark readable over the moon"
 # Ground rows at equal depth (the day fog lightens the ground by distance, so compare within a row): inner points sit
 # inside main's dark disc (r < 150 m), outer ones in the desert beyond it (r > 210 m).
 ROWS = [(-110, [-70, -50, 45], [-185, -170, 170, 185]), (-160, [-45, -30, 30], [-210, -190, 190, 210])]
@@ -111,7 +111,7 @@ def landing(c, pg, out):
     c.ok(pg.evaluate("__logan.mode") == "LANDING" and pg.evaluate("document.documentElement.dataset.view") == "diorama", "landing view on the day rig (diorama)")
     title = pg.inner_text("#entry-card h2").strip()
     c.ok(title == "Team Logan", f"4. entry card title reads 'Team Logan' ({title!r})")
-    pg.screenshot(path=str(out / "t39-landing.png"))
+    pg.screenshot(path=str(out / "t37-landing.png"))
 
     worst = 9.0
     for z, inner, outer in ROWS:
@@ -125,7 +125,24 @@ def landing(c, pg, out):
         ratio = a / b if a is not None and b else 0
         worst = min(worst, ratio)
         c.note(f"row z {z}: inner {a:.4f} outer {b:.4f} ratio {ratio:.2f}")
+    street_flat(c, pg)
     c.ok(worst >= 0.9, f"1. no dark disc: ground inside r 150 is as light as the desert beyond, row by row (worst ratio {worst:.2f}, >= 0.9)")
+
+
+STREET_PTS = [(x, 0.0, z) for z in (20, 30, 40, 50, 60, 70, 80) for x in (-4, -2, 0, 2, 4)]
+
+
+def street_flat(c, pg):
+    """1b. the street on the day rig is one flat colour: z-fighting with the terrain shows as ragged horizontal stripes."""
+    sc = [pg.evaluate("([x, y, z]) => __logan.project(x, y, z)", list(q)) for q in STREET_PTS]
+    sc = [v for v in sc if v["visible"]]
+    c.ok(len(sc) >= 20, f"street points on screen ({len(sc)})")
+    px = pg.evaluate(SAMPLE, [[v["x"], v["y"]] for v in sc])
+    cols = [q for patch in px if patch for q in patch]
+    ref = [median([q[k] for q in cols]) for k in range(3)]
+    off = [q for q in cols if max(abs(q[k] - ref[k]) for k in range(3)) > 12]
+    frac = len(off) / max(1, len(cols))
+    c.ok(frac <= 0.03, f"1b. street is a flat colour on the landing ({frac:.1%} of {len(cols)} sampled pixels differ from the median {ref}; <= 3%)")
 
 
 def moon(c, pg, out):
@@ -146,8 +163,8 @@ def moon(c, pg, out):
     pad = 6
     clip = {"x": max(0, plate["l"] - pad), "y": max(0, plate["t"] - pad), "width": plate["r"] - plate["l"] + 2 * pad, "height": plate["b"] - plate["t"] + 2 * pad}
     png = pg.screenshot(clip=clip)
-    (out / "t39-moon-wordmark.png").write_bytes(png)
-    pg.screenshot(path=str(out / "t39-moon.png"))
+    (out / "t37-moon-wordmark.png").write_bytes(png)
+    pg.screenshot(path=str(out / "t37-moon.png"))
     w, h, rows = png_pixels(png)
     fg = tuple(int(v) for v in plate["color"].replace("rgba(", "").replace("rgb(", "").replace(")", "").split(",")[:3])
     ox, oy = clip["x"], clip["y"]
@@ -169,7 +186,7 @@ def moon(c, pg, out):
 
 def run(ctx):
     c = Checks(ID, NAME)
-    out = Path(os.environ["T39_OUT"]) if os.environ.get("T39_OUT") else Path(__file__).resolve().parent.parent / "out" / "t39"
+    out = Path(os.environ["T37_OUT"]) if os.environ.get("T37_OUT") else Path(__file__).resolve().parent.parent / "out" / "t37"
     out.mkdir(parents=True, exist_ok=True)
     with ctx.playwright() as p:
         b = lib.launch(p, gl=True)
@@ -202,8 +219,8 @@ if __name__ == "__main__":
             return sync_playwright()
 
     if len(sys.argv) > 1:
-        os.environ["T39_OUT"] = sys.argv[1]
-    root = os.environ.get("T39_ROOT")  # serve another checkout (an export of main for the fail-before run)
+        os.environ["T37_OUT"] = sys.argv[1]
+    root = os.environ.get("T37_ROOT")  # serve another checkout (an export of main for the fail-before run)
     with (lib.Site(root) if root else lib.Site()) as site:
         c = run(_Ctx(site.base))
     for ok, m in c.rows:

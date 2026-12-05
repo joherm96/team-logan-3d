@@ -32,7 +32,7 @@ E2E = {
     "T32": "t32_biome",
     "T36": "t36_map",
     "T38": "t38_polish",
-    "T39": "t39_glitch",
+    "T37": "t37_glitch",
 }
 SOURCE = {
     "src:unit-contract (npm test)": (["npm", "test", "--silent"], "package.json"),
@@ -45,7 +45,7 @@ SOURCE = {
     "src:audit_release": ([sys.executable, "-I", "tests/audit_release.py"], "tests/audit_release.py"),
 }
 # stamp --check runs on the staged release tree (tools/release.py), not on the dev repo, which is never stamped.
-QUICK = ["T01", "T02", "T03", "T05", "T06", "T07", "T11", "T13", "T14s", "T15", "T19", "T31", "T32", "T36", "T38", "T39"] + [k for k in SOURCE if k != "src:stamp --check"]
+QUICK = ["T01", "T02", "T03", "T05", "T06", "T07", "T11", "T13", "T14s", "T15", "T19", "T31", "T32", "T36", "T38", "T37"] + [k for k in SOURCE if k != "src:stamp --check"]
 FULL_EXTRA = ["T04", "T08", "T09", "T10", "T12", "T14r", "T16", "T17", "T20"]
 SUITES = {"quick": QUICK, "full": QUICK + FULL_EXTRA, "deploy": ["T18", "T01", "T02", "T05", "T06", "T11"]}
 # deregistered by master cut list item 2 (reported CUT, never MISSING). T12 is also only registered when baselines exist.
