@@ -58,6 +58,8 @@ export function makeWin(search = "") {
     get length() { return entries.length; },
     get state() { return entries[idx].state; },
     pushState(state) { entries.length = idx + 1; entries.push({ state }); idx++; },
+    replaceState(state) { entries[idx] = { state }; },
+    forward() { if (idx < entries.length - 1) { idx++; win.dispatchEvent(new Event("popstate")); } },
     back() { if (idx > 0) { idx--; win.dispatchEvent(new Event("popstate")); } },
   };
   win.timers = [];

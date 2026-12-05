@@ -335,8 +335,91 @@ test("never touches the music: the reader does not navigate the top window or ca
 
 test("state() mirrors the hooks contract: prompt id, readerOpen, visited, loop", () => {
   const r = rig();
-  assert.deepEqual(Object.keys(r.interact.state()).sort(), ["loop", "prompt", "readerOpen", "visited"]);
+  assert.deepEqual(Object.keys(r.interact.state()).sort(), ["door", "loop", "prompt", "readerOpen", "visited"]);
   assert.equal(r.interact.state().readerOpen, false);
   r.interact.openPlace("build-3");
-  assert.deepEqual({ ...r.interact.state() }, { prompt: null, readerOpen: true, visited: ["build-3"], loop: 1 });
+  const { door, ...rest } = r.interact.state();
+  assert.deepEqual(rest, { prompt: null, readerOpen: true, visited: ["build-3"], loop: 1 });
+  assert.equal(typeof door.cooldown, "number");
+});
+
+// ---- R6: the door trigger through the real interact + mode machine -------------------------------------------
+function doorWalk(r, id, { speed = 7, dt = 1 / 60, frames = 120 } = {}) {
+  const p = r.layout.place(id), n = { x: Math.sin(p.rot), z: Math.cos(p.rot) };
+  const a = r.layout.approach(id);
+  r.controls.setPose({ ...a });
+  r.interact.update(dt);
+  const opens = [];
+  r.app.bus.on("place:open", (e) => opens.push(e));
+  for (let i = 0; i < frames && !r.interact.isOpen(); i++) {
+    const c = r.controls.pose();
+    r.controls.setPose({ x: c.x - n.x * speed * dt, z: c.z - n.z * speed * dt, yaw: c.yaw });
+    r.interact.update(dt);
+  }
+  return opens;
+}
+
+test("R6: walking into a door opens the reader like E, with via door, then closing pushes the player back to the approach", () => {
+  const r = rig();
+  const opens = doorWalk(r, "build-1");
+  assert.deepEqual(opens, [{ id: "build-1", via: "door" }]);
+  assert.equal(r.app.mode.current, "READER");
+  assert.equal(r.interact.state().readerOpen, true);
+  assert.ok(frame(r).getAttribute("src").includes("build-1"));
+  r.interact.closeReader();
+  assert.equal(r.app.mode.current, "WALK");
+  const a = r.layout.approach("build-1"), p = r.controls.pose();
+  assert.ok(Math.hypot(p.x - a.x, p.z - a.z) < 1e-9);
+  assert.ok(Math.abs(p.yaw - (a.yaw + Math.PI)) < 1e-9);
+  for (let i = 0; i < 120; i++) r.interact.update(1 / 60);
+  assert.equal(r.interact.isOpen(), false, "nothing re-opens by itself");
+});
+
+test("R6: an E-opened reader is not a door open (via null) and gets no push-back", () => {
+  const r = rig();
+  const opens = [];
+  r.app.bus.on("place:open", (e) => opens.push(e));
+  r.interact.openPlace("build-3");
+  assert.equal(opens[0].via, null);
+  const before = r.controls.pose();
+  r.interact.closeReader();
+  assert.deepEqual(r.controls.pose(), before);
+});
+
+test("R6: a coming building's door toasts and opens nothing; a host is unaffected", () => {
+  const r = rig();
+  const opens = doorWalk(r, "build-7", { frames: 90 });
+  assert.deepEqual(opens, []);
+  assert.equal(r.interact.isOpen(), false);
+  assert.equal(r.app.mode.current, "WALK");
+  assert.equal(r.toasts.length, 1);
+});
+
+test("R6: nothing fires outside WALK (reader open, map)", () => {
+  const r = rig({ mode: "MAP" });
+  const opens = doorWalk(r, "build-1", { frames: 60 });
+  assert.deepEqual(opens, []);
+});
+
+test("history: Back closes the reader, Forward reopens it in WALK with no extra entry; Forward in another mode drops the dead state", () => {
+  const r = rig();
+  r.interact.openPlace("build-1");
+  const len = r.win.history.length;
+  r.win.history.back();
+  assert.equal(r.interact.isOpen(), false);
+  r.win.history.forward();
+  assert.equal(r.interact.isOpen(), true, "Forward lands on {reader} and reopens it");
+  assert.equal(r.interact.reader.current(), "build-1");
+  assert.equal(r.win.history.length, len, "no duplicate entry");
+  r.interact.closeReader();
+  assert.equal(r.app.mode.current, "WALK");
+  assert.equal(r.win.history.state, null);
+
+  const m = rig();
+  m.interact.openPlace("build-1");
+  m.win.history.back();
+  assert.equal(m.app.mode.request("FLY_UP"), true);
+  m.win.history.forward();
+  assert.equal(m.interact.isOpen(), false, "not WALK: no reopen");
+  assert.equal(m.win.history.state, null, "dead {reader} state replaced away");
 });

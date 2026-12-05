@@ -7,7 +7,7 @@ import { createMode } from "../../js/mode.js";
 import { createCollision, PLAYER_RADIUS } from "../../js/controls/collide.js";
 import { initControls } from "../../js/controls/controller.js";
 import {
-  createWalk, createFadeTeleport, rayFromPose, intersectGround, pickPoint, pickPlace, isClick, ARRIVE_DIST,
+  createWalk, createFadeTeleport, AUTO_SPEED, rayFromPose, intersectGround, pickPoint, pickPlace, isClick, ARRIVE_DIST,
 } from "../../js/controls/path.js";
 
 const town = JSON.parse(readFileSync(new URL("../../data/town.json", import.meta.url)));
@@ -21,7 +21,7 @@ function drive(w, pose, secs, dt = 1 / 60) {
   return r;
 }
 
-test("path: straight walk arrives within ARRIVE_DIST at 5 m/s and turns to the target yaw", () => {
+test("path: straight walk arrives within ARRIVE_DIST at 10 m/s cruise (eased) and turns to the target yaw", () => {
   const pose = { x: 0, z: 84, yaw: 0 };
   const w = createWalk({ x: 0, z: 74, yaw: Math.PI / 2 });
   let t = 0;
@@ -30,7 +30,27 @@ test("path: straight walk arrives within ARRIVE_DIST at 5 m/s and turns to the t
   assert.equal(r, "arrived");
   assert.ok(Math.hypot(pose.x, pose.z - 74) <= ARRIVE_DIST + 1e-6);
   near(pose.yaw, Math.PI / 2, 1e-2);
-  assert.ok(t > 10 / 5 - 0.1 && t < 10 / 5 + 0.8, "t=" + t);
+  assert.ok(t > 1.2 && t < 2.0, "t=" + t); // old flat 5 m/s took 2.1 s+
+});
+
+test("path: speed profile starts slow, never exceeds AUTO_SPEED, eases out and does not overshoot", () => {
+  assert.equal(AUTO_SPEED, 10);
+  const pose = { x: 0, z: 90, yaw: 0 };
+  const w = createWalk({ x: 0, z: 60 });
+  const speeds = [], dists = [];
+  let r = "walking";
+  for (let i = 0; i < 600 && r === "walking"; i++) {
+    const z0 = pose.z;
+    r = w.step(pose, 1 / 60, collision);
+    speeds.push(Math.abs(pose.z - z0) * 60); dists.push(Math.abs(pose.z - 60));
+  }
+  assert.equal(r, "arrived");
+  assert.ok(speeds[0] < 4, "first frame " + speeds[0]);
+  assert.ok(Math.max(...speeds) <= AUTO_SPEED + 1e-6, "peak " + Math.max(...speeds));
+  assert.ok(Math.max(...speeds) > AUTO_SPEED - 0.5, "reaches cruise");
+  const slow = speeds.filter((_, i) => dists[i] < 0.3);
+  assert.ok(Math.max(...slow) < AUTO_SPEED * 0.6, "last 0.3 m slower than cruise: " + Math.max(...slow));
+  assert.ok(pose.z >= 60 - 1e-6 && Math.abs(pose.z - 60) <= ARRIVE_DIST + 1e-6, "no overshoot z=" + pose.z);
 });
 
 test("path: no target yaw keeps the walking direction", () => {

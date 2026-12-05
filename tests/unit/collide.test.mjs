@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createLayout, PLAYER_RADIUS } from "../../js/world/layout.js";
 import { createCollision } from "../../js/controls/collide.js";
+import { RUN_SPEED } from "../../js/controls/controller.js";
 
 const town = JSON.parse(readFileSync(new URL("../../data/town.json", import.meta.url)));
 const layout = createLayout(town);
@@ -82,7 +83,7 @@ test("spawn and every approach are free", () => {
 
 test("real town: 8 directions x 180 frames at run speed from near every collider never ends inside an expanded footprint", () => {
   const c = createCollision(layout.colliders(), layout.bounds);
-  const dt = 1 / 60, speed = 8;
+  const dt = 1 / 60, speed = RUN_SPEED;
   let frames = 0;
   const starts = [];
   for (const col of layout.colliders()) {
@@ -106,6 +107,31 @@ test("real town: 8 directions x 180 frames at run speed from near every collider
     }
   }
   assert.ok(frames > 5000);
+});
+
+test("soak at 20 m/s with the worst frame (dt 0.1, 2 m per frame) never ends inside (guard: passes on 4.5/8 too)", () => {
+  const c = createCollision(layout.colliders(), layout.bounds);
+  let frames = 0;
+  for (const [sx, sz] of [[0, 84], [0, 60], [0, 14], [-6.9, 70], [6.9, 50], [0, 94], [-59, 0], [59, 0], [-5, 55], [5, 55]]) {
+    if (c.blocked(sx, sz, R)) continue;
+    for (let k = 0; k < 16; k++) {
+      const a = (k * Math.PI) / 8;
+      let x = sx, z = sz;
+      for (let f = 0; f < 40; f++) {
+        const r = c.move(x, z, Math.cos(a) * 20 * 0.1, Math.sin(a) * 20 * 0.1, R);
+        x = r.x; z = r.z; frames++;
+        assert.equal(c.blocked(x, z, R), false, `inside at ${sx},${sz} dir ${k} frame ${f}`);
+      }
+    }
+  }
+  assert.ok(frames > 1000);
+});
+
+test("thinnest expanded obstacle is at least 4 sub-steps (0.8 m), so no frame can tunnel", () => {
+  for (const col of layout.colliders()) {
+    const half = col.kind === "rect" ? Math.min(col.hw, col.hd) : col.r;
+    assert.ok(2 * (half + R) >= 4 * 0.2 - 1e-9, `${col.id} expanded width ${2 * (half + R)}`);
+  }
 });
 
 test("zigzag (changing direction every few frames) never ends inside", () => {

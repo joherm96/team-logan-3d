@@ -15,8 +15,8 @@ export const ALLOWED = Object.freeze({
   READER: [], // only its returnMode (WALK or MAP), checked in request()
 });
 export const HANDLES = ["world", "controls", "interact", "map", "sound", "entry", "hud"];
-export const FLY_IN_SECONDS = 1.1; // first half fades out, rig switches at the middle, second half fades in
-export const RIG_FADE_SECONDS = 0.5;
+export const FLY_IN_SECONDS = 0.7; // first half fades out, rig switches at the middle, second half fades in
+export const RIG_FADE_SECONDS = 0.35;
 /** Day rig for LANDING and MAP, night everywhere else (conv. 30). */
 export const rigFor = (mode) => (mode === "LANDING" || mode === "MAP" ? "day" : "night");
 

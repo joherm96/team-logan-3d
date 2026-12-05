@@ -22,7 +22,7 @@ const CSS = `
 .reader-link:hover, .reader-link:focus-visible { background: #ffd98a; color: #0b1020; }
 .reader-close:hover { background: #ffe6b0; }
 .reader-close:focus-visible, .reader-link:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-.reader iframe { flex: 1; width: 100%; border: 0; background: #fff; }
+.reader iframe { flex: 1; width: 100%; border: 0; background: #efe3c8; }
 .reader-sentinel { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
 `;
 
@@ -82,7 +82,13 @@ export function createReader({ app, registry, visited, win, doc, toast }) {
 
   function onPopState() {
     if (pendingBack > 0) { pendingBack--; return; } // the echo of our own history.back()
-    if (open) close({ fromHistory: true }); // the Back button: history already moved, only tear down
+    if (open) { close({ fromHistory: true }); return; } // the Back button: history already moved, only tear down
+    // Forward onto an entry we pushed for a reader that is closed: reopen it in WALK, else drop the dead state
+    const st = win.history && win.history.state;
+    if (st && typeof st === "object" && st.reader) {
+      const canReopen = !app.mode || app.mode.current === "WALK";
+      if (!(canReopen && reader.open(st.reader, { fromHistory: true })) && typeof win.history.replaceState === "function") win.history.replaceState(null, "");
+    }
   }
 
   function onFocusIn(e) {
@@ -155,7 +161,7 @@ export function createReader({ app, registry, visited, win, doc, toast }) {
       current: () => (open ? open.id : null),
       element: () => (open ? open.el : null),
       /** Returns true when the reader opened. */
-      open(id) {
+      open(id, opts = {}) {
         const place = registry.get(id);
         if (!hasDom || !place || !place.href || place.status === "coming" || open) return false;
         const mode = app.mode;
@@ -171,13 +177,13 @@ export function createReader({ app, registry, visited, win, doc, toast }) {
         if (c && usedMode && typeof c.cancelWalk === "function") c.cancelWalk();
         if (app.world && typeof app.world.pause === "function") app.world.pause();
         const opener = doc.activeElement && doc.activeElement !== doc.body ? doc.activeElement : null;
-        win.history.pushState({ reader: id }, "");
+        if (!opts.fromHistory) win.history.pushState({ reader: id }, "");
         visited.mark(id);
         if (app.world && typeof app.world.setVisited === "function") app.world.setVisited(id);
-        if (app.bus) app.bus.emit("place:open", { id });
+        if (app.bus) app.bus.emit("place:open", { id, via: opts.via || null });
 
         const parts = build(place);
-        open = { id, ...parts, opener, usedMode, prevMode, wasLook, removeEsc: null };
+        open = { id, via: opts.via || null, ...parts, opener, usedMode, prevMode, wasLook, removeEsc: null };
         parts.closeBtn.addEventListener("click", () => close({ gesture: true }));
         parts.iframe.addEventListener("load", onFrameLoad);
         parts.el.addEventListener("keydown", (e) => {

@@ -103,17 +103,20 @@ test("input: real window events (capture keydown) and blur clears keys", () => {
   assert.equal(inp.isDown("KeyW"), false);
 });
 
-test("controller: hold W 2 s walks 9 m toward the church (z decreases), Shift is 1.78x", () => {
+test("controller: hold W 2 s walks about 13.5 m (7 m/s) toward the church (z decreases), Shift runs 13 m/s", () => {
   const { app, c } = setup();
   const z0 = c.pose().z;
   c.input.handleKeyDown(key("KeyW"));
   run(c, 2);
   const dz = z0 - c.pose().z;
-  assert.ok(Math.abs(dz - WALK_SPEED * 2) < 0.5, "dz=" + dz);
+  assert.equal(WALK_SPEED, 7);
+  assert.equal(RUN_SPEED, 13);
+  assert.ok(dz > WALK_SPEED * 2 - 0.9 && dz < WALK_SPEED * 2 + 0.1, "dz=" + dz); // ramp loses about 0.7 m; old 4.5 m/s gives 9
   c.input.handleKeyDown(key("ShiftLeft"));
   const z1 = c.pose().z;
   run(c, 2);
-  assert.ok(Math.abs((z1 - c.pose().z) - RUN_SPEED * 2) < 0.6);
+  const dr = z1 - c.pose().z;
+  assert.ok(dr > RUN_SPEED * 2 - 1.1 && dr < RUN_SPEED * 2 + 0.1, "run dz=" + dr);
   assert.equal(Math.abs(c.pose().x) < 1e-6, true);
   void app;
 });
