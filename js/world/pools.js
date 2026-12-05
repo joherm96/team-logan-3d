@@ -5,6 +5,7 @@ import { PAL } from "../style/materials.js";
 
 export const POOL_FULL = 0.6; // pool colour scale at "unvisited"; visited is 35% of that (02 decision 10/13)
 export const VISITED_FACTOR = 0.35;
+export const GROUND_POOL_Y = 0.05; // street pools (lamps, well, hosts): a 0.22 m lift overlaid the bottom 0.22 m of every wall they reach (pale strip)
 export const POOL_Y = 0.22; // clears the boardwalk deck (02 says 0.04, which would hide under it)
 
 /** Flat radial falloff as a DataTexture (no canvas, so it also works in node tests). */
@@ -25,7 +26,7 @@ export function radialTexture(size = 64) {
 /** list: [{x, z, r, y?}] -> InstancedMesh with `count = list.length` (at least one slot allocated). */
 export function makePools(list) {
   const geo = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
-  const mat = new THREE.MeshBasicMaterial({ map: radialTexture(), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, toneMapped: false });
+  const mat = new THREE.MeshBasicMaterial({ map: radialTexture(), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   const mesh = new THREE.InstancedMesh(geo, mat, Math.max(1, list.length));
   mesh.name = "lantern-pools";
   mesh.userData.pool = true;

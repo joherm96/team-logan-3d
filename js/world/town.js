@@ -8,8 +8,8 @@ import * as THREE from "three";
 import { makeBuilding } from "./buildings.js";
 import { makeHost } from "./hosts.js";
 import { buildProps } from "./props.js";
-import { makePools, poolColor } from "./pools.js";
-import { createSigns, extraSigns } from "../style/signs.js";
+import { makePools, poolColor, GROUND_POOL_Y } from "./pools.js";
+import { createSigns, placedExtraSigns } from "../style/signs.js";
 import { mergeChunk, mergeGlow, chunkKey } from "./merge.js";
 import { addHull } from "../style/outline.js";
 import { toon, PAL } from "../style/materials.js";
@@ -81,14 +81,14 @@ export async function initWorld(app) {
   const proxyMat = new THREE.MeshBasicMaterial({ visible: false });
   const proxyGroup = new THREE.Group();
   proxyGroup.name = "proxies";
-  const addPool = (id, p, r) => { if (id) poolIndex.set(id, poolList.length); poolList.push({ x: p.x, z: p.z, r }); };
+  const addPool = (id, p, r, y) => { if (id) poolIndex.set(id, poolList.length); poolList.push({ x: p.x, z: p.z, r, y }); };
 
   for (const p of L.places()) {
     let proxyGeo;
     if (p.kind === "host") {
       const h = makeHost(p);
       put("hosts", h.solid); glowParts.push(...h.glow);
-      addPool(p.id, h.pool, 2.4);
+      addPool(p.id, h.pool, 2.4, GROUND_POOL_Y);
       hostInfo.set(p.id, { stem: h.stem, yaw: h.yaw });
       proxyGeo = new THREE.CylinderGeometry(p.r, p.r, p.h, 8).translate(0, p.h / 2, 0);
     } else {
@@ -125,7 +125,7 @@ export async function initWorld(app) {
 
   const props = buildProps(L);
   put("props", props.solid); glowParts.push(...props.glow);
-  for (const pl of props.pools) addPool(null, pl, pl.r);
+  for (const pl of props.pools) addPool(null, pl, pl.r, GROUND_POOL_Y);
 
   const chunks = [];
   for (const [key, parts] of buckets) {
@@ -141,7 +141,7 @@ export async function initWorld(app) {
   if (windowGlow) root.add(windowGlow);
   const pools = makePools(poolList);
   root.add(pools);
-  const signSet = createSigns({ places: L.places(), mounts: signs, renderer, extra: extraSigns(L.props()) }); // + SWEETWATER depot, Mariposa board
+  const signSet = createSigns({ places: L.places(), mounts: signs, renderer, extra: placedExtraSigns(L.props()) }); // + SWEETWATER depot, Mariposa board
   if (signSet) root.add(signSet.mesh);
 
   // ---- crowd (p2-02): townsfolk, one merged mesh posed on the GPU; sim runs in WALK only ----

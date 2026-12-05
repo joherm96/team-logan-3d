@@ -55,6 +55,16 @@ export function extraSigns(props) {
   return out;
 }
 
+/** The name board hangs from the porch roof's front edge, in FRONT of the porch posts (town.json puts it mid-boardwalk, behind them,
+ *  and a post crossed it from the street: "M posa"). The porch edge is BOARD_OUT m street-side of the data position. */
+export const BOARD_OUT = 1.45;
+/** extraSigns(props) with the name boards moved out in front of the posts. This is what the world draws. */
+export function placedExtraSigns(props) {
+  return extraSigns(props).map((sg) => (sg.id.startsWith("board:")
+    ? { ...sg, mounts: sg.mounts.map((m) => ({ ...m, x: m.x + Math.sin(m.yaw) * BOARD_OUT, z: m.z + Math.cos(m.yaw) * BOARD_OUT })) }
+    : sg));
+}
+
 /** Atlas cell rectangles (px, top-left origin) and UVs (flipY texture) for n signs. */
 export function layoutAtlas(n) {
   const cols = Math.floor(ATLAS.w / CELL.w), rows = Math.floor(ATLAS.h / CELL.h);

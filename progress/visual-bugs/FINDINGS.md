@@ -17,3 +17,9 @@ Baseline = `git archive 7ee6e3f` extracted to /tmp/mainbase. Flags: --use-angle=
 | 9 | depot skirt / floating, dark wedge | reproduced (bug9-before.png) | Sill (props.js depot, PAL.wood, w+0.2 x 0.35) reads as a dark skirt; dark wedge right of it is the moon shadow. Was about to check terrain height under the depot with world.surfaceAt (52,60) etc. (needs hooks.world in the scratch copy) to decide float vs sink. |
 
 Not done: no source edits, no tests/e2e/t43_visual.py, no after images, no t43 runs on main/branch. Resume from here.
+
+## Update: code fixes (WIP, committed untested after the last edit)
+Fixed in code: bug 1 (signs.js placedExtraSigns, used by town.js; extraSigns unchanged so signs unit test still passes), bug 3 (pools.js GROUND_POOL_Y 0.05 + polygonOffset; town.js passes it for host/prop pools), bug 5 (materials.js comingWall 0x565868), bug 8 (materials.js RAIL_NIGHT used by props.js track and terrain.js rails; PLATFORM_EDGE darker).
+Not fixed / owned elsewhere: 2, 4, 7 (not reproduced or not investigated), 6 (crowd), 9 (float/sink undecided).
+node --test with tests/contract/register.mjs on tests/unit: 397 pass (run before the t43 edit).
+t43_visual.py exists. Run before the final row-range tweak: on main 7ee6e3f all 5 bug checks FAIL; on the branch bug1, bug3b, bug5, bug8 PASS and bug3 failed only because the sampled rows included the 2 px outline rim at the wall base (screenshot shows the strip gone). Rows were then narrowed to 463-472 (y); that change is NOT re-run on either tree. Re-run both, record results.
