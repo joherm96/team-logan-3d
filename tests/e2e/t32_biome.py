@@ -11,7 +11,10 @@ __logan.step(). Per tier:
      hold S from (0, 90), z <= 95.6. Looking at the west fence from 4.4 m it is not drawn (rows stay uniform; checked: with
      the fence made visible the spread is 0.04-0.05, invisible 0.0).
   d. stats() at gate, plaza and platform views within the phase-1 tier caps; biome().counts calls <= 3; no console errors.
-  e. renders: gate night, platform night, station from the street night, camp night, map day (saved to outdir).
+  c2. signs at night: SWEETWATER on both depot faces (from the street, from the platform) and the Mariposa board on
+      Build 3's porch are drawn on screen, >= 12 px tall, with ink/board contrast >= 4.5:1 inside the face. (Fails at
+      bb3e0a1: town.js never passed the extra signs.)
+  e. renders: gate night, platform night, station from the street night, sign views, camp night, map day (saved to outdir).
 Pixels are read from the WebGL canvas in the same task as the render (drawImage), so HUD overlays never count."""
 import sys, os, math, json, threading, functools, http.server, socketserver
 from playwright.sync_api import sync_playwright
@@ -41,17 +44,27 @@ def check(name, ok, extra=""):
 
 
 DT = 1 / 60
-# render one frame and read CSS-pixel points [[x,y],...] back from the WebGL canvas in the same task
-SAMPLE = """(pts) => {
+# step(0) only moves the camera in test mode (main's animation loop draws each real frame), so wait for a drawn frame:
+# the loop's rAF callback for a frame is queued before ours, so in our second rAF callback the canvas holds the frame just
+# drawn for the stepped pose. Read CSS-pixel points [[x,y],...] back from the WebGL canvas in that same task.
+FRAME = "() => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(() => res(true))))"
+SAMPLE = """async (pts) => {
   __logan.step(0);
-  const c = document.querySelector('canvas'), r = c.getBoundingClientRect(), sx = c.width / r.width, sy = c.height / r.height;
-  const t = document.createElement('canvas'); t.width = c.width; t.height = c.height;
-  const x = t.getContext('2d'); x.drawImage(c, 0, 0);
-  return pts.map(([px, py]) => {
-    const cx = Math.round((px - r.left) * sx), cy = Math.round((py - r.top) * sy);
-    if (cx < 0 || cy < 0 || cx >= c.width || cy >= c.height) return null;
-    const d = x.getImageData(cx, cy, 1, 1).data; return [d[0], d[1], d[2]];
-  });
+  return await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(() => {
+    const c = document.querySelector('canvas'), r = c.getBoundingClientRect(), sx = c.width / r.width, sy = c.height / r.height;
+    const t = document.createElement('canvas'); t.width = c.width; t.height = c.height;
+    const x = t.getContext('2d'); x.drawImage(c, 0, 0);
+    res(pts.map(([px, py]) => {
+      if (!Number.isFinite(px) || !Number.isFinite(py)) return null;
+      const cx = Math.round((px - r.left) * sx), cy = Math.round((py - r.top) * sy);
+      if (cx < 0 || cy < 0 || cx >= c.width || cy >= c.height) return null;
+      const d = x.getImageData(cx, cy, 1, 1).data; return [d[0], d[1], d[2]];
+    }));
+  })));
+}"""
+STATS = """async () => {
+  __logan.step(0);
+  return await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(() => res(__logan.stats()))));
 }"""
 
 
@@ -110,8 +123,12 @@ with sync_playwright() as p:
             return pg.evaluate(SAMPLE, pts)
 
         def stats():
+            return pg.evaluate(STATS)
+
+        def shot(path):
             pg.evaluate("__logan.step(0)")
-            return pg.evaluate("__logan.stats()")
+            pg.evaluate(FRAME)
+            pg.screenshot(path=path)
 
         ev = evidence.setdefault(tier, {})
 
@@ -127,7 +144,7 @@ with sync_playwright() as p:
         med = rock[len(rock) // 2] if rock else 1
         check(f"[{tier}] a. F2 column darker than the sky 30 px above its top", med < sky, f"rock {med:.3f} sky {sky:.3f}")
         ev["a"] = {"f2_top": [round(top["x"]), round(top["y"])], "rock": round(med, 3), "sky": round(sky, 3)}
-        pg.screenshot(path=f"{OUT}/p2-biome-gate-night-{tier}.png")
+        shot(f"{OUT}/p2-biome-gate-night-{tier}.png")
         ev["stats_gate"] = stats()
 
         # ---- c. station, platform and fence ----
@@ -153,7 +170,7 @@ with sync_playwright() as p:
         s_tr, s_te = sp("track:60"), sp("trestle")
         check(f"[{tier}] c. from the platform facing SE the track south of the stop is on screen", s_tr["visible"], s_tr)
         evidence[tier]["trestle_on_screen"] = s_te["visible"]
-        pg.screenshot(path=f"{OUT}/p2-platform-night-{tier}.png")
+        shot(f"{OUT}/p2-platform-night-{tier}.png")
         ev["stats_platform"] = stats()
         for name, (sx, sz, yaw, axis, lim, sign) in {
             "west fence x -59.4": (-50, 30, math.pi / 2, "x", -58.8, -1),
@@ -179,15 +196,47 @@ with sync_playwright() as p:
             row = [lum(c) for c in px[i * len(cols):(i + 1) * len(cols)] if c]
             spreads.append(max(row) - min(row))
         check(f"[{tier}] c. the perimeter fence is not drawn (row luminance spread < 0.02 where it would stand; a drawn fence gives 0.04-0.05)", max(spreads) < 0.02, [round(s, 3) for s in spreads])
-        pg.screenshot(path=f"{OUT}/p2-fence-west-night-{tier}.png")
+        shot(f"{OUT}/p2-fence-west-night-{tier}.png")
 
         # station at night: from the plaza looking east past build-6's north end (the before/after view), and close up
         set_pose(8, -8, math.atan2(-44, -68))
-        pg.screenshot(path=f"{OUT}/p2-station-plaza-night-{tier}.png")
+        shot(f"{OUT}/p2-station-plaza-night-{tier}.png")
         if tier == "high":
-            pg.screenshot(path=f"{OUT}/p2-station-night.png")
+            shot(f"{OUT}/p2-station-night.png")
         set_pose(30, 77, math.atan2(-22, 17))
-        pg.screenshot(path=f"{OUT}/p2-station-near-night-{tier}.png")
+        shot(f"{OUT}/p2-station-near-night-{tier}.png")
+        # ---- c2. SWEETWATER depot sign (street face, platform face) and the Mariposa board, at night ----
+        def srgb_lum(c):
+            f = [(v / 255) / 12.92 if v / 255 <= 0.04045 else (((v / 255) + 0.055) / 1.055) ** 2.4 for v in c]
+            return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]
+
+        extra = {sg["line1"]: sg for sg in pg.evaluate("__logan.signs()")}
+        check(f"[{tier}] c2. layout has the SWEETWATER and Mariposa signs", "SWEETWATER" in extra and "Mariposa" in extra, sorted(extra))
+        views = {  # name: (sign text, mount index, pose x, z, yaw, file)
+            "SWEETWATER from the street": ("SWEETWATER", 0, 40, 60, -math.pi / 2, "p2-sign-sweetwater-street"),
+            "SWEETWATER from the platform": ("SWEETWATER", 1, 59.4, 60, math.pi / 2, "p2-sign-sweetwater-platform"),
+            "Mariposa board from the street": ("Mariposa", 0, 0, 55, math.pi / 2, "p2-sign-mariposa-street"),
+        }
+        for name, (text, mi, x0, z0, yaw0, fname) in views.items():
+            if text not in extra:
+                continue
+            set_pose(x0, z0, yaw0)
+            m = pg.evaluate("([t, i]) => __logan.signs().find((s) => s.line1 === t).mounts[i]", [text, mi])
+            cs = m["corners"]  # bl, br, tr, tl screen points
+            def at(u, v):
+                bx, by = cs[0]["x"] + (cs[1]["x"] - cs[0]["x"]) * u, cs[0]["y"] + (cs[1]["y"] - cs[0]["y"]) * u
+                tx, ty = cs[3]["x"] + (cs[2]["x"] - cs[3]["x"]) * u, cs[3]["y"] + (cs[2]["y"] - cs[3]["y"]) * u
+                return [bx + (tx - bx) * v, by + (ty - by) * v]
+            pts = [at(0.12 + 0.76 * i / 31, 0.15 + 0.7 * j / 11) for i in range(32) for j in range(12)]
+            px = [c for c in sample(pts) if c]
+            ls = [srgb_lum(c) for c in px]
+            ratio = (max(ls) + 0.05) / (min(ls) + 0.05) if ls else 0
+            height = abs(cs[3]["y"] - cs[0]["y"])
+            check(f"[{tier}] c2. {name}: on screen, {height:.0f} px tall, ink/board contrast >= 4.5:1",
+                  m["center"]["visible"] and all(c["visible"] for c in cs) and height >= 12 and ratio >= 4.5 and len(px) == len(pts),
+                  {"contrast": round(ratio, 2), "px_tall": round(height), "quads": extra[text]["quads"], "mount": [round(m["x"], 2), round(m["y"], 2), round(m["z"], 2)]})
+            ev.setdefault("signs", {})[name] = {"contrast": round(ratio, 2), "px_tall": round(height)}
+            shot(f"{OUT}/{fname}-night-{tier}.png")
         set_pose(2, 16, math.atan2(-1, -1))  # plaza, looking NE over the east row
         ev["stats_plaza"] = stats()
 
@@ -214,7 +263,7 @@ with sync_playwright() as p:
             check(f"[{tier}] b. camp fire {i} is on screen and reads orange at night", f["visible"] and orange(best),
                   (best, round(lum(best), 3) if best else None, "at", round(f["x"], 1), round(f["y"], 1)))
         ev["fires_night"] = night
-        pg.screenshot(path=f"{OUT}/p2-camp-night-{tier}.png")
+        shot(f"{OUT}/p2-camp-night-{tier}.png")
         pg.evaluate("__logan.requestMode('FLY_UP')")
         for _ in range(40):
             if pg.evaluate("__logan.mode") != "FLY_UP":
@@ -231,7 +280,7 @@ with sync_playwright() as p:
         day_f = [sp(f"camp{i}") for i in range(3)]
         dpx = sample(pts + [[f["x"], f["y"]] for f in day_f])
         check(f"[{tier}] b. day rig: none of the night fire pixels and none of the fires' map points is orange", not any(orange(c) for c in dpx), [c for c in dpx if orange(c)][:3])
-        pg.screenshot(path=f"{OUT}/p2-map-day-{tier}.png")
+        shot(f"{OUT}/p2-map-day-{tier}.png")
         ev["stats_map"] = stats()
 
         # ---- d. budgets ----
