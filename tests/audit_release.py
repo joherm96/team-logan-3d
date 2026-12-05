@@ -14,7 +14,7 @@ Runs on a repo checkout or on release.py's exact staging tree. Exit 1 if any che
              import/fetch (plain <a href> links out are fine).
   secrets    no keys, tokens, private keys or .env files anywhere in the tree (runtime set + source set).
   attribution no AI-assistant attribution lines anywhere in the tree.
-  size       K20: own JS (js/**/*.js) per-file gzip sum <= 100,000 bytes; every file < 50 MB; runtime set < 25 MB.
+  size       K20: own JS (js/**/*.js) per-file gzip sum <= 140,000 bytes; every file < 50 MB; runtime set < 25 MB.
 Stdlib only."""
 import argparse
 import gzip
@@ -29,7 +29,7 @@ SKIP_DIRS = {".git", "node_modules", "__pycache__", "out"}
 TEXT_EXT = {".html", ".js", ".mjs", ".json", ".css", ".md", ".py", ".txt", ".svg", ".yml", ".yaml", ".toml", ".sh",
             ".cfg", ".ini", ".env", ""}
 
-OWN_JS_GZIP_MAX = 100_000  # K20: own JS <= 100 KB per-file gzip
+OWN_JS_GZIP_MAX = 140_000  # K20 (raised Dec 5 by the lead): own JS <= 140 KB per-file gzip; phase 2 adds map, crowd and ambient code
 FILE_MAX = 50 * 1024 * 1024  # GitHub warning limit (plan 09 dependency 07)
 RUNTIME_MAX = 25 * 1024 * 1024  # plan 09: keep the total under about 25 MB
 
