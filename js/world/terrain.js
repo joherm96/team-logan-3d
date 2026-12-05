@@ -2,7 +2,7 @@
 // ribbons (road, ranch road, rail bed, river banks) merged into the same geometry. Toon, vertex colours, scene fog ON.
 // surfaceAt(x, z) is the EXACT height of the built triangles (barycentric), not the noise function.
 import * as THREE from "three";
-import { toon } from "../style/materials.js";
+import { toon, RAIL_NIGHT } from "../style/materials.js";
 import {
   ORIGIN, TERRAIN, TIER_DETAIL, TRACK, ROAD, RANCH_ROAD, RIVER, riverPath, roadPath, ranchRoadPath, trackPath, distToPolyline,
 } from "./biome-data.js";
@@ -204,8 +204,8 @@ export function makeTerrain(tier = "high") {
       strip(B, sub, 3.4, rgb(TERRAIN.ballast), { stepEvery: coarseStep * 2, minR: 400 }); // far ring: sparse samples
       const near = sub.filter((p) => Math.hypot(p[0] - ORIGIN[0], p[1] - ORIGIN[1]) <= 400);
       if (!lowT) {
-        strip(B, offsetLine(near, 0.72), 0.14, rgb(TERRAIN.rail), { extraLift: 0.03, stepEvery: 2 });
-        strip(B, offsetLine(near, -0.72), 0.14, rgb(TERRAIN.rail), { extraLift: 0.03, stepEvery: 2 });
+        strip(B, offsetLine(near, 0.72), 0.14, rgb(RAIL_NIGHT), { extraLift: 0.03, stepEvery: 2 });
+        strip(B, offsetLine(near, -0.72), 0.14, rgb(RAIL_NIGHT), { extraLift: 0.03, stepEvery: 2 });
       }
       ties(B, sub, detail.tieEvery, 0.28, 2.5, rgb(TERRAIN.tie), 400);
     }

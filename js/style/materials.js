@@ -11,9 +11,12 @@ export const PAL = Object.freeze({
   teal: 0x3f6e72, pink: 0x8a5b6e, grey: 0x6a6e7c, brown: 0x6a4a36, white: 0xb8c0d6,
   trim: 0x9aa3bc, roof: 0x2a2230, door: 0x1a1210, shutter: 0x3a3044, darkPane: 0x141a2e, rim: 0x9fb0d8,
   litWindow: 0xffc46b, litDoor: 0xffb050, pool: 0xffb050, signBoard: 0x2a1e16, signText: 0xffc062,
-  comingWall: 0x3a3a44, comingShutter: 0x2d2d38, comingPlate: 0x2a2a33, comingText: 0xc4c4d0, comingStrip: 0x5a5a66,
+  comingWall: 0x565868, comingShutter: 0x2d2d38, comingPlate: 0x2a2a33, comingText: 0xc4c4d0, comingStrip: 0x5a5a66,
   churchWall: 0xb8c0d6, churchRoof: 0x2a2230, cross: 0x7a2a1f, rose: 0xffc062, roseComing: 0x3a3a44,
 });
+
+/** Rail colour: TERRAIN.rail (0x9aa0b0) saturates to a glowing white line under the night rig. */
+export const RAIL_NIGHT = 0x4a4e5c;
 
 /** town.json colour names -> wall hex. Cycle colours first, then the extra keys. */
 export const WALL_COLORS = Object.freeze({
