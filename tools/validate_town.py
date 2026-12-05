@@ -19,6 +19,7 @@ PLAYER_R = 0.4
 FENCE_R = 0.2
 GATE_POST = (1.5, 2.0, 6.25)  # w, d, dx
 GATE_APPROACH = (0.0, 85.5, 0.0)
+STAND_MAX = 1.0  # layout.js STAND_MAX: no standable top above this (a jump apex is 1.1 m)
 PROP_R = {"lamp": 0.2, "trough": 0.8, "cactus": 0.6}
 DEFAULT_PROP_R = 0.5
 BUILDING_CLEARANCE = 2.0
@@ -317,6 +318,14 @@ def check_schema(town, errs):
                 errs.append(f"{where}: pos must be [x,z]")
             if "r" in pr and not (finite(pr["r"]) and pr["r"] > 0):
                 errs.append(f"{where}: r must be positive")
+            if "top" in pr and not (finite(pr["top"]) and pr["top"] > 0):
+                errs.append(f"{where}: top must be positive")
+            if "standable" in pr and not isinstance(pr["standable"], bool):
+                errs.append(f"{where}: standable must be true/false")
+            if pr.get("standable") is True and not (finite(pr.get("top")) and pr["top"] <= STAND_MAX):
+                errs.append(f"{where}: a standable prop needs a top of at most {STAND_MAX} m")
+            if t in ("well", "watertower", "windmill") and (pr.get("standable") or "top" in pr):
+                errs.append(f"{where}: {t} is a wall, never standable")
             if t in ("well", "watertower", "windmill") and "r" not in pr:
                 errs.append(f"{where}: {t} must carry its own r")
     return not errs

@@ -30,7 +30,7 @@ export function initControls(app, env = {}) {
   const doc = env.doc || globalThis.document;
   const canvas = env.canvas || (app.three && app.three.canvas);
   const layout = app.layout;
-  const collision = createCollision(layout.colliders(), env.area || layout.bounds); // old box or the world object (collide.js)
+  const collision = createCollision((layout.allColliders || layout.colliders)(), env.area || layout.bounds); // old box or the world object (collide.js)
   const input = createInput(win, doc);
 
   let pose = { ...layout.spawn() };

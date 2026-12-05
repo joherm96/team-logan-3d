@@ -744,14 +744,18 @@
    "pos": [
     -7.2,
     62
-   ]
+   ],
+   "top": 0.7,
+   "standable": true
   },
   {
    "type": "trough",
    "pos": [
     7.2,
     43
-   ]
+   ],
+   "top": 0.7,
+   "standable": true
   },
   {
    "type": "well",

@@ -116,7 +116,7 @@ with sync_playwright() as p:
     pg.keyboard.press("Space"); steps(10)
     pg.click("#reader .reader-close"); steps(2)
     ys = steps(30)
-    check("Space in the reader gave no jump", max(y[0] for y in ys) == 0 and state()["mode"] == "WALK")
+    check("Space in the reader gave no jump (stays on the deck, y 0.19)", max(y[0] for y in ys) <= 0.19 + 1e-6 and state()["mode"] == "WALK")
 
     # ---- sprint-jump at a building wall and at the perimeter ---------------------------------------------------------
     pl = {x["id"]: x for x in pg.evaluate("__logan.places()")}
@@ -143,7 +143,7 @@ with sync_playwright() as p:
         u = dx * tx + dz * tz; v = dx * nx + dz * nz
         if abs(u) < bd["w"] / 2 - 0.01 and abs(v) < bd["d"] / 2 - 0.01: inside += 1
     check("sprint-jumping into a building wall never enters its footprint", inside == 0 and not state()["readerOpen"], inside)
-    check("... and never lands on the roof (stays at ground height)", pose().get("y", 0) == 0)
+    check("... and never lands on the roof (stays at ground or deck height)", pose().get("y", 0) <= 0.19 + 1e-6, pose().get("y", 0))
     for name, (x, z, yaw, axis, lo, hi) in {
         "east": (50, 40, -math.pi / 2, "x", None, 59.6), "west": (-50, 40, math.pi / 2, "x", -59.6, None),
         "north": (30, -30, 0, "z", -49.6, None), "south": (30, 70, math.pi, "z", None, 95.6),
@@ -201,6 +201,36 @@ with sync_playwright() as p:
     check("a 30 m click-walk arrives (control)", 24 <= d0 <= 34, round(d0, 2))
     check("with a Space hop in the middle it still arrives and the walk was not cancelled", 24 <= d1 <= 34 and pr, round(d1, 2))
     check("arrival time within 0.3 s of the control", abs(t1 - t0) <= 0.3, (round(t0, 2), round(t1, 2)))
+    # ---- P3-04: stand on a deck (0.19) and on a trough (0.7), step off and fall -----------------------------------------
+    pg.evaluate("__logan.teleport('build-3')"); steps(3)
+    if state()["readerOpen"]: pg.click("#reader .reader-close"); steps(3)
+    b3 = pl["build-3"]
+    setpose(b3["x"] + math.sin(b3["rot"]) * (b3["d"] / 2 + 5.0), b3["z"] + math.cos(b3["rot"]) * (b3["d"] / 2 + 5.0), b3["rot"]); steps(2)
+    pg.keyboard.down("KeyW")
+    top = 0
+    for _ in range(150):
+        r = steps(1)[0]; top = max(top, r[0])
+        if abs(r[0] - 0.19) < 0.005 or state()["readerOpen"]: break
+    pg.keyboard.up("KeyW")
+    check("walking onto the boardwalk puts the feet at y about 0.19", abs(pose().get("y", 0) - 0.19) < 0.02 or top >= 0.18, round(top, 3))
+    if state()["readerOpen"]: pg.click("#reader .reader-close"); steps(2)
+    steps(30)
+    check("... and standing there keeps y at 0.19", abs(pose().get("y", 0) - 0.19) < 0.02, pose().get("y"))
+    # the trough at (-7.2, 62): stand south of it, hop onto it
+    setpose(-7.2, 63.3, 0); steps(2)
+    pg.keyboard.down("KeyW"); steps(10)
+    check("walking into the trough is blocked (feet stay at ground level)", pose().get("y", 0) < 0.05 and pose()["z"] > 62.7, (pose().get("y", 0), round(pose()["z"], 2)))
+    pg.keyboard.up("KeyW"); steps(5)
+    setpose(-7.2, 63.0, 0); steps(5)
+    pg.keyboard.down("KeyW"); pg.keyboard.down("Space"); steps(8); pg.keyboard.up("KeyW"); steps(20); pg.keyboard.up("Space"); steps(60)
+    pz = pose()
+    check("jumping at the trough lands on it (y about 0.7)", abs(pz.get("y", 0) - 0.7) < 0.02 and not air(pz), (pz.get("y"), round(pz["z"], 2)))
+    steps(120)
+    check("standing on the trough for 2 s keeps y at 0.7", abs(pose().get("y", 0) - 0.7) < 0.02, pose().get("y"))
+    pg.screenshot(path=f"{OUT}/t40-trough.png")
+    pg.keyboard.down("KeyS"); mn = 9; ys = steps(75); pg.keyboard.up("KeyS")
+    check("stepping off the trough falls (y leaves 0.7 and ends at the deck or ground)", min(y[0] for y in ys) < 0.3 and pose().get("y", 0) <= 0.19 + 0.02 and not air(), (round(min(y[0] for y in ys), 3), pose().get("y")))
+    steps(30)
     check("no page errors", not errs, errs[:3])
     b.close()
 
