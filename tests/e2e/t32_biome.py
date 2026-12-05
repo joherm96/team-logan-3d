@@ -8,7 +8,8 @@ __logan.step(). Per tier:
   c. station: walk from the street onto the platform and along it (reachable, nothing in the way on the boards); facing
      north on the platform, hold D 2 s: x stops at the x = 60 bound (59.6 >= x > 59.4, so the edge stays open);
      invisible perimeter fence holds at x -59.4 (west), x 59.4 (east, z < 40) and z -49.4 (north) at run speed; gate apron:
-     hold S from (0, 90), z <= 95.6. Looking at the west fence from 4.4 m it is not drawn (rows stay uniform).
+     hold S from (0, 90), z <= 95.6. Looking at the west fence from 4.4 m it is not drawn (rows stay uniform; checked: with
+     the fence made visible the spread is 0.04-0.05, invisible 0.0).
   d. stats() at gate, plaza and platform views within the phase-1 tier caps; biome().counts calls <= 3; no console errors.
   e. renders: gate night, platform night, station from the street night, camp night, map day (saved to outdir).
 Pixels are read from the WebGL canvas in the same task as the render (drawImage), so HUD overlays never count."""
@@ -177,7 +178,7 @@ with sync_playwright() as p:
         for i in range(len(rows)):
             row = [lum(c) for c in px[i * len(cols):(i + 1) * len(cols)] if c]
             spreads.append(max(row) - min(row))
-        check(f"[{tier}] c. the perimeter fence is not drawn (row luminance spread < 0.04 where it would stand)", max(spreads) < 0.04, [round(s, 3) for s in spreads])
+        check(f"[{tier}] c. the perimeter fence is not drawn (row luminance spread < 0.02 where it would stand; a drawn fence gives 0.04-0.05)", max(spreads) < 0.02, [round(s, 3) for s in spreads])
         pg.screenshot(path=f"{OUT}/p2-fence-west-night-{tier}.png")
 
         # station at night: from the plaza looking east past build-6's north end (the before/after view), and close up
@@ -201,10 +202,17 @@ with sync_playwright() as p:
         px = sample(pts)
         night = []
         for i, f in enumerate(fires):
-            cs = [c for c in px[i * 49:(i + 1) * 49] if c]
-            best = max(cs, key=lum) if cs else None
+            # a window pixel counts for fire i only if it is nearer fire i's projection than any other fire's (no double count)
+            own = []
+            for k, c in enumerate(px[i * 49:(i + 1) * 49]):
+                q = pts[i * 49 + k]
+                d = [math.hypot(q[0] - g["x"], q[1] - g["y"]) for g in fires]
+                if c and d[i] <= min(d):
+                    own.append(c)
+            best = max(own, key=lum) if own else None
             night.append(best)
-            check(f"[{tier}] b. camp fire {i} is on screen and reads orange at night", f["visible"] and orange(best), (best, round(lum(best), 3) if best else None))
+            check(f"[{tier}] b. camp fire {i} is on screen and reads orange at night", f["visible"] and orange(best),
+                  (best, round(lum(best), 3) if best else None, "at", round(f["x"], 1), round(f["y"], 1)))
         ev["fires_night"] = night
         pg.screenshot(path=f"{OUT}/p2-camp-night-{tier}.png")
         pg.evaluate("__logan.requestMode('FLY_UP')")
@@ -242,7 +250,7 @@ with sync_playwright() as p:
     pg = ctx.new_page()
     pg.goto(f"http://127.0.0.1:{port}/index.html?test=1&force3d=1&quality=low&biome=0")
     pg.wait_for_function("window.__logan && window.__logan.ready === true", timeout=180000)
-    check("?biome=0: biome().enabled is false", pg.evaluate("__logan.biome().enabled") is False)
+    check("?biome=0: biome().enabled is false", pg.evaluate("!!__logan.biome && __logan.biome().enabled === false") is True)
     ctx.close()
     b.close()
 srv.shutdown()
