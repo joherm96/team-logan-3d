@@ -44,6 +44,7 @@ export function setupLighting(scene, tier = "high", { center = [0, 0, 23] } = {}
   moon.shadow.camera.top = SHADOW_HALF; moon.shadow.camera.bottom = -SHADOW_HALF;
   moon.shadow.camera.near = 10; moon.shadow.camera.far = 480;
   moon.shadow.bias = -0.0006;
+  moon.shadow.radius = 0.5; // default 1 smears neighbour shadows into wide soft diagonal bands across the walls
   moon.shadow.normalBias = 0.04;
   moon.shadow.intensity = 0.6;
   scene.add(hemi, moon, moon.target);

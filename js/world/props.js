@@ -132,7 +132,7 @@ function depot(kit, w, d) {
   for (const side of [1, -1]) { // front (town) and back (platform): a door and two lit windows each
     const z = side * (hd + 0.03);
     kit.box(1.7, 2.6, 0.08, side * 0.0, 1.3, z, PAL.trim);
-    kit.box(1.4, 2.4, 0.1, 0, 1.2, side * (hd + 0.05), PAL.door);
+    kit.box(1.4, 2.4, 0.1, 0, 1.2, side * (hd + 0.08), PAL.door); // front face past the sill (hd + 0.1): coplanar faces z-fought into dark hatching at the door foot
     for (const x of [-4.2, 4.2]) {
       kit.box(1.5, 1.6, 0.08, x, 1.9, z, PAL.trim);
       kit.glowBox(1.2, 1.3, 0.04, x, 1.9, side * (hd + 0.08), PAL.litWindow);

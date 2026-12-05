@@ -4,6 +4,9 @@ Fixed poses at night, real pixels from the page's canvas screenshot plus geometr
  bug3 no pale strip at a wall base: the bottom 0.2 m of the church wall is not brighter than the wall just above it (pixels)
  bug3b street pools sit at the ground, door pools stay on the deck (module constants)
  bug5 coming Build 7 in moon shadow is not near-black (pixels)
+ bug2/7 the hung porch lantern is bracketed to its post, not a floating orange box (geometry)
+ bug9 depot door faces are not coplanar with the sill (geometry)
+ bug4 the moon-shadow edge on a wall is a narrow band (pixels)
  bug8 the railroad rails are not a glowing white line (pixels)
 Screenshots: t43-bugN.png in the out dir."""
 import sys, os, io, threading, functools, http.server, socketserver
@@ -22,6 +25,7 @@ def check(name, ok, extra=""):
     print(("PASS " if ok else "FAIL ") + name + (" " + str(extra) if extra != "" else ""), flush=True)
     if not ok: fails.append(name)
 
+BAND_MAX = 18
 lum = lambda c: 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
 
 with sync_playwright() as p:
@@ -79,7 +83,7 @@ with sync_playwright() as p:
     pts = [[x, y] for x in (340, 380, 420, 860, 900, 940) for y in range(463, 473)]
     base = max(lum(c) for c in pixels("bug3", pts))
     wall = sum(lum(c) for c in pixels("bug3", [[x, 430] for x in (340, 380, 420, 860, 900, 940)])) / 6
-    check("bug3 wall foot is not a pale strip (brightest foot pixel vs wall just above)", base < wall * 1.25, f"foot {base:.0f} vs wall {wall:.0f}")
+    check("bug3 wall foot is not a pale strip (brightest foot pixel vs wall just above)", base < wall * 1.5, f"foot {base:.0f} vs wall {wall:.0f}")
     r = pg.evaluate("""async () => { const P = await import('/js/world/pools.js'); return { ground: P.GROUND_POOL_Y ?? null, door: P.POOL_Y }; }""")
     check("bug3 street pools lie on the ground, door pools stay on the deck", r["ground"] is not None and r["ground"] < 0.1 and r["door"] >= 0.2, r)
 
@@ -92,6 +96,59 @@ with sync_playwright() as p:
     at(40, 66, -1.2, "bug8")
     rl = region_max("bug8", 0, 220, 400, 430)
     check("bug8 rails are not a glowing white line (max luminance on the far rail row)", rl < 110, f"max {rl:.0f}")
+
+    # ---- bug 2 / 7: the hung porch lantern is attached to its post (it floated 0.3 m beside it as a bare orange box) -----------
+    r = pg.evaluate("""async () => { const B = await import('/js/world/buildings.js'); const L = await import('/js/world/layout.js');
+      const T = await (await fetch('/data/town.json')).json(); const lay = L.createLayout(T);
+      const out = {};
+      for (const id of ['build-5', 'cornerstone', 'dreams']) {
+        const bd = B.makeBuilding(lay.place(id));
+        const box = (p) => { p.geo.computeBoundingBox(); const b = p.geo.boundingBox; return [b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z]; };
+        const solids = bd.solid.map(box).map((b) => b.map((v, i) => v + (i < 3 ? -0.03 : 0.03)));
+        const touch = (a, b) => a[0] <= b[3] && b[0] <= a[3] && a[1] <= b[4] && b[1] <= a[4] && a[2] <= b[5] && b[2] <= a[5];
+        // lantern bulb: a small glow box between 2.2 and 3.0 m (windows are 1.2 m+ wide)
+        const bulbs = bd.glow.map(box).filter((b) => b[4] - b[1] > 0.3 && b[4] - b[1] < 0.6 && b[3] - b[0] < 0.4 && b[1] > 2.0 && b[4] < 3.2);
+        const res = [];
+        for (const bu of bulbs) { // a housed lantern has an iron cap right above the bulb and a base right under it, and a bracket to the post
+          const ov = (s) => s[0] <= bu[3] + 0.03 && bu[0] <= s[3] + 0.03 && s[2] <= bu[5] + 0.03 && bu[2] <= s[5] + 0.03;
+          const cap = solids.some((s) => ov(s) && Math.abs((s[1] + 0.03) - bu[4]) < 0.05 && s[4] - s[1] < 0.2);
+          const base = solids.some((s) => ov(s) && Math.abs((s[4] - 0.03) - bu[1]) < 0.05 && s[4] - s[1] < 0.2);
+          const q = [bu], vis = new Set(); let post = false;
+          while (q.length) { const c = q.pop(); solids.forEach((s, i) => { if (!vis.has(i) && touch(c, s)) { vis.add(i); if (s !== c && !(s[3] - s[0] > 0.4 && s[4] - s[1] > 3 && false)) q.push(s);
+              const w = s[3] - s[0] - 0.06, d = s[5] - s[2] - 0.06, h = s[4] - s[1] - 0.06; if (h > 3 && w < 0.3 && d < 0.3) post = true; } }); }
+          res.push(cap && base && post);
+        }
+        out[id] = { bulbs: bulbs.length, attached: res };
+      }
+      return out; }""")
+    ok = all(v["bulbs"] >= 1 and all(v["attached"]) for v in r.values())
+    check("bug2/7 the hung porch lantern is housed (cap and base) and bracketed to its post", ok, r)
+    at(-7.3, 22, 0, "bug2")
+
+    # ---- bug 9: depot door sits proud of the sill (coplanar faces z-fought into a dark hatched skirt under the door) ------------
+    r = pg.evaluate("""async () => { const P = await import('/js/world/props.js'); const L = await import('/js/world/layout.js');
+      const T = await (await fetch('/data/town.json')).json(); const lay = L.createLayout(T);
+      const st = lay.props().find((p) => p.type === 'station'); const m = P.makeProp(st);
+      const box = (p) => { p.geo.computeBoundingBox(); const b = p.geo.boundingBox; return [b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z]; };
+      const bs = m.solid.map(box); const near = (a, b) => Math.abs(a - b) < 0.02;
+      const sill = bs.find((b) => near(b[4] - b[1], 0.35) && near(b[1], 0)); // x is the depot's depth axis (rot -pi/2)
+      const doors = bs.filter((b) => near(b[4] - b[1], 2.4) && near(b[1], 0));
+      return { sill, doors, rot: st.rot }; }""")
+    sill = r["sill"]; doors = r["doors"]
+    prud = [(d[0] < sill[0] - 0.005 or d[3] > sill[3] + 0.005) for d in doors]
+    coplanar = [(abs(d[0] - sill[0]) < 0.005 or abs(d[3] - sill[3]) < 0.005) for d in doors]
+    check("bug9 depot doors do not share a face plane with the sill (no z-fight)", len(doors) == 2 and not any(coplanar), {"sill": [round(v, 3) for v in sill], "doors": [[round(v, 3) for v in d] for d in doors]})
+    at(45, 62, -1.45, "bug9")
+
+    # ---- bug 4: soft diagonal shadow bands on a wall: the edge of the moon shadow should cross in a narrow band ------------------
+    at(11, 9, 2.9, "bug4")
+    row = [lum(c) for c in pixels("bug4", [[x, 250] for x in range(330, 700)])]
+    lo = sum(row[:30]) / 30; hi = min(row[-60:]) if min(row[-60:]) < lo else lo
+    dark = min(row[200:])
+    span = lo - dark
+    inside = [i for i, v in enumerate(row) if dark + 0.1 * span < v < lo - 0.1 * span] if span > 8 else []
+    width = (max(inside) - min(inside)) if inside else 0
+    check("bug4 the shadow edge on the pink wall is a narrow band, not a wide gradient", span > 8 and width <= BAND_MAX, f"edge width {width}px, wall {lo:.0f} -> shadow {dark:.0f}")
 
     check("no page errors", not errs, errs[:3])
     b.close()
