@@ -140,7 +140,7 @@ export function initInteract(app, env = {}) {
       if (!c || typeof c.pose !== "function") return;
       const r = threshold.update(c.pose(), dt, { active: canWalk(app) && !reader.isOpen(), walking: !!c.walking, walkId });
       const id = r.fire || r.toast; // a coming building goes through the same funnel and toasts
-      if (id && interact.openPlace(id, { via: "door" }) && r.fire) threshold.opened(id);
+      if (id) interact.openPlace(id, { via: "door" });
     },
     get prompt() { return prompter.model(); },
     onMode(next, prev) {
@@ -155,7 +155,9 @@ export function initInteract(app, env = {}) {
   visited.startSessionLoop();
   if (app.bus && typeof app.bus.on === "function") {
     app.bus.on("walk:start", (e) => { walkId = e && e.id ? e.id : null; });
-    // door-opened reader closed back to WALK: stand in the street, 2.5 m out, facing away from the door
+    // any reader (click-arrival, E, door, map "Read it") remembers its place; closing it stands you at the approach point facing the street
+    app.bus.on("place:open", (e) => { if (e && e.id) threshold.opened(e.id); });
+    // reader closed back to WALK (or MAP): stand in the street at the approach point, facing away from the door
     app.bus.on("mode:enter", (e) => {
       const back = threshold.modeEnter(e);
       if (back && app.controls && typeof app.controls.setPose === "function") app.controls.setPose(back);
