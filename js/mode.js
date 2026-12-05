@@ -1,24 +1,28 @@
 // js/mode.js (WP12a): the mode machine of master 3.2.
 //   LANDING->FLY_IN->WALK; WALK<->FLY_UP<->MAP; WALK->READER; MAP->READER; READER->its returnMode.
+//   P3-02: WALK<->TALK and WALK<->RIDE only (both night rig). setDayOverride("day"|null) = the N key's session day rig; it
+//   lives here so a MAP or READER round trip cannot reset it.
 // request(name, args) runs one atomic transition: cancel pending walks/opens, mode:exit, set mode, every handle's
 // onMode(next, prev, args), mode:enter, focus rule. Illegal moves return false and change nothing.
 // Time: update(dt) is called by the main loop (and by __logan.step in tests); there are no timers in here.
 // FLY_IN is (for now) a short fade: the landing overview fades to black, the rig switches day -> night and the camera
 // becomes first person, then it fades back in and the mode continues to WALK by itself (real flights are WP12b).
-export const MODES = Object.freeze(["LANDING", "FLY_IN", "WALK", "FLY_UP", "MAP", "READER"]);
+export const MODES = Object.freeze(["LANDING", "FLY_IN", "WALK", "FLY_UP", "MAP", "READER", "TALK", "RIDE"]);
 export const ALLOWED = Object.freeze({
   LANDING: ["FLY_IN"],
   FLY_IN: ["WALK"],
-  WALK: ["FLY_UP", "READER"],
+  WALK: ["FLY_UP", "READER", "TALK", "RIDE"],
   FLY_UP: ["WALK", "MAP"],
   MAP: ["FLY_UP", "READER"],
   READER: [], // only its returnMode (WALK or MAP), checked in request()
+  TALK: ["WALK"],
+  RIDE: ["WALK"],
 });
 export const HANDLES = ["world", "controls", "interact", "map", "sound", "entry", "hud"];
 export const FLY_IN_SECONDS = 0.7; // first half fades out, rig switches at the middle, second half fades in
 export const RIG_FADE_SECONDS = 0.35;
 /** Day rig for LANDING and MAP, night everywhere else (conv. 30). */
-export const rigFor = (mode) => (mode === "LANDING" || mode === "MAP" ? "day" : "night");
+export const rigFor = (mode, override = null) => (mode === "LANDING" || mode === "MAP" ? "day" : override === "day" ? "day" : "night");
 
 function createFadeEl(doc) {
   if (!doc || typeof doc.createElement !== "function" || !doc.body) return null;
@@ -37,6 +41,7 @@ export function createMode(app, env = {}) {
   let fly = null; // {t, dur, switched, rigTo} while FLY_IN or a rig fade is running
   let fadeEl = null;
   let alpha = 0;
+  let dayOverride = null; // session only: "day" | null
 
   const setAlpha = (a) => {
     alpha = a;
@@ -59,8 +64,14 @@ export function createMode(app, env = {}) {
     get fading() { return alpha; },
     /** True while the camera should show the landing overview (LANDING, the first half of FLY_IN, MAP until WP12b). */
     overview() { return current === "LANDING" || current === "MAP" || current === "FLY_UP" || (current === "FLY_IN" && !!fly && !fly.switched); },
+    get dayOverride() { return dayOverride; },
+    setDayOverride(v) {
+      dayOverride = v === "day" ? "day" : null;
+      if (!fly) setRig(rigFor(current, dayOverride));
+      return dayOverride;
+    },
     /** Sets the opening rig (day for LANDING). Called once after the handles exist. */
-    init() { setRig(rigFor(current)); },
+    init() { setRig(rigFor(current, dayOverride)); },
     /** Returns false for illegal moves, true when the transition ran. args: {returnMode} when entering READER. */
     request(name, args = {}) {
       if (!MODES.includes(name)) return false;
@@ -78,9 +89,9 @@ export function createMode(app, env = {}) {
       current = name;
       if (name !== "READER") returnMode = null;
       // rig: a flight that is cut short still lands on the right rig; MAP and LANDING are day, the rest night
-      const wantRig = rigFor(name);
+      const wantRig = rigFor(name, dayOverride);
       if (name === "FLY_IN") fly = { t: 0, dur: FLY_IN_SECONDS, switched: false, rigTo: wantRig };
-      else if (prev !== "READER" && name !== "READER" && (finishedFly || rigFor(prev) !== wantRig)) {
+      else if (prev !== "READER" && name !== "READER" && (finishedFly || rigFor(prev, dayOverride) !== wantRig)) {
         if (doc && !finishedFly) fly = { t: 0, dur: RIG_FADE_SECONDS, switched: false, rigTo: wantRig, rigOnly: true };
         else { setRig(wantRig); setAlpha(0); }
       }

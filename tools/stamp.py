@@ -122,6 +122,26 @@ def static_graph(root: Path, entry: str, contents):
     return order
 
 
+def lazy_modules(root: Path, static, hashes, contents):
+    """Modules reached only through dynamic import() from the static graph (and their own static imports), in discovery order.
+    P3-02: they get a low-priority modulepreload so the train, dialogue and landmark code is cached before first use."""
+    seen, order, queue = set(static), [], []
+    def dyn(rel):
+        return [t for t in (resolve(s, rel) for s in DYN_IMPORT_RE.findall(contents(rel))) if t and t in hashes]
+    for rel in static:
+        queue += dyn(rel)
+    while queue:
+        cur = queue.pop(0)
+        if cur in seen:
+            continue
+        seen.add(cur)
+        order.append(cur)
+        for dep in static_graph(root, cur, contents)[1:] + dyn(cur):
+            if dep not in seen:
+                queue.append(dep)
+    return order
+
+
 def build_block(root: Path, hashes, contents):
     imports = {}
     for spec, tgt in BARE.items():
@@ -139,6 +159,7 @@ def build_block(root: Path, hashes, contents):
     lines = [START + " written by tools/stamp.py; do not edit by hand -->",
              '<script type="importmap">', json.dumps({"imports": imports}, indent=2), "</script>"]
     lines += [f'<link rel="modulepreload" href="./{r}?v={hashes[r]}">' for r in pre]
+    lines += [f'<link rel="modulepreload" href="./{r}?v={hashes[r]}" fetchpriority="low">' for r in lazy_modules(root, pre, hashes, contents)]
     lines.append(END)
     return "\n".join(lines)
 

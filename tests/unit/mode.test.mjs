@@ -24,17 +24,19 @@ test("transition table: every pair is legal exactly when listed", () => {
     for (const name of MODES) {
       const a = rig();
       // walk the machine to `from`
-      const path = { LANDING: [], FLY_IN: ["FLY_IN"], WALK: ["FLY_IN", "WALK"], FLY_UP: ["FLY_IN", "WALK", "FLY_UP"], MAP: ["FLY_IN", "WALK", "FLY_UP", "MAP"], READER: ["FLY_IN", "WALK", "READER"] }[from];
+      const path = { LANDING: [], FLY_IN: ["FLY_IN"], WALK: ["FLY_IN", "WALK"], FLY_UP: ["FLY_IN", "WALK", "FLY_UP"], MAP: ["FLY_IN", "WALK", "FLY_UP", "MAP"], READER: ["FLY_IN", "WALK", "READER"], TALK: ["FLY_IN", "WALK", "TALK"], RIDE: ["FLY_IN", "WALK", "RIDE"] }[from];
       to(a, ...path);
       if (a.mode.request(name)) legalFrom[from].push(name);
     }
   }
   assert.deepEqual(legalFrom.LANDING, ["FLY_IN"]);
   assert.deepEqual(legalFrom.FLY_IN, ["WALK"]);
-  assert.deepEqual(legalFrom.WALK, ["READER", "FLY_UP"].sort((x, y) => MODES.indexOf(x) - MODES.indexOf(y)));
+  assert.deepEqual(legalFrom.WALK, ["READER", "FLY_UP", "TALK", "RIDE"].sort((x, y) => MODES.indexOf(x) - MODES.indexOf(y)));
   assert.deepEqual(legalFrom.FLY_UP, ["WALK", "MAP"]);
   assert.deepEqual(legalFrom.MAP, ["FLY_UP", "READER"]);
   assert.deepEqual(legalFrom.READER, ["WALK"], "READER returns to the mode it came from");
+  assert.deepEqual(legalFrom.TALK, ["WALK"]);
+  assert.deepEqual(legalFrom.RIDE, ["WALK"]);
   assert.deepEqual(Object.keys(ALLOWED).sort(), [...MODES].sort());
 });
 
@@ -104,7 +106,7 @@ test("requesting WALK during FLY_IN finishes it: night rig, no leftover fade, ti
 });
 
 test("rig: day for LANDING and MAP, night otherwise", () => {
-  assert.deepEqual(MODES.map(rigFor), ["day", "night", "night", "night", "day", "night"]);
+  assert.deepEqual(MODES.map(rigFor), ["day", "night", "night", "night", "day", "night", "night", "night"]);
   const a = rig();
   a.mode.init();
   to(a, "FLY_IN", "WALK", "FLY_UP");
@@ -119,4 +121,104 @@ test("a mid-flight cancel leaves the READER and WALK rig right", () => {
   to(a, "FLY_IN", "WALK");
   a.mode.update(RIG_FADE_SECONDS);
   assert.equal(a.mode.current, "WALK");
+});
+
+// ---- P3-02: TALK, RIDE and the session day override ----
+test("TALK and RIDE: WALK to TALK to WALK and WALK to RIDE to WALK are legal and run the usual onMode / events", () => {
+  for (const m of ["TALK", "RIDE"]) {
+    const a = rig();
+    to(a, "FLY_IN", "WALK");
+    a.log.length = 0; a.modes.length = 0;
+    to(a, m);
+    assert.equal(a.mode.current, m);
+    assert.deepEqual(a.modes.filter((x) => x[0] === "controls"), [["controls", m, "WALK"]]);
+    assert.deepEqual(a.log.map((l) => l[0]), ["mode:exit", "mode:enter"]);
+    assert.equal(a.cancels >= 1, true, "pending walks are cancelled on entry");
+    to(a, "WALK");
+    assert.equal(a.mode.current, "WALK");
+  }
+});
+
+test("TALK and RIDE are illegal from MAP, READER, LANDING, FLY_IN and FLY_UP and change nothing", () => {
+  const paths = { LANDING: [], FLY_IN: ["FLY_IN"], FLY_UP: ["FLY_IN", "WALK", "FLY_UP"], MAP: ["FLY_IN", "WALK", "FLY_UP", "MAP"], READER: ["FLY_IN", "WALK", "READER"] };
+  for (const [from, path] of Object.entries(paths)) {
+    for (const m of ["TALK", "RIDE"]) {
+      const a = rig();
+      to(a, ...path);
+      const events = a.log.length, cancels = a.cancels, rigs = a.rigs.length;
+      assert.equal(a.mode.request(m), false, `${from} -> ${m}`);
+      assert.equal(a.mode.current, from);
+      assert.equal(a.log.length, events, "no events");
+      assert.equal(a.cancels, cancels, "no cancel");
+      assert.equal(a.rigs.length, rigs, "no rig change");
+    }
+  }
+});
+
+test("TALK and RIDE reach only WALK: no MAP, READER, FLY_UP or the other one", () => {
+  for (const m of ["TALK", "RIDE"]) {
+    for (const bad of ["MAP", "READER", "FLY_UP", "FLY_IN", "LANDING", "TALK", "RIDE"]) {
+      const a = rig();
+      to(a, "FLY_IN", "WALK", m);
+      assert.equal(a.mode.request(bad), false, `${m} -> ${bad}`);
+      assert.equal(a.mode.current, m);
+    }
+  }
+});
+
+test("rig: TALK and RIDE are night; a WALK to TALK to WALK trip does not touch the rig", () => {
+  const a = rig();
+  a.mode.init();
+  to(a, "FLY_IN", "WALK");
+  a.mode.update(5);
+  const n = a.rigs.length;
+  to(a, "TALK", "WALK", "RIDE", "WALK");
+  assert.equal(a.rigs.length, n);
+  assert.equal(rigFor("TALK"), "night");
+  assert.equal(rigFor("RIDE"), "night");
+});
+
+test("session day override survives a MAP round trip and a READER round trip; LANDING and MAP stay day", () => {
+  const a = rig();
+  a.mode.init();
+  to(a, "FLY_IN");
+  a.mode.update(5);
+  assert.equal(a.mode.current, "WALK");
+  assert.equal(a.mode.dayOverride, null);
+  a.mode.setDayOverride("day");
+  assert.equal(a.mode.dayOverride, "day");
+  assert.equal(a.rigs.at(-1), "day", "applied at once");
+  to(a, "FLY_UP");
+  a.mode.update(FLY_IN_SECONDS);
+  to(a, "MAP");
+  assert.equal(a.rigs.at(-1), "day");
+  to(a, "FLY_UP");
+  a.mode.update(FLY_IN_SECONDS);
+  to(a, "WALK");
+  a.mode.update(FLY_IN_SECONDS);
+  assert.equal(a.rigs.at(-1), "day", "still day after the MAP round trip (no forced night)");
+  assert.equal(a.mode.dayOverride, "day");
+  to(a, "READER", "WALK");
+  assert.equal(a.rigs.at(-1), "day", "READER round trip keeps it");
+  to(a, "TALK", "WALK", "RIDE", "WALK");
+  assert.equal(a.rigs.at(-1), "day");
+  a.mode.setDayOverride(null);
+  assert.equal(a.rigs.at(-1), "night");
+  assert.equal(rigFor("WALK", "day"), "day");
+  assert.equal(rigFor("MAP", null), "day");
+  assert.equal(rigFor("WALK", "bogus"), "night");
+});
+
+test("without the override a MAP round trip still ends in night (unchanged behaviour)", () => {
+  const a = rig();
+  a.mode.init();
+  to(a, "FLY_IN");
+  a.mode.update(5);
+  to(a, "FLY_UP");
+  a.mode.update(FLY_IN_SECONDS);
+  to(a, "MAP", "FLY_UP");
+  a.mode.update(FLY_IN_SECONDS);
+  to(a, "WALK");
+  a.mode.update(FLY_IN_SECONDS);
+  assert.equal(a.rigs.at(-1), "night");
 });

@@ -288,6 +288,18 @@ def derive_redirects(old_site, archive_root=ROOT):
 
 
 # ---- 4/5. staging -------------------------------------------------------------------------------------------------
+def _ignore(root_name):
+    """Skip cruft everywhere, plus content/review/ (P3-02: the generated dialogue review page is a team-only draft, never published)."""
+    base = shutil.ignore_patterns(".DS_Store", "__pycache__", "out")
+
+    def ignore(d, names):
+        skip = set(base(d, names))
+        if root_name == "content" and Path(d).name == "content" and "review" in names:
+            skip.add("review")
+        return skip
+    return ignore
+
+
 def copy_into(src, dst, names):
     copied = []
     for n in names:
@@ -296,7 +308,7 @@ def copy_into(src, dst, names):
             continue
         d = Path(dst) / n
         if s.is_dir():
-            shutil.copytree(s, d, dirs_exist_ok=True, ignore=shutil.ignore_patterns(".DS_Store", "__pycache__", "out"))
+            shutil.copytree(s, d, dirs_exist_ok=True, ignore=_ignore(n))
         else:
             d.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(s, d)

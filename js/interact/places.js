@@ -7,6 +7,7 @@ import { createPrompter } from "./prompt.js";
 import { createReader } from "./reader.js";
 import { STR } from "./strings.js";
 import { createThreshold } from "./threshold.js";
+import { createLayers } from "../ui/layers.js";
 
 export const PROMPT_RADIUS = 4; // m from the approach point to start a prompt
 export const KEEP_RADIUS = 5; // m to keep one (hysteresis, no flicker)
@@ -94,6 +95,7 @@ export function canWalk(app) {
 export function initInteract(app, env = {}) {
   const win = env.win || (typeof window !== "undefined" ? window : undefined);
   const doc = env.doc || (typeof document !== "undefined" ? document : undefined);
+  if (!app.ui && doc) app.ui = createLayers(doc); // app.ui.mount(name, el, {z})
   const registry = createRegistry(app.layout, app.world);
   const visited = createVisited(app.store, win);
 
@@ -133,6 +135,8 @@ export function initInteract(app, env = {}) {
     isOpen: () => reader.isOpen(),
     progress,
     /** Read-only snapshot for the test hooks (master conv. 19). */
+    promptKind: () => prompter.kind(),
+    addProvider: (p) => prompter.addProvider(p),
     state: () => ({ prompt: prompter.current() ? prompter.current().id : null, readerOpen: reader.isOpen(), visited: visited.get(), loop: visited.loop(), door: threshold.state() }),
     update(dt) {
       prompter.update();
@@ -171,7 +175,8 @@ export function initInteract(app, env = {}) {
       if (reader.isOpen() || !canWalk(app)) return;
       prompter.update();
       const cur = prompter.current();
-      if (cur) interact.openPlace(cur.id);
+      if (cur && prompter.kind() === "place") interact.openPlace(cur.id);
+      else if (cur) { const p = prompter.picker.providers().find((q) => q.kind === prompter.kind()); if (p && typeof p.activate === "function") p.activate(cur); }
     });
   }
   // 10 Hz prompt refresh (the main loop may also call interact.update)

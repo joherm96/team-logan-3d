@@ -422,7 +422,7 @@ class AuditTests(unittest.TestCase):
         self.assert_fails("attribution")
 
     def test_own_js_gzip_budget(self):
-        (self.d / "js/big.js").write_text("export const b = '" + base64.b64encode(os.urandom(60000)).decode() + "';\n")
+        (self.d / "js/big.js").write_text("export const b = '" + base64.b64encode(os.urandom(110000)).decode() + "';\n")
         rows = self.assert_fails("size")
         self.assertIn("K20", rows["size"]["detail"])
 

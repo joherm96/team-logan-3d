@@ -97,7 +97,7 @@ test("mode machine: legal moves, illegal moves return false, READER returns to r
   const app = makeApp();
   await initApp(app);
   const m = app.mode;
-  assert.deepEqual([...MODES], ["LANDING", "FLY_IN", "WALK", "FLY_UP", "MAP", "READER"]);
+  assert.deepEqual([...MODES], ["LANDING", "FLY_IN", "WALK", "FLY_UP", "MAP", "READER", "TALK", "RIDE"]); // P3-02 added TALK and RIDE
   assert.equal(m.current, "LANDING");
   assert.equal(m.request("WALK"), false);
   assert.equal(m.request("READER"), false);
