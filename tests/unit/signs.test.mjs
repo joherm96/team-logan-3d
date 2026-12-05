@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createLayout } from "../../js/world/layout.js";
-import { signLines, collectSigns, layoutAtlas, drawSign, drawAtlas, fitMount, signGeometry, CELL, ATLAS, GUTTER } from "../../js/style/signs.js";
+import { signLines, collectSigns, layoutAtlas, drawSign, drawAtlas, fitMount, signGeometry, extraSigns, createSigns, CELL, ATLAS, GUTTER } from "../../js/style/signs.js";
 import { makeBuilding } from "../../js/world/buildings.js";
 import { PAL } from "../../js/style/materials.js";
 
@@ -105,4 +105,34 @@ test("sign quad faces along the building normal and carries the cell UVs", () =>
   let cx = 0, cz = 0;
   for (let i = 0; i < 4; i++) { cx += g.getAttribute("position").getX(i) / 4; cz += g.getAttribute("position").getZ(i) / 4; }
   assert.ok(Math.hypot(cx - m.x, cz - m.z) < 1e-6);
+});
+
+test("R3c extra signs: SWEETWATER on both depot faces (one cell), Mariposa board at Build 3; 13 of 16 cells", () => {
+  const extra = extraSigns(L.props());
+  assert.deepEqual(extra.map((e) => e.line1), ["SWEETWATER", "Mariposa"]);
+  for (const e of extra) { assert.equal(e.state, "open"); assert.equal(e.line2, null); }
+  // every extra string comes from town.json props
+  const strings = town.props.flatMap((p) => [p.sign, p.text]).filter(Boolean);
+  for (const e of extra) assert.ok(strings.includes(e.line1));
+  const [front, back] = extra[0].mounts;
+  assert.ok(Math.abs(front.x - (48.5 - 0.08)) < 1e-6 && Math.abs(front.z - 60) < 1e-6 && Math.abs(Math.sin(front.yaw) + 1) < 1e-9, "town face looks -x");
+  assert.ok(Math.abs(back.x - (55.5 + 0.08)) < 1e-6 && Math.abs(Math.sin(back.yaw) - 1) < 1e-9, "platform face looks +x");
+  for (const m of [front, back]) { assert.ok(m.y - m.h / 2 >= 2.6 - 1e-9 && m.y + m.h / 2 <= 4.0 + 1e-9, "between the door top and the eave"); }
+  const b3 = L.place("build-3"), mar = extra[1].mounts[0];
+  assert.ok(Math.abs(mar.x - (b3.x + b3.d / 2)) < 2 && Math.abs(mar.z - b3.z) < b3.w / 2 && Math.abs(mar.yaw - b3.rot) < 1e-9, "faces the street at Build 3");
+  assert.ok(mar.y - mar.h / 2 > 2.2, "hangs above head height");
+  // createSigns with a fake canvas: one cell per extra sign, one quad per mount
+  const { ctx, calls } = fakeCtx();
+  globalThis.document ??= undefined;
+  const mounts = new Map(L.places().filter((p) => p.kind !== "host").map((p) => [p.id, makeBuilding(p).sign]));
+  const set = createSigns({ places: L.places(), mounts, makeCanvas: () => ({ getContext: () => ctx, width: ATLAS.w, height: ATLAS.h }), extra });
+  const n = collectSigns(L.places()).length;
+  assert.equal(set.signs.length, n + 2);
+  assert.ok(set.cells.length <= 16 && set.cells.length === 13, "cells " + set.cells.length);
+  const placeQuads = L.places().filter((p) => p.kind !== "host").reduce((k, p) => k + (makeBuilding(p).sign.both ? 2 : 1), 0);
+  assert.equal(set.mesh.geometry.getAttribute("position").count, (placeQuads + 3) * 4);
+  assert.ok(calls.text.some((t) => t.t === "SWEETWATER") && calls.text.some((t) => t.t === "Mariposa"));
+  // without extra the atlas is unchanged (11 cells)
+  const plain = createSigns({ places: L.places(), mounts, makeCanvas: () => ({ getContext: () => fakeCtx().ctx, width: ATLAS.w, height: ATLAS.h }) });
+  assert.equal(plain.cells.length, n);
 });
