@@ -72,7 +72,7 @@ test("head yaw stays within +-70 degrees; it turns toward the player only inside
 });
 
 test("same seed, same crowd; the seed changes the idle glances and the routes; reduced motion halves the swing", () => {
-  const A = mk(), B = mk(), C = mk({}, { seed: 7 });
+  const A = mk({}, { seed: 1337 }), B = mk({}, { seed: 1337 }), C = mk({}, { seed: 7 });
   run(A, 60); run(B, 60); run(C, 60);
   assert.deepEqual(A.state(), B.state());
   assert.notDeepEqual(A.state().map((s) => s.x), C.state().map((s) => s.x));

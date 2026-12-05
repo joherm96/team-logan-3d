@@ -134,7 +134,7 @@ export function createCrowdSim(opts) {
       speed: f.speed || 1.2, wobble: rng() * TAU, x: 0, y: 0, z: 0, yaw: 0, vx: 0, vz: 0, sp: 0, headYaw: 0, headTo: 0, lookT: 6 + rng() * 4, lookHold: 0,
       state: f.post ? "post" : "walk", action: "walk", dwellT: 0, dwellFace: 0, hx: 0, hz: 0, ox: 0, oz: 0,
       tau: rng(), phase: 0, sweepPhase: rng() * TAU, amp: 0, legAmp: 0, armAmp: 0, bend: 0, lean: 0, raise: 0, hidden: false, sway: rng() * TAU,
-      node: -1, goal: -1, path: [], pi: 0, jitter: 0, dodge: rng() < 0.5 ? 1 : -1, picks: 0, goneT: 0, stuckT: 0, arriveT: 0, px: 0, pz: 0, claimedExit: -1, isLeader: false,
+      node: -1, goal: -1, path: [], pi: 0, jitter: 0, dodge: rng() < 0.5 ? 1 : -1, picks: 0, goneT: 0, blockedT: 0, arriveT: 0, px: 0, pz: 0, claimedExit: -1, isLeader: false,
       leader: null, pairSide: 1, away: 0, near: false, post: null, waitT: 0, goals: [], trail: [], dist: 0,
     };
     if (f.post) {
@@ -266,14 +266,14 @@ export function createCrowdSim(opts) {
 
   /** Drive speed and heading towards the desired velocity (dx,dz), within the acceleration, centripetal and turn limits. */
   function drive(f, dx, dz, h) {
-    const want = Math.hypot(dx, dz);
+    const want = Math.min(Math.hypot(dx, dz), f.speed * (f.leader ? 1.35 : 1));
     if (want < 0.03) { f.sp = approach(f.sp, 0, DECEL * h); }
     else {
       const err = wrap(Math.atan2(dx, dz) - f.yaw);
       const turn = Math.min(TURN_MAX, CENTRI / Math.max(f.sp, 0.1));
       f.yaw = wrap(f.yaw + clamp(err, -turn * h, turn * h));
       const align = Math.max(0, Math.cos(err));
-      const target = want * (err > 1.2 ? 0 : align * align);
+      const target = want * (Math.abs(err) > 1.2 ? 0 : align * align);
       f.sp = approach(f.sp, target, (target > f.sp ? ACCEL : DECEL) * h);
     }
     f.vx = Math.sin(f.yaw) * f.sp; f.vz = Math.cos(f.yaw) * f.sp;
@@ -362,8 +362,6 @@ export function createCrowdSim(opts) {
     const dx = ((tx - f.x) / Math.max(dist, 1e-6)) * v, dz = ((tz - f.z) / Math.max(dist, 1e-6)) * v;
     const dl = Math.hypot(dx, dz) || 1, [px, pz] = avoid(f, Math.sin(f.yaw), Math.cos(f.yaw), dx / dl, dz / dl, final && dist < 1.4 ? 0.2 : 1); // settling into a spot against a wall or post: the spot was chosen clear
     drive(f, dx + px, dz + pz, h);
-    f.stuckT = f.sp < 0.12 && dist > 0.6 ? f.stuckT + h : 0; // boxed in by the player or a queue: pick somewhere else
-    if (f.stuckT > 5) { f.stuckT = 0; f.node = nearestNode(f.x, f.z); newGoal(f, P); }
   }
 
   function respawn(f) {
@@ -413,10 +411,11 @@ export function createCrowdSim(opts) {
     f.headYaw = lerpAngle(f.headYaw, f.headTo, dt / 0.4);
   }
 
-  /** Hard limits after the move: bounds, other folk (0.6 m; standing figures never give way to walkers), the player (0.78 m), obstacles. */
+  /** Hard limits after the move: bounds, other folk (0.6 m; posted figures keep their spots), the player (0.78 m), obstacles. */
   function resolve(f) {
-    const pinned = f.state === "post" || f.state === "dwell";
-    for (let pass = 0; pass < 3; pass++) {
+    const pinned = f.state === "post";
+    for (let pass = 0; pass < 8; pass++) {
+      const startX = f.x, startZ = f.z;
       f.x = clamp(f.x, bounds.x[0] + 0.5, bounds.x[1] - 0.5); f.z = clamp(f.z, bounds.z[0] + 0.5, bounds.z[1] - 0.5);
       if (!pinned) {
         for (const o of figs) {
@@ -437,6 +436,24 @@ export function createCrowdSim(opts) {
         const { d, nx, nz } = nearestOn(o.c, f.x, f.z);
         if (d < BODY_R) { f.x += nx * (BODY_R - d); f.z += nz * (BODY_R - d); }
       }
+      if (Math.hypot(f.x - startX, f.z - startZ) < 1e-9) break;
+    }
+    // A radial push away from the player can meet a wall on the opposite side.
+    // Pick the closest clear point around their personal space instead of squeezing
+    // back and forth between the wall and player on successive frames.
+    if (Math.hypot(f.x - P.x, f.z - P.z) < PLAYER_GAP - 1e-5) {
+      let best = null, cost = Infinity;
+      const base = Math.atan2(f.z - P.z, f.x - P.x);
+      for (let i = 0; i < 64; i++) {
+        const a = base + i * TAU / 64;
+        const x = P.x + Math.cos(a) * PLAYER_GAP, z = P.z + Math.sin(a) * PLAYER_GAP;
+        if (x < bounds.x[0] + 0.5 || x > bounds.x[1] - 0.5 || z < bounds.z[0] + 0.5 || z > bounds.z[1] - 0.5) continue;
+        if (obstacles.some((o) => o.owner !== f.id && Math.hypot(x - o.b.x, z - o.b.z) < o.b.r + 1 && nearestOn(o.c, x, z).d < BODY_R - 1e-6)) continue;
+        if (figs.some((o) => o !== f && !o.hidden && Math.hypot(x - o.x, z - o.z) < MIN_GAP)) continue;
+        const d = Math.hypot(x - f.x, z - f.z);
+        if (d < cost) { best = { x, z }; cost = d; }
+      }
+      if (best) { f.x = best.x; f.z = best.z; }
     }
   }
 
@@ -475,6 +492,19 @@ export function createCrowdSim(opts) {
           if (f.state === "walk" && f.sp > 0) { // a push from resolve() slows the walker (speed follows what really happened)
             const along = ((f.x - f.px) * Math.sin(f.yaw) + (f.z - f.pz) * Math.cos(f.yaw)) / h;
             if (along < f.sp) { f.sp = Math.max(0, along); f.vx = Math.sin(f.yaw) * f.sp; f.vz = Math.cos(f.yaw) * f.sp; }
+          }
+          // Use actual progress, after collision resolution: a blocked follower can
+          // keep requesting speed even though a wall or another person stops it.
+          f.blockedT = f.state === "walk" && moved / h < 0.1 ? f.blockedT + h : 0;
+          if (f.blockedT > 5) {
+            f.blockedT = 0;
+            if (f.leader) {
+              f.leader = null; // let a separated pair go its own way rather than wait forever
+              f.goal = -1; // the shared destination still belongs to the partner
+              f.goals = []; // start the independent itinerary here
+            }
+            f.node = nearestNode(f.x, f.z);
+            newGoal(f, P);
           }
           f.dist += moved;
           pose(f, h, moved);

@@ -23,6 +23,31 @@ test("300 s, no player: nobody overlaps a wall, porch post, barrel, crate, lamp,
   assert.ok(worst >= -0.02, `${who} sank ${(-worst).toFixed(2)} m into an obstacle`);
 });
 
+// Check every frame, including posted/dwelling figures pushed towards walls by the player.
+// Fixed world positions make this oracle runnable against the old route data on main too.
+for (const [name, player] of [
+  ["without player", FAR],
+  ["player beside church", { x: -9.4, z: -8, vx: 0, vz: 0 }],
+  ["player beside Cornerstone post", { x: 7.7, z: 31.8, vx: 0, vz: 0 }],
+]) test(`600 s wall/post clearance, ${name}: every visible centre stays at least 0.4 m clear`, () => {
+  const sim = makeSim();
+  const solids = obstacles.filter((o) => ["building", "wall", "post"].includes(o.type));
+  assert.ok(solids.length > 0, "wall/post oracle is populated");
+  let worst = Infinity, detail = "", shuffles = 0;
+  run(sim, 600, player, (s, t) => {
+    for (const f of s.figures) {
+      if (f.hidden) continue;
+      if ((f.state === "post" || f.state === "dwell") && Math.hypot(f.ox || 0, f.oz || 0) > 0.1) shuffles++;
+      for (const o of solids) {
+        const d = distanceToCollider(o, f.x, f.z);
+        if (d < worst) { worst = d; detail = `${f.id} at ${t.toFixed(2)} s beside ${o.id}`; }
+      }
+    }
+  });
+  assert.ok(worst >= 0.4 - 1e-6, `${detail}: clearance ${worst.toFixed(4)} m`);
+  if (player !== FAR && L.crowd().graph) assert.ok(shuffles > 0, "player exercised the standing shuffle");
+});
+
 test("300 s, no player: no two figures (walking, standing or posted) come closer than 0.6 m", () => {
   const sim = makeSim();
   let min = Infinity;
@@ -85,7 +110,10 @@ test("variety: speeds spread by >= 0.3 m/s; each walker has >= 3 distinct dwell 
   const spots = new Map(sim.figures.map((f) => [f.id, new Set()]));
   const speeds = [];
   run(sim, 900, FAR, (s) => { for (const f of s.figures) if (f.state === "dwell" && f.dwellKey !== undefined) spots.get(f.id).add(f.dwellKey); });
-  const walkers = sim.figures.filter((f) => !f.post && !f.leader); // a pair's second walker shares its partner's plan on purpose
+  // Use the configured role: a follower may leave a blocked pair late in this run,
+  // so it has spent part of the observation sharing its partner's itinerary.
+  const followers = new Set(L.crowd().figures.filter((f) => f.with).map((f) => f.id));
+  const walkers = sim.figures.filter((f) => !f.post && !followers.has(f.id));
   walkers.forEach((f) => speeds.push(f.speed));
   assert.ok(Math.max(...speeds) - Math.min(...speeds) >= 0.3, "speeds " + speeds.join(","));
   const seqs = new Map();
@@ -134,8 +162,8 @@ test("people stay inside the town bounds and off the railway at every time step"
   run(sim, 600, FAR, (s) => { for (const f of s.figures) { assert.ok(f.x > L.bounds.x[0] && f.x < L.bounds.x[1] && f.z > L.bounds.z[0] && f.z < L.bounds.z[1], `${f.id} left the town at ${f.x},${f.z}`); assert.ok(f.x < 50, `${f.id} at the station`); } });
 });
 
-test("with a player standing on a boardwalk, nobody stays stuck standing for more than 12 s while walking (they step round or turn away)", () => {
-  const sim = makeSim();
+for (const seed of [1337, 99]) test(`with a player standing on a boardwalk, nobody stays stuck standing for more than 12 s while walking (seed ${seed})`, () => {
+  const sim = makeSim({ seed });
   const still = sim.figures.map(() => 0), last = sim.figures.map((f) => [f.x, f.z]);
   let longest = 0, who = "";
   const P = { x: -7.3, z: 28, vx: 0, vz: 0 };
