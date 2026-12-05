@@ -92,7 +92,7 @@ class Embed(unittest.TestCase):
         self.assertEqual(off, [])
         top = pg.evaluate("document.querySelector('.paper').getBoundingClientRect().top")
         self.assertLessEqual(top, 340)
-        self.assertLessEqual(pg.evaluate("document.querySelector('.page-head').getBoundingClientRect().height"), 300)
+        self.assertLessEqual(pg.evaluate("document.querySelector('.page-head').getBoundingClientRect().height"), 330)  # centred 46rem column wraps the six chips onto three rows (was 300 at 72rem)
         self.assertEqual(pg.evaluate("document.querySelectorAll('.contents li').length"), 6)
         self.assertEqual(pg.evaluate("[...document.querySelectorAll('.contents li')].map(l => l.classList.contains('missing')).join()"),
                          "false,false,false,false,true,true")

@@ -9,10 +9,11 @@ import { STR } from "./strings.js";
 import { displaySub } from "./places.js";
 
 const STYLE_ID = "logan-reader-style";
-// top: 3.5rem keeps the page header strip (title + the Skip link, z-index 100) free of the overlay in every mode.
+// The reader owns the whole viewport (top: 0). While it is open <html data-reader-open> hides the town's top strip
+// (index.html: html[data-reader-open] #landing); the Skip link is back in every other mode.
 const CSS = `
-.reader { position: fixed; left: 0; right: 0; bottom: 0; top: 3.5rem; z-index: 90; display: flex; flex-direction: column; background: #0b1020;
-  border-top: 1px solid rgba(255,217,138,.55); font-family: Georgia, "Times New Roman", serif; }
+.reader { position: fixed; left: 0; right: 0; bottom: 0; top: 0; z-index: 90; display: flex; flex-direction: column; background: #0b1020;
+  font-family: Georgia, "Times New Roman", serif; }
 .reader-bar { display: flex; align-items: center; gap: 1rem; padding: .5rem 1rem; color: #e8e4d8; background: #0b1020; flex: none; }
 .reader-title { margin: 0; flex: 1; font-size: 1rem; font-weight: 600; letter-spacing: .08em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .reader-link, .reader-close { font: 600 .95rem Georgia, "Times New Roman", serif; color: #ffd98a; background: transparent; border: 1px solid #ffd98a;
@@ -196,6 +197,7 @@ export function createReader({ app, registry, visited, win, doc, toast }) {
         const input = c && c.input;
         if (input && typeof input.pushEsc === "function") open.removeEsc = input.pushEsc(() => { close(); return true; });
         doc.body.appendChild(parts.el);
+        if (doc.documentElement) doc.documentElement.setAttribute("data-reader-open", id);
         parts.iframe.focus();
         return true;
       },
@@ -208,6 +210,7 @@ export function createReader({ app, registry, visited, win, doc, toast }) {
         win.removeEventListener("message", onMessage);
         if (r.removeEsc) r.removeEsc();
         r.el.remove();
+        if (doc.documentElement && typeof doc.documentElement.removeAttribute === "function") doc.documentElement.removeAttribute("data-reader-open");
         if (!opts.fromHistory) {
           const st = win.history.state;
           if (st && st.reader === r.id) { pendingBack++; win.history.back(); }
