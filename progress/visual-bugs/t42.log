@@ -1,0 +1,33 @@
+[heavy] queued (position 7 of 7); lock held by pid 93437 (/Users/jonahherman/Projekts/Talktype-wt/cleanup-prompt: xcodebuild -project Talktype.xcodeproj -scheme Talktype -destina)
+[heavy] queued (position 7 of 7); lock held by pid 93437 (/Users/jonahherman/Projekts/Talktype-wt/cleanup-prompt: xcodebuild -project Talktype.xcodeproj -scheme Talktype -destina)
+[heavy] queued (position 6 of 6); lock held by pid 99000 (/Users/jonahherman/Projects/logan-3d-wt/bug4-crowd: npm test)
+[heavy] queued (position 2 of 3); lock held by pid 2826 (/Users/jonahherman/Projects/logan-3d-wt/bug4-crowd: /Applications/Loom.app/Contents/Resources/runtime/python/bin/python3)
+[heavy] queued (position 2 of 5); lock held by pid 2826 (/Users/jonahherman/Projects/logan-3d-wt/bug4-crowd: /Applications/Loom.app/Contents/Resources/runtime/python/bin/python3)
+[heavy] queued (position 2 of 6); lock held by pid 2826 (/Users/jonahherman/Projects/logan-3d-wt/bug4-crowd: /Applications/Loom.app/Contents/Resources/runtime/python/bin/python3)
+PASS labels are not shown on the landing
+PASS the layer is mounted as overhead (z 45)
+PASS walk starts
+PASS from the gate all six hosts are shown, any distance {'host-ian': 7, 'host-kaylee': 20, 'host-neve': 33, 'host-aaron': 46, 'host-noah': 59, 'host-jonah': 72}
+PASS names match the town
+PASS the DOM cards are visible (opacity 1) ['1', '1', '1', '1', '1', '1']
+PASS type shrinks with distance but stays readable (>= 13px) (22, 13)
+PASS labels do not steal clicks (pointer-events none)
+PASS labels are inside the viewport
+PASS no two labels overlap on screen []
+PASS font is the self-hosted Spectral (fallback Georgia) "Spectral NT", Georgia, "Times New Roman", serif
+PASS mid-street: hosts ahead are shown, the ones behind are not on screen {'host-ian': (False, 34), 'host-kaylee': (False, 21), 'host-neve': (False, 9), 'host-aaron': (True, 6), 'host-noah': (True, 18), 'host-jonah': (True, 31)}
+PASS mid-street: no two shown labels overlap []
+PASS host behind Build 1 is hidden (occluded) {'id': 'host-kaylee', 'name': 'Kaylee Schmid', 'shown': False, 'occluded': True, 'onScreen': True, 'x': 553.7722114749247, 'y': 378.44304904202335, 'fontPx': 13, 'dist': 26.800186566514792}
+PASS ... and its DOM card faded out
+PASS back on the street she shows again
+PASS MAP reached
+PASS hidden in MAP
+PASS back in WALK the labels return WALK
+PASS hidden in READER
+PASS at Ian the prompt is his and his label gives way host-ian
+PASS no shown label overlaps the prompt card []
+update() cost per call: 0.0050 ms (2000 calls, 6 labels, SwiftShader build)
+PASS update() under 0.1 ms per frame {'ms': 10.099999994039536, 'perCall': 0.005049999997019767}
+PASS no page errors []
+PASS reduced motion: no fade animation 0s
+T42 PASS []

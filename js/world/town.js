@@ -1,6 +1,6 @@
 // js/world/town.js (WP4a): builds the night town from layout.js. Pinned signature (master 3.2):
 //   app.world = await initWorld(app) -> {targets, setVisited(id), setRig(name), update(dt), pause(), resume(), setTier(t)}
-// World = ground + road, merged vertex-colour chunks (4 quadrants + church + hosts + props), one windowGlow mesh,
+// World = ground + road, merged vertex-colour chunks (4 quadrants + hosts + props), one windowGlow mesh,
 // one lantern-pool InstancedMesh, sky/stars/moon, the polar terrain (p2-03: replaces the flat plane and the mesas), the light rig, and invisible footprint proxies (conv. 22).
 // WP5 dressing: signs (one atlas, one mesh) from style/signs.js, props from props.js, hosts from hosts.js, pools from pools.js.
 // world.signs = mount points; world.signMesh / signAtlas = the drawn signs; world.hostParts = per-host info.
@@ -93,7 +93,9 @@ export async function initWorld(app) {
       proxyGeo = new THREE.CylinderGeometry(p.r, p.r, p.h, 8).translate(0, p.h / 2, 0);
     } else {
       const bd = makeBuilding(p);
-      put(p.variant === "church" ? "church" : chunkKey(p.x, p.z), bd.solid);
+      // The church shares the quadrant material, outline and shadow settings.
+      // Batch it with that quadrant to leave room for deck light spill within the mesh budget.
+      put(chunkKey(p.x, p.z), bd.solid);
       glowParts.push(...bd.glow);
       signs.set(p.id, bd.sign);
       if (bd.open && bd.pool) addPool(p.id, bd.pool, p.variant === "arch" ? 4.5 : 3.6);
@@ -139,7 +141,9 @@ export async function initWorld(app) {
   }
   const windowGlow = mergeGlow(glowParts);
   if (windowGlow) root.add(windowGlow);
-  const pools = makePools(poolList);
+  const decks = L.places().filter((p) => p.kind !== "host" && p.variant !== "arch" && p.variant !== "church")
+    .map((p) => ({ x: p.x, z: p.z, rot: p.rot, w: p.w + 0.6, z0: p.d / 2, z1: p.d / 2 + 2.8 }));
+  const pools = makePools(poolList, decks);
   root.add(pools);
   const signSet = createSigns({ places: L.places(), mounts: signs, renderer, extra: placedExtraSigns(L.props()) }); // + SWEETWATER depot, Mariposa board
   if (signSet) root.add(signSet.mesh);
@@ -156,6 +160,7 @@ export async function initWorld(app) {
     const i = poolIndex.get(id);
     if (i === undefined) return;
     pools.setColorAt(i, dim);
+    pools.userData.setDeckColor?.(i, dim);
     pools.instanceColor.needsUpdate = true;
   }
   if (app.store && typeof app.store.visited === "function") for (const id of app.store.visited()) if (L.has(id)) setVisited(id);

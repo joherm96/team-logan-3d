@@ -1,5 +1,5 @@
 // js/world/pools.js (WP5): lantern pools, one InstancedMesh of flat additive discs (02 decision 10, conv. 21).
-// Moved out of town.js unchanged: one draw call for every door, lamp and host pool; visited dims an instance.
+// One draw call for all ground/door discs, plus one batch clipped to raised decks; visited dims both.
 import * as THREE from "three";
 import { PAL } from "../style/materials.js";
 
@@ -23,8 +23,8 @@ export function radialTexture(size = 64) {
   return t;
 }
 
-/** list: [{x, z, r, y?}] -> InstancedMesh with `count = list.length` (at least one slot allocated). */
-export function makePools(list) {
+/** list: [{x, z, r, y?}], decks: local rectangles {x,z,rot,w,z0,z1}. Returns the disc InstancedMesh with optional deck-spill child. */
+export function makePools(list, decks = []) {
   const geo = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
   const mat = new THREE.MeshBasicMaterial({ map: radialTexture(), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   const mesh = new THREE.InstancedMesh(geo, mat, Math.max(1, list.length));
@@ -42,6 +42,42 @@ export function makePools(list) {
   mesh.count = list.length;
   mesh.instanceMatrix.needsUpdate = true;
   if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  // Continue ground light across raised porch decks. Each patch is clipped to the
+  // deck rectangle, so it cannot paint the wall foot as an elevated full disc did.
+  const pos = [], uv = [], colors = [], ranges = [];
+  list.forEach((p, i) => {
+    const start = pos.length / 3;
+    if (p.y !== undefined && p.y < 0.1) for (const deck of decks) {
+      const sn = Math.sin(deck.rot || 0), cs = Math.cos(deck.rot || 0);
+      const dx = p.x - deck.x, dz = p.z - deck.z;
+      const px = dx * cs - dz * sn, pz = dx * sn + dz * cs;
+      const x0 = Math.max(-deck.w / 2, px - p.r), x1 = Math.min(deck.w / 2, px + p.r);
+      const z0 = Math.max(deck.z0, pz - p.r), z1 = Math.min(deck.z1, pz + p.r);
+      if (x0 >= x1 || z0 >= z1) continue;
+      for (const [x, z] of [[x0, z0], [x0, z1], [x1, z0], [x1, z0], [x0, z1], [x1, z1]]) {
+        const wx = deck.x + x * cs + z * sn, wz = deck.z - x * sn + z * cs;
+        pos.push(wx, 0.195, wz); // boardwalk top is 0.19
+        uv.push(0.5 + (wx - p.x) / (2 * p.r), 0.5 + (wz - p.z) / (2 * p.r));
+        colors.push(c.r, c.g, c.b);
+      }
+    }
+    ranges[i] = [start, pos.length / 3];
+  });
+  if (pos.length) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+    g.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+    const deckMat = mat.clone(); deckMat.vertexColors = true;
+    const spill = new THREE.Mesh(g, deckMat);
+    spill.name = "deck-pool-spill"; spill.userData.noOutline = true; spill.renderOrder = 2;
+    mesh.add(spill);
+    mesh.userData.setDeckColor = (i, color) => {
+      const attr = g.getAttribute("color"), [start, end] = ranges[i];
+      for (let j = start; j < end; j++) attr.setXYZ(j, color.r, color.g, color.b);
+      attr.needsUpdate = true;
+    };
+  }
   return mesh;
 }
 

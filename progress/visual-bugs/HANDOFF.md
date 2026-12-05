@@ -38,3 +38,7 @@ tests/e2e/t43_visual.py (standalone, out dir arg). Run:  export PATH=/Applicatio
 3. Run node unit tests, then t42_names.py and t40_jump.py on the branch (heavy, single tests only).
 4. Check visually that the lamp pools at y 0.05 do not cut hard along the boardwalk deck edge (deck is 0.19 high, hides pool on it) and that the new lantern does not collide with the player (no collider; posts are the colliders).
 5. Update FINDINGS.md, commit with plain messages, report the bug table with final status. Do not push or merge.
+
+## Verification follow-up
+
+The ordered handoff work has been carried out; see FINDINGS.md for final evidence. Main t43 fails all eight defect checks; branch t43 passes them all, with no threshold changes. Seven matching before/after image pairs were saved and opened. The boardwalk review found a dark cutoff after lowering street pools; pools.js/town.js now add radially textured spill clipped to deck surfaces, preserving visited dimming (two focused tests). The final t43 rerun passes with that follow-up. t42 and t40 both exit 0. Final unit result is recorded in FINDINGS.md and unit.log.

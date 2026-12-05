@@ -1,0 +1,174 @@
+[heavy] queued (position 6 of 6); lock held by pid  ()
+[heavy] queued (position 5 of 5); lock held by pid 5434 (/Users/jonahherman/Projekts/Talktype-wt/cleanup-prompt: xcodebuild -project Talktype.xcodeproj -scheme Talktype -destina)
+[heavy] queued (position 4 of 6); lock held by pid 7354 (/Users/jonahherman/loom-worktrees/agy-picker: /Users/jonahherman/loom-worktrees/agy-picker/.build/agy-round2/venv/bin/py)
+[heavy] queued (position 4 of 6); lock held by pid 7354 (/Users/jonahherman/loom-worktrees/agy-picker: /Users/jonahherman/loom-worktrees/agy-picker/.build/agy-round2/venv/bin/py)
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /index.html?test=1&force3d=1 HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/main.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/perf/gate.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /vendor/three/three.module.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/bus.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/store.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/mode.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/controls/index.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/world/layout.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/app.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/world/biome-data.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/hooks.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/perf/tiers.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/controls/controller.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/world/town.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/map/diorama.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/ui/entry.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/ui/hud.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/interact/places.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/ui/sound.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/controls/input.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/style/signs.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/controls/collide.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/controls/pointer.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/controls/jump.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/controls/path.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/controls/marker.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /vendor/three/three.core.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/world/buildings.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/world/props.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/world/hosts.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/world/pools.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/world/merge.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/style/materials.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/style/lighting.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/style/outline.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/style/sky.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/world/biome.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/world/crowd.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/map/flight.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/map/table.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/map/markers.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/ui/sound-dock.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/map/panel.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/interact/visited.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/interact/strings.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/interact/prompt.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/interact/threshold.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/interact/reader.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /vendor/three/addons/utils/BufferGeometryUtils.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/ui/layers.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/world/terrain.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/world/biome-kit.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/world/crowd-sim.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/style/crowd-shader.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/map/strings.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/world/crowd-looks-folk.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/interact/pick.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /data/town.json HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /data/quotes.json HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /archive/manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:44:57] "GET /js/ui/nametags.js HTTP/1.1" 200 -
+PASS starts on the landing view
+PASS Space on the focused entry button starts the game WALK
+PASS ... and no jump was queued by that Space 0
+PASS Space rises above 1.0 m within 0.3 s (18 steps) 13
+PASS apex is 1.1 m +/- 0.05 1.1
+PASS lands in about 0.6 s (0.5 to 0.7) 0.617
+MEASURED apex 1.100 m, airtime 0.617 s
+PASS at the arc top the player is airborne above 1.0 m 1.0999082549501937
+127.0.0.1 - - [05/Dec/2026 17:44:59] "GET /archive/fonts/spectral-500.woff2 HTTP/1.1" 200 -
+PASS back on the ground exactly
+PASS holding Space 2 s (with repeat events) gives exactly one jump 1
+PASS release and press again jumps again (a tap hops about 0.27 m) 0.275
+PASS in the map MAP
+PASS back in WALK WALK
+PASS Space on the map gave no jump (none after returning)
+127.0.0.1 - - [05/Dec/2026 17:45:00] "GET /archive/team.html?embed=1 HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:00] "GET /archive/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:00] "GET /archive/archive.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:00] "GET /archive/images/deepdream.jpg HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:00] "GET /archive/images/hegel-consciousness.jpg HTTP/1.1" 200 -
+PASS reader open
+127.0.0.1 - - [05/Dec/2026 17:45:00] "GET /archive/fonts/spectral-400.woff2 HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:00] "GET /archive/fonts/im-fell-english-sc-400.woff2 HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:00] "GET /archive/fonts/alfa-slab-one-400.woff2 HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:00] "GET /archive/fonts/im-fell-english-400-italic.woff2 HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:00] "GET /archive/fonts/spectral-400-italic.woff2 HTTP/1.1" 200 -
+PASS Space in the reader gave no jump
+PASS sprint-jumping into a building wall never enters its footprint 0
+PASS ... and never lands on the roof (stays at ground height)
+PASS sprint-jump into the east perimeter never leaves the bounds (50.03, 59.6)
+PASS sprint-jump into the west perimeter never leaves the bounds (-58.8, -50.03)
+PASS sprint-jump into the north perimeter never leaves the bounds (-48.8, -30.03)
+PASS sprint-jump into the south perimeter never leaves the bounds (71.0, 87.4)
+127.0.0.1 - - [05/Dec/2026 17:45:01] "GET /archive/builds/build-1.html?embed=1 HTTP/1.1" 200 -
+PASS walking into build-1's door opens it
+PASS W + Space at the door: no open while airborne above 0.6 m 1.1
+PASS ... and the hop did reach the arc (above 0.6 m) 1.1
+PASS a 30 m click-walk arrives (control) 29.89
+PASS with a Space hop in the middle it still arrives and the walk was not cancelled 29.89
+PASS arrival time within 0.3 s of the control (3.18, 3.18)
+PASS no page errors []
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /index.html?test=1&force3d=1 HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/perf/gate.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/main.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /vendor/three/three.module.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/store.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/world/layout.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/mode.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/bus.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/controls/index.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/app.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/hooks.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/perf/tiers.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/world/biome-data.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/interact/places.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/controls/controller.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/map/diorama.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/ui/sound.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/ui/entry.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/ui/hud.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/world/town.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/style/signs.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/interact/visited.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/interact/prompt.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/interact/reader.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/interact/strings.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/interact/threshold.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /vendor/three/three.core.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/ui/layers.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/controls/input.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/controls/path.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/controls/collide.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/controls/pointer.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/controls/marker.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/controls/jump.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/ui/sound-dock.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/map/table.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/map/flight.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/world/buildings.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/map/panel.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/map/markers.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/world/hosts.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/world/props.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/world/pools.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/style/outline.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/world/merge.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/style/lighting.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/style/materials.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/style/sky.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/world/crowd.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/world/biome.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/interact/pick.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /vendor/three/addons/utils/BufferGeometryUtils.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/map/strings.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/world/crowd-sim.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/style/crowd-shader.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/world/crowd-looks-folk.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/world/biome-kit.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /js/world/terrain.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /data/town.json HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /data/quotes.json HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:03] "GET /archive/manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:04] "GET /js/ui/nametags.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 17:45:06] "GET /archive/fonts/spectral-500.woff2 HTTP/1.1" 200 -
+PASS reduced motion: reaches WALK
+PASS reduced motion: jumping still works (apex 1.1 +/- 0.05, lands) 1.1
+PASS reduced motion: no page errors []
+ALL PASS

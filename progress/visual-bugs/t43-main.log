@@ -1,0 +1,17 @@
+[heavy] queued (position 2 of 2); lock held by pid 78761 (/Users/jonahherman/loom-worktrees/agy-picker: /usr/bin/python3 -I /tmp/loom-agy-picker.OeS1tq/run_clean.py verification )
+[heavy] queued (position 2 of 2); lock held by pid 78761 (/Users/jonahherman/loom-worktrees/agy-picker: /usr/bin/python3 -I /tmp/loom-agy-picker.OeS1tq/run_clean.py verification )
+[heavy] queued (position 2 of 3); lock held by pid 78761 (/Users/jonahherman/loom-worktrees/agy-picker: /usr/bin/python3 -I /tmp/loom-agy-picker.OeS1tq/run_clean.py verification )
+[heavy] queued (position 1 of 4); lock held by pid 78927 (/Users/jonahherman/Projects/logan-3d: python3 -P tests/run.py quick)
+[heavy] queued (position 1 of 6); lock held by pid 78927 (/Users/jonahherman/Projects/logan-3d: python3 -P tests/run.py quick)
+[heavy] queued (position 1 of 6); lock held by pid 78927 (/Users/jonahherman/Projects/logan-3d: python3 -P tests/run.py quick)
+[heavy] queued (position 1 of 7); lock held by pid 78927 (/Users/jonahherman/Projects/logan-3d: python3 -P tests/run.py quick)
+FAIL bug1 Mariposa board: no porch post crosses the sight line to it from the street 61 of 375 sight lines blocked, board x=-7.60
+FAIL bug3 wall foot is not a pale strip (brightest foot pixel vs wall just above) foot 255 vs wall 122
+FAIL bug3 street pools lie on the ground, door pools stay on the deck {'ground': None, 'door': 0.22}
+FAIL bug5 Build 7 wall is not near-black (mean luminance) mean 13.6
+FAIL bug8 rails are not a glowing white line (max luminance on the far rail row) max 177
+FAIL bug2/7 the hung porch lantern is housed (cap and base) and bracketed to its post {'build-5': {'bulbs': 1, 'attached': [False]}, 'cornerstone': {'bulbs': 1, 'attached': [False]}, 'dreams': {'bulbs': 1, 'attached': [False]}}
+FAIL bug9 depot doors do not share a face plane with the sill (no z-fight) {'sill': [48.4, 0.0, 52.9, 55.6, 0.35, 67.1], 'doors': [[48.4, -0.0, 59.3, 48.5, 2.4, 60.7], [55.5, -0.0, 59.3, 55.6, 2.4, 60.7]]}
+FAIL bug4 the shadow edge on the pink wall is a narrow band, not a wide gradient edge width 26px, wall 116 -> shadow 81
+PASS no page errors []
+T43 FAIL ['bug1 Mariposa board: no porch post crosses the sight line to it from the street', 'bug3 wall foot is not a pale strip (brightest foot pixel vs wall just above)', 'bug3 street pools lie on the ground, door pools stay on the deck', 'bug5 Build 7 wall is not near-black (mean luminance)', 'bug8 rails are not a glowing white line (max luminance on the far rail row)', 'bug2/7 the hung porch lantern is housed (cap and base) and bracketed to its post', 'bug9 depot doors do not share a face plane with the sill (no z-fight)', 'bug4 the shadow edge on the pink wall is a narrow band, not a wide gradient']
