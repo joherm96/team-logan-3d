@@ -41,13 +41,15 @@ class QuoteGate(unittest.TestCase):
     def setUpClass(cls):
         cls.quotes = J(ROOT / "content" / "quotes.json")
 
-    def test_candidates_exist_valid_and_unapproved(self):
+    def test_candidates_exist_valid_and_only_jonahs_selection_approved(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        import quote_candidates as qc  # noqa: E402
         self.assertGreaterEqual(len(self.quotes), 12)
         for stem in ("aaron", "ian", "jonah", "kaylee", "neve", "noah"):
-            n = [q for q in self.quotes if q["stem"] == stem]
-            self.assertTrue(2 <= len(n) <= 3, stem)
+            self.assertGreaterEqual(len([q for q in self.quotes if q["stem"] == stem]), 2, stem)
+        chosen = {(s, pq.norm(t)) for s, ts in qc.APPROVED_SELECTION.items() for t in ts}
         for q in self.quotes:
-            self.assertIs(q["approved"], False, "a tool or test must never approve a quote")
+            self.assertEqual(q["approved"], (q["stem"], pq.norm(q["text"])) in chosen, "only Jonah's selection is approved: " + q["text"])
             self.assertEqual(pq.check_quote(ROOT, q), [], q["text"])
 
     def test_one_changed_letter_fails(self):
@@ -73,8 +75,9 @@ class QuoteGate(unittest.TestCase):
         q = self.quotes[0]
         data = {q["stem"]: [{"text": q["text"], "source": "x", "href": "x", "file": "x"}]}
         self.assertTrue(pq.check_data(ROOT, data, self.quotes))                    # approved:false
-        self.assertEqual(pq.to_data(ROOT, self.quotes), {})                        # nothing approved -> {}
-        self.assertEqual(J(ROOT / "data" / "quotes.json"), {})
+        none = [dict(x, approved=False) for x in self.quotes]
+        self.assertEqual(pq.to_data(ROOT, none), {})                               # nothing approved -> {}
+        self.assertEqual(J(ROOT / "data" / "quotes.json"), pq.to_data(ROOT, self.quotes))
         self.assertEqual(pq.check_data(ROOT, pq.to_data(ROOT, [dict(q, approved=True)]), [dict(q, approved=True)]), [])
 
     def test_blockquote_passage_and_list_never_qualify(self):
@@ -109,8 +112,11 @@ class QuoteGate(unittest.TestCase):
     def test_approved_quote_flows_to_data_with_source(self):
         d = temp_copy()
         f = d / "content" / "quotes.json"
-        qs = J(f)
-        qs[0]["approved"] = True                 # fixture copy only; the repo file stays unapproved
+        qs = [dict(x, approved=False) for x in J(f)]
+        short = next(x for x in qs if len(x["text"]) <= pq.OVERHEAD_MAX)
+        qs.remove(short)
+        qs.insert(0, short)
+        qs[0]["approved"] = True                 # fixture copy only
         f.write_text(json.dumps(qs), encoding="utf-8")
         run_build(d)
         out = J(d / "data" / "quotes.json")
@@ -121,12 +127,11 @@ class QuoteGate(unittest.TestCase):
         self.assertTrue(e["href"].startswith(f"archive/members/{stem}.html#"))
         self.assertTrue(e["file"].endswith(f"{stem}.md"))
         self.assertEqual(pq.check_data(d, out, qs), [])
-        self.assertNotIn(True, [q["approved"] for q in J(ROOT / "content" / "quotes.json")])
 
     def test_candidate_tool_keeps_approvals_and_is_idempotent(self):
         d = temp_copy()
         f = d / "content" / "quotes.json"
-        qs = J(f)
+        qs = [dict(x, approved=False) for x in J(f)]
         qs[0]["approved"] = True
         f.write_text(json.dumps(qs, indent=1), encoding="utf-8")
         for _ in range(2):
@@ -262,6 +267,8 @@ class ReleaseReport(unittest.TestCase):
 
     def test_release_report_lists_gaps_and_has_no_todo(self):
         d = temp_copy()
+        f = d / "content" / "quotes.json"
+        f.write_text(json.dumps([dict(x, approved=False) for x in J(f)]), encoding="utf-8")
         out = run_build(d, "--release")
         for p in (d / "archive").rglob("*.html"):
             self.assertNotIn("TODO", p.read_text(encoding="utf-8"), p.name)
@@ -272,10 +279,10 @@ class ReleaseReport(unittest.TestCase):
     def test_report_drops_a_quote_line_once_approved(self):
         d = temp_copy()
         f = d / "content" / "quotes.json"
-        qs = J(f)
+        qs = [dict(x, approved=False) for x in J(f)]
         stem = qs[0]["stem"]
         for q in qs:
-            if q["stem"] == stem:
+            if q["stem"] == stem and len(q["text"]) <= pq.OVERHEAD_MAX:
                 q["approved"] = True
         f.write_text(json.dumps(qs), encoding="utf-8")
         self.assertNotIn(f"host-{stem}:", run_build(d, "--release"))

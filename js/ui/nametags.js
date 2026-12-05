@@ -1,8 +1,12 @@
 // js/ui/nametags.js (P3-09a): always-on NAME labels over the six teammate hosts, so the player can find them.
 // Visible at ANY distance in town, but only in line of sight: a 2D segment (camera -> host) tested against the building
 // footprints (layout.colliders(), rect shapes) a few times a second. WALK only: hidden on the landing, in MAP, READER, TALK, RIDE.
-// One DOM card per host, in one layer ("overhead", z 45, app.ui.mount), pointer-events none, aria-hidden. The card is built so the
-// later quote line (R3: shown only nearby, once Jonah approves the quotes) is one setQuote(id, text) call away; nothing sets it now.
+// One DOM card per host, in one layer ("overhead", z 45, app.ui.mount), pointer-events none, aria-hidden.
+// P3-09b: the same card carries an approved QUOTE under the name (name, then quote, then a small source line "Build 3" / "Journal").
+// Quotes come from data/quotes.json (generated from content/quotes.json by tools/pipeline_quotes.py; approved entries only). A quote shows
+// while the host is within QUOTE_SHOW m and in line of sight, and stays until the host is farther than QUOTE_HIDE m (hysteresis) or hidden
+// by a wall: no timer, no button. A member with several quotes rotates to the next (shuffle-bag, per session) only when the quote was
+// hidden and shown again; it never changes while visible. Screen readers: one polite announcement per approach (throttled per host).
 // Fonts: Spectral 500 from archive/fonts (self-hosted, OFL), Georgia fallback. Reduced motion: no fade (CSS media query).
 // Perf: the per-frame path allocates nothing (preallocated entries and rects, numbers and cached strings only); DOM writes
 // happen only when a rounded value changed. Occlusion runs every OCCLUSION_EVERY seconds, not per frame.
@@ -10,12 +14,18 @@
 // Wiring: initNametags(app) -> {update(dt, ctx), onMode(), state(), setQuote(id, text), destroy()}; registers itself with
 // app.world.register({update, runIn:["WALK"]}) and app.hooks.register("nametags.state", state) when those exist.
 
+import { loadData } from "../data.js";
+
 export const NAME_Y = 2.65; // m: anchor above the feet (tallest hat tops out near 2.5)
 export const FONT_MIN = 13; // px at the far end of the street
 export const FONT_MAX = 22; // px up close
 export const FONT_REF_DIST = 8; // m: size starts shrinking beyond this
 export const OCCLUSION_EVERY = 0.25; // s between line-of-sight tests (4 per second)
 export const FADE_SECONDS = 0.18;
+export const QUOTE_SHOW = 12; // m: the quote appears at or inside this distance (and in line of sight)
+export const QUOTE_HIDE = 14; // m: ... and disappears only beyond this one (hysteresis)
+export const ANNOUNCE_GAP = 60; // s: minimum time between two announcements for the same host
+export const ANNOUNCE_GAP_ANY = 4; // s: and between any two announcements
 const TAIL = 0.6; // m: the test stops this far short of the host, so a host standing against a wall is not hidden by it
 const MIN_DEPTH = 0.3;
 
@@ -29,8 +39,12 @@ const CSS = `
   background: rgba(20,14,10,.78); border: 1px solid rgba(255,192,98,.4); border-radius: 4px; text-shadow: 0 1px 2px #000;
   opacity: 0; will-change: transform; pointer-events: none; transition: opacity ${FADE_SECONDS}s linear; }
 .nt-card[data-shown="1"] { opacity: 1; }
-.nt-quote { display: block; margin-top: .15em; font-style: italic; white-space: normal; font-size: .85em; }
-.nt-quote[hidden] { display: none; }
+.nt-card[data-quote="1"] { max-width: none; }
+.nt-quote { display: block; box-sizing: border-box; width: 260px; max-width: 70vw; margin: .2em auto 0; padding-top: .25em; border-top: 1px solid rgba(255,192,98,.25);
+  font-style: italic; font-size: 15px; line-height: 1.3; letter-spacing: .01em; white-space: normal; }
+.nt-quote[hidden], .nt-src[hidden] { display: none; }
+.nt-src { display: block; margin-top: .15em; font-size: 11px; font-style: normal; letter-spacing: .12em; text-transform: uppercase; color: #e0c68e; white-space: nowrap; }
+.nt-live { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .nt-card { transition: none; } }
 `;
 
@@ -107,6 +121,27 @@ export function fontPx(dist) {
   return Math.max(FONT_MIN, Math.min(FONT_MAX, FONT_MAX * Math.sqrt(FONT_REF_DIST / dist)));
 }
 
+/** Quote hysteresis: on at <= QUOTE_SHOW, stays on until > QUOTE_HIDE. */
+export function quoteNear(dist, wasOn) {
+  return wasOn ? dist <= QUOTE_HIDE : dist <= QUOTE_SHOW;
+}
+
+/** Card source line: journals read "Journal", Builds keep their label ("Build 3"). */
+export function sourceLabel(q) {
+  return q && typeof q.file === "string" && q.file.startsWith("journals/") ? "Journal" : String((q && q.source) || "");
+}
+
+/** Shuffle-bag step: returns the next index, refilling (shuffled, never starting with `last` when n > 1) when the bag is empty. bag is mutated. */
+export function bagNext(bag, n, last, rand) {
+  if (n <= 0) return -1;
+  if (bag.length === 0) {
+    for (let i = 0; i < n; i++) bag.push(i);
+    for (let i = n - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); const t = bag[i]; bag[i] = bag[j]; bag[j] = t; }
+    if (n > 1 && bag[bag.length - 1] === last) { const t = bag[0]; bag[0] = bag[bag.length - 1]; bag[bag.length - 1] = t; } // pop() takes the end
+  }
+  return bag.pop();
+}
+
 // ---- the module -------------------------------------------------------------------------------------------------------
 
 export function initNametags(app, env = {}) {
@@ -118,12 +153,16 @@ export function initNametags(app, env = {}) {
   const cam = { x: 0, y: 1.6, z: 0, yaw: 0, pitch: 0, fov: 70, aspect: view.w / view.h };
   const proj = { x: 0, y: 0, depth: 0, inView: false };
   let walking = false;
+  let clock = 0; // s of update() time, for the announcement throttle
+  let lastAnyAnnounce = -1e9;
+  const rand = env.rand || Math.random;
+  let live = null;
   let acc = OCCLUSION_EVERY; // test on the first frame
   let root = null;
   const placed = []; // declutter: rects of already placed labels this frame, reused
   const entries = hosts.map((h) => ({
     id: h.id, name: h.label, x: h.x, z: h.z, el: null, quoteEl: null,
-    occluded: false, onScreen: false, shown: false, px: 0, sx: 0, sy: 0, fs: 0, dist: 0, w: 0, hgt: 0, order: 0,
+    occluded: false, onScreen: false, shown: false, quotes: [], bag: [], last: -1, qOn: false, quote: null, lastAnnounce: -1e9, pending: false, qLines: 0, qDisp: false, wN: 0, hN: 0, wQ: 0, hQ: 0, px: 0, sx: 0, sy: 0, fs: 0, dist: 0, w: 0, hgt: 0, order: 0,
   }));
   for (let i = 0; i < entries.length; i++) placed.push({ x0: 0, y0: 0, x1: 0, y1: 0 });
   const byDist = entries.slice();
@@ -150,11 +189,22 @@ export function initNametags(app, env = {}) {
       const q = doc.createElement("span");
       q.className = "nt-quote";
       q.hidden = true;
-      el.append(nm, q);
+      const src = doc.createElement("span");
+      src.className = "nt-src";
+      src.hidden = true;
+      el.append(nm, q, src);
       root.appendChild(el);
       e.el = el;
       e.quoteEl = q;
+      e.srcEl = src;
     }
+    live = doc.createElement("div"); // outside the aria-hidden layer: the one polite announcement per approach
+    live.id = "nametags-live";
+    live.className = "nt-live";
+    live.setAttribute("role", "status");
+    live.setAttribute("aria-live", "polite");
+    live.setAttribute("aria-atomic", "true");
+    doc.body.appendChild(live);
     if (app.ui && typeof app.ui.mount === "function") app.ui.mount("overhead", root);
     else doc.body.appendChild(root);
     if (win && typeof win.addEventListener === "function") {
@@ -169,7 +219,7 @@ export function initNametags(app, env = {}) {
     walking = on;
     if (root) root.hidden = !on;
     if (on) acc = OCCLUSION_EVERY; // fresh line-of-sight test on re-entry
-    else for (const e of entries) hide(e);
+    else for (const e of entries) { hide(e); if (e.qOn) setQuoteOn(e, false); }
   }
   function hide(e) {
     if (!e.shown) return;
@@ -181,6 +231,7 @@ export function initNametags(app, env = {}) {
     const mode = ctx && ctx.mode ? ctx.mode : app.mode && app.mode.current;
     setWalking(mode);
     if (!walking) return;
+    clock += dt || 0;
     const pose = (ctx && ctx.pose) || (app.controls && app.controls.pose && app.controls.pose());
     if (!pose) return;
     const c3 = app.three && app.three.camera;
@@ -200,6 +251,9 @@ export function initNametags(app, env = {}) {
       e.onScreen = proj.inView;
       e.sx = proj.x; e.sy = proj.y;
       e.fs = Math.round(fontPx(e.dist) * 2) / 2;
+      const near = e.quotes.length > 0 && !e.occluded && e.id !== promptId && quoteNear(e.dist, e.qOn);
+      if (near !== e.qOn) setQuoteOn(e, near);
+      else if (e.pending && e.qOn) announce(e, sourceLabel(e.quote));
       e.want = e.onScreen && !e.occluded && e.id !== promptId; // the prompted host already shows its name in the prompt card
     }
     // nearest first; a farther label that would overlap a nearer one is nudged up (declutter)
@@ -211,17 +265,27 @@ export function initNametags(app, env = {}) {
       if (e.w === 0 || e.fs !== e.px) { // measure only when the font size changed
         if (e.el && e.el.style) e.el.style.fontSize = e.fs + "px";
         e.px = e.fs;
-        e.w = Math.round(e.name.length * e.fs * 0.55 + e.fs); // estimate: close enough for overlap, no layout read
-        e.hgt = Math.round(e.fs * 1.6);
+        measure(e);
       }
-      let y = Math.round(e.sy);
       const x = Math.round(e.sx);
-      for (let k = 0; k < n; k++) {
-        const r = placed[k];
-        if (x - e.w / 2 < r.x1 && x + e.w / 2 > r.x0 && y > r.y0 - 2 && y - e.hgt < r.y1) y = r.y0 - 2 - 0; // stack above the nearer label
+      const sy = Math.round(e.sy);
+      // a quoted card takes priority by distance: it keeps its quote only if the whole card fits without touching a nearer card;
+      // otherwise this card shows its name only (the quote state is kept, so nothing rotates). Name-only cards stack upward.
+      let q = e.qOn;
+      if (q) {
+        const qy = Math.max(sy, e.hQ + 6); // keep a tall card on screen when the head is near the top edge
+        for (let k = 0; k < n && q; k++) if (overlaps(placed[k], x - e.wQ / 2, qy - e.hQ, x + e.wQ / 2, qy)) q = false;
+      }
+      showQuote(e, q);
+      const w = q ? e.wQ : e.wN, hgt = q ? e.hQ : e.hN;
+      let y = q ? Math.max(sy, hgt + 6) : sy;
+      for (let pass = 0; pass < n && !q; pass++) {
+        let moved = false;
+        for (let k = 0; k < n; k++) if (overlaps(placed[k], x - w / 2, y - hgt, x + w / 2, y)) { y = placed[k].y0 - 2; moved = true; }
+        if (!moved) break; // stacked above the nearer labels
       }
       const r = placed[n++];
-      r.x0 = x - e.w / 2; r.x1 = x + e.w / 2; r.y0 = y - e.hgt; r.y1 = y;
+      r.x0 = x - w / 2; r.x1 = x + w / 2; r.y0 = y - hgt; r.y1 = y;
       if (e.el && e.el.style && (x !== e.tx || y !== e.ty)) {
         e.tx = x; e.ty = y;
         e.el.style.transform = "translate(" + x + "px," + y + "px) translate(-50%,-100%)";
@@ -231,6 +295,71 @@ export function initNametags(app, env = {}) {
   }
   const byDistance = (a, b) => a.dist - b.dist;
 
+  const overlaps = (r, x0, y0, x1, y1) => x0 < r.x1 + 2 && x1 > r.x0 - 2 && y0 < r.y1 + 2 && y1 > r.y0 - 2;
+
+  function measure(e) { // estimate sizes (no layout read): close enough for overlap
+    e.wN = Math.round(e.name.length * e.px * 0.55 + e.px);
+    e.hN = Math.round(e.px * 1.6);
+    e.wQ = Math.max(e.wN, 290);
+    e.hQ = e.hN + e.qLines * 20 + 40;
+    e.w = e.wN;
+  }
+
+  /** Show or hide the quote lines of a card (display only; the quote state e.qOn is what rotates). */
+  function showQuote(e, vis) {
+    if (e.qDisp === vis) return;
+    e.qDisp = vis;
+    if (e.quoteEl) e.quoteEl.hidden = !vis;
+    if (e.srcEl) e.srcEl.hidden = !vis || !e.srcEl.textContent;
+    if (e.el) e.el.dataset.quote = vis ? "1" : "0";
+    e.tx = NaN;
+  }
+
+  /** The quote line turns on (next quote from the bag) or off. Runs only on a change, so the per-frame path stays allocation-free. */
+  function setQuoteOn(e, on) {
+    e.qOn = on;
+    if (on) {
+      const i = bagNext(e.bag, e.quotes.length, e.last, rand);
+      e.last = i;
+      const q = e.quotes[i];
+      e.quote = q;
+      const label = sourceLabel(q);
+      e.qLines = Math.max(1, Math.ceil((q.text.length + 2) / 31)); // ~31 characters per line at 260 px, 15 px italic
+      if (e.quoteEl) e.quoteEl.textContent = "\u201c" + q.text + "\u201d";
+      if (e.srcEl) e.srcEl.textContent = label;
+      e.qDisp = null; // the draw loop decides whether it fits
+      announce(e, label);
+    } else {
+      e.quote = null;
+      e.pending = false;
+      if (e.quoteEl) e.quoteEl.textContent = "";
+      if (e.srcEl) e.srcEl.textContent = "";
+      e.qDisp = null;
+      showQuote(e, false);
+    }
+    e.w = 0; e.tx = NaN;
+  }
+
+  function announce(e, label) {
+    if (!live || clock - e.lastAnnounce < ANNOUNCE_GAP) { e.pending = false; return; }
+    if (clock - lastAnyAnnounce < ANNOUNCE_GAP_ANY) { e.pending = true; return; } // another host was just announced: say this one a moment later
+    e.pending = false;
+    e.lastAnnounce = lastAnyAnnounce = clock;
+    live.textContent = e.name + ". Quote: " + e.quote.text + (label ? ", from " + label : "") + ".";
+  }
+
+  /** data/quotes.json shape: {stem: [{text, source, href, file}]}. Keeps only entries with text; stem = host id without "host-". */
+  function setQuotes(data) {
+    for (const e of entries) {
+      const list = data && data[e.id.replace(/^host-/, "")];
+      e.quotes = Array.isArray(list) ? list.filter((q) => q && typeof q.text === "string" && q.text) : [];
+      e.bag.length = 0; e.last = -1;
+      if (e.qOn) setQuoteOn(e, false);
+    }
+  }
+  if (env.quotes) setQuotes(env.quotes);
+  else if (env.quotes === undefined && doc) loadData("quotes", null, env).then(setQuotes).catch(() => {});
+
   const api = {
     el: root,
     update,
@@ -238,7 +367,7 @@ export function initNametags(app, env = {}) {
     /** For tests and later quote wiring. */
     state: () => ({
       walking,
-      labels: entries.map((e) => ({ id: e.id, name: e.name, shown: e.shown, occluded: e.occluded, onScreen: e.onScreen, x: e.sx, y: e.sy, fontPx: e.fs, dist: e.dist })),
+      labels: entries.map((e) => ({ id: e.id, name: e.name, quote: e.quote ? e.quote.text : null, quoteOn: e.qOn, quoteShown: !!(e.qOn && e.qDisp && e.shown), shown: e.shown, occluded: e.occluded, onScreen: e.onScreen, x: e.sx, y: e.sy, fontPx: e.fs, dist: e.dist })),
     }),
     /** Measures n calls of update() on the current pose: {ms: total, perCall: ms}. For the perf check (t42), not used by the game. */
     bench(n = 600) {
@@ -247,16 +376,9 @@ export function initNametags(app, env = {}) {
       const ms = performance.now() - t0;
       return { ms, perCall: ms / n };
     },
-    /** Future quote line (shown by the later overhead package only when nearby and approved). Not called yet. */
-    setQuote(id, text) {
-      const e = entries.find((x) => x.id === id);
-      if (!e || !e.quoteEl) return false;
-      e.quoteEl.textContent = text || "";
-      e.quoteEl.hidden = !text;
-      e.w = 0;
-      return true;
-    },
-    destroy() { if (app.ui && app.ui.unmount) app.ui.unmount("overhead"); else if (root && root.parentNode) root.parentNode.removeChild(root); unreg(); },
+    /** Feed approved quotes ({stem: [{text, source, href, file}]}); used by the loader and by tests. */
+    setQuotes,
+    destroy() { if (app.ui && app.ui.unmount) app.ui.unmount("overhead"); else if (root && root.parentNode) root.parentNode.removeChild(root); unreg(); if (live && live.parentNode) live.parentNode.removeChild(live); },
   };
   let unreg = () => {};
   if (app.hooks && typeof app.hooks.register === "function") { app.hooks.register("nametags.state", api.state); app.hooks.register("nametags.bench", api.bench); }
