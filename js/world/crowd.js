@@ -3,8 +3,10 @@
 // Townsfolk are ONE merged mesh (+ one rim hull on High and Medium) posed on the GPU from a state texture the sim fills
 // once per frame (js/style/crowd-shader.js): 2 draw calls on High and Medium, 1 on Low. No shadow casting (the moon shadow
 // map is static), no raycast, never in world.targets. The sim runs in WALK only (K9) and stops with world.pause().
-// P3-02: the sim gets walls only (top undefined or Infinity), holdUpdate() turns held figures to the player in TALK, and the
-// bounding sphere grows past TOWN_SPHERE for figures posted outside the town.
+// P3-02: holdUpdate() turns held figures to the player in TALK, and the bounding sphere grows past TOWN_SPHERE for figures posted
+// outside the town. BUG-4: the sim gets layout.crowdObstacles() (walls, porch posts, clutter, lamps, troughs, well, hosts, standing
+// figures; standable colliders with a finite top are dropped), and each visible folk is a soft dynamic collider for the player
+// (controls.collision.addDynamic), so the player cannot walk through people and people give way to the player.
 // C2 extension points: figure kinds other than "folk" get their own mesh from crowd-looks-named.js; `sim.figures` is shared.
 import * as THREE from "three";
 import { createCrowdSim } from "./crowd-sim.js";
@@ -12,13 +14,12 @@ import { folkParts } from "./crowd-looks-folk.js";
 import { mergeParts } from "./merge.js";
 import { addHull } from "../style/outline.js";
 import { createStateTexture, crowdMaterial, crowdHullMaterial } from "../style/crowd-shader.js";
-import { distanceToCollider } from "./layout.js";
 
 export const TOWN_SPHERE = { center: [0, 2, 23], radius: 95 }; // one bounding sphere over the whole town: no per-figure culling
 const FIGURE_R = 3; // metres around a figure's post or route point for the bounding sphere
 const MAX_PLAYER_SPEED = 20; // above this (a teleport / setPose) the velocity estimate is dropped
 
-/** Walls only: standable decks, troughs and crates would stall the boardwalk routes. */
+/** Walls only: standable decks, troughs and crates (finite top) are not obstacles for the walkers' lanes. */
 export const crowdColliders = (list) => list.filter((c) => c.top === undefined || c.top === Infinity);
 
 /** Town sphere grown to hold points ([[x, z]]) outside it. */
@@ -55,11 +56,12 @@ export function createCrowd(app, layout, tier = "high") {
   const decks = layout.boardwalks();
   const caps = (typeof window !== "undefined" && window.LOGAN_CAPS) || {};
   const heightAt = (x, z) => { for (const d of decks) if (x >= d.x0 && x <= d.x1 && z >= d.z0 && z <= d.z1) return d.y; return 0.02; };
-  const walls = crowdColliders(layout.colliders());
+  const walls = crowdColliders(layout.crowdObstacles());
   const sim = createCrowdSim({
-    routes: data.routes, figures: data.figures, colliders: walls, distanceToCollider, heightAt, seed: 1337,
+    graph: data.graph, figures: data.figures, obstacles: walls, doors: layout.doorLines(), bounds: layout.bounds, heightAt, seed: 1337,
     reducedMotion: !!caps.reducedMotion,
   });
+  if (app && app.hooks && typeof app.hooks.register === "function") app.hooks.register("crowdObstacles", () => layout.crowdObstacles()); // read-only, for tests
   const width = Math.max(1, sim.figures.length);
   const tex = createStateTexture(width);
   const buf = tex.image.data;
@@ -84,8 +86,25 @@ export function createCrowd(app, layout, tier = "high") {
     tex.needsUpdate = true;
   }
 
-  const routePts = new Map(data.routes.map((r) => [r.id, r.pts]));
-  const extent = (list) => list.flatMap((f) => (f.post ? [[f.post.x, f.post.z]] : []).concat(f.route ? (routePts.get(f.route.id) || []) : [], [[f.x, f.z]]));
+  const nodePts = data.graph.nodes.map((n) => [n.x, n.z]);
+  const extent = (list) => nodePts.concat(list.map((f) => [f.x, f.z]));
+
+  // ---- folk as soft dynamic colliders: the player cannot walk through people ----
+  const PERSON = 0.3; // m, collider radius (the player's 0.4 gives 0.7 m between centres)
+  const live = new Set();
+  function syncColliders(visible) {
+    const col = app && app.controls && app.controls.collision;
+    if (!col || typeof col.addDynamic !== "function") return;
+    const want = new Set();
+    for (const f of visible) {
+      if (f.hidden) continue;
+      const id = "folk:" + f.id, shape = { kind: "circle", cx: f.x, cz: f.z, r: PERSON, top: 1.8 };
+      want.add(id);
+      if (live.has(id)) col.update(id, shape); else { col.addDynamic(id, shape); live.add(id); }
+    }
+    for (const id of [...live]) if (!want.has(id)) { col.remove(id); live.delete(id); }
+  }
+  const inTier = () => sim.figures.filter((f) => f.kind === "folk" && f.tiers.includes(st.tier));
 
   function setTier(name) {
     st.tier = name;
@@ -97,6 +116,7 @@ export function createCrowd(app, layout, tier = "high") {
     if (!hull && mesh.geometry.getAttribute("smoothN")) { hull = addHull(mesh); hull.material = hullMat; }
     if (hull) { hull.geometry = mesh.geometry; hull.visible = name !== "low"; }
     mesh.visible = st.count > 0;
+    syncColliders(list);
   }
 
   writeState();
@@ -119,6 +139,7 @@ export function createCrowd(app, layout, tier = "high") {
       }
       sim.step(dt, player ? { x: player.x, z: player.z, vx, vz } : undefined);
       writeState();
+      syncColliders(inTier());
     },
     setTier,
     /** TALK: held figures (ids) stop and face `player`; any mode, the sim stays paused. */
@@ -136,6 +157,7 @@ export function createCrowd(app, layout, tier = "high") {
     },
     setEnabled(on) { // ?crowd=0: out of the scene and out of the loop (perf diffs)
       st.enabled = !!on;
+      if (!on) syncColliders([]);
       if (!on && root.parent) root.parent.remove(root);
     },
     signal: (name, detail) => sim.signal(name, detail),

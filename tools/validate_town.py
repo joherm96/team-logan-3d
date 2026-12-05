@@ -35,9 +35,10 @@ MAX_SUBSTEP = 0.2  # js/controls/collide.js: thinnest expanded obstacle must spa
 MAX_COLLIDERS = 60  # master K11
 TRAIN_HALF_W, TRAIN_CLEAR = 1.6, 1.8  # master K3: train body edge at least 1.8 m outside the walk bounds
 EDGE_FENCE = 1.0  # a fence within this distance of the bounds edge is the perimeter fence: it must be invisible (K11)
-CROWD_KEYS = {"routes", "figures", "anchors"}
-FIGURE_KEYS = {"id", "kind", "look", "tiers", "react", "name", "route", "offset", "speed", "post"}
-CROWD_CLEAR, CROWD_POST_CLEAR, CROWD_HOST, CROWD_DOOR = 0.75, 0.5, 2.0, 2.5  # p2-02 / master K12, K27
+CROWD_KEYS = {"graph", "figures", "anchors"}
+FIGURE_KEYS = {"id", "kind", "look", "tiers", "react", "name", "speed", "with", "post"}
+NODE_KINDS = {"lane", "cross", "deck", "visit", "lean", "open", "exit"}
+CROWD_CLEAR, CROWD_LEAN_CLEAR, CROWD_POST_CLEAR, CROWD_HOST, CROWD_DOOR = 0.6, 0.5, 0.5, 1.5, 1.2  # BUG-4: graph edges, lean spots against a wall, posts, hosts (centre), door line
 FOLK_SPEED = (1.1, 1.5)
 LOOK_RE = re.compile(r"^(cowhand|rancher|shopkeeper|drifter|prospector|washerwoman)-[0-2]$")
 BANNED_CROWD = re.compile(r"ford|bernard|delos|mesa|\blab\b", re.I)
@@ -53,6 +54,19 @@ def pair(v):
 
 
 # ---------- geometry (mirrors layout.js) ----------
+def _seg_dist(a, b, p):
+    ex, ez = b[0] - a[0], b[1] - a[1]
+    l2 = ex * ex + ez * ez
+    t = 0 if l2 == 0 else max(0, min(1, ((p[0] - a[0]) * ex + (p[1] - a[1]) * ez) / l2))
+    return math.hypot(p[0] - a[0] - t * ex, p[1] - a[1] - t * ez)
+
+
+def _segs_cross(a, b, c, d):
+    def o(p, q, r):
+        return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+    return o(a, b, c) * o(a, b, d) < 0 and o(c, d, a) * o(c, d, b) < 0
+
+
 class Rect:
     kind = "rect"
 
@@ -459,64 +473,89 @@ def check_station(town, all_colliders, errs):
     return points
 
 
-def route_samples(pts, loop, step=0.25):
-    """Points along a polyline (closed when loop) every `step` metres, vertices included."""
-    out = []
-    n = len(pts)
-    for i in range(n if loop else n - 1):
-        (ax, az), (bx, bz) = pts[i], pts[(i + 1) % n]
-        k = max(1, int(math.ceil(math.hypot(bx - ax, bz - az) / step)))
-        out += [(ax + (bx - ax) * j / k, az + (bz - az) * j / k) for j in range(k)]
-    return out if loop else out + [tuple(pts[-1])]
+def edge_samples(a, b, step=0.25):
+    """Points along the segment a-b every `step` metres, both ends included."""
+    k = max(1, int(math.ceil(math.hypot(b[0] - a[0], b[1] - a[1]) / step)))
+    return [(a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k) for j in range(k + 1)]
 
 
 def check_crowd(town, all_colliders, hosts, errs):
-    """p2-02 WP-C1 rules, mirroring tests/unit/crowd-data.test.mjs: schema, routes in bounds and clear of walls, props and hosts,
-    dwell points and posts clear of doors, tier counts, no non-park ids. Absent `crowd` is fine."""
+    """BUG-4 rules, mirroring tests/unit/crowd-data.test.mjs: schema, a connected walk graph in bounds and clear of walls, props and
+    hosts, dwell spots clear of the door lines, posts clear, tier counts, no non-park ids. Porch posts and clutter are checked in the
+    unit test (they come from layout.js formulas). Absent `crowd` is fine."""
     cr = town.get("crowd")
     if cr is None:
         return
-    if not isinstance(cr, dict) or set(cr) - CROWD_KEYS or not {"routes", "figures"} <= set(cr):
-        errs.append("crowd: needs exactly the keys routes, figures, anchors (anchors optional)")
+    if not isinstance(cr, dict) or set(cr) - CROWD_KEYS or not {"graph", "figures"} <= set(cr):
+        errs.append("crowd: needs exactly the keys graph, figures, anchors (anchors optional)")
         return
     if BANNED_CROWD.search(json.dumps(cr)):
         errs.append("crowd: a non-park id (Ford, Bernard, Delos, Mesa, lab) is not allowed (K22)")
     bx, bz = town["bounds"]["x"], town["bounds"]["z"]
-    doors = []
+    lines = []  # door -> reading point segments
     for p in town["places"]:
-        if p["kind"] == "building":
-            r = p.get("rot", 0)
-            doors.append((p["id"], p["pos"][0] + math.sin(r) * p["footprint"]["d"] / 2, p["pos"][1] + math.cos(r) * p["footprint"]["d"] / 2))
+        if p["kind"] == "building" and p.get("variant") != "arch":
+            r, d = p.get("rot", 0), p["footprint"]["d"]
+            door = (p["pos"][0] + math.sin(r) * d / 2, p["pos"][1] + math.cos(r) * d / 2)
+            reach = d / 2 + 2.5
+            lines.append((p["id"], door, (p["pos"][0] + math.sin(r) * reach, p["pos"][1] + math.cos(r) * reach)))
     for k, a in (cr.get("anchors") or {}).items():
         if not pair(a):
             errs.append(f"crowd: anchors.{k} must be [x, z]")
-    routes = {}
-    for r in cr["routes"]:
-        rid = r.get("id")
-        pts = r.get("pts")
-        if not rid or rid in routes or not isinstance(pts, list) or len(pts) < 2 or not all(pair(q) for q in pts):
-            errs.append(f"crowd: route {rid!r} needs a unique id and at least two [x, z] points")
+    g = cr["graph"]
+    nodes = {}
+    for n in g.get("nodes", []):
+        nid = n.get("id")
+        if not nid or nid in nodes or n.get("k") not in NODE_KINDS or not pair(n.get("p")):
+            errs.append(f"crowd: node {nid!r} needs a unique id, a kind {sorted(NODE_KINDS)} and p [x, z]")
             continue
-        routes[rid] = r
-        for x, z in route_samples(pts, r.get("loop") is True):
+        nodes[nid] = n
+        x, z = n["p"]
+        if not (bx[0] <= x <= bx[1] and bz[0] <= z <= bz[1]):
+            errs.append(f"crowd: node {nid} is outside the bounds")
+        if n["k"] in ("visit", "lean", "open") and not (finite(n.get("face")) or pair(n.get("look"))):
+            errs.append(f"crowd: dwell node {nid} needs a face (degrees) or a look [x, z]")
+        if n["k"] in ("visit", "lean", "open") and not (pair(n.get("s")) and 0 < n["s"][0] <= n["s"][1]):
+            errs.append(f"crowd: dwell node {nid} needs s [min, max] seconds")
+        for h in hosts:
+            if math.hypot(x - h.cx, z - h.cz) < CROWD_HOST - 1e-6:
+                errs.append(f"crowd: node {nid} is within {CROWD_HOST} m of {h.id}")
+        for did, door, appr in lines:
+            if n["k"] in ("visit", "lean", "open") and _seg_dist(door, appr, (x, z)) < CROWD_DOOR - 1e-6:
+                errs.append(f"crowd: dwell node {nid} is within {CROWD_DOOR} m of the door line of {did}")
+    adj = {k: set() for k in nodes}
+    for e in g.get("edges", []):
+        if not (isinstance(e, list) and len(e) == 2 and e[0] in nodes and e[1] in nodes and e[0] != e[1]):
+            errs.append(f"crowd: edge {e!r} must name two different nodes")
+            continue
+        adj[e[0]].add(e[1]); adj[e[1]].add(e[0])
+        a, b = nodes[e[0]]["p"], nodes[e[1]]["p"]
+        for x, z in edge_samples(a, b):
+            lean = nodes[e[0]]["k"] == "lean" or nodes[e[1]]["k"] == "lean"
+            bad = next((c.id for c in all_colliders if c.dist(x, z) < (CROWD_LEAN_CLEAR if lean and c.id not in ("gate",) else CROWD_CLEAR) - 1e-6 and not str(c.id).startswith("host")), None)
+            if bad:
+                errs.append(f"crowd: edge {e[0]}-{e[1]} passes within {CROWD_CLEAR} m of {bad} at ({x:.2f},{z:.2f})")
+                break
             if not (bx[0] <= x <= bx[1] and bz[0] <= z <= bz[1]):
-                errs.append(f"crowd: route {rid} leaves the bounds at ({x:.2f},{z:.2f})")
+                errs.append(f"crowd: edge {e[0]}-{e[1]} leaves the bounds at ({x:.2f},{z:.2f})")
                 break
-            bad = next((c.id for c in all_colliders if c.dist(x, z) < CROWD_CLEAR - 1e-6), None)
-            if bad:
-                errs.append(f"crowd: route {rid} passes within {CROWD_CLEAR} m of {bad} at ({x:.2f},{z:.2f})")
+            if any(math.hypot(x - h.cx, z - h.cz) < CROWD_HOST - 1e-6 for h in hosts):
+                errs.append(f"crowd: edge {e[0]}-{e[1]} passes within {CROWD_HOST} m of a host at ({x:.2f},{z:.2f})")
                 break
-            bad = next((h.id for h in hosts if math.hypot(x - h.cx, z - h.cz) < CROWD_HOST - 1e-6), None)
-            if bad:
-                errs.append(f"crowd: route {rid} passes within {CROWD_HOST} m of {bad} at ({x:.2f},{z:.2f})")
-                break
-        for d in r.get("dwell", []):
-            if not (isinstance(d.get("i"), int) and 0 <= d["i"] < len(pts) and finite(d.get("s")) and d["s"] > 0):
-                errs.append(f"crowd: route {rid} has a bad dwell entry {d}")
-                continue
-            for did, dx, dz in doors:
-                if math.hypot(pts[d["i"]][0] - dx, pts[d["i"]][1] - dz) < CROWD_DOOR:
-                    errs.append(f"crowd: route {rid} dwells within {CROWD_DOOR} m of the door of {did}")
+        if nodes[e[0]]["k"] in ("lane", "cross", "open", "exit") and nodes[e[1]]["k"] in ("lane", "cross", "open", "exit"):
+            for did, door, appr in lines:
+                if _segs_cross(a, b, door, appr):
+                    errs.append(f"crowd: lane edge {e[0]}-{e[1]} crosses the door line of {did}")
+    if nodes:  # one connected graph, with at least two exits
+        seen, todo = set(), [next(iter(nodes))]
+        while todo:
+            k = todo.pop()
+            if k not in seen:
+                seen.add(k); todo += list(adj[k])
+        if len(seen) != len(nodes):
+            errs.append(f"crowd: the walk graph is not connected ({len(seen)} of {len(nodes)} nodes reachable)")
+        if sum(1 for n in nodes.values() if n["k"] == "exit") < 2:
+            errs.append("crowd: the walk graph needs at least two exit nodes")
     ids, counts = set(), {"low": 0, "medium": 0, "high": 0}
     for f in cr["figures"]:
         fid = f.get("id")
@@ -533,14 +572,14 @@ def check_crowd(town, all_colliders, hosts, errs):
                 counts[t] += 1
             if not LOOK_RE.match(str(f.get("look", ""))):
                 errs.append(f"crowd: figure {fid} look {f.get('look')!r} is not a folk look")
-        if "route" in f:
-            if f["route"] not in routes:
-                errs.append(f"crowd: figure {fid} uses unknown route {f['route']!r}")
+        if "post" not in f:
             if not (finite(f.get("speed")) and FOLK_SPEED[0] <= f["speed"] <= FOLK_SPEED[1]) and f["kind"] == "folk":
                 errs.append(f"crowd: figure {fid} speed must be {FOLK_SPEED[0]}-{FOLK_SPEED[1]} m/s")
         elif not (isinstance(f.get("post"), list) and len(f["post"]) >= 3 and all(finite(v) for v in f["post"][:3])):
-            errs.append(f"crowd: figure {fid} needs a route or a post [x, z, yaw_deg, action]")
-        if "post" in f and "route" not in f:
+            errs.append(f"crowd: figure {fid} needs a post [x, z, yaw_deg, action] or a speed")
+        if "with" in f and "post" in f:
+            errs.append(f"crowd: figure {fid} cannot be both a pair walker and a standing post")
+        if "post" in f:
             x, z = f["post"][:2]
             if not (bx[0] <= x <= bx[1] and bz[0] <= z <= bz[1]):
                 errs.append(f"crowd: figure {fid} post is outside the bounds")
@@ -549,9 +588,12 @@ def check_crowd(town, all_colliders, hosts, errs):
                 errs.append(f"crowd: figure {fid} post is within {CROWD_POST_CLEAR} m of {bad}")
             if any(math.hypot(x - h.cx, z - h.cz) < CROWD_HOST for h in hosts):
                 errs.append(f"crowd: figure {fid} post is within {CROWD_HOST} m of a host")
-            for did, dx, dz in doors:
-                if math.hypot(x - dx, z - dz) < CROWD_DOOR:
-                    errs.append(f"crowd: figure {fid} post is within {CROWD_DOOR} m of the door of {did}")
+            for did, door, appr in lines:
+                if _seg_dist(door, appr, (x, z)) < CROWD_DOOR:
+                    errs.append(f"crowd: figure {fid} post is within {CROWD_DOOR} m of the door line of {did}")
+    for f in cr["figures"]:
+        if "with" in f and f["with"] not in ids:
+            errs.append(f"crowd: figure {f['id']} walks with unknown figure {f['with']!r}")
     folk = [f for f in cr["figures"] if f.get("kind") == "folk"]
     if folk and [counts["low"], counts["medium"], counts["high"]] != [6, 12, 18]:
         errs.append(f"crowd: folk per tier must be 6 / 12 / 18, found {counts['low']} / {counts['medium']} / {counts['high']}")
