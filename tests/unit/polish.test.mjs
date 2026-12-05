@@ -43,5 +43,5 @@ test("phone: tables stack into cards under 700px, and the archive sound button i
   assert.match(css, /\.table-wrap table, \.table-wrap tbody, \.table-wrap tr, \.table-wrap td, \.table-wrap th \{ display: block/);
   const js = read("archive/archive.js");
   assert.match(js, /@media \(max-width:40rem\)\{\.sound-dock\{[^}]*\}\.sound-dock button\{width:2\.5rem/);
-  assert.match(js, /body\{padding-bottom:3\.5rem\}/);
+  assert.match(js, /\.site-foot\{padding-bottom:4rem\}/);
 });
