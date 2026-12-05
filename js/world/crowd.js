@@ -3,6 +3,8 @@
 // Townsfolk are ONE merged mesh (+ one rim hull on High and Medium) posed on the GPU from a state texture the sim fills
 // once per frame (js/style/crowd-shader.js): 2 draw calls on High and Medium, 1 on Low. No shadow casting (the moon shadow
 // map is static), no raycast, never in world.targets. The sim runs in WALK only (K9) and stops with world.pause().
+// P3-02: the sim gets walls only (top undefined or Infinity), holdUpdate() turns held figures to the player in TALK, and the
+// bounding sphere grows past TOWN_SPHERE for figures posted outside the town.
 // C2 extension points: figure kinds other than "folk" get their own mesh from crowd-looks-named.js; `sim.figures` is shared.
 import * as THREE from "three";
 import { createCrowdSim } from "./crowd-sim.js";
@@ -13,10 +15,25 @@ import { createStateTexture, crowdMaterial, crowdHullMaterial } from "../style/c
 import { distanceToCollider } from "./layout.js";
 
 export const TOWN_SPHERE = { center: [0, 2, 23], radius: 95 }; // one bounding sphere over the whole town: no per-figure culling
+const FIGURE_R = 3; // metres around a figure's post or route point for the bounding sphere
 const MAX_PLAYER_SPEED = 20; // above this (a teleport / setPose) the velocity estimate is dropped
 
+/** Walls only: standable decks, troughs and crates would stall the boardwalk routes. */
+export const crowdColliders = (list) => list.filter((c) => c.top === undefined || c.top === Infinity);
+
+/** Town sphere grown to hold points ([[x, z]]) outside it. */
+export function boundsFor(points) {
+  const sphere = new THREE.Sphere(new THREE.Vector3(...TOWN_SPHERE.center), TOWN_SPHERE.radius);
+  const [cx, , cz] = TOWN_SPHERE.center;
+  for (const [x, z] of points) {
+    if (Math.hypot(x - cx, z - cz) + FIGURE_R <= TOWN_SPHERE.radius) continue;
+    sphere.union(new THREE.Sphere(new THREE.Vector3(x, 2, z), FIGURE_R));
+  }
+  return sphere;
+}
+
 /** Merge the parts of every listed figure into one geometry carrying aFig / aPart / aPivot. */
-export function buildCrowdGeometry(list) {
+export function buildCrowdGeometry(list, points = []) {
   const parts = [];
   for (const { idx, look } of list) {
     for (const p of folkParts(look)) {
@@ -29,7 +46,7 @@ export function buildCrowdGeometry(list) {
     }
   }
   const geo = mergeParts(parts, { outline: true });
-  if (geo) geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(...TOWN_SPHERE.center), TOWN_SPHERE.radius);
+  if (geo) geo.boundingSphere = boundsFor(points);
   return geo;
 }
 
@@ -38,8 +55,9 @@ export function createCrowd(app, layout, tier = "high") {
   const decks = layout.boardwalks();
   const caps = (typeof window !== "undefined" && window.LOGAN_CAPS) || {};
   const heightAt = (x, z) => { for (const d of decks) if (x >= d.x0 && x <= d.x1 && z >= d.z0 && z <= d.z1) return d.y; return 0.02; };
+  const walls = crowdColliders(layout.colliders());
   const sim = createCrowdSim({
-    routes: data.routes, figures: data.figures, colliders: layout.colliders(), distanceToCollider, heightAt, seed: 1337,
+    routes: data.routes, figures: data.figures, colliders: walls, distanceToCollider, heightAt, seed: 1337,
     reducedMotion: !!caps.reducedMotion,
   });
   const width = Math.max(1, sim.figures.length);
@@ -66,11 +84,14 @@ export function createCrowd(app, layout, tier = "high") {
     tex.needsUpdate = true;
   }
 
+  const routePts = new Map(data.routes.map((r) => [r.id, r.pts]));
+  const extent = (list) => list.flatMap((f) => (f.post ? [[f.post.x, f.post.z]] : []).concat(f.route ? (routePts.get(f.route.id) || []) : [], [[f.x, f.z]]));
+
   function setTier(name) {
     st.tier = name;
     const list = sim.figures.filter((f) => f.kind === "folk" && f.tiers.includes(name));
     const old = mesh.geometry;
-    mesh.geometry = buildCrowdGeometry(list) || new THREE.BufferGeometry();
+    mesh.geometry = buildCrowdGeometry(list, extent(list)) || new THREE.BufferGeometry();
     old.dispose();
     st.count = list.length;
     if (!hull && mesh.geometry.getAttribute("smoothN")) { hull = addHull(mesh); hull.material = hullMat; }
@@ -83,6 +104,7 @@ export function createCrowd(app, layout, tier = "high") {
 
   const api = {
     root, sim, mesh,
+    wallCount: walls.length,
     get enabled() { return st.enabled; },
     get tier() { return st.tier; },
     /** One sim step. `player` {x,z} (vx,vz derived here when absent). WALK only. */
@@ -99,6 +121,19 @@ export function createCrowd(app, layout, tier = "high") {
       writeState();
     },
     setTier,
+    /** TALK: held figures (ids) stop and face `player`; any mode, the sim stays paused. */
+    holdUpdate(dt, player, ids) {
+      if (!st.enabled || !player || !ids || dt <= 0) return;
+      const k = Math.min(1, dt * 5);
+      for (const f of sim.figures) {
+        if (!ids.includes(f.id)) continue;
+        const want = Math.atan2(player.x - f.x, player.z - f.z);
+        f.yaw += Math.atan2(Math.sin(want - f.yaw), Math.cos(want - f.yaw)) * k;
+        f.headYaw -= f.headYaw * k;
+        f.legAmp -= f.legAmp * k; f.armAmp -= f.armAmp * k;
+      }
+      writeState();
+    },
     setEnabled(on) { // ?crowd=0: out of the scene and out of the loop (perf diffs)
       st.enabled = !!on;
       if (!on && root.parent) root.parent.remove(root);

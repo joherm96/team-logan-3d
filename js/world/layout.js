@@ -172,6 +172,15 @@ export function createLayout(town) {
     anchors: Object.fromEntries(Object.entries(cr.anchors || {}).map(([k, v]) => [k, pair(v, `crowd.anchors.${k}`)])),
   };
 
+  // Cast (P3-02): data/cast.json figures, set later by the lazy cast module.
+  let castList = [];
+  const setCast = (data) => {
+    const list = Array.isArray(data) ? data : data && Array.isArray(data.figures) ? data.figures : [];
+    for (const f of list) if (!f || typeof f.id !== "string" || !f.id) throw new TypeError("layout.setCast: every figure needs a string id");
+    if (new Set(list.map((f) => f.id)).size !== list.length) throw new RangeError("layout.setCast: duplicate figure id");
+    castList = structuredClone(list);
+  };
+
   const sp = town.spawn || {};
   const spawnPose = { x: num(sp.pos[0], "spawn.pos"), z: num(sp.pos[1], "spawn.pos"), yaw: ((sp.yaw_deg ?? 0) * Math.PI) / 180, pitch: 0 };
   const plateSrc = (town.street && town.street.plaza) || { center: [0, 0] };
@@ -202,6 +211,9 @@ export function createLayout(town) {
     boardwalks: () => decks.map((d) => ({ ...d })),
     /** Crowd data: {routes:[{id,loop,pts,dwell}], figures:[{id,kind,look,tiers,react,name?,route?,offset?,speed?,post?}], anchors}. Fresh copy. */
     crowd: () => structuredClone(crowd),
+    /** Cast figures (data/cast.json), [] until setCast. Fresh copy. */
+    cast: () => structuredClone(castList),
+    setCast,
     /** All colliders: rect {cx,cz,rot,hw,hd}, circle {cx,cz,r}, capsule {ax,az,bx,bz,r}. Fresh array. */
     colliders: () => colliderList.map((c) => ({ ...c })),
     distanceToCollider,
