@@ -146,3 +146,9 @@ test("bad .dlg fixtures are rejected with clear messages", () => {
   for (const m of [/no such node 'nowhere'/, /dead end/, /orphan/, /6|5 replies/, /opens build-1 for thinker 'milton'/]) assert.match(g.stderr, m);
   for (const m of [/forbidden word 'exam'/, /status 'FINAL'/, /S1E1..S1E10/, /143 characters/]) assert.match(c.stderr, m);
 });
+
+test("guard target 'end' is rejected (replies may use -> end)", () => {
+  const r = spawnSync("python3", ["-I", path.join(root, "tools/build_dialogue.py"), "--check", path.join(root, "tests/fixtures/dlg_bad_guard_end.dlg")], { encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /guard target 'end' is not a node; use a reply -> end/);
+});

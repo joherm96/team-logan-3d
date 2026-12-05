@@ -165,10 +165,14 @@ def lint(d, fname, thinkers, town_ids, cast_ids):
             add("%s is a dead end (no replies; add a '* (leave)')" % w)
         if nid == "start" and len(nd["replies"]) < 2:
             add("node 'start' needs at least 2 replies")
-        targets = [(g["goto"], g["goto"]) for g in nd["guards"]] + [(r["to"], r["text"]) for r in nd["replies"]]
-        for t, what in targets:
-            if t != "end" and t not in nodes:
-                add("%s: '%s' points to no such node '%s'" % (w, what, t))
+        for g in nd["guards"]:
+            if g["goto"] == "end":
+                add("%s: guard target 'end' is not a node; use a reply -> end" % w)
+            elif g["goto"] not in nodes:
+                add("%s: '%s' points to no such node '%s'" % (w, g["goto"], g["goto"]))
+        for r in nd["replies"]:
+            if r["to"] != "end" and r["to"] not in nodes:
+                add("%s: '%s' points to no such node '%s'" % (w, r["text"], r["to"]))
         for g in nd["guards"]:
             if g["if"] == "visited" and not re.fullmatch(r"build-\d+", g["arg"]):
                 add("%s: visited() needs a build id like build-3, got '%s'" % (w, g["arg"]))
