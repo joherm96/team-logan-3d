@@ -4,7 +4,7 @@
     python3 tools/build_site.py             # --draft (default): visible TODO boxes for missing team text
     python3 tools/build_site.py --release   # no TODO boxes; the TODO report is still printed
 
-Writes archive/index.html, builds/build-N.html (N = 1, 3, 4, 5, 7), members/<stem>.html, team.html,
+Writes archive/index.html, builds/build-N.html (N = 1, 3, 4, 5, 7, 8), members/<stem>.html, team.html,
 dreams.html, cornerstone.html and copies archive/images/. archive.css and archive.js are hand-edited
 files that already live in archive/ (never regenerated). Output is deterministic (no timestamps), so a
 second run changes nothing. Every non-team word comes from ui_strings.py; team text is copied exactly.
@@ -71,6 +71,14 @@ def load_model(root=ROOT):
 
 def kind(m, n):
     return "team" if n in TEAM else "individual"
+
+
+ROLE_LABEL = {2: "label_intro", 6: "label_conclusion"}   # the team Builds the course calls Introduction / Conclusion
+
+
+def build_title(n):
+    """Heading for a Build: "Introduction (Build 2)", "Conclusion (Build 6)", otherwise "Build N"."""
+    return S(ROLE_LABEL.get(n, "build_n"), n=n)
 
 
 def due(m, n):
@@ -187,7 +195,7 @@ def render_index(ctx):
     for n in ALL_BUILDS:
         k = kind(m, n)
         link = f"team.html#build-{n}" if k == "team" else f"builds/build-{n}.html"
-        head = f'<h3><a href="{link}">{S("build_n", n=n)}</a></h3>'
+        head = f'<h3><a href="{link}">{build_title(n)}</a></h3>'
         if is_open(m, n):
             meta = f'<p class="meta">{S("kind_due", kind=S("kind_" + k), due=esc(due(m, n)))}</p>'
             if k == "team":
@@ -298,7 +306,7 @@ def render_member(ctx, mem):
     for n in ALL_BUILDS:
         k = kind(m, n)
         if k == "team":
-            items.append(f'<section class="paper slot build-slot" id="build-{n}"><h3>{S("build_n", n=n)}</h3>'
+            items.append(f'<section class="paper slot build-slot" id="build-{n}"><h3>{build_title(n)}</h3>'
                          f'<p><a href="../team.html#build-{n}">{S("read_team_build", n=n)}</a></p></section>')
         elif st in m.papers.get(n, {}):
             items.append(paper_html(m, st, mem["name"], n, m.papers[n][st], 3, S("build_n", n=n), member_page=True))
@@ -330,13 +338,13 @@ def team_build_html(ctx, n):
            f'<p class="eyebrow">{S("kind_due", kind=S("kind_team"), due=esc(due(m, n)))}</p>']
     if not b:
         lab = m.table[n].get("label")
-        out.append(f'<h2>{S("build_n", n=n)}</h2>')
+        out.append(f'<h2>{build_title(n)}</h2>')
         if lab:
             out.append(tt("p", lab, "site.json#builds", "about", rich=False))
         out.append(f'<p class="coming-note">{S("coming_due", due=esc(due(m, n)))}</p></section>')
         return "\n".join(out)
     meta = b["meta"]
-    out.append(f'<h2>{S("build_n", n=n)}</h2>')
+    out.append(f'<h2>{build_title(n)}</h2>')
     if meta.get("about"):
         out.append(tt("p", meta["about"], src, "about"))
     if meta.get("title"):
@@ -364,11 +372,11 @@ def render_team(ctx):
     head = head_band("band-1", f'<p class="crumb"><a href="index.html">{S("nav_home")}</a></p>', "", f'<h1>{S("team_h")}</h1>',
                      f'<p class="lede">{S("team_lede_built")}</p>')
     inner = [team_plate(ctx, g1, "header-plate"), team_build_html(ctx, 2), team_plate(ctx, g2, "second-plate"),
-             team_build_html(ctx, 6), team_build_html(ctx, 8)]
+             team_build_html(ctx, 6)]
     body = [head, f'<section class="bp-body team-band band-4 dark"><div class="wrap"><div class="bp-list">{"".join(inner)}</div>'
                   f'{back_embed("")}</div></section>']
     return page(ctx, "", [S("nav_team"), S("archive_word")], "build-2", "\n".join(body),
-                extra=' data-places="build-2 build-6 build-8"', main_cls="maze")
+                extra=' data-places="build-2 build-6"', main_cls="maze")
 
 
 def render_dreams(ctx):
