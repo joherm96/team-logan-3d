@@ -28,6 +28,12 @@ const CSS = `
 #dialogue button:focus-visible { outline: 2px solid #ffd98a; outline-offset: 2px; }
 #dialogue .dlg-key { flex: none; min-width: 1.4em; text-align: center; font-size: .85em; color: #ffd98a; border: 1px solid rgba(255,217,138,.7); border-radius: 4px; background: rgba(255,217,138,.12); }
 #dialogue .dlg-tag { margin-left: auto; flex: none; font-size: .75em; letter-spacing: .1em; text-transform: uppercase; color: #e0c68e; }
+#dialogue .dlg-quote { margin: 0 0 .55rem; padding-left: .7rem; border-left: 2px solid rgba(255,192,98,.45); }
+#dialogue .dlg-quote[hidden], #dialogue .dlg-echo[hidden] { display: none; }
+#dialogue .dlg-quote-text { margin: 0; font-style: italic; color: #e8d6ae; }
+#dialogue .dlg-quote-src { display: block; margin-top: .1rem; font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: #ffd98a; }
+#dialogue .dlg-echo { margin: 0 0 .4rem; font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: #e0c68e; }
+#dialogue .dlg-note { margin: .6rem 0 0; padding-top: .4rem; border-top: 1px solid rgba(255,192,98,.25); font-size: .78rem; line-height: 1.35; color: #cdb98f; }
 @media (prefers-reduced-motion: no-preference) { #dialogue { animation: dlg-in .15s ease-out; } }
 @keyframes dlg-in { from { opacity: 0; } to { opacity: 1; } }
 `;
@@ -35,6 +41,10 @@ const el = (doc, tag, cls, text) => { const e = doc.createElement(tag); if (cls)
 
 /** "build-3" -> "Build 3" */
 export const openLabel = (id) => String(id).replace(/^build-(\d+)$/, "Build $1");
+
+/** The source line under an overhead quote: "S1E3 The Stray", or "Dolores, as Wyatt · S2E3 Virtù e Fortuna". "own"/empty -> "". */
+export const quoteSource = (meta) => (!meta || !meta.overhead || !meta.overheadSrc || meta.overheadSrc === "own" ? "" : (meta.overheadBy ? `${meta.overheadBy} · ` : "") + meta.overheadSrc);
+export const noteText = (name) => `Lines with an episode tag are quoted from the show. Everything else is written for this site in ${name}\u2019s voice.`;
 
 export function createPanel({ doc, reduced = () => false, onChoose = () => {}, onClose = () => {} }) {
   if (!doc.getElementById("dialogue-style")) {
@@ -44,10 +54,14 @@ export function createPanel({ doc, reduced = () => false, onChoose = () => {}, o
   root.setAttribute("role", "dialog"); root.setAttribute("aria-modal", "true"); root.setAttribute("aria-labelledby", "dlg-name"); root.setAttribute("aria-describedby", "dlg-line");
   const plate = el(doc, "div", "dlg-plate"); const chip = el(doc, "span", "dlg-chip"); chip.setAttribute("aria-hidden", "true");
   const nameEl = el(doc, "span"); nameEl.id = "dlg-name"; plate.append(chip, nameEl);
+  const quoteEl = el(doc, "blockquote", "dlg-quote"); quoteEl.hidden = true;
+  const quoteText = el(doc, "p", "dlg-quote-text"); const quoteSrc = el(doc, "cite", "dlg-quote-src"); quoteEl.append(quoteText, quoteSrc);
+  const echoEl = el(doc, "p", "dlg-echo"); echoEl.hidden = true;
+  const noteEl = el(doc, "p", "dlg-note");
   const textEl = el(doc, "div", "dlg-text"); textEl.setAttribute("aria-hidden", "true"); // the typed copy; the live copy below is what is spoken
   const live = el(doc, "div", "sr-only"); live.id = "dlg-line"; live.setAttribute("aria-live", "polite");
   const list = el(doc, "ol"); list.hidden = true;
-  root.append(plate, textEl, live, list);
+  root.append(plate, quoteEl, echoEl, textEl, live, list, noteEl);
 
   let isOpen = false, kind = "node", blocks = [], total = 0, shown = 0, acc = 0, replies = [], hold = 0, byKey = false, name = "";
   const typing = () => shown < total;
@@ -86,13 +100,14 @@ export function createPanel({ doc, reduced = () => false, onChoose = () => {}, o
   const panel = {
     el: root,
     isOpen: () => isOpen,
-    open(who) {
-      name = who; nameEl.textContent = who; root.hidden = false; isOpen = true; kind = "node"; list.hidden = true; list.textContent = ""; replies = [];
+    open(who, meta) {
+      name = who; nameEl.textContent = who; noteEl.textContent = noteText(who);
+      const src = quoteSource(meta); quoteEl.hidden = !src; quoteText.textContent = src ? `\u201c${meta.overhead}\u201d` : ""; quoteSrc.textContent = src; echoEl.hidden = true; root.hidden = false; isOpen = true; kind = "node"; list.hidden = true; list.textContent = ""; replies = [];
       root.focus({ preventScroll: true });
     },
     /** view: engine view {beats[{kind,who?,text}], replies[{i,text,open}]} */
-    showView(view) {
-      kind = "node"; hold = 0;
+    showView(view, echo) {
+      kind = "node"; hold = 0; echoEl.hidden = !echo; echoEl.textContent = echo ? `echoes ${echo}` : "";
       const parts = view.beats.map((b) => (b.kind === "say" ? { cls: "dlg-say", text: `“${b.text}”` } : { cls: "dlg-narr", text: b.text }));
       setText(parts, view.beats.map((b) => b.text).join(" "));
       showReplies(view.replies.map((r) => ({ label: r.text === "(leave)" ? "Leave" : r.text, tag: r.open ? `Read ${openLabel(r.open)}` : null, run: () => onChoose(r.i) })));
@@ -100,7 +115,7 @@ export function createPanel({ doc, reduced = () => false, onChoose = () => {}, o
       if (!typing()) settle(); else root.focus({ preventScroll: true });
     },
     showFarewell(text) {
-      kind = "farewell";
+      kind = "farewell"; echoEl.hidden = true;
       setText([{ cls: "dlg-say", text: `“${text}”` }], text);
       showReplies([{ label: "Goodbye", tag: null, run: () => onClose() }]);
       list.hidden = true; hold = 0;
@@ -134,6 +149,7 @@ export function createPanel({ doc, reduced = () => false, onChoose = () => {}, o
     },
     state() {
       return { open: isOpen, kind, typing: typing(), shown, total, name, text: blocks.map((b) => b.text).join(" "), visibleText: textEl.textContent, live: live.textContent,
+        quote: quoteEl.hidden ? "" : quoteText.textContent, quoteSrc: quoteEl.hidden ? "" : quoteSrc.textContent, echo: echoEl.hidden ? "" : echoEl.textContent, note: noteEl.textContent,
         replies: replies.map((r) => r.label), repliesShown: !list.hidden, focus: doc.activeElement && (doc.activeElement.id || doc.activeElement.className || doc.activeElement.tagName) };
     },
   };

@@ -53,10 +53,12 @@ export async function initDialogue(app, env = {}) {
   });
   if (app.ui) app.ui.mount("dialogue", panel.el); else doc.body.appendChild(panel.el);
 
+  const echoOf = (v) => { const c = chars[v.id]; return (c && c.nodes[v.node] && c.nodes[v.node].echo) || null; };
+
   function choose(i) {
     if (!cur || cur.farewell) return;
     const out = talk.choose(i);
-    if (!out.ended) return panel.showView(out);
+    if (!out.ended) return panel.showView(out, echoOf(out));
     if (out.effects && out.effects.open) { pendingOpen = out.effects.open; return end(); } // a Build reply: straight to the reader
     farewell(out.farewell);
   }
@@ -94,8 +96,8 @@ export async function initDialogue(app, env = {}) {
     cur = { fig, farewell: false, ease: reduced() ? 1 : 0 };
     const view = talk.begin(fig.char);
     if (crowd) crowd.hold(fig.id);
-    panel.open(view.name);
-    panel.showView(view);
+    panel.open(view.name, chars[fig.char]);
+    panel.showView(view, echoOf(view));
     doc.addEventListener("keydown", onKey, true);
     const input = app.controls && app.controls.input;
     if (input && input.pushEsc) removeEsc = input.pushEsc(() => leave());
