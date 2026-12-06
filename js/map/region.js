@@ -119,7 +119,7 @@ export function initRegion(app, env = {}) {
   // ---- DOM ----
   const root = css(doc.createElement("div"), "position:fixed;inset:0;z-index:53;display:none;align-items:center;justify-content:center;background:#2b1d12;font-family:Georgia,'Times New Roman',serif;color:#3a2216");
   const mst = doc.createElement("style");
-  mst.textContent = "@media (max-width: 700px), (max-height: 520px) { #region-head button { min-height: 40px; } #region [data-pin]::after { content: ''; position: absolute; inset: -10px -4px; } #region-head { flex-wrap: wrap; right: 1rem; top: 3.6rem !important; } #region-head h2 { flex: 1 0 100%; } #region-hint { right: 1rem; } } @media (max-height: 520px) and (min-width: 701px) { #region-head { flex-direction: column; align-items: flex-start; width: calc(50vw - 43vh - 1.5rem); right: auto; top: 3.6rem !important; } #region-hint { max-width: calc(50vw - 43vh - 1.5rem); } }";
+  mst.textContent = "@media (max-width: 700px), (max-height: 520px) { #region-head button { min-height: 40px; } #region [data-pin]::after { content: ''; position: absolute; inset: -10px -4px; } #region-head { flex-wrap: wrap; right: 1rem; top: 3.6rem !important; } #region-head h2 { flex: 1 0 100%; } #region-hint { right: 7.5rem; } } @media (max-height: 520px) and (min-width: 701px) { #region-head { flex-direction: column; align-items: flex-start; width: calc(50vw - 43vh - 1.5rem); right: auto; top: 3.6rem !important; } #region-hint { max-width: calc(50vw - 43vh - 1.5rem); } }";
   doc.head.appendChild(mst);
   root.id = "region"; root.hidden = true; root.setAttribute("role", "dialog"); root.setAttribute("aria-label", STR.heading);
   const head = css(doc.createElement("div"), "position:absolute;left:1rem;top:1rem;display:flex;gap:.8rem;align-items:center");
