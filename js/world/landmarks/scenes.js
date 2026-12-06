@@ -113,14 +113,16 @@ function sceneEscalante() { // S1E10: Dolores meets Arnold beneath the white chu
   w.geos.push(box(1.4, 0.14, 0.14, x, y + 1.8, z + 0.02, 0xcfc8b8), box(0.14, 1.8, 0.14, x - 0.62, y, z + 0.02, 0xcfc8b8), box(0.14, 1.8, 0.14, x + 0.62, y, z + 0.02, 0xcfc8b8), box(0.09, 0.09, 0.09, x + 0.32, y + 0.9, z + 0.08, 0xb8a050));
   return w.done(x, z);
 }
+/** Maze-hill scene sizes (m). Tour finding: at the 8 m standoff the 0.7 m box, 1.2 m shovel and 0.9 m cross vanished; the box is now 0.8 m wide and the props are chunkier and taller. */
+export const MAZE_SCENE = Object.freeze({ boxW: 0.8, boxD: 0.58, boxH: 0.3, shovelH: 1.9, crossH: 1.6 });
 function sceneMazeHill() { // S1E10: Dolores digs up the maze box in the graveyard
-  const w = group("scene-maze-hill"), [x, z] = SCENE_SPOTS["maze-hill"];
-  const b = wall(w, x, z, 0.7, 0.5, 0.26, WOOD, 0.3), top = b.y + 0.26;
-  w.geos.push(box(0.58, 0.02, 0.38, x, top - 0.01, z, 0x1a1612, 0.3), mound(0.15, 0.04, 10, x, top + 0.01, z, PALE), post(0.075, 0.075, 0.04, 8, x, top + 0.03, z, 0x4a4640), mound(0.075, 0.015, 8, x, top + 0.07, z, 0x4a4640)); // open box, round maze toy
-  w.geos.push(box(0.7, 0.04, 0.5, x - 0.2, b.y + 0.26, z - 0.45, WOOD, 0.3, 0, -1.2)); // lid leaning against the box
-  wall(w, x + 1.0, z - 0.3, 1.1, 0.7, 0.18, 0x4a3c30, 0.5); // the dug dirt
-  { const sx = x - 1.0, sz = z + 0.4; w.raw(post(0.025, 0.025, 1.2, 5, sx, at(sx, sz), sz, WOOD, 0.2), sx, sz); w.geos.push(box(0.2, 0.26, 0.025, sx - 0.12, at(sx, sz) - 0.05, sz, IRON, 0, 0.2)); } // shovel stuck in the ground
-  { const cx = x + 0.1, cz = z + 1.5; w.raw(cross(0.9, cx, at(cx, cz), cz, WOOD, 0.4), cx, cz); }
+  const w = group("scene-maze-hill"), [x, z] = SCENE_SPOTS["maze-hill"], M = MAZE_SCENE, k = M.boxW / 0.7;
+  const b = wall(w, x, z, M.boxW, M.boxD, M.boxH, WOOD, 0.3), top = b.y + M.boxH;
+  w.geos.push(box(0.66, 0.02, 0.44, x, top - 0.01, z, 0x1a1612, 0.3), mound(0.17, 0.05, 10, x, top + 0.01, z, PALE), post(0.09, 0.09, 0.05, 8, x, top + 0.03, z, 0x4a4640), mound(0.09, 0.02, 8, x, top + 0.08, z, 0x4a4640)); // open box, round maze toy
+  w.geos.push(box(0.8, 0.05, 0.58, x - 0.22, b.y + M.boxH, z - 0.5, WOOD, 0.3, 0, -1.2)); // lid leaning against the box
+  wall(w, x + 1.1, z - 0.35, 1.3, 0.85, 0.24, 0x4a3c30, 0.5); // the dug dirt
+  { const sx = x - 1.1, sz = z + 0.45; w.raw(post(0.04, 0.04, M.shovelH, 6, sx, at(sx, sz), sz, WOOD, 0.2), sx, sz); w.geos.push(box(0.34, 0.42, 0.04, sx - 0.2, at(sx, sz) - 0.05, sz, IRON, 0, 0.2)); } // shovel stuck in the ground
+  { const cx = x + 0.1, cz = z + 1.7; w.raw(cross(M.crossH, cx, at(cx, cz), cz, WOOD, 0.4, 0, 0.2 * k), cx, cz); }
   return w.done(x, z);
 }
 function sceneCemetery() { // S1E5: the field of crosses over Pariah, a coffin with the maze on its lid
