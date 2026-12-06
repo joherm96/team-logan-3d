@@ -153,6 +153,50 @@ def core(c, b, base, outdir, reduced=False):
     ctx.close()
 
 
+def badge_list(c, b, base, outdir):
+    """Narrow phone: a cluster badge opens a list that clears the plate's place pins, shows >= 6 rows, and travels."""
+    ctx = b.new_context(viewport={"width": 390, "height": 844})
+    pg = ctx.new_page()
+    pg.add_init_script("try { localStorage.setItem('logan3d.found', %s); } catch (e) {}" % json.dumps(json.dumps(FOUND)))
+    pg.goto(base + "index.html?test=1&force3d=1")
+    lib.wait_ready(pg)
+    enter_walk(pg)
+    pg.wait_for_function("window.__logan && __logan.ext('region.state')")
+    steps(pg, 3)
+    open_map(pg); pg.keyboard.press("m"); steps(pg, 2)
+    badges = pg.evaluate("[...document.querySelectorAll('#region [data-cluster][data-count]')].filter(e => +e.dataset.count >= 6).map(e => e.dataset.cluster)")
+    c.ok(len(badges) > 0, f"390px: a cluster badge with 6+ people exists ({badges})")
+    if not badges:
+        ctx.close(); return
+    sel = "#region [data-cluster='%s']" % badges[0]
+    pg.click(sel); steps(pg, 1)
+    pg.screenshot(path=str(Path(outdir) / "t57-badge-list.png"))
+    info = pg.evaluate("""() => {
+      const l = document.getElementById('region-cluster-list'); if (!l) return null;
+      const r = l.getBoundingClientRect(), vh = innerHeight;
+      const rows = [...l.querySelectorAll('[data-person]')], pr = l.getBoundingClientRect();
+      const vis = rows.filter(e => { const q = e.getBoundingClientRect(); return q.top >= pr.top - 1 && q.bottom <= pr.bottom + 1; }).length;
+      const pins = [...document.querySelectorAll('#region [data-pin]')].filter(e => e.dataset.kind !== 'person' && getComputedStyle(e).display !== 'none').map(e => e.getBoundingClientRect());
+      const over = pins.filter(q => q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top).length;
+      const minH = Math.min(...[...l.querySelectorAll('button')].map(e => e.getBoundingClientRect().height));
+      return {n: rows.length, vis, over, minH, bottom: r.bottom, vh};
+    }""")
+    c.ok(info is not None, "390px: tapping the badge opens the list")
+    if info:
+        c.ok(info["over"] == 0, f"390px: list does not overlap the plate's place pins ({info['over']} overlap)")
+        c.ok(info["vis"] >= min(6, info["n"]), f"390px: at least 6 rows visible without scrolling ({info['vis']} of {info['n']})")
+        c.ok(info["minH"] >= 40 and info["bottom"] <= info["vh"], f"390px: every button >= 40px tall ({info['minH']:.0f}) and the list is on screen")
+    pg.click(sel); steps(pg, 1)
+    c.ok(pg.evaluate("!document.getElementById('region-cluster-list')"), "390px: tapping the same badge again closes the list")
+    pg.click(sel); steps(pg, 1)
+    pg.keyboard.press("Escape"); steps(pg, 1)
+    c.ok(pg.evaluate("!document.getElementById('region-cluster-list')") and region_shown(pg), "390px: Esc closes the list and stays on the region map")
+    pg.click(sel); steps(pg, 1)
+    pg.click("#region-cluster-list [data-person]")
+    c.ok(step_until(pg, lambda: mode(pg) == "WALK" and rs(pg)["travelling"] is None, 60, 0.05), "390px: tapping a row travels (mode back to WALK)")
+    ctx.close()
+
+
 def run(ctx):
     c = Checks(ID, NAME)
     with ctx.playwright() as p:
@@ -160,6 +204,7 @@ def run(ctx):
         try:
             core(c, b, ctx.base, os.environ.get("TMPDIR", "/tmp"))
             core(c, b, ctx.base, os.environ.get("TMPDIR", "/tmp"), reduced=True)
+            badge_list(c, b, ctx.base, os.environ.get("TMPDIR", "/tmp"))
         finally:
             b.close()
     return c
@@ -175,6 +220,7 @@ if __name__ == "__main__":
         try:
             core(c, b, site.base, out)
             core(c, b, site.base, out, reduced=True)
+            badge_list(c, b, site.base, out)
         except Exception as e:
             c.ok(False, f"exception: {type(e).__name__}: {str(e)[:300]}")
         finally:
