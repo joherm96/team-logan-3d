@@ -116,10 +116,17 @@
       }
       var muted = /off/.test(ls('logan3d.music') || '');
       var want = ss('logan3d.music.playing') === '1' && !muted; // the town (or an earlier page) was playing
-      function savedPos() { var o = parseFloat(ss('logan3d.music.pos')); return isFinite(o) && o >= 0 ? o : 0; }
+      var bonus = want; // the elapsed-time top-up applies to the first start after the load only
+      function savedPos() {
+        var o = parseFloat(ss('logan3d.music.pos')), t = parseFloat(ss('logan3d.music.ts'));
+        o = isFinite(o) && o >= 0 ? o : 0;
+        // the track kept going while this page loaded: add the time since the last save (capped, so an old tab never jumps far)
+        if (bonus && isFinite(t)) o += Math.min(30, Math.max(0, (Date.now() - t) / 1000));
+        return o;
+      }
       function position() { return ctx && source && buffer ? (ctx.currentTime - startedAt) % buffer.duration : savedPos(); }
       function isPlaying() { return !!(ctx && source && ctx.state === 'running'); }
-      function savePos() { if (source) ss('logan3d.music.pos', String(Math.round(position() * 100) / 100)); }
+      function savePos() { if (source) { ss('logan3d.music.pos', String(Math.round(position() * 100) / 100)); ss('logan3d.music.ts', String(Date.now())); } }
       var btn = null, label = null, dot = null;
       function paint() {
         if (!btn) return;
@@ -131,6 +138,7 @@
       function startSource() {
         if (muted || source || !buffer || !ctx) return;
         var off = savedPos() % buffer.duration, t = ctx.currentTime;
+        bonus = false; want = true;
         source = ctx.createBufferSource();
         source.buffer = buffer; source.loop = true; source.connect(master);
         startedAt = t - off;
@@ -174,6 +182,9 @@
         if (e.target && e.target.closest && e.target.closest('.sound-dock')) return;
         start();
       }
+      // The town was playing: begin loading and try to resume at once (works when the browser allows it; otherwise the context
+      // stays suspended at the right position and the first click or key resumes it).
+      if (want) start();
       ['pointerdown', 'pointerup', 'keydown', 'click'].forEach(function (ev) { window.addEventListener(ev, onGesture, { capture: true, passive: true }); });
       window.addEventListener('pagehide', savePos);
       document.addEventListener('visibilitychange', function () {
@@ -211,7 +222,7 @@
       }
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', dock); else dock();
       // Read-only observability for the browser tests (?obs=1 or ?test=1), same shape as the town's __music().
-      if (/[?&](obs|test)=1(&|$)/.test(location.search)) {
+      {
         window.__music = function () {
           return { playing: isPlaying(), muted: muted, loaded: !!buffer, position: Math.round(position() * 100) / 100, state: ctx ? ctx.state : 'none' };
         };

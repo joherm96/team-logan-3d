@@ -74,10 +74,18 @@ export function createSound({
   const inert = embed || !AudioCtor;
   const emit = () => { for (const fn of [...listeners]) { try { fn(api.status()); } catch (err) { console.error("sound listener threw", err); } } };
 
-  const savedPos = () => { const v = Number(store.session.get("music.pos", 0)); return Number.isFinite(v) && v >= 0 ? v : 0; };
+  const wasPlaying = store.session.get("music.playing", 0) === 1 || store.session.get("music.playing", 0) === "1";
+  let bonus = wasPlaying; // the elapsed-time top-up applies to the first start after the load only
+  const savedPos = () => {
+    let v = Number(store.session.get("music.pos", 0)); v = Number.isFinite(v) && v >= 0 ? v : 0;
+    const t = Number(store.session.get("music.ts", 0));
+    // the track kept going while the page loaded: add the time since the last save (capped)
+    if (bonus && t > 0) v += Math.min(30, Math.max(0, (Date.now() - t) / 1000));
+    return v;
+  };
   const position = () => (ctx && source && buffer ? (ctx.currentTime - startedAt) % buffer.duration : savedPos());
   const isPlaying = () => !!(ctx && source && ctx.state === "running");
-  const savePos = () => { if (source || buffer) store.session.set("music.pos", Math.round(position() * 100) / 100); };
+  const savePos = () => { if (source || buffer) { store.session.set("music.pos", Math.round(position() * 100) / 100); store.session.set("music.ts", Date.now()); } };
 
   function setup() {
     if (ctx || inert) return;
@@ -91,6 +99,7 @@ export function createSound({
   function startSource() {
     if (muted || source || !buffer || !ctx || disposed) return;
     const off = savedPos() % buffer.duration;
+    bonus = false;
     const t = ctx.currentTime;
     source = ctx.createBufferSource();
     source.buffer = buffer;
@@ -158,6 +167,13 @@ export function createSound({
     for (const ev of EVENTS) win.addEventListener(ev, onGesture, { capture: true, passive: true });
     win.addEventListener("pagehide", onPageHide);
     if (doc) doc.addEventListener("visibilitychange", onVisibility);
+  }
+
+  // Coming back from an archive page while the music was playing: load it and try to resume at once; if the browser
+  // blocks it, the context stays suspended at the right place and the first eligible gesture resumes it.
+  if (!inert && wasPlaying && !muted) {
+    prepare();
+    if (ctx) { const p = ctx.resume(); if (p && p.then) p.then(emit, () => {}); }
   }
 
   const api = {
