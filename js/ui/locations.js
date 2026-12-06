@@ -227,9 +227,9 @@ export function initLocations(app, env = {}) {
   const attach = () => {
     const inp = app.controls && app.controls.input;
     if (inp && inp.on) { removeKey = inp.on(OPEN_KEY, () => { if (isOpen) return; open(); }); return true; }
-    return ++tries >= 200;
+    return ++tries >= 200; // give up after ~20 s (200 tries at 100 ms): slow phones can take a while to boot 3D
   };
-  if (!attach() && win) { const t = win.setInterval(() => { if (attach()) win.clearInterval(t); }, 100); }
+  if (!attach() && win && typeof win.setInterval === "function") { const t = win.setInterval(() => { if (attach()) win.clearInterval(t); }, 100); }
   api.dispose = () => { if (removeKey) removeKey(); root.remove(); };
   return api;
 }
