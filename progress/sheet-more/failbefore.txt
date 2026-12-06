@@ -1,0 +1,69 @@
+PASS Enter reaches WALK
+PASS M opens the town map
+PASS region view is not shown on the first M
+PASS second M opens the region view
+PASS pins for places and halts (49)
+PASS one button per pin
+PASS you-are-here marker present
+PASS one backdrop canvas, no chunk meshes needed
+PASS unfound place shows ?
+PASS found place shows its name
+PASS halts: Sweetwater and a stood halt found, others ?
+PASS no mode fade left over the region view
+PASS clicking an unfound pin does nothing
+PASS M in the region returns to the town map
+PASS the Region button opens the region view
+PASS found place pin travels, ends in WALK (['MAP', 'WALK'])
+PASS region view closed after travel
+PASS landed at the cemetery approach (-66.8,-113.5 vs -66.8,-113.5)
+PASS facing the place (yaw off by 0.000)
+PASS standing in WALK with the fade gone
+PASS halt pin lands on the Pariah platform (411.9,309.5)
+PASS region open for the Esc check
+PASS Esc in the region returns to WALK
+PASS same pose after Esc
+PASS B back to town still works (0,84)
+PASS no console errors ([])
+PASS Enter reaches WALK
+PASS reduced: M opens the town map
+PASS reduced: region view is not shown on the first M
+PASS reduced: second M opens the region view
+PASS reduced: pins for places and halts (49)
+PASS reduced: one button per pin
+PASS reduced: you-are-here marker present
+PASS reduced: one backdrop canvas, no chunk meshes needed
+PASS reduced: unfound place shows ?
+PASS reduced: found place shows its name
+PASS reduced: halts: Sweetwater and a stood halt found, others ?
+PASS reduced: no mode fade left over the region view
+PASS reduced: clicking an unfound pin does nothing
+PASS reduced: M in the region returns to the town map
+PASS reduced: the Region button opens the region view
+PASS reduced: found place pin travels, ends in WALK (['MAP', 'WALK'])
+PASS reduced: region view closed after travel
+PASS reduced: landed at the cemetery approach (-66.8,-113.5 vs -66.8,-113.5)
+PASS reduced: facing the place (yaw off by 0.000)
+PASS reduced: standing in WALK with the fade gone
+PASS reduced: halt pin lands on the Pariah platform (411.9,309.5)
+PASS reduced: fade only, no camera flight
+PASS reduced: region open for the Esc check
+PASS reduced: Esc in the region returns to WALK
+PASS reduced: same pose after Esc
+PASS reduced: B back to town still works (0,84)
+PASS reduced: no console errors ([])
+PASS 390px: a cluster badge with 6+ people exists (['cluster:person:dolores', 'cluster:person:ford'])
+PASS 390px: tapping the badge opens the list
+FAIL 390px: plate sits directly under the header while the sheet is open (gap 125px)
+FAIL 390px: 8+ rows visible or a visible more cue (6 of 15, cue=False)
+PASS 390px: list does not overlap the plate's place pins (0 overlap)
+PASS 390px: at least 6 rows visible without scrolling (6 of 15)
+PASS 390px: every button >= 40px tall (40) and the list is on screen
+PASS 390px: help text keeps a 6px gap from the sheet and Mute (hint overlap=False)
+PASS 390px: no person row is cut by the sheet edge (0 cut)
+PASS 390px: list does not intersect the Mute button (overlap=False)
+PASS 390px: closing the sheet restores the plate's normal layout
+PASS 390px: tapping the same badge again closes the list
+PASS 390px: Esc closes the list and stays on the region map
+PASS 390px: tapping a row travels (mode back to WALK)
+T57 Region map: pins, found rule, fast travel, Esc, reduced motion: FAIL (65/67 checks)
+EXIT 1

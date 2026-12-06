@@ -164,7 +164,7 @@ def badge_list(c, b, base, outdir):
     pg.wait_for_function("window.__logan && __logan.ext('region.state')")
     steps(pg, 3)
     open_map(pg); pg.keyboard.press("m"); steps(pg, 2)
-    badges = pg.evaluate("[...document.querySelectorAll('#region [data-cluster][data-count]')].filter(e => +e.dataset.count >= 6).map(e => e.dataset.cluster)")
+    badges = pg.evaluate("[...document.querySelectorAll('#region [data-cluster][data-count]')].filter(e => +e.dataset.count >= 6).sort((a, b) => +b.dataset.count - +a.dataset.count).map(e => e.dataset.cluster)")
     c.ok(len(badges) > 0, f"390px: a cluster badge with 6+ people exists ({badges})")
     if not badges:
         ctx.close(); return
@@ -186,10 +186,15 @@ def badge_list(c, b, base, outdir):
       const g = 6, grow = (q) => ({left: q.left - g, right: q.right + g, top: q.top - g, bottom: q.bottom + g});
       const hint = hshown ? (hx(hr, grow(r)) || (dr ? hx(hr, grow(dr)) : false)) : false;
       const cut = rows.filter(e => { const q = e.getBoundingClientRect(); return q.bottom > pr.top && q.top < pr.bottom && !(q.top >= pr.top - 1 && q.bottom <= pr.bottom + 1); }).length;
-      return {n: rows.length, vis, over, minH, bottom: r.bottom, vh, mute, hint, cut};
+      const hd = document.getElementById('region-head'), pl = document.getElementById('region-plate'), more = l.querySelector('[data-more]');
+      const gap = (hd && pl) ? pl.getBoundingClientRect().top - hd.getBoundingClientRect().bottom : 999;
+      const cue = !!more && getComputedStyle(more).visibility !== 'hidden' && /more/.test(more.textContent);
+      return {n: rows.length, vis, over, minH, bottom: r.bottom, vh, mute, hint, cut, gap, cue};
     }""")
     c.ok(info is not None, "390px: tapping the badge opens the list")
     if info:
+        c.ok(info["gap"] <= 24, f"390px: plate sits directly under the header while the sheet is open (gap {info['gap']:.0f}px)")
+        c.ok(info["vis"] >= 8 or info["cue"] or info["vis"] >= info["n"], f"390px: 8+ rows visible or a visible more cue ({info['vis']} of {info['n']}, cue={info['cue']})")
         c.ok(info["over"] == 0, f"390px: list does not overlap the plate's place pins ({info['over']} overlap)")
         c.ok(info["vis"] >= min(6, info["n"]), f"390px: at least 6 rows visible without scrolling ({info['vis']} of {info['n']})")
         c.ok(info["minH"] >= 40 and info["bottom"] <= info["vh"], f"390px: every button >= 40px tall ({info['minH']:.0f}) and the list is on screen")
@@ -197,6 +202,7 @@ def badge_list(c, b, base, outdir):
         c.ok(info["cut"] == 0, f"390px: no person row is cut by the sheet edge ({info['cut']} cut)")
         c.ok(info["mute"] is False, f"390px: list does not intersect the Mute button (overlap={info['mute']})")
     pg.click(sel); steps(pg, 1)
+    c.ok(pg.evaluate("document.getElementById('region-plate').style.marginTop") == "", "390px: closing the sheet restores the plate's normal layout")
     c.ok(pg.evaluate("!document.getElementById('region-cluster-list')"), "390px: tapping the same badge again closes the list")
     pg.click(sel); steps(pg, 1)
     pg.keyboard.press("Escape"); steps(pg, 1)
