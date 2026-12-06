@@ -30,7 +30,7 @@ def boot(p, quality="high", extra=""):
     for _ in range(60):
         if pg.evaluate("__logan.mode") == "WALK": break
         pg.evaluate("__logan.step(0.1)")
-    if extra != "&crowd=0": pg.wait_for_function("(__logan.ext('crowd.named') ? __logan.ext('crowd.named')().length : 0) === 10", timeout=60000)
+    if extra != "&crowd=0": pg.wait_for_function("(__logan.ext('crowd.named') ? __logan.ext('crowd.named')().length : 0) === 27", timeout=60000)
     return b, pg, errs
 
 def steps(pg, n, dt=1/60): pg.evaluate("([n, dt]) => { for (let i = 0; i < n; i++) __logan.step(dt); }", [n, dt])

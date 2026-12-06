@@ -2,14 +2,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { NAMED_IDS, NAMED_KEY, namedTris, namedParts } from "../../js/world/crowd-looks-named.js";
+import { NAMED_IDS, NAMED_KEY, PLACEHOLDER_IDS, namedTris, namedParts } from "../../js/world/crowd-looks-named.js";
 import { HOST_LOOKS } from "../../js/world/hosts.js";
 import { distanceToCollider } from "../../js/world/layout.js";
 import { crowdColliders } from "../../js/world/crowd.js";
 import { createCrowdSim } from "../../js/world/crowd-sim.js";
 import { L, town, obstacleList, heightAt } from "./crowd-helpers.mjs";
 
-const cast = JSON.parse(readFileSync(new URL("../../data/cast.json", import.meta.url), "utf8")).figures;
+const allCast = JSON.parse(readFileSync(new URL("../../data/cast.json", import.meta.url), "utf8")).figures;
+const cast = allCast.filter((f) => NAMED_IDS.includes(f.id)); // the ten in town; the cast27 placeholders are covered by cast27.test.mjs
 const rgb = (c) => [(c >> 16) & 255, (c >> 8) & 255, c & 255];
 const dist = (a, b) => Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i]));
 const walls = crowdColliders(obstacleList());
@@ -23,6 +24,7 @@ function samples(f) {
 
 test("every cast figure has a named look, an anchor and (for walkers) a two-point route starting at the anchor", () => {
   assert.deepEqual(cast.map((f) => f.id).sort(), [...NAMED_IDS].sort());
+  assert.deepEqual(allCast.map((f) => f.id).sort(), [...NAMED_IDS, ...PLACEHOLDER_IDS].sort());
   for (const f of cast) {
     assert.ok(NAMED_IDS.includes(f.look), f.id);
     assert.equal(f.anchor.length, 2);
@@ -32,7 +34,7 @@ test("every cast figure has a named look, an anchor and (for walkers) a two-poin
 });
 
 test("each look is at most 450 triangles and builds parts on the shader's part ids", () => {
-  for (const id of NAMED_IDS) {
+  for (const id of [...NAMED_IDS, ...PLACEHOLDER_IDS]) {
     assert.ok(namedTris(id) <= 450, `${id}: ${namedTris(id)}`);
     for (const p of namedParts(id)) assert.ok(p.part >= 0 && p.part <= 5);
   }

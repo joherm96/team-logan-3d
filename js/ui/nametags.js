@@ -22,6 +22,7 @@ export const FONT_MAX = 22; // px up close
 export const FONT_REF_DIST = 8; // m: size starts shrinking beyond this
 export const OCCLUSION_EVERY = 0.25; // s between line-of-sight tests (4 per second)
 export const FADE_SECONDS = 0.18;
+export const CAST_RANGE = 40; // m: a cast figure's name shows only inside this range (and in line of sight); hosts show at any distance in town
 export const QUOTE_SHOW = 12; // m: the quote appears at or inside this distance (and in line of sight)
 export const QUOTE_HIDE = 14; // m: ... and disappears only beyond this one (hysteresis)
 export const ANNOUNCE_GAP = 60; // s: minimum time between two announcements for the same host
@@ -44,6 +45,8 @@ const CSS = `
   font-style: italic; font-size: 15px; line-height: 1.3; letter-spacing: .01em; white-space: normal; }
 .nt-quote[hidden], .nt-src[hidden] { display: none; }
 .nt-src { display: block; margin-top: .15em; font-size: 11px; font-style: normal; letter-spacing: .12em; text-transform: uppercase; color: #e0c68e; white-space: nowrap; }
+.nt-season { margin-left: .4em; padding: 0 .3em; font-size: 10px; letter-spacing: .1em; vertical-align: .25em; color: #1a0f08; background: #e0c68e; border-radius: 3px; }
+.nt-season[hidden] { display: none; }
 .nt-live { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .nt-card { transition: none; } }
 `;
@@ -160,12 +163,58 @@ export function initNametags(app, env = {}) {
   let acc = OCCLUSION_EVERY; // test on the first frame
   let root = null;
   const placed = []; // declutter: rects of already placed labels this frame, reused
-  const entries = hosts.map((h) => ({
-    id: h.id, name: h.label, x: h.x, z: h.z, el: null, quoteEl: null,
+  const mkEntry = (id, name, x, z) => ({
+    id, name, x, z, gy: 0, fig: null, cast: false, season: "", el: null, quoteEl: null,
     occluded: false, onScreen: false, shown: false, quotes: [], bag: [], last: -1, qOn: false, quote: null, lastAnnounce: -1e9, pending: false, qLines: 0, qDisp: false, wN: 0, hN: 0, wQ: 0, hQ: 0, px: 0, sx: 0, sy: 0, fs: 0, dist: 0, w: 0, hgt: 0, order: 0,
-  }));
+  });
+  const entries = hosts.map((h) => mkEntry(h.id, h.label, h.x, h.z));
   for (let i = 0; i < entries.length; i++) placed.push({ x0: 0, y0: 0, x1: 0, y1: 0 });
   const byDist = entries.slice();
+  const crowdOf = () => (app.world && app.world.crowd) || null;
+  let castRev = -1;
+
+  function mkCard(e) {
+    if (!doc || !root) return;
+    const el = doc.createElement("div");
+    el.className = "nt-card";
+    el.dataset.id = e.id;
+    el.dataset.shown = "0";
+    const nm = doc.createElement("span");
+    nm.className = "nt-name";
+    nm.textContent = e.name;
+    const q = doc.createElement("span");
+    q.className = "nt-quote";
+    q.hidden = true;
+    const src = doc.createElement("span");
+    src.className = "nt-src";
+    src.hidden = true;
+    el.append(nm);
+    if (e.season === "S2") { // small season tag after the name
+      const tag = doc.createElement("span");
+      tag.className = "nt-season";
+      tag.textContent = "S2";
+      el.append(tag);
+    }
+    el.append(q, src);
+    root.appendChild(el);
+    e.el = el;
+    e.quoteEl = q;
+    e.srcEl = src;
+  }
+  /** The cast (named figures of the crowd) joins the cards once, and again whenever figures are added. Allocates only then. */
+  function syncCast() {
+    const crowd = crowdOf();
+    if (!crowd || typeof crowd.namedFigures !== "function" || crowd.namedRev === castRev) return;
+    castRev = crowd.namedRev;
+    const have = new Set(entries.map((e) => e.id));
+    for (const f of crowd.namedFigures()) {
+      if (have.has(f.id)) continue;
+      const e = mkEntry(f.id, f.name || f.id, f.x, f.z);
+      e.cast = true; e.fig = f; e.season = f.season || "S1";
+      entries.push(e); byDist.push(e); placed.push({ x0: 0, y0: 0, x1: 0, y1: 0 });
+      mkCard(e);
+    }
+  }
 
   if (doc) {
     if (!doc.getElementById("nametags-style")) {
@@ -178,26 +227,7 @@ export function initNametags(app, env = {}) {
     root.id = "nametags";
     root.setAttribute("aria-hidden", "true");
     root.hidden = true;
-    for (const e of entries) {
-      const el = doc.createElement("div");
-      el.className = "nt-card";
-      el.dataset.id = e.id;
-      el.dataset.shown = "0";
-      const nm = doc.createElement("span");
-      nm.className = "nt-name";
-      nm.textContent = e.name;
-      const q = doc.createElement("span");
-      q.className = "nt-quote";
-      q.hidden = true;
-      const src = doc.createElement("span");
-      src.className = "nt-src";
-      src.hidden = true;
-      el.append(nm, q, src);
-      root.appendChild(el);
-      e.el = el;
-      e.quoteEl = q;
-      e.srcEl = src;
-    }
+    for (const e of entries) mkCard(e);
     live = doc.createElement("div"); // outside the aria-hidden layer: the one polite announcement per approach
     live.id = "nametags-live";
     live.className = "nt-live";
@@ -232,6 +262,7 @@ export function initNametags(app, env = {}) {
     const mode = ctx && ctx.mode ? ctx.mode : app.mode && app.mode.current;
     setWalking(mode);
     if (!walking) return;
+    syncCast();
     clock += dt || 0;
     const pose = (ctx && ctx.pose) || (app.controls && app.controls.pose && app.controls.pose());
     if (!pose) return;
@@ -246,9 +277,11 @@ export function initNametags(app, env = {}) {
 
     for (let i = 0; i < entries.length; i++) {
       const e = entries[i];
-      if (retest) e.occluded = occluded(rects, cam.x, cam.z, e.x, e.z);
-      projectPoint(cam, e.x, NAME_Y, e.z, view, proj);
+      if (e.fig) { e.x = e.fig.x; e.z = e.fig.z; e.gy = e.fig.y; } // a cast figure walks and may stand on high ground
       e.dist = Math.hypot(e.x - cam.x, e.z - cam.z);
+      if (e.cast && e.dist > CAST_RANGE) { e.occluded = true; e.onScreen = false; e.want = false; continue; } // out of range: no test, no projection
+      if (retest) e.occluded = occluded(rects, cam.x, cam.z, e.x, e.z);
+      projectPoint(cam, e.x, NAME_Y + e.gy, e.z, view, proj);
       e.onScreen = proj.inView;
       e.sx = proj.x; e.sy = proj.y;
       e.fs = Math.round(fontPx(e.dist) * 2) / 2;
@@ -295,12 +328,12 @@ export function initNametags(app, env = {}) {
       if (!e.shown) { e.shown = true; if (e.el) e.el.dataset.shown = "1"; }
     }
   }
-  const byDistance = (a, b) => a.dist - b.dist;
+  const byDistance = (a, b) => (a.cast === b.cast ? a.dist - b.dist : a.cast ? 1 : -1); // hosts (with their quotes) are placed first, cast cards are nudged around them
 
   const overlaps = (r, x0, y0, x1, y1) => x0 < r.x1 + 2 && x1 > r.x0 - 2 && y0 < r.y1 + 2 && y1 > r.y0 - 2;
 
   function measure(e) { // estimate sizes (no layout read): close enough for overlap
-    e.wN = Math.round(e.name.length * e.px * 0.55 + e.px);
+    e.wN = Math.round((e.name.length + (e.season === "S2" ? 3 : 0)) * e.px * 0.55 + e.px);
     e.hN = Math.round(e.px * 1.6);
     e.wQ = Math.max(e.wN, 290);
     e.hQ = e.hN + e.qLines * 20 + 40;
@@ -353,6 +386,7 @@ export function initNametags(app, env = {}) {
   /** data/quotes.json shape: {stem: [{text, source, href, file}]}. Keeps only entries with text; stem = host id without "host-". */
   function setQuotes(data) {
     for (const e of entries) {
+      if (e.cast) continue; // quotes belong to the hosts
       const list = data && data[e.id.replace(/^host-/, "")];
       e.quotes = Array.isArray(list) ? list.filter((q) => q && typeof q.text === "string" && q.text) : [];
       e.bag.length = 0; e.last = -1;
@@ -369,7 +403,7 @@ export function initNametags(app, env = {}) {
     /** For tests and later quote wiring. */
     state: () => ({
       walking,
-      labels: entries.map((e) => ({ id: e.id, name: e.name, quote: e.quote ? e.quote.text : null, quoteOn: e.qOn, quoteShown: !!(e.qOn && e.qDisp && e.shown), shown: e.shown, occluded: e.occluded, onScreen: e.onScreen, x: e.sx, y: e.sy, fontPx: e.fs, dist: e.dist })),
+      labels: entries.map((e) => ({ id: e.id, name: e.name, season: e.season, cast: e.cast, quote: e.quote ? e.quote.text : null, quoteOn: e.qOn, quoteShown: !!(e.qOn && e.qDisp && e.shown), shown: e.shown, occluded: e.occluded, onScreen: e.onScreen, x: e.sx, y: e.sy, fontPx: e.fs, dist: e.dist })),
     }),
     /** Measures n calls of update() on the current pose: {ms: total, perCall: ms}. For the perf check (t42), not used by the game. */
     bench(n = 600) {

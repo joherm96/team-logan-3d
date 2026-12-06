@@ -14,6 +14,7 @@
 export const LEG_SWING = (28 * Math.PI) / 180, HIP_Y = 0.9;
 export const BODY_R = 0.45, /* hat brim */ MIN_GAP = 0.64, PLAYER_GAP = 0.78, REACT_R = 4, HEAD_MAX = 70 * Math.PI / 180;
 export const ACCEL = 1.2, DECEL = 1.5, CENTRI = 1.3, TURN_MAX = 3.0; // m/s^2, m/s^2, m/s^2 (speed x turn rate), rad/s
+export const CULL_R = 150; // m: a figure posted out in the open world (f.open) farther than this from the player is not stepped at all (cast27)
 export const SEP_R = 1.1, PLAYER_R = 1.8, DOOR_R = 1.0, DOOR_ACTIVE = 4.0, SUBSTEP = 1 / 30;
 const TAU = Math.PI * 2;
 const lerpAngle = (a, b, k) => a + wrap(b - a) * Math.min(1, k);
@@ -146,6 +147,8 @@ export function createCrowdSim(opts) {
       fig.route = { a: f.route[0], b: f.route[1], toB: true, wait: 0 }; fig.state = "route"; fig.held = false;
       fig.x = fig.route.a[0]; fig.z = fig.route.a[1]; fig.yaw = Math.atan2(fig.route.b[0] - fig.x, fig.route.b[1] - fig.z);
     }
+    fig.far = false;
+    fig.open = fig.x < bounds.x[0] + 2 || fig.x > bounds.x[1] - 2 || fig.z < bounds.z[0] + 2 || fig.z > bounds.z[1] - 2; // posted out in the open world: no town clamp
     return fig;
   };
   const figs = figures.map(makeFig);
@@ -443,7 +446,7 @@ export function createCrowdSim(opts) {
     const pinned = f.state === "post";
     for (let pass = 0; pass < 8; pass++) {
       const startX = f.x, startZ = f.z;
-      f.x = clamp(f.x, bounds.x[0] + 0.5, bounds.x[1] - 0.5); f.z = clamp(f.z, bounds.z[0] + 0.5, bounds.z[1] - 0.5);
+      if (!f.open) { f.x = clamp(f.x, bounds.x[0] + 0.5, bounds.x[1] - 0.5); f.z = clamp(f.z, bounds.z[0] + 0.5, bounds.z[1] - 0.5); }
       if (!pinned) {
         for (const o of figs) {
           if (o === f || o.hidden) continue;
@@ -505,13 +508,16 @@ export function createCrowdSim(opts) {
     },
     get time() { return clock; },
     step(dt, player = { x: 1e9, z: 1e9, vx: 0, vz: 0 }) {
+      let first = true;
       for (let left = dt; left > 1e-9;) {
         const h = Math.min(left, SUBSTEP);
         left -= h;
         clock += h;
         P = { x: player.x, z: player.z, vx: (player.vx || 0) * 0.8, vz: (player.vz || 0) * 0.8 }; // vx, vz: 0.8 s of the player's own motion ahead
+        if (first) { first = false; for (const f of figs) if (f.open) f.far = Math.hypot(f.x - P.x, f.z - P.z) > CULL_R; } // once per step() call
         for (const f of figs) { // leaders first (they come earlier in `order` for pairs), then followers read their fresh state
           f.px = f.x; f.pz = f.z;
+          if (f.far) continue;
           if (f.state === "post") { if (!f.held) shuffle(f, h); }
           else if (f.state === "route") stepRoute(f, h);
           else if (f.state === "gone") { f.goneT -= h; if (f.goneT <= 0) respawn(f); }
@@ -521,7 +527,7 @@ export function createCrowdSim(opts) {
           }
         }
         for (const f of figs) {
-          if (f.hidden) continue;
+          if (f.hidden || f.far) continue;
           resolve(f);
           const moved = Math.hypot(f.x - f.px, f.z - f.pz);
           if (f.state === "walk" && f.sp > 0) { // a push from resolve() slows the walker (speed follows what really happened)
