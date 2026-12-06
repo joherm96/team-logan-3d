@@ -19,7 +19,7 @@ Captures at 1280x800 (arrival via Locations, E card, 8 m N/E/S/W, 25 m N/S), bef
 - No new colliders (poles thin, no blocking on the approach); rail and rock colliders unchanged.
 
 ## Checks
-- `npm test --silent` exit 0. `tests/audit_release.py` see below run in this job.
+- `npm test --silent` exit 0. `python3 -I tests/audit_release.py` ok (7/7).
 - Raw shots and logs: /Users/jonahherman/Projects/logan-3d-wt/_runs/loc-endline2-1206/.
 
 ![Before](before.png)
