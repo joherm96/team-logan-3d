@@ -8,7 +8,7 @@ import { seated } from "./wave2.js";
 import { MAZE_HILL } from "./maze-hill.js";
 import { ESCALANTE } from "./escalante.js";
 import { CEMETERY } from "./cemetery.js";
-import { PARIAH, MUDAS, MUDAS_PARTS, FORT, GHOST, endlineFrame } from "./wave2-data.js";
+import { PARIAH, MUDAS, MUDAS_PARTS, FORT, FORT_TOWER, GHOST, endlineFrame } from "./wave2-data.js";
 
 const WOOD = 0x6a5e50, DARK_WOOD = 0x4e3e2e, CRATE = 0x5a4632, LID = 0x8a7650, STONE = 0x6e6a62, PALE = 0xb8b2a0, HAT = 0x3a2e24, BAG = 0x5a3e28, IRON = 0x58585e;
 const CLAY = 0x8a5a3c, MASK = 0x121218, BONE = 0x8a8478, DIRT = 0x2e2620, UNION = 0x2a3c66, GRAY_FLAG = 0x9a9aa4, BARN = 0x6a3a30;
@@ -268,6 +268,25 @@ function sceneFort() { // S2E2-3: Craddock's Confederados: gallows and courtyard
     w.geos.push(box(2.9, 0.16, 0.16, gx, top + 3.2, gz - 0.6, DARK_WOOD), post(0.02, 0.02, 1.0, 4, gx, top + 2.2, gz - 0.6, 0xb09a70), box(0.1, 0.1, 0.1, gx, top + 2.1, gz - 0.6, 0xb09a70)); } // rope with a plain knot
   wellSet(w, x - 3, z + 3, 1.7);
   crates(w, x + 6, z + 5, 0.1);
+  { const rx = x + 3.4, rz = z - 2.4; // S2E2 Confederados: a plank rack of long guns leaning against the barracks front, grey-painted stocks
+    const s = wall(w, rx, rz, 2.2, 0.35, 0.18, DARK_WOOD, 0, null, 0.05), top = s.y + 0.18;
+    for (const u of [-1.0, 1.0]) w.geos.push(post(0.05, 0.06, 1.0, 5, rx + u, top, rz, DARK_WOOD));
+    w.geos.push(box(2.3, 0.07, 0.09, rx, top + 0.85, rz, DARK_WOOD));
+    for (let i = 0; i < 5; i++) { const gx = rx - 0.8 + i * 0.4; w.geos.push(box(0.05, 1.3, 0.05, gx, top, rz - 0.18, IRON, 0, 0, 0.16), box(0.07, 0.4, 0.07, gx, top, rz - 0.18, DARK_WOOD, 0, 0, 0.16)); } }
+  { const fx = x + 3.5, fz = z + 2.5, y = at(fx, fz); // a cook fire: stone ring, ash, two logs to sit on
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU, sx = fx + Math.cos(a) * 0.7, sz = fz + Math.sin(a) * 0.7; w.geos.push(rock(0.22, 0.2, sx, at(sx, sz), sz, STONE, a)); w.foot.push([sx, sz]); }
+    w.geos.push(flat(fx - 0.5, fz - 0.5, fx + 0.5, fz + 0.5, y + 0.03, 0x1c1814), post(0.07, 0.08, 0.7, 5, fx - 0.2, y + 0.04, fz, DARK_WOOD, 1.2, 0.5), post(0.07, 0.08, 0.7, 5, fx + 0.15, y + 0.04, fz + 0.1, DARK_WOOD, -1.2, 2.2));
+    for (const [bx, bz, yw] of [[fx - 1.6, fz + 0.2, 0.2], [fx + 0.3, fz + 1.7, 1.7]]) wall(w, bx, bz, 1.5, 0.28, 0.28, WOOD, yw); }
+  for (const [bx, bz] of [[x - 5.2, z - 0.4], [x - 4.4, z + 0.4]]) { const y = at(bx, bz); // water barrels by the courtyard well
+    w.raw(post(0.3, 0.3, 0.9, 8, bx, y, bz, DARK_WOOD), bx, bz); w.geos.push(post(0.315, 0.315, 0.05, 8, bx, y + 0.18, bz, IRON), post(0.315, 0.315, 0.05, 8, bx, y + 0.65, bz, IRON), flat(bx - 0.22, bz - 0.22, bx + 0.22, bz + 0.22, y + 0.91, 0x14110e)); }
+  { const hx = x - 8, hz = z + 8.5; // hitching rail inside the west wall, clear of the gate lane
+    for (const u of [-1.2, 1.2]) w.raw(post(0.07, 0.09, 1.3, 5, hx + u, at(hx + u, hz), hz, DARK_WOOD), hx + u, hz);
+    w.geos.push(box(2.6, 0.1, 0.1, hx, at(hx, hz) + 1.05, hz, WOOD));
+    wall(w, hx, hz + 1.1, 1.8, 0.5, 0.45, WOOD); } // a water trough
+  { const { tx, tz, w: tw } = FORT_TOWER, lx = tx - 0.35, lz = tz + tw / 2 + 0.2; // ladder up the tower's south face
+    const y = at(lx, lz), top = at(tx, tz) + 4.6;
+    for (const u of [-0.25, 0.25]) w.raw(post(0.03, 0.03, top - y, 4, lx + u, y, lz, DARK_WOOD), lx + u, lz);
+    for (let i = 0; i < 9; i++) w.geos.push(box(0.5, 0.04, 0.05, lx, y + 0.35 + i * 0.46, lz, DARK_WOOD)); }
   return w.done(x, z);
 }
 function sceneEndline() { // S1E7: Ghost Nation masks on poles along the tracks, seen from the train

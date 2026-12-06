@@ -125,12 +125,20 @@ export function buildFort() {
     pcs.push(piece("gate", [...gxs.map((gx, i) => post(0.3, 0.34, top - ys[i] + LOG_SINK, 6, gx, ys[i] - LOG_SINK, z + H, LOG[1])), box(2 * G + 1.2, 0.42, 0.42, x, top, z + H, LOG[0])], x, z + H, Math.min(...ys), gxs.map((gx) => [gx, z + H]), true));
   }
   { const { tx, tz, w } = FORT_TOWER, hw = w / 2, legs = [[-hw, -hw], [hw, -hw], [hw, hw], [-hw, hw]].map(([u, v]) => [tx + u, tz + v]), ys = legs.map(([lx, lz]) => at(lx, lz)), g = Math.min(...ys), deck = g + 4.6; // corner watchtower: four legs, a deck, a rail, a roof
-    const geos = legs.map(([lx, lz], i) => post(0.16, 0.2, deck - ys[i] + 0.05, 5, lx, ys[i] - 0.05, lz, LOG[0]));
-    geos.push(box(w + 0.7, 0.2, w + 0.7, tx, deck, tz, LOG[1]), box(w + 0.7, 0.8, 0.12, tx, deck + 0.2, tz + hw + 0.3, LOG[2]), box(w + 0.7, 0.8, 0.12, tx, deck + 0.2, tz - hw - 0.3, LOG[2]));
-    geos.push(pyramid(w + 1.6, 1.2, tx, deck + 2.3, tz, ROOF), ...legs.map(([lx, lz]) => post(0.06, 0.06, 2.1, 4, lx, deck + 0.2, lz, LOG[0])));
+    const geos = legs.map(([lx, lz], i) => post(0.2, 0.26, deck - ys[i] + 0.05, 5, lx, ys[i] - 0.05, lz, LOG[0])), cab = w + 0.3, ch = 2.0, DK = 0x2a2018, PLK = 0x4a3826;
+    geos.push(box(w + 0.8, 0.2, w + 0.8, tx, deck, tz, LOG[1]));
+    geos.push(box(cab, ch, cab, tx, deck + 0.2, tz, PLK), box(cab + 0.1, 0.16, cab + 0.1, tx, deck + 0.2 + ch - 0.16, tz, LOG[2])); // the cab: plank walls under a top plate, so the roof sits on them
+    for (const sg of [-1, 1]) geos.push(box(0.9, 0.4, 0.06, tx, deck + 1.2, tz + sg * (cab / 2 + 0.02), DK), box(0.06, 0.4, 0.9, tx + sg * (cab / 2 + 0.02), deck + 1.2, tz, DK)); // look-out slits
+    geos.push(pyramid(cab + 1.0, 1.1, tx, deck + 0.2 + ch, tz, ROOF)); // eaves on the wall tops with half a metre of overhang
+    for (const u of [-1, 1]) geos.push(box(w + 0.7, 0.12, 0.12, tx, g + 1.6, tz + u * hw, LOG[1]), box(0.12, 0.12, w + 0.7, tx + u * hw, g + 2.4, tz, LOG[1])); // cross girts between the legs
     pcs.push(piece("tower", geos, tx, tz, g, legs));
   }
-  { pcs.push(house("barracks", x + 6, z - 6, 8, 4, 2.8, 0, LOG[0], false)); }
+  { const bs = seated(x + 6, z - 6, 8, 4, 2.8, LOG[0]), b = piece("barracks", [bs.geo, gable(8.7, 1.3, 4.7, x + 6, bs.y + 2.8, z - 6, ROOF)], x + 6, z - 6, bs.y, bs.foot), y0 = bs.y, fz = z - 6 + 2.04, DARK = 0x1c1812, FR = LOG[2]; // plank door, two shuttered windows and a step on the courtyard face
+    b.geos.push(box(1.1, 1.95, 0.1, x + 6, y0, fz, DARK), box(1.4, 0.16, 0.18, x + 6, y0 + 1.95, fz, FR), box(1.5, 0.12, 0.5, x + 6, heightAt(x + 6, fz + 0.3) - 0.06, fz + 0.3, FR));
+    for (const u of [-2.4, 2.4]) b.geos.push(box(0.8, 0.7, 0.08, x + 6 + u, y0 + 1.2, fz, DARK), box(1.0, 0.1, 0.14, x + 6 + u, y0 + 1.9, fz, FR), box(1.0, 0.08, 0.16, x + 6 + u, y0 + 1.1, fz, FR));
+    for (const u of [-3.5, -1.6, -1.2, 1.2, 1.6, 3.5]) b.geos.push(box(0.09, 2.8, 0.05, x + 6 + u, y0, fz + 0.01, FR)); // wall battens between the openings
+    for (let i = 0; i < 7; i++) b.geos.push(box(0.09, 2.8, 0.05, x + 6 - 3.3 + i * 1.1, y0, z - 6 - 2.03, FR)); // and along the back wall
+    pcs.push(b); }
   { const { px, pz } = FORT_POLE, y = at(px, pz); // a tall pole and a big grey pennant that clears the wall from the approach
     pcs.push(piece("pennant", [post(0.08, 0.13, 9, 5, px, y, pz, LOG[1]), box(2.8, 1.3, 0.04, px + 1.45, y + 7.5, pz, 0x9a9aa4, 0, 0, 0)], px, pz, y, [[px, pz]]));
   }
