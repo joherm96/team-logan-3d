@@ -69,6 +69,7 @@ SOURCE = {
     "T63": ([sys.executable, "-P", "tests/e2e/t63_mobile.py", tempfile.gettempdir()], "tests/e2e/t63_mobile.py"),
     "T64": ([sys.executable, "-P", "tests/e2e/t64_reader_desktop.py", tempfile.gettempdir()], "tests/e2e/t64_reader_desktop.py"),
     "T65": ([sys.executable, "-P", "tests/e2e/t65_map_mobile.py", tempfile.gettempdir()], "tests/e2e/t65_map_mobile.py"),
+    "T66": ([sys.executable, "-P", "tests/e2e/t66_music_archive.py", tempfile.gettempdir()], "tests/e2e/t66_music_archive.py"),
     "T67": ([sys.executable, "-P", "tests/e2e/t67_station.py", tempfile.gettempdir()], "tests/e2e/t67_station.py"),
     "T33": ([sys.executable, "-P", "tests/e2e/t33_crowd.py", os.path.join(tempfile.gettempdir(), "logan-t33"), "low,medium,high"], "tests/e2e/t33_crowd.py"),
     "src:audit_release": ([sys.executable, "-I", "tests/audit_release.py"], "tests/audit_release.py"),
