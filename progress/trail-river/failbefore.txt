@@ -1,0 +1,75 @@
+✔ trail-river: crossing list is well formed (0.361875ms)
+✖ trail-river: no trail centre point lies on the river surface except at a ford or the bridge (9.632ms)
+✖ trail-river: trailWeightAt is zero on the river surface except at a crossing (0.589834ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 1
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 66.478667
+
+✖ failing tests:
+
+test at tests/unit/trail-river.test.mjs:16:1
+✖ trail-river: no trail centre point lies on the river surface except at a ford or the bridge (9.632ms)
+  AssertionError [ERR_ASSERTION]: 36 trail samples on the river
+  + actual - expected
+  
+  + [
+  +   'escalante (-186, 232)',
+  +   'escalante (-187, 233)',
+  +   'escalante (-188, 235)',
+  +   'escalante (-189, 236)',
+  +   'escalante (-190, 238)',
+  +   'escalante (-190, 238)',
+  +   'escalante (-191, 239)',
+  +   'escalante (-192, 241)',
+  +   'escalante (-194, 242)',
+  +   'escalante (-195, 244)'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/trail-river/tests/unit/trail-river.test.mjs:25:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'escalante (-186, 232)', 'escalante (-187, 233)', 'escalante (-188, 235)', 'escalante (-189, 236)', 'escalante (-190, 238)', 'escalante (-190, 238)', 'escalante (-191, 239)', 'escalante (-192, 241)', 'escalante (-194, 242)', 'escalante (-195, 244)' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/unit/trail-river.test.mjs:28:1
+✖ trail-river: trailWeightAt is zero on the river surface except at a crossing (0.589834ms)
+  AssertionError [ERR_ASSERTION]: 4 river samples with trail weight
+  + actual - expected
+  
+  + [
+  +   '(-186, 232)',
+  +   '(461, 388)',
+  +   '(477, 403)',
+  +   '(493, 419)'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/trail-river/tests/unit/trail-river.test.mjs:37:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ '(-186, 232)', '(461, 388)', '(477, 403)', '(493, 419)' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
