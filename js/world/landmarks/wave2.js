@@ -143,7 +143,14 @@ export function buildEndline() {
     const geos = [], foot = [], n = 6;
     for (let i = 0; i < n; i++) { const [px, pz] = F.at(-F.railHalf + (2 * F.railHalf * i) / (n - 1), F.railV); foot.push([px, pz]); geos.push(post(0.07, 0.09, 1.25, 5, px, at(px, pz), pz, WOOD)); }
     const [ax, az] = F.at(0, F.railV), y = Math.min(...foot.map(([px, pz]) => at(px, pz)));
-    for (const hy of [0.65, 1.15]) geos.push(box(2 * F.railHalf, 0.1, 0.1, ax, y + hy, az, WOOD, yaw));
+    // Each span follows the terrain between its own posts, instead of using the
+    // lowest post for the whole rail (which left uphill posts sticking above it).
+    for (let i = 1; i < n; i++) {
+      const [x0, z0] = foot[i - 1], [x1, z1] = foot[i], y0 = at(x0, z0), y1 = at(x1, z1);
+      const span = Math.hypot(x1 - x0, z1 - z0), rise = y1 - y0;
+      for (const hy of [0.65, 1.15]) geos.push(box(Math.hypot(span, rise) + 0.06, 0.1, 0.1,
+        (x0 + x1) / 2, (y0 + y1) / 2 + hy, (z0 + z1) / 2, WOOD, yaw, Math.atan2(rise, span)));
+    }
     pcs.push(piece("lookout-rail", geos, ax, az, y, foot));
   }
   { // the line: ties and two rails along the ledge below, then into the rock
