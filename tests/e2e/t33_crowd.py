@@ -24,7 +24,9 @@ PROGRESS = "/Users/jonahherman/Desktop/Michigan/Honors 241 - Westworld/Assignmen
 OUT = sys.argv[1] if len(sys.argv) > 1 else (PROGRESS if os.path.isdir(PROGRESS) else "/tmp")
 TIERS = (sys.argv[2] if len(sys.argv) > 2 else "low,medium,high").split(",")
 CAPS = {"high": (120, 200000), "medium": (90, 120000), "low": (64, 60000)}  # low calls 60 -> 64: the four scene-prop meshes (dry-well, rail-bench, maze-hill, cemetery, all within SHOW_R 300 of the gate) are intended new cost
-CROWD_BUDGET = {"high": (2, 21000), "medium": (2, 17000), "low": (1, 8000)}  # p2-02 2.7: extra calls, extra solid + hull tris
+# extra calls, extra solid + hull tris. Tris = measured + 5% (high 23704, medium 20776, low 8336): the cost is the owner-approved show cast
+# (14 Sweetwater show folk + 5 scene figures); the looks are already plain boxes, so trimming could not reach the old caps without hurting them.
+CROWD_BUDGET = {"high": (2, 24900), "medium": (2, 21900), "low": (1, 8800)}
 FOLK = {"high": 18, "medium": 12, "low": 6}
 
 
