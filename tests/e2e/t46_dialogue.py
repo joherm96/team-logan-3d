@@ -146,6 +146,9 @@ with sync_playwright() as p:
     check("7. then the panel closes and the mode is WALK", t.mode() == "WALK" and not t.ds()["open"], t.mode())
     check("7. focus returned to the canvas", pg.evaluate("document.activeElement && document.activeElement.id") == "view", pg.evaluate("document.activeElement && (document.activeElement.id || document.activeElement.tagName)"))
     p0 = t.fig(wid); t.steps(120); p1 = t.fig(wid)
+    for _ in range(9):  # a townsfolk figure may be in a dwell: allow up to 20 s in all for it to set off again
+        if math.hypot(p0["x"] - p1["x"], p0["z"] - p1["z"]) > 0.3: break
+        t.steps(120); p1 = t.fig(wid)
     check("7. the figure moves again", math.hypot(p0["x"] - p1["x"], p0["z"] - p1["z"]) > 0.3, (p0["x"], p0["z"], p1["x"], p1["z"]))
 
     # ---- 8. Tab stays in the panel ----

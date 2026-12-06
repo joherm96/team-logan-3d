@@ -18,7 +18,7 @@ import { createStateTexture, crowdMaterial, crowdHullMaterial } from "../style/c
 
 export const TOWN_SPHERE = { center: [0, 2, 23], radius: 95 }; // one bounding sphere over the whole town: no per-figure culling
 const FIGURE_R = 3; // metres around a figure's post or route point for the bounding sphere
-const MAX_NAMED = 8; // state-texture columns held back for named figures
+const MAX_NAMED = 12; // state-texture columns held back for named figures
 const MAX_PLAYER_SPEED = 20; // above this (a teleport / setPose) the velocity estimate is dropped
 
 /** Walls only: standable decks, troughs and crates (finite top) are not obstacles for the walkers' lanes. */
@@ -124,7 +124,7 @@ export function createCrowd(app, layout, tier = "high") {
     if (!st.enabled) return ids; // ?crowd=0: no sim, no named figures
     for (const c of list || []) {
       if (!c || byId.has(c.id) || sim.figures.length >= width) continue;
-      const fig = sim.addFigure({ id: c.id, kind: "named", look: c.look, name: c.name, tiers: ["low", "medium", "high"], react: "head", speed: c.speed || 1,
+      const fig = sim.addFigure({ id: c.id, kind: "named", look: c.look, name: c.name, tiers: c.tiers || ["low", "medium", "high"], react: "head", speed: c.speed || 1,
         ...(c.route ? { route: c.route } : { post: [c.anchor[0], c.anchor[1], c.face || 0, "idle"] }) });
       byId.set(fig.id, fig);
       talk.set(fig.id, { name: c.name || c.id, char: c.id });

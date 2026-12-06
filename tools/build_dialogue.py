@@ -4,7 +4,7 @@ review page content/review/dialogue-script.html.   --check FILE...  lints only (
 
 .dlg grammar (one file per character; '#' starts a comment):
   header:   character: id | name: Full Name | status: DRAFT|REVIEWED|APPROVED | thinker: id
-            overhead: <line, <25 words> | src: S1E1 Title | farewell: <line>
+            overhead: <line, <25 words> | src: S1E1 Title (or 'own' = our line, no episode) | farewell: <line>
   node:     == id ==            (nodes 'start' and optional 'return_visit' are special)
   guards:   if seen(flag) -> node | if !seen(flag) -> node | if visited(build-3) -> node
             if talked(id) -> node | if loop >= 2 -> node        (top to bottom, on entry)
@@ -151,7 +151,7 @@ def lint(d, fname, thinkers, town_ids, cast_ids):
         add("thinker '%s' is not in thinkers.json" % d["thinker"])
     if d["overhead"] and words(d["overhead"]) > MAX_SRC_WORDS:
         add("overhead quote is %d words (limit %d)" % (words(d["overhead"]), MAX_SRC_WORDS))
-    if d["overheadSrc"] and not SRC_RE.match(d["overheadSrc"]):
+    if d["overheadSrc"] and d["overheadSrc"] != "own" and not SRC_RE.match(d["overheadSrc"]):
         add("src '%s' must start with an episode S1E1..S1E10" % d["overheadSrc"])
     nodes = d["nodes"]
     if "start" not in nodes:
