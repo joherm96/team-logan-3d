@@ -148,11 +148,12 @@ test("opening marks visited (store, logan:visited, world.setVisited); close does
   assert.deepEqual(r.interact.progress(), { loop: 1, visited: 1, total: town.places.filter((p) => p.kind === "building" && p.status === "open").length });
 });
 
-test("visited on load: world.setVisited for every stored id, unknown ids skipped", () => {
+test("visited on load: previously stored ids are ignored and removed (every load is a fresh visit)", () => {
   const local = mem();
   local.setItem("logan3d.visited", JSON.stringify(["build-3", "ghost"]));
   const r = rig({ local });
-  assert.deepEqual(r.world.visitedIds, ["build-3"]);
+  assert.deepEqual(r.world.visitedIds, []);
+  assert.equal(local.getItem("logan3d.visited"), null);
 });
 
 test("history policy: opening pushes exactly one entry; Close, Esc, Back and postMessage all end at one close", () => {

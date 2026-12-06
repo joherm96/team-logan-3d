@@ -17,9 +17,25 @@ export const SESSION_KEYS = Object.freeze({
   session: { key: "logan3d.session" },
 });
 
-function memoryStorage() {
+export function memoryStorage() {
   const m = new Map();
   return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => void m.set(k, String(v)), removeItem: (k) => void m.delete(k) };
+}
+
+// Memory of the visit (visited, found, loop, session count, conversations) lives only for the page's lifetime: every
+// load treats the visitor as new. These keys are never written to storage and old values are removed at startup.
+export const MEMORY_ONLY_KEYS = Object.freeze(["logan3d.visited", "logan3d.found", "logan3d.loop", "logan3d.session", "logan3d.talk", "logan3d.talk.session"]);
+
+/** Removes values left by earlier versions. Never throws. */
+export function clearLegacyMemory(...storages) {
+  for (const st of storages) for (const k of MEMORY_ONLY_KEYS) { try { st && st.removeItem(k); } catch { /* ignore */ } }
+}
+
+/** Storage that keeps MEMORY_ONLY_KEYS in a Map and passes every other key to `real`. */
+export function memoryRouted(real) {
+  const mem = memoryStorage();
+  const pick = (k) => (MEMORY_ONLY_KEYS.includes(k) ? mem : real);
+  return { getItem: (k) => pick(k).getItem(k), setItem: (k, v) => pick(k).setItem(k, v), removeItem: (k) => pick(k).removeItem(k) };
 }
 
 function safeStorage(getter) {
@@ -66,7 +82,8 @@ function area(storage, keys) {
 export function createStore({ local, session } = {}) {
   const ls = local || safeStorage(() => globalThis.localStorage);
   const ss = session || safeStorage(() => globalThis.sessionStorage);
-  const store = { ...area(ls, LOCAL_KEYS), session: area(ss, SESSION_KEYS) };
+  clearLegacyMemory(ls, ss);
+  const store = { ...area(memoryRouted(ls), LOCAL_KEYS), session: area(memoryRouted(ss), SESSION_KEYS) };
   /** Visited place ids: always an array of unique strings, whatever is stored. */
   store.visited = () => {
     const v = store.get("visited", []);

@@ -73,25 +73,26 @@ test("enter trigger: actions run once on entering, again only after leaving (wit
 
 test("an enter landmark never prompts", () => { assert.equal(mk().lm.provider().pick(P(0, 200), null), null); });
 
-test("found: marked by discover radius, saved once, survives a reload", () => {
+test("found: marked by discover radius, kept in memory only, forgotten on reload", () => {
   const { lm, store, local, events } = mk();
   lm.update(P(0, 12));
   assert.deepEqual(store.found(), ["a"]);
-  const w = local.writes;
   lm.update(P(0, 10)); lm.update(P(0, 3)); lm.activate(lm.get("a"));
-  assert.equal(local.writes, w, "no second write");
+  assert.equal(local.writes, 0, "found never touches localStorage");
   assert.equal(events.filter(([n]) => n === "landmark:found").length, 1);
-  const again = createStore({ local, session: fake() }); // reload: same storage
-  assert.deepEqual(again.found(), ["a"]);
+  const again = createStore({ local, session: fake() }); // reload: same storage, fresh visit
+  assert.deepEqual(again.found(), []);
   const lm2 = createLandmarks({ items: [{ id: "a", label: "x", pos: [0, 0] }], found: storeFound(again) });
-  assert.equal(lm2.markFound("a"), false, "already found after reload");
+  assert.equal(lm2.markFound("a"), true, "found again after reload (nothing remembered)");
 });
 
-test("found list heals: wrong shapes and duplicates", () => {
-  const local = fake(); local.setItem("logan3d.found", JSON.stringify(["a", 3, "a", null, "b"]));
-  assert.deepEqual(createStore({ local, session: fake() }).found(), ["a", "b"]);
-  local.setItem("logan3d.found", "{oops");
-  assert.deepEqual(createStore({ local, session: fake() }).found(), []);
+test("found list: wrong shapes and duplicates are filtered; old stored values are removed", () => {
+  const local = fake(); local.setItem("logan3d.found", JSON.stringify(["a", "b"]));
+  const st = createStore({ local, session: fake() });
+  assert.deepEqual(st.found(), []);
+  assert.equal(local.getItem("logan3d.found"), null);
+  st.set("found", ["a", 3, "a", null, "b"]);
+  assert.deepEqual(st.found(), ["a", "b"]);
 });
 
 test("requires chains: hidden and undiscoverable until the earlier one is found", () => {
@@ -171,7 +172,7 @@ test("compass: town tick bearing and facing", () => {
   assert.ok(left.find((m) => m.id === "town").at > 0.5);
 });
 
-test("per-frame: no storage reads after init, found saved once and survives reload", () => {
+test("per-frame: no storage reads after init, found never written and forgotten on reload", () => {
   const local = fake(), store = createStore({ local, session: fake() });
   let gets = 0;
   const spy = { ...local, getItem: (k) => (gets++, local.getItem(k)), setItem: (k, v) => local.setItem(k, v), removeItem: (k) => local.removeItem(k) };
@@ -180,9 +181,9 @@ test("per-frame: no storage reads after init, found saved once and survives relo
   gets = 0;
   for (let i = 0; i < 1000; i++) { lm.update(P(0, 0)); lm.foundIds(); }
   assert.equal(gets, 0);
-  const w = local.writes;
   lm.update(P(5000, 0)); lm.update(P(5000, 0));
-  assert.equal(local.writes - w, 1);
+  assert.equal(local.writes, 0);
+  assert.deepEqual(lm.foundIds(), ["a"]);
   const again = createLandmarks({ items: [{ id: "a", label: "a", pos: [5000, 0], radius: 5 }], found: storeFound(createStore({ local, session: fake() })) });
-  assert.deepEqual(again.foundIds(), ["a"]);
+  assert.deepEqual(again.foundIds(), []);
 });

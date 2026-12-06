@@ -10,7 +10,7 @@ test("store keys follow conv. 18", () => {
 });
 
 test("corrupt JSON never throws; fallback returned", () => {
-  const local = mem({ "logan3d.visited": "{not json", "logan3d.loop": "[[[", "logan3d.music": "undefined" });
+  const local = mem({ "logan3d.music": "undefined" });
   const s = createStore({ local, session: mem({ "logan3d.music.pos": "NaN{" }) });
   assert.deepEqual(s.get("visited", []), []);
   assert.equal(s.get("loop", 0), 0);
@@ -20,11 +20,12 @@ test("corrupt JSON never throws; fallback returned", () => {
 });
 
 test("wrong shapes are filtered; visited roundtrips and dedupes", () => {
-  const s = createStore({ local: mem({ "logan3d.visited": JSON.stringify(["build-1", 7, null, "build-1"]) }), session: mem() });
+  const s = createStore({ local: mem(), session: mem() });
+  s.set("visited", ["build-1", 7, null, "build-1"]);
   assert.deepEqual(s.visited(), ["build-1"]);
   s.addVisited("build-2"); s.addVisited("build-2");
   assert.deepEqual(s.visited(), ["build-1", "build-2"]);
-  const s2 = createStore({ local: mem({ "logan3d.visited": '{"a":1}' }), session: mem() });
+  const s2 = createStore({ local: mem(), session: mem() }); s2.set("visited", { a: 1 });
   assert.deepEqual(s2.visited(), []);
 });
 
@@ -40,9 +41,9 @@ test("raw keys (quality, mode) are plain strings shared with gate.js", () => {
 test("throwing storage (blocked, quota) is survived; unknown key is a programmer error", () => {
   const boom = { getItem() { throw new Error("denied"); }, setItem() { throw new Error("quota"); }, removeItem() { throw new Error("x"); } };
   const s = createStore({ local: boom, session: boom });
-  assert.equal(s.get("loop", 5), 5);
-  assert.equal(s.set("loop", 1), false);
-  s.remove("loop");
+  assert.equal(s.get("quality", "auto"), "auto");
+  assert.equal(s.set("quality", "low"), false);
+  s.remove("quality");
   assert.throws(() => s.get("nope"), TypeError);
 });
 
@@ -63,4 +64,22 @@ test("bus: on/once/off/emit, listener errors do not break others", () => {
   b.emit("place:open", { id: "x" }); b.emit("place:open", { id: "y" });
   console.error = orig;
   assert.deepEqual(got.map((g) => g[0]), ["a", "once", "c", "a", "c"]);
+});
+
+test("visited, found, loop and session never reach storage; old values are removed at startup", () => {
+  const old = { "logan3d.visited": '["a"]', "logan3d.found": '["b"]', "logan3d.loop": "3", "logan3d.talk": "{}", "logan3d.quality": "low", "logan3d.music": "false" };
+  const local = mem(old);
+  const session = mem({ "logan3d.session": "1", "logan3d.talk.session": "{}", "logan3d.music.pos": "12" });
+  const s = createStore({ local, session });
+  assert.deepEqual([...local.m.keys()].sort(), ["logan3d.music", "logan3d.quality"]);
+  assert.deepEqual([...session.m.keys()], ["logan3d.music.pos"]);
+  assert.deepEqual(s.visited(), []);
+  s.addVisited("x"); s.addFound("y"); s.set("loop", 2); s.session.set("session", "1");
+  assert.deepEqual(s.visited(), ["x"]);
+  assert.deepEqual(s.found(), ["y"]);
+  assert.equal(s.get("loop"), 2);
+  assert.deepEqual([...local.m.keys()].sort(), ["logan3d.music", "logan3d.quality"]);
+  assert.deepEqual([...session.m.keys()], ["logan3d.music.pos"]);
+  s.session.set("music.pos", 5);
+  assert.equal(session.m.get("logan3d.music.pos"), "5", "music keys still persist");
 });

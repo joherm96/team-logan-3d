@@ -1,0 +1,21 @@
+PASS walk starts
+PASS a walking figure was found folk-01
+PASS first talk opens
+PASS first talk is the first-visit greeting (start) start
+PASS dialogue closed WALK
+PASS second talk opens
+PASS second talk in the same visit is a return line return_visit
+localStorage after reload {'logan3d.talk': '{"dolores":{"n":4,"flags":["dolores.first"],"last":"start","t":1}}', 'logan3d.quality': 'low', 'logan3d.loop': '7', 'logan3d.found': '["a"]', 'logan3d.music': 'false', 'logan3d.visited': '["build-3"]'} sessionStorage {'logan3d.music.playing': '1', 'logan3d.music.pos': '49.29', 'logan3d.session': '1', 'logan3d.music.ts': '1796582826574', 'logan3d.talk.session': '{"greeted":["dolores"]}'}
+FAIL after reload localStorage has no logan3d.talk {"dolores":{"n":4,"flags":["dolores.first"],"last":"start","t":1}}
+FAIL after reload localStorage has no logan3d.visited ["build-3"]
+FAIL after reload localStorage has no logan3d.found ["a"]
+FAIL after reload localStorage has no logan3d.loop 7
+FAIL after reload sessionStorage has no logan3d.session / logan3d.talk.session ['logan3d.music.playing', 'logan3d.music.pos', 'logan3d.session', 'logan3d.music.ts', 'logan3d.talk.session']
+PASS logan3d.music survives the reload false
+PASS logan3d.quality survives the reload low
+PASS talk after the reload opens
+FAIL after the reload the first-visit greeting again ('thanks', '“You read something on a servant and her work. Did')
+FAIL talking wrote no memory keys to localStorage ['logan3d.talk', 'logan3d.quality', 'logan3d.loop', 'logan3d.found', 'logan3d.music', 'logan3d.visited']
+PASS no console errors []
+FAILS: ['after reload localStorage has no logan3d.talk', 'after reload localStorage has no logan3d.visited', 'after reload localStorage has no logan3d.found', 'after reload localStorage has no logan3d.loop', 'after reload sessionStorage has no logan3d.session / logan3d.talk.session', 'after the reload the first-visit greeting again', 'talking wrote no memory keys to localStorage']
+exit 1

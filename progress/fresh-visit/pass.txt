@@ -1,0 +1,21 @@
+PASS walk starts
+PASS a walking figure was found folk-01
+PASS first talk opens
+PASS first talk is the first-visit greeting (start) start
+PASS dialogue closed WALK
+PASS second talk opens
+PASS second talk in the same visit is a return line return_visit
+localStorage after reload {'logan3d.quality': 'low', 'logan3d.music': 'false'} sessionStorage {'logan3d.music.playing': '1', 'logan3d.music.pos': '4.3', 'logan3d.music.ts': '1796582839211'}
+PASS after reload localStorage has no logan3d.talk None
+PASS after reload localStorage has no logan3d.visited None
+PASS after reload localStorage has no logan3d.found None
+PASS after reload localStorage has no logan3d.loop None
+PASS after reload sessionStorage has no logan3d.session / logan3d.talk.session ['logan3d.music.playing', 'logan3d.music.pos', 'logan3d.music.ts']
+PASS logan3d.music survives the reload false
+PASS logan3d.quality survives the reload low
+PASS talk after the reload opens
+PASS after the reload the first-visit greeting again ('start', 'A young woman in a blue dress sets down a basket a')
+PASS talking wrote no memory keys to localStorage ['logan3d.quality', 'logan3d.music']
+PASS no console errors []
+FAILS: none
+exit 0
