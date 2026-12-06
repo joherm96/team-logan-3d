@@ -1,5 +1,5 @@
 """T50 landmarks (P3-14). Run: heavy python3 -P tests/e2e/t50_landmarks.py [outdir]
-Walk to a test landmark: the E prompt shows; E opens the card; Esc and walking away close it; logan3d.found is updated and survives a reload;
+Walk to a test landmark: the E prompt shows; E opens the card; Esc and walking away close it; found is recorded in memory for the visit and cleared on reload;
 a requires chain unlocks the second landmark; far from town (test radius 70 m: well r 75, gate r 61) the compass and Back to town show; B returns to the gate under 1 s
 and the button does the same; the Skip link and every place href still resolve. Screenshots at 1280x800: prompt and open card."""
 import sys, os, json, math, threading, functools, http.server, socketserver, urllib.request
@@ -49,7 +49,7 @@ with sync_playwright() as p:
     setpose = lambda x, z, yaw=0: pg.evaluate(f"__logan.setPose({{x:{x}, z:{z}, yaw:{yaw}, pitch:0}})")
     pose = lambda: pg.evaluate("__logan.pose()")
     st = lambda: pg.evaluate("__logan.ext('landmarks.state')()")
-    found = lambda: json.loads(pg.evaluate("localStorage.getItem('logan3d.found')") or "[]")
+    found = lambda: st()["found"]
     vis = lambda sel: pg.evaluate("(s) => { const e = document.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect(); return !e.hidden && r.width > 0 && r.height > 0 && getComputedStyle(e).display !== 'none'; }", sel)
     prompt = lambda: pg.evaluate("__logan.state().prompt")
     ptext = lambda: pg.evaluate("(document.getElementById('hud-prompt') || {}).textContent || ''")
@@ -69,7 +69,7 @@ with sync_playwright() as p:
     pg.keyboard.press("KeyE"); steps(2)
     check("E opens the card", st()["card"]["open"] and st()["card"]["id"] == "dry-well" and vis("#lm-card"), st()["card"])
     check("the card has the title and the Spectral font", pg.evaluate("document.querySelector('#lm-card h2').textContent") == DRY_WELL_TITLE and "Spectral NT" in pg.evaluate("getComputedStyle(document.getElementById('lm-card')).fontFamily"))
-    check("logan3d.found holds the landmark", found() == ["dry-well"], found())
+    check("visit state holds the landmark", found() == ["dry-well"], found())
     settle(pg); pg.screenshot(path=f"{OUT}/t50-card-1280x800.png")
     pg.keyboard.press("Escape"); steps(1)
     check("Esc closes the card", not st()["card"]["open"] and not vis("#lm-card"))
@@ -77,13 +77,13 @@ with sync_playwright() as p:
     check("E opens it again", st()["card"]["open"])
     setpose(-40, -20, 0); steps(5)
     check("walking away closes the card", not st()["card"]["open"] and not vis("#lm-card"), st()["card"])
-    check("found is still saved once", found() == ["dry-well"], found())
+    check("found is still recorded once for this visit", found() == ["dry-well"], found())
 
     # ---- requires chain -----------------------------------------------------------------------------------------------------
     setpose(45, -37, 0); steps(5)
     check("the bench prompts once the well is found (requires chain)", prompt() == "rail-bench" and "Sit at the rail bench" in ptext(), (prompt(), ptext()))
     pg.keyboard.press("KeyE"); steps(2)
-    check("E on the bench opens its card and saves it", st()["card"]["id"] == "rail-bench" and found() == ["dry-well", "rail-bench"], (st()["card"], found()))
+    check("E on the bench opens its card and records it for this visit", st()["card"]["id"] == "rail-bench" and found() == ["dry-well", "rail-bench"], (st()["card"], found()))
     pg.keyboard.press("Escape"); steps(1)
 
     # ---- far from town: compass, Back to town, B ---------------------------------------------------------------------------
@@ -107,11 +107,11 @@ with sync_playwright() as p:
     pg.keyboard.press("KeyB"); steps(1)
     check("B does nothing in town range (r < 150)", abs(pose()["z"] + 37) < 1)
 
-    # ---- reload keeps found -------------------------------------------------------------------------------------------------
+    # ---- reload starts a fresh visit -------------------------------------------------------------------------------------------------
     pg.reload()
     pg.wait_for_function("window.__logan && window.__logan.ready === true", timeout=180000)
     pg.wait_for_function("!!__logan.ext('landmarks.state')", timeout=30000)
-    check("found survives a reload", found() == ["dry-well", "rail-bench"] and st()["found"] == ["dry-well", "rail-bench"], found())
+    check("found is empty again after a reload", found() == [] and st()["found"] == [], found())
     check("the Skip link and Back to town do not collide (skip exists)", pg.evaluate("!!document.getElementById('skip') || !!document.querySelector('a[href*=archive]')"))
 
     # ---- links still resolve ------------------------------------------------------------------------------------------------

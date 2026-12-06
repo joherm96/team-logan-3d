@@ -1,6 +1,6 @@
 """T58 places wave 2 (P3-17). Run: heavy python3 -P tests/e2e/t58_places2.py [outdir]
 For Pariah, Las Mudas, Fort Forlorn Hope, the End of the Line overlook and the Ghost Nation plaque: teleport near the place with setPose (no walking out), the E prompt shows, E opens the card with the
-text from data/landmarks.json, logan3d.found is saved, the card closes on walking away. Draw calls rise by at most 2 per place (mesh hidden vs shown).
+text from data/landmarks.json, found is recorded in memory for the visit, the card closes on walking away. Draw calls rise by at most 2 per place (mesh hidden vs shown).
 Zero console errors. One night screenshot per place at 1280x800."""
 import sys, os, json, math, threading, functools, http.server, socketserver, urllib.request
 from playwright.sync_api import sync_playwright
@@ -64,7 +64,7 @@ with sync_playwright() as p:
     steps = lambda n, dt=0.1: pg.evaluate("(a) => { for (let i = 0; i < a[0]; i++) __logan.step(a[1]); }", [n, dt])
     setpose = lambda x, z, yaw=0, pitch=0: pg.evaluate(f"__logan.setPose({{x:{x}, z:{z}, yaw:{yaw}, pitch:{pitch}}})")
     st = lambda: pg.evaluate("__logan.ext('landmarks.state')()")
-    found = lambda: json.loads(pg.evaluate("localStorage.getItem('logan3d.found')") or "[]")
+    found = lambda: st()["found"]
     prompt = lambda: pg.evaluate("__logan.state().prompt")
     ptext = lambda: pg.evaluate("(document.getElementById('hud-prompt') || {}).textContent || ''")
     calls = lambda: (steps(2), settle(pg), pg.evaluate("(__logan.stats ? __logan.stats() : __logan.ext('stats')()).calls"))[-1]
@@ -97,7 +97,7 @@ with sync_playwright() as p:
         check(f"{pid}: E opens the card", s["card"]["open"] and s["card"]["id"] == pid, s["card"])
         check(f"{pid}: card title equals the data", title == e["card"]["title"], title)
         check(f"{pid}: card text equals the data", " ".join(body.split()) == " ".join(e["card"]["body"].split()), body)
-        check(f"{pid}: found is saved", pid in found(), found())
+        check(f"{pid}: found is recorded for this visit", pid in found(), found())
         pg.keyboard.press("Escape"); steps(1)
         check(f"{pid}: Esc closes the card", not st()["card"]["open"])
     # the watchers turn toward the player inside 30 m and hold still outside it

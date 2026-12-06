@@ -4,7 +4,7 @@ Runs under ?test=1 (time moves only through __logan.step), so every timing check
   a. Esc closes the map (the bug hunter's case: on main MAP ignores Esc). Entered through the test hook so the check
      does not depend on the M key: requestMode FLY_UP (+ MAP if the flight does not continue there by itself).
   b. M in WALK opens the map: FLY_UP then MAP, the camera move done within 0.9 s; Places panel lists every place;
-     visited ids from localStorage show as visited; the "you are here" marker sits on the pose (0.5 m, yaw 0.05 rad).
+     visited ids from this visit show as visited; the "you are here" marker sits on the pose (0.5 m, yaw 0.05 rad).
   c. M again closes it: back in WALK within 0.9 s at the same pose (0.1 m).
   d. Places panel -> card -> "Walk there" flies you to layout.approach(id) and ends in WALK.
   e. A click on a building in the 3D map opens that building's card (raycast through the footprint proxies).
@@ -13,7 +13,6 @@ Runs under ?test=1 (time moves only through __logan.step), so every timing check
 Screenshot of the open map: progress/p2-map.png (when the progress dir exists) or argv[1]/p2-map.png.
 
 Run alone: python3 -P tests/e2e/t36_map.py [outdir]     (in the runner: module run(ctx))."""
-import json
 import os
 import sys
 from pathlib import Path
@@ -76,7 +75,6 @@ def card_info(pg):
 
 def core(c, b, base, outdir):
     pg, col = lib.new_page(b, viewport={"width": 1280, "height": 800})
-    pg.add_init_script("try { localStorage.setItem('logan3d.visited', %s); } catch (e) {}" % json.dumps(json.dumps(VISITED)))
     pg.goto(base + "index.html?test=1&force3d=1")
     lib.wait_ready(pg)
     places = pg.evaluate("__logan.places()")
@@ -102,6 +100,19 @@ def core(c, b, base, outdir):
     if pg.evaluate("__logan.mode") != "WALK":  # main: get back to WALK so the rest still runs
         pg.evaluate("__logan.requestMode('FLY_UP')"); pg.evaluate("__logan.requestMode('WALK')")
 
+    # Record visits through the readers; visit memory is fresh on each page load.
+    for pid in VISITED:
+        pg.keyboard.press("m"); steps(pg, 9)
+        pg.click(f"#map-panel button[data-place='{pid}']")
+        pg.click("#map-card button[data-act='read']")
+        pg.wait_for_function("__logan.state().readerOpen")
+        pg.wait_for_selector("#reader iframe")
+        pg.wait_for_function("document.querySelector('#reader iframe').contentDocument.readyState === 'complete'")
+        pg.wait_for_timeout(500)
+        pg.keyboard.press("Escape")
+        pg.wait_for_function("__logan.mode === 'MAP'")
+        pg.keyboard.press("Escape"); step_until(pg, "WALK", 12)
+
     # b. M opens the map
     pose = {"x": 4.0, "z": 60.0, "yaw": 0.6, "pitch": 0}
     pg.evaluate(f"__logan.setPose({{x:{pose['x']}, z:{pose['z']}, yaw:{pose['yaw']}, pitch:0}})")
@@ -117,7 +128,7 @@ def core(c, b, base, outdir):
     got = [x["id"] for x in info["buttons"]]
     c.ok(sorted(got) == sorted(ids), f"Places panel has one button per place ({len(got)} of {len(ids)})")
     vis = {x["id"] for x in info["buttons"] if x["visited"]}
-    c.ok(vis == set(VISITED), f"visited ids from localStorage marked in the panel ({sorted(vis)})")
+    c.ok(vis == set(pg.evaluate("__logan.state().visited")) == set(VISITED), f"visited ids from this visit marked in the panel ({sorted(vis)})")
     h = info["here"] or {}
     c.ok(h.get("shown") and abs(h.get("x", 1e9) - pose["x"]) <= 0.5 and abs(h.get("z", 1e9) - pose["z"]) <= 0.5
          and abs(h.get("yaw", 1e9) - pose["yaw"]) <= 0.05, f"you-are-here marker on the pose ({h})")
