@@ -181,13 +181,20 @@ def badge_list(c, b, base, outdir):
       const minH = Math.min(...[...l.querySelectorAll('button')].map(e => e.getBoundingClientRect().height));
       const d = document.querySelector('.sound-dock'), dr = d && d.getBoundingClientRect();
       const mute = dr ? (dr.left < r.right && dr.right > r.left && dr.top < r.bottom && dr.bottom > r.top) : null;
-      return {n: rows.length, vis, over, minH, bottom: r.bottom, vh, mute};
+      const hx = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+      const h = document.getElementById('region-hint'), hr = h && h.getBoundingClientRect(), hs = h ? getComputedStyle(h) : null, hshown = !!h && hs.display !== 'none' && hr.height > 1;
+      const g = 6, grow = (q) => ({left: q.left - g, right: q.right + g, top: q.top - g, bottom: q.bottom + g});
+      const hint = hshown ? (hx(hr, grow(r)) || (dr ? hx(hr, grow(dr)) : false)) : false;
+      const cut = rows.filter(e => { const q = e.getBoundingClientRect(); return q.bottom > pr.top && q.top < pr.bottom && !(q.top >= pr.top - 1 && q.bottom <= pr.bottom + 1); }).length;
+      return {n: rows.length, vis, over, minH, bottom: r.bottom, vh, mute, hint, cut};
     }""")
     c.ok(info is not None, "390px: tapping the badge opens the list")
     if info:
         c.ok(info["over"] == 0, f"390px: list does not overlap the plate's place pins ({info['over']} overlap)")
         c.ok(info["vis"] >= min(6, info["n"]), f"390px: at least 6 rows visible without scrolling ({info['vis']} of {info['n']})")
         c.ok(info["minH"] >= 40 and info["bottom"] <= info["vh"], f"390px: every button >= 40px tall ({info['minH']:.0f}) and the list is on screen")
+        c.ok(info["hint"] is False, f"390px: help text keeps a 6px gap from the sheet and Mute (hint overlap={info['hint']})")
+        c.ok(info["cut"] == 0, f"390px: no person row is cut by the sheet edge ({info['cut']} cut)")
         c.ok(info["mute"] is False, f"390px: list does not intersect the Mute button (overlap={info['mute']})")
     pg.click(sel); steps(pg, 1)
     c.ok(pg.evaluate("!document.getElementById('region-cluster-list')"), "390px: tapping the same badge again closes the list")

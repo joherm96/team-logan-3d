@@ -1,0 +1,10 @@
+== t63 (original code)
+FAIL 390x844 interaction prompt clear of Locations and Mute buttons {'text': 'E · Look at the dry well', 'back': True, 'hit': ['#hud-back'], 'rect': [98, 694, 293, 767]}
+FAIL 390x844 far landmark: Back to town visible and the prompt does not intersect it {'text': 'E · Look at the dry well', 'back': True, 'hit': ['#hud-back'], 'rect': [98, 694, 293, 767]}
+FAILED: 390x844 interaction prompt clear of Locations and Mute buttons, 390x844 far landmark: Back to town visible and the prompt does not intersect it
+EXIT 1
+== t57 (original code)
+FAIL 390px: help text keeps a 6px gap from the sheet and Mute (hint overlap=True)
+FAIL 390px: no person row is cut by the sheet edge (2 cut)
+T57 Region map: pins, found rule, fast travel, Esc, reduced motion: FAIL (62/64 checks)
+EXIT 1
