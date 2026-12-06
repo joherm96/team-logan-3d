@@ -79,7 +79,8 @@ with sync_playwright() as p:
     settle(pg); pg.screenshot(path=f"{OUT}/t51-waiting-1280x800.png")
     seen = pg.evaluate("(() => { window.__boarded = 0; __logan.ext('train.state'); return 0; })()")
     pg.keyboard.press("KeyE"); steps(2)
-    check("E at the waiting train keeps it waiting (riding is a later package)", st()["state"] == "dwell")
+    in_ride = pg.evaluate("__logan.mode") == "RIDE"; pg.keyboard.press("Escape"); steps(2)
+    check("E at the waiting train opens the ride list; Esc leaves it waiting", in_ride and pg.evaluate("__logan.mode") == "WALK" and st()["state"] == "dwell", (in_ride, pg.evaluate("__logan.mode"), st()["state"]))
 
     # ---- MAP freezes it ------------------------------------------------------------------------------------------------------
     d0 = st()["dwellT"]
