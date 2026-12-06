@@ -218,7 +218,7 @@ export function initRegion(app, env = {}) {
       plate.appendChild(c); clusterEls.set(it.id, c);
     }
   }
-  function closePopup() { if (popup) { popup.remove(); popup = null; } }
+  function closePopup() { if (popup) { popup.remove(); popup = null; } if (hint.dataset.sheetHid) { hint.style.display = ""; delete hint.dataset.sheetHid; } }
   /** A small list inside the map plate: one button per person, tap to travel. */
   function openPopup(it, anchor) {
     const same = popup && popup.dataset.for === it.id; closePopup(); if (same) return;
@@ -239,6 +239,14 @@ export function initRegion(app, env = {}) {
     }
     if (sheet) popup.appendChild(grid);
     (sheet ? root : plate).appendChild(popup);
+    if (sheet) { // the help line gives way to the sheet, and the list shows whole rows only (no row cut by the border)
+      hint.dataset.sheetHid = "1"; hint.style.display = "none";
+      const first = grid.firstElementChild;
+      if (first) {
+        const rowH = first.getBoundingClientRect().height + 3, gt = grid.getBoundingClientRect().top - popup.getBoundingClientRect().top, avail = popup.getBoundingClientRect().height - gt - 2, rows = Math.max(1, Math.floor((avail + 3) / rowH));
+        const full = popup.getBoundingClientRect().height; popup.style.bottom = "auto"; popup.style.boxSizing = "border-box"; popup.style.paddingBottom = "0"; popup.style.height = Math.min(full, Math.ceil(gt + rows * rowH - 3 + 2)) + "px";
+      }
+    }
   }
   /** On a phone the plate is narrower than the screen's pin labels reach: slide any pin that would cross the screen edge back inside (margin only, so desktop is untouched). */
   function clampPins() {

@@ -176,13 +176,16 @@ def run(p, w, h):
     pg.fill("#locations-search", "dry well"); pg.keyboard.press("Enter"); step()
     for _ in range(25): step(0.1)
     pg.wait_for_timeout(300)
+    pg.evaluate("document.getElementById('hud-back').hidden = false")  # far from town the Back button shows beside the prompt (the earlier click hid it)
     pr = pg.evaluate("""() => { const vis = (e) => { if (!e) return false; const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 1 && r.height > 1 && c.display !== 'none' && c.visibility !== 'hidden' && !e.closest('[hidden]'); };
       const P = document.getElementById('hud-prompt'); if (!vis(P)) return null; const a = P.getBoundingClientRect(), hit = [];
-      for (const s of ['#locations-btn', '.sound-dock button']) for (const e of document.querySelectorAll(s)) { if (!vis(e)) continue; const b = e.getBoundingClientRect();
+      for (const s of ['#locations-btn', '.sound-dock button', '#hud-back']) for (const e of document.querySelectorAll(s)) { if (!vis(e)) continue; const b = e.getBoundingClientRect();
         if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) hit.push(s); }
-      return {text: P.textContent.trim().slice(0, 30), hit, rect: [a.left, a.top, a.right, a.bottom].map(Math.round)}; }""")
+      const B = document.getElementById('hud-back');
+      return {text: P.textContent.trim().slice(0, 30), back: vis(B), hit, rect: [a.left, a.top, a.right, a.bottom].map(Math.round)}; }""")
     check(f"{sz} interaction prompt visible near the dry well", pr is not None, pr)
     check(f"{sz} interaction prompt clear of Locations and Mute buttons", pr is not None and not pr["hit"], pr)
+    check(f"{sz} far landmark: Back to town visible and the prompt does not intersect it", pr is not None and pr["back"] and "#hud-back" not in pr["hit"], pr)
     shot(pg, w, h, "prompt")
     if pg.evaluate("__logan.mode") != "WALK": to_walk(pg)
     # region map: M (town map), M again (region)
