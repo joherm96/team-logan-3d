@@ -131,6 +131,7 @@ async function boot() {
   import("./ui/nametags.js").then((m) => { app.nametags = m.initNametags(app); }).catch((err) => console.error("nametags:", err)); // P3-09a: after hooks, so app.hooks exists
   import("./ui/help.js").then((m) => { app.help = m.initHelp(app); }).catch((err) => console.error("help:", err)); // P3-03: Controls button + H card
   import("./interact/landmarks.js").then((m) => m.initLandmarks(app)).then((l) => { app.landmarks = l; }).catch((err) => console.error("landmarks:", err)); // P3-14: landmarks, card, compass, B = back to town
+  import("./world/landmarks/index.js").then((m) => { app.places = m.initPlaces(app); }).catch((err) => console.error("places:", err)); // P3-15a: Escalante, Maze hill extras, cemetery
   import("./dialogue/index.js").then((m) => m.initDialogue(app)).then((d) => { app.dialogue = d; }).catch((err) => console.error("dialogue:", err)); // P3-06: talk loop, after help so its row hook exists
   if (flags.obs || /[?&]perf=1/.test(location.search)) exposePerf(window, perf);
   let last = performance.now();
