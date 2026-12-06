@@ -26,7 +26,18 @@ export const HALT_CARDS = Object.freeze({
   escalante: { tag: "S2E3 Virtu e Fortuna", line: "Wyatt's trail, S2E3", body: "A stub of rail lies buried in the sand at Escalante, on the trail Wyatt's story follows (S2E3 Virtu e Fortuna)." },
 });
 
-export function layoutHalts(route, walkable, skip = ["sweetwater"]) {
+/** The landmark (data/landmarks.json id) each halt's visitor should walk to: a getting-off player faces it, not the rails. */
+export const HALT_LANDMARK = Object.freeze({ forlorn: "fort-forlorn-hope", mudas: "las-mudas", pariah: "pariah", endline: "end-of-the-line", escalante: "escalante" });
+/** Yaw that looks from (fx,fz) at (tx,tz): forward is (-sin yaw, -cos yaw). */
+export const yawToward = (fx, fz, tx, tz) => Math.atan2(fx - tx, fz - tz);
+/** {haltId: {x,z}} from the landmarks file's items (pos [x,z]); halts without an entry are left out. */
+export function haltFaces(landmarks) {
+  const items = (landmarks && landmarks.items) || [], out = {};
+  for (const [hid, lid] of Object.entries(HALT_LANDMARK)) { const it = items.find((q) => q.id === lid); if (it && it.pos) out[hid] = { x: it.pos[0], z: it.pos[1] }; }
+  return out;
+}
+
+export function layoutHalts(route, walkable, skip = ["sweetwater"], faces = {}) {
   const out = [], t = { x: 0, z: 0, h: 0 };
   route.stops.forEach((s, i) => {
     if (skip.includes(s.id) || !route.adj[i].length) return;
@@ -42,7 +53,7 @@ export function layoutHalts(route, walkable, skip = ["sweetwater"]) {
     const cx = s.x + nx * side * PLAT.off, cz = s.z + nz * side * PLAT.off;
     out.push({
       i, id: s.id, label: s.label, x: s.x, z: s.z, h: h + Math.PI, side, walkable: ok,
-      plat: { cx, cz, rot: h }, stand: { x: cx, z: cz, yaw: Math.atan2(nx * side, nz * side) }, // yaw: forward (-sin, -cos) points at the track (-side * n)
+      plat: { cx, cz, rot: h }, stand: { x: cx, z: cz, yaw: faces[s.id] ? yawToward(cx, cz, faces[s.id].x, faces[s.id].z) : Math.atan2(nx * side, nz * side) }, // faces the halt's landmark; with none, the track (forward (-sin, -cos) = -side * n)
       sign: { x: cx + tx * 5, z: cz + tz * 5, rot: h, face: -side }, card: HALT_CARDS[s.id] || null,
     });
   });
@@ -68,7 +79,7 @@ function signTexture(label, line) {
 /** opts {route, heightAt, walkable, cars (4 x {x,y,z,h}, shared with the train mesh), onBoard(i, h), onShow(visible)} */
 export function createHalts(opts) {
   const { route, heightAt, cars } = opts;
-  const halts = layoutHalts(route, opts.walkable);
+  const halts = layoutHalts(route, opts.walkable, undefined, opts.faces || {});
   const group = new THREE.Group();
   group.name = "ride-halts";
   const parts = [];

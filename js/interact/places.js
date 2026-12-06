@@ -38,6 +38,29 @@ export function buildPlaces(layout) {
   }));
 }
 
+/** The Sweetwater station as a door place (kind "station"), from the layout's station prop; null when the town has none. Not in the registry. */
+export function buildStation(layout) {
+  const pr = layout.props().find((q) => q.type === "station" && q.w !== undefined);
+  if (!pr) return null;
+  const nx = Math.sin(pr.rot), nz = Math.cos(pr.rot);
+  const ax = pr.x + nx * (pr.d / 2 + 2), az = pr.z + nz * (pr.d / 2 + 2); // 2 m out from the front door, like a building's reading point
+  return { id: "station", kind: "station", label: "Sweetwater station", sub: null, x: pr.x, z: pr.z, rot: pr.rot, d: pr.d, w: pr.w,
+    approach: { x: ax, z: az, yaw: pr.rot }, facing: pr.rot, radius: PROMPT_RADIUS, href: null, status: "open", due: null, counted: false, platform: pr.platform || null };
+}
+
+/** Picker provider for the station door: same radius and cone as a building; E calls `enter()`. */
+export function stationProvider(station, enter) {
+  return {
+    kind: "station",
+    pick(pose, id) {
+      const h = pickPlace([station], pose, id);
+      return h && { kind: "station", id: station.id, ref: station, dist: h.dist, angle: h.angle, score: h.score };
+    },
+    model: (ref) => ({ id: ref.id, kind: "station", coming: false, key: "E", action: STR.keyCallTrain, label: ref.label, sub: null, text: STR.keyCallTrain }),
+    activate: () => enter("key"),
+  };
+}
+
 /** The line shown under a label. Host sub lines are not shown (they name show characters). */
 export function displaySub(place) {
   return place.kind === "host" || !place.sub ? null : place.sub;
@@ -114,11 +137,18 @@ export function initInteract(app, env = {}) {
     show: (model) => { if (app.hud && typeof app.hud.setPrompt === "function") app.hud.setPrompt(model); },
   });
 
-  const threshold = createThreshold(registry.list());
+  const station = buildStation(app.layout);
+  const stationHandlers = [];
+  const enterStation = (via) => { let any = false; for (const fn of stationHandlers) if (fn({ via, station }) !== false) any = true; return any; };
+  const threshold = createThreshold(station ? [...registry.list(), station] : registry.list());
   let walkId = null;
   const interact = {
     registry,
     threshold,
+    station,
+    /** Station door (walk in) and E: handlers get {via: "door"|"key", station}. */
+    onStation: (fn) => { stationHandlers.push(fn); },
+    enterStation,
     visited,
     reader,
     /** The one function every route calls (E, click-arrival, map "Read it", Places panel). Returns true when a reader opened. */
@@ -144,7 +174,8 @@ export function initInteract(app, env = {}) {
       if (!c || typeof c.pose !== "function") return;
       const r = threshold.update(c.pose(), dt, { active: canWalk(app) && !reader.isOpen(), walking: !!c.walking, walkId });
       const id = r.fire || r.toast; // a coming building goes through the same funnel and toasts
-      if (id) interact.openPlace(id, { via: "door" });
+      if (id === "station") enterStation("door");
+      else if (id) interact.openPlace(id, { via: "door" });
     },
     get prompt() { return prompter.model(); },
     onMode(next, prev) {
@@ -156,6 +187,7 @@ export function initInteract(app, env = {}) {
 
   // visited on load: lit lamps for what this browser has read (world also reads the store itself; setVisited is idempotent)
   if (app.world && typeof app.world.setVisited === "function") for (const id of visited.get()) if (registry.has(id)) app.world.setVisited(id);
+  if (station) prompter.addProvider(stationProvider(station, enterStation));
   visited.startSessionLoop();
   if (app.bus && typeof app.bus.on === "function") {
     app.bus.on("walk:start", (e) => { walkId = e && e.id ? e.id : null; });
