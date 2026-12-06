@@ -1,0 +1,47 @@
+town:build-1 reader mode READER Mute Press F or click Locations to jump anywhere Ian Schwartz. Quote: How can the servant obtain self-consciousness while doing his work only on inanimate objects?, from Build 1. BUILD 1 · The Saloon Open as a page CloseEsc
+  back to WALK True WALK
+town:host-kaylee reader mode READER Mute Press F or click Locations to jump anywhere Ian Schwartz. Quote: How can the servant obtain self-consciousness while doing his work only on inanimate objects?, from Build 1. Kaylee Schmid Open as a page CloseEsc
+  back to WALK True WALK
+town:build-2 reader mode READER Mute Kaylee Schmid. Quote: Hegel shows that self-consciousness cannot appear all at once as a finished achievement., from Build 3. BUILD 2 · The Sheriff's Office Open as a page CloseEsc
+  back to WALK True WALK
+town:host-jonah reader mode READER Mute Kaylee Schmid. Quote: Hegel shows that self-consciousness cannot appear all at once as a finished achievement., from Build 3. Jonah Herman Open as a page CloseEsc
+  back to WALK True WALK
+OK town:build-3 E · Read BUILD 3
+The Hotel
+⚲
+Locations
+F
+OK town:build-4 E · Read BUILD 4
+The Bank
+⚲
+Locations
+F
+OK town:cornerstone E · Read THE CORNERSTONE
+Bibliography
+⚲
+Locations
+F
+OK town:build-6 E · Read BUILD 6
+The Telegraph Office
+⚲
+Locations
+F
+OK town:host-neve Neve Healy
+E · Open page
+⚲
+Locations
+F
+OK town:host-noah Noah Lowenthal
+E · Open page
+⚲
+Locations
+F
+map mode MAP
+back to town pose {"x":0,"z":84,"yaw":0,"pitch":0}
+ride list html <div id="ride-list" hidden="" role="dialog" aria-labelledby="ride-list-title" data-layer="rideList" style="z-index: 47;"><h2 id="ride-list-title">Where to?</h2><ol></ol><div class="rl-foot"><kbd>Esc</kbd> to stay</div></div>
+ride buttons 0
+kaylee title Kaylee Schmid · Archive · Team Logan Skip to main content | Team Logan | Archive home | Members | Team Builds | Dreams | Cornerstone | Back to the town |  | Members |  | Kaylee Schmid |  | Host: Charlotte |  | Loop / major | Biology, Health, and Society | Favorite host | Bernard | Leaving the park | 2030 |  | Charlotte was never one to accept the world around her without question who truly held the power of control. As the spokesperson for Team Logan, my role required I similarly hold her questions about power, freedom, and control. My role is to be able to guide others thro
+archive links 40 bad []
+after skip url https://joherm96.github.io/team-logan-3d/archive/index.html
+back url https://joherm96.github.io/team-logan-3d/?force3d=1
+DONE 0
