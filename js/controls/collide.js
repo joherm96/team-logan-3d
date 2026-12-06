@@ -37,6 +37,13 @@ export function createCollision(colliders, area, opts = {}) {
   const groundHeight = (old ? opts.groundHeight : area.groundHeight) || (() => 0);
   const terrain = old ? null : area.terrain || null;
   const list = colliders.map((c) => ({ c, b: boundsOf(c), id: c.id }));
+  // P3-10b: opts.register() -> chunks.js collider register (or null). Its near() colliders join the scan; the own list stays.
+  const regOf = typeof opts.register === "function" ? opts.register : () => null;
+  const cand = (x, z, r) => {
+    const reg = regOf();
+    if (!reg || !reg.size) return list;
+    return list.concat(reg.near(x, z, r).map((c) => ({ c, b: boundsOf(c), id: c.id })));
+  };
   const dyn = new Map(); // id -> entry (also in `list`)
   const [x0, x1] = box ? box.x : [-Infinity, Infinity];
   const [z0, z1] = box ? box.z : [-Infinity, Infinity];
@@ -53,7 +60,7 @@ export function createCollision(colliders, area, opts = {}) {
 
   function blocked(x, z, r = PLAYER_RADIUS, y = 0) {
     if (outside(x, z, r)) return true;
-    for (const e of list) if (near(e, x, z, r) && topOf(e.c) > y + STEP && distanceToCollider(e.c, x, z) < r - EPS) return true;
+    for (const e of cand(x, z, r)) if (near(e, x, z, r) && topOf(e.c) > y + STEP && distanceToCollider(e.c, x, z) < r - EPS) return true;
     return false;
   }
 
@@ -61,7 +68,7 @@ export function createCollision(colliders, area, opts = {}) {
   function resolve(x, z, r = PLAYER_RADIUS, y = 0) {
     for (let pass = 0; pass < 4; pass++) {
       let moved = false;
-      for (const e of list) {
+      for (const e of cand(x, z, r + 1)) {
         if (!near(e, x, z, r) || !(topOf(e.c) > y + STEP)) continue;
         const d = distanceToCollider(e.c, x, z);
         if (d >= r) continue;
@@ -124,7 +131,7 @@ export function createCollision(colliders, area, opts = {}) {
    */
   function groundAt(x, z, y = 0) {
     let g = groundHeight(x, z);
-    for (const e of list) {
+    for (const e of cand(x, z, 0.1)) {
       const c = e.c;
       if (!c.standable || !(c.top > g) || c.top > y + STEP || !near(e, x, z, 0.1)) continue;
       if (distanceToCollider(c, x, z) < 0.1) g = c.top;
@@ -140,7 +147,7 @@ export function createCollision(colliders, area, opts = {}) {
     let best = null;
     const g = groundHeight(x, z);
     if (g >= yNew) best = g;
-    for (const e of list) {
+    for (const e of cand(x, z, 0.1)) {
       const c = e.c;
       if (!c.standable || !Number.isFinite(c.top) || !near(e, x, z, 0.1)) continue;
       if (c.top <= yPrev + 1e-6 && c.top >= yNew && (best === null || c.top > best) && distanceToCollider(c, x, z) < 0.1) best = c.top;

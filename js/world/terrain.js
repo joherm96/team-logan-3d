@@ -1,44 +1,20 @@
-// js/world/terrain.js (p2-03 WP-R3a): one polar heightfield mesh (name "ground") from the town out to r 1300, plus the
-// ribbons (road, ranch road, rail bed, river banks) merged into the same geometry. Toon, vertex colours, scene fog ON.
-// surfaceAt(x, z) is the EXACT height of the built triangles (barycentric), not the noise function.
+// js/world/terrain.js (p2-03 WP-R3a, P3-10b): the TOWN ground only: the flat centre fan (r < 150, mesh name "ground") plus
+// the ribbons inside it (rail bed). Beyond r 150 the ground is chunks.js (P3-10b); nothing here draws there.
+// surfaceAt(x, z) is 0 in the town and height.js heightAt beyond, so silhouettes placed with it sit on the chunk ground.
 import * as THREE from "three";
 import { toon, RAIL_NIGHT } from "../style/materials.js";
+import { heightAt } from "./height.js";
 import {
   ORIGIN, TERRAIN, TIER_DETAIL, TRACK, ROAD, RANCH_ROAD, RIVER, riverPath, roadPath, ranchRoadPath, trackPath, distToPolyline,
 } from "./biome-data.js";
 
+const TOWN_R = 150; // the old polar ground stops here; chunks.js draws the rest
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 const smooth = (t) => t * t * (3 - 2 * t);
 const lerp = (a, b, t) => a + (b - a) * t;
 
 /** Lift of a ribbon above the terrain at distance d from the origin: beats 24-bit depth precision (about d^2/1.7e6 m). */
 export function ribbonLift(d) { return 0.05 + 1.25e-6 * d * d; }
-
-// ---- seeded value noise ----
-function hash2(ix, iz) {
-  let h = (Math.imul(ix, 374761393) + Math.imul(iz, 668265263) + 1013904223) | 0;
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-}
-function valueNoise(x, z) {
-  const ix = Math.floor(x), iz = Math.floor(z), fx = smooth(x - ix), fz = smooth(z - iz);
-  return lerp(lerp(hash2(ix, iz), hash2(ix + 1, iz), fx), lerp(hash2(ix, iz + 1), hash2(ix + 1, iz + 1), fx), fz);
-}
-const fbm = (x, z) => 0.62 * valueNoise(x / 190, z / 190) + 0.28 * valueNoise(x / 85 + 17, z / 85 - 9) + 0.1 * valueNoise(x / 40 - 5, z / 40 + 31);
-
-// coarse polylines for the relief mask (every ~25 m is plenty: the mask ramps over 150 m)
-const coarse = (p, k) => p.filter((_, i) => i % k === 0 || i === p.length - 1);
-const MASK_LINES = [coarse(riverPath, 3), coarse(roadPath, 5), coarse(ranchRoadPath, 5), coarse(trackPath, 5)];
-
-function heightAt(x, z) {
-  const r = Math.hypot(x - ORIGIN[0], z - ORIGIN[1]);
-  if (r <= TERRAIN.flatR + 1) return 0; // ring-400 vertices sit at 400/cos(pi/seg), just past 400
-  const amp = TERRAIN.reliefMax * clamp01((r - TERRAIN.flatR) / (TERRAIN.edgeR - TERRAIN.flatR));
-  let h = amp * fbm(x, z) + TERRAIN.lipMax * smooth(clamp01((r - TERRAIN.lipFrom) / (TERRAIN.edgeR - TERRAIN.lipFrom)));
-  let d = Infinity;
-  for (const line of MASK_LINES) d = Math.min(d, distToPolyline(line, x, z));
-  return h * smooth(clamp01((d - TERRAIN.maskNear) / (TERRAIN.maskFar - TERRAIN.maskNear)));
-}
 
 const _c = new THREE.Color();
 const rgb = (hex) => { _c.set(hex); return [_c.r, _c.g, _c.b]; };
@@ -81,18 +57,18 @@ export function makeTerrain(tier = "high") {
     const center = B.v(ORIGIN[0], 0, ORIGIN[1], rgb(TERRAIN.ground));
     ringVerts = [];
     H = []; // H[i][j] height
-    for (let i = 0; i < rings.length; i++) {
+    for (let i = 0; i < 1; i++) { // P3-10b: only the town fan (r < 150); beyond it the ground is chunks.js
       ringVerts.push(B.pos.length / 3);
       H.push([]);
       for (let j = 0; j < seg; j++) {
         const a = (j / seg) * Math.PI * 2, x = ORIGIN[0] + rings[i] * Math.cos(a), z = ORIGIN[1] + rings[i] * Math.sin(a);
-        const h = heightAt(x, z);
+        const h = 0;
         H[i].push(h);
         B.v(x, h, z, groundColor(nominal[i]));
       }
     }
     for (let j = 0; j < seg; j++) B.tri(center, ringVerts[0] + (j + 1) % seg, ringVerts[0] + j); // fan, faces up
-    for (let i = 0; i + 1 < rings.length; i++) {
+    for (let i = 0; i + 1 < 1; i++) {
       for (let j = 0; j < seg; j++) {
         const j1 = (j + 1) % seg, a = ringVerts[i] + j, b = ringVerts[i] + j1, c = ringVerts[i + 1] + j, d = ringVerts[i + 1] + j1;
         B.tri(a, b, c); B.tri(b, d, c);
@@ -121,31 +97,14 @@ export function makeTerrain(tier = "high") {
     api.ribbonTris = B.tris - terrainTris;
   }
 
-  /** Height of the built triangles at (x, z). Outside the disc: the rim height. */
+  /** Ground height at (x, z): flat 0 in the town fan, the shared heightfield (height.js, what chunks.js draws) beyond it. */
   function surfaceAt(x, z) {
-    const dx = x - ORIGIN[0], dz = z - ORIGIN[1], r = Math.hypot(dx, dz);
-    if (r <= rings[0] * Math.cos(Math.PI / seg)) return 0; // inside the centre fan (flat)
-    let ang = Math.atan2(dz, dx); if (ang < 0) ang += Math.PI * 2;
-    let i0 = 0;
-    while (i0 + 2 < rings.length && r > rings[i0 + 1]) i0++;
-    const j0 = Math.floor((ang / (Math.PI * 2)) * seg) % seg;
-    for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
-      const i = i0 + di;
-      if (i < 0 || i + 1 >= rings.length) continue;
-      const j = (j0 + dj + seg) % seg, j1 = (j + 1) % seg;
-      const P = (ri, jj) => { const a = (jj / seg) * Math.PI * 2; return [ORIGIN[0] + rings[ri] * Math.cos(a), H[ri][jj], ORIGIN[1] + rings[ri] * Math.sin(a)]; };
-      const a = P(i, j), b = P(i, j1), c = P(i + 1, j), d = P(i + 1, j1);
-      for (const tri of [[a, b, c], [b, d, c]]) {
-        const w = bary(x, z, tri);
-        if (w) return w[0] * tri[0][1] + w[1] * tri[1][1] + w[2] * tri[2][1];
-      }
-    }
-    // beyond the rim or in the centre fan region: nearest ring height / 0
-    return r > rings[rings.length - 1] + 1e-3 ? Math.max(...H[H.length - 1]) : 0;
+    const r = Math.hypot(x - ORIGIN[0], z - ORIGIN[1]);
+    return r <= TOWN_R ? 0 : heightAt(x, z);
   }
 
   // ---- ribbons: strips along a polyline at surfaceAt + ribbonLift(d) ----
-  function strip(B, poly, width, color, { from = 0, to = poly.length - 1, extraLift = 0, stepEvery = 1, maxR = Infinity, minR = 0 } = {}) {
+  function strip(B, poly, width, color, { from = 0, to = poly.length - 1, extraLift = 0, stepEvery = 1, maxR = TOWN_R, minR = 0 } = {}) {
     let prev = null;
     for (let i = from; i <= to; i += stepEvery) {
       const p = poly[i], q = poly[Math.min(to, i + 1)], o = poly[Math.max(from, i - 1)];
@@ -160,7 +119,7 @@ export function makeTerrain(tier = "high") {
       prev = [a, b];
     }
   }
-  function ties(B, poly, every, width, len, color, maxR) {
+  function ties(B, poly, every, width, len, color, maxR = TOWN_R) {
     let acc = 0;
     for (let i = 1; i < poly.length; i++) {
       acc += Math.hypot(poly[i][0] - poly[i - 1][0], poly[i][1] - poly[i - 1][1]);
@@ -187,7 +146,6 @@ export function makeTerrain(tier = "high") {
 
   function addRibbons(B, detail) {
     const lowT = api.tier === "low";
-    const coarseStep = lowT ? 4 : 2; // every 20 m / 10 m outside the near ring
     // river banks (green-brown band wider than the water), then the road, ranch road
     strip(B, riverPath, RIVER.widthNear + 2 * 9, rgb(TERRAIN.bank), { stepEvery: lowT ? 3 : 2 });
     strip(B, roadPath, ROAD.width, rgb(TERRAIN.roadDirt), { extraLift: 0.01, stepEvery: lowT ? 5 : 3 });
@@ -200,14 +158,13 @@ export function makeTerrain(tier = "high") {
       if (!idx.length) continue;
       const from = Math.max(0, idx[0] - 1), to = Math.min(trackPath.length - 1, idx[idx.length - 1] + 1);
       const sub = trackPath.slice(from, to + 1);
-      strip(B, sub, 3.4, rgb(TERRAIN.ballast), { stepEvery: 2, maxR: 400 }); // near ring: every 10 m
-      strip(B, sub, 3.4, rgb(TERRAIN.ballast), { stepEvery: coarseStep * 2, minR: 400 }); // far ring: sparse samples
-      const near = sub.filter((p) => Math.hypot(p[0] - ORIGIN[0], p[1] - ORIGIN[1]) <= 400);
+      strip(B, sub, 3.4, rgb(TERRAIN.ballast), { stepEvery: 2 }); // town ribbons only (r < 150)
+      const near = sub.filter((p) => Math.hypot(p[0] - ORIGIN[0], p[1] - ORIGIN[1]) <= TOWN_R);
       if (!lowT) {
         strip(B, offsetLine(near, 0.72), 0.14, rgb(RAIL_NIGHT), { extraLift: 0.03, stepEvery: 2 });
         strip(B, offsetLine(near, -0.72), 0.14, rgb(RAIL_NIGHT), { extraLift: 0.03, stepEvery: 2 });
       }
-      ties(B, sub, detail.tieEvery, 0.28, 2.5, rgb(TERRAIN.tie), 400);
+      ties(B, sub, detail.tieEvery, 0.28, 2.5, rgb(TERRAIN.tie), TOWN_R);
     }
   }
 
