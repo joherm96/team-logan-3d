@@ -222,17 +222,23 @@ export function initRegion(app, env = {}) {
   /** A small list inside the map plate: one button per person, tap to travel. */
   function openPopup(it, anchor) {
     const same = popup && popup.dataset.for === it.id; closePopup(); if (same) return;
-    popup = css(doc.createElement("div"), "position:absolute;left:6%;right:6%;bottom:4%;max-height:46%;overflow:auto;z-index:5;background:#f3e6cc;border:2px solid #2f5a44;border-radius:8px;padding:.3rem;box-shadow:0 4px 14px #0007");
+    const sheet = !!lay; // narrow plate: a bottom sheet under the plate (never over its pins); wide plate: the in-plate list as before
+    if (sheet) {
+      const pr = plate.getBoundingClientRect(), vh = (doc.documentElement && doc.documentElement.clientHeight) || 800, top = Math.min(Math.round(pr.bottom) + 6, vh - 150);
+      popup = css(doc.createElement("div"), "position:fixed;left:3%;right:3%;top:" + top + "px;bottom:6px;overflow:auto;z-index:60;background:#f3e6cc;border:2px solid #2f5a44;border-radius:8px;padding:.25rem;box-shadow:0 -4px 14px #0007");
+    } else popup = css(doc.createElement("div"), "position:absolute;left:6%;right:6%;bottom:4%;max-height:46%;overflow:auto;z-index:5;background:#f3e6cc;border:2px solid #2f5a44;border-radius:8px;padding:.3rem;box-shadow:0 4px 14px #0007");
     popup.dataset.for = it.id; popup.id = "region-cluster-list"; popup.setAttribute("role", "list");
-    const hd = css(doc.createElement("div"), "display:flex;justify-content:space-between;font-size:.72rem;padding:.1rem .3rem;color:#1f3a2c"); const t = doc.createElement("span"); t.textContent = it.type === "cluster" ? it.label : STR.heading;
+    const hd = css(doc.createElement("div"), "display:flex;justify-content:space-between;align-items:center;font-size:.8rem;padding:0 .3rem;color:#1f3a2c"); const t = doc.createElement("span"); t.textContent = it.type === "cluster" ? it.label : STR.heading;
     const x = css(doc.createElement("button"), "font:inherit;cursor:pointer;border:0;background:none;color:#1f3a2c;min-width:40px;min-height:40px"); x.type = "button"; x.textContent = "Close"; x.addEventListener("click", closePopup); hd.append(t, x); popup.appendChild(hd);
+    const grid = sheet ? css(doc.createElement("div"), "display:grid;grid-template-columns:1fr 1fr;gap:3px") : popup;
     for (const m of it.members) {
-      const b = css(doc.createElement("button"), "display:block;width:100%;text-align:left;font:inherit;font-size:.82rem;cursor:pointer;padding:.35rem .5rem;min-height:40px;background:#e4eadc;color:#1f3a2c;border:1px solid #2f5a44;border-radius:6px;margin-top:3px");
+      const b = css(doc.createElement("button"), "display:block;width:100%;text-align:left;font:inherit;font-size:.82rem;cursor:pointer;padding:.35rem .5rem;min-height:40px;background:#e4eadc;color:#1f3a2c;border:1px solid #2f5a44;border-radius:6px;margin-top:" + (sheet ? "0" : "3px") + (sheet ? ";overflow:hidden;text-overflow:ellipsis;white-space:nowrap" : ""));
       b.type = "button"; b.dataset.person = m.ref; b.setAttribute("role", "listitem"); b.textContent = m.role ? `${m.label}, ${m.role}` : m.label;
       b.addEventListener("click", () => { closePopup(); travelTo(m.id); });
-      popup.appendChild(b);
+      grid.appendChild(b);
     }
-    plate.appendChild(popup);
+    if (sheet) popup.appendChild(grid);
+    (sheet ? root : plate).appendChild(popup);
   }
   /** On a phone the plate is narrower than the screen's pin labels reach: slide any pin that would cross the screen edge back inside (margin only, so desktop is untouched). */
   function clampPins() {
@@ -303,7 +309,7 @@ export function initRegion(app, env = {}) {
   function pushEsc() {
     const input = app.controls && app.controls.input;
     if (removeEsc || !input || typeof input.pushEsc !== "function") return;
-    removeEsc = input.pushEsc(() => { if (!isOpen) return false; api.leave(); return true; });
+    removeEsc = input.pushEsc(() => { if (!isOpen) return false; if (popup) { closePopup(); return true; } api.leave(); return true; });
   }
   function popEsc() { if (removeEsc) { removeEsc(); removeEsc = null; } }
 

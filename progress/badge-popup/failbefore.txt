@@ -1,0 +1,5 @@
+FAIL 390px: list does not overlap the plate's place pins (10 overlap)
+FAIL 390px: at least 6 rows visible without scrolling (2 of 15)
+FAIL 390px: Esc closes the list and stays on the region map
+FAIL exception: TimeoutError: Page.click: Timeout 30000ms exceeded.
+T57 Region map: pins, found rule, fast travel, Esc, reduced motion: FAIL (57/61 checks)
