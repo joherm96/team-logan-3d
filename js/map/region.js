@@ -89,6 +89,18 @@ export function paintBackdrop(g, size, trainData, p = PLATE) {
 
 const css = (e, s) => { e.style.cssText = s; return e; };
 
+/** Slide pins that cross the screen edge back inside (margin only). Every pin's margin is reset first, so a phone-width margin never survives a wider layout (active=false just resets). */
+export function clampPinList(els, W, active) {
+  const list = Array.from(els);
+  for (const b of list) b.style.marginLeft = "";
+  if (!active) return;
+  for (const b of list) {
+    if (b.style.display === "none") continue;
+    const r = b.getBoundingClientRect(); if (!r.width) continue;
+    const over = r.right > W - 4 ? W - 4 - r.right : r.left < 4 ? 4 - r.left : 0;
+    if (over) b.style.marginLeft = over.toFixed(1) + "px";
+  }
+}
 export function initRegion(app, env = {}) {
   const win = env.win || window, doc = env.doc || document;
   const reduced = () => !!(win.LOGAN_CAPS && win.LOGAN_CAPS.reducedMotion) || !!(win.matchMedia && win.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -225,14 +237,7 @@ export function initRegion(app, env = {}) {
   /** On a phone the plate is narrower than the screen's pin labels reach: slide any pin that would cross the screen edge back inside (margin only, so desktop is untouched). */
   function clampPins() {
     const W = (doc.documentElement && doc.documentElement.clientWidth) || 0;
-    if (!W || W > 700 || root.hidden || lay) return;
-    for (const b of pinEls.values()) {
-      if (b.style.display === "none") continue;
-      b.style.marginLeft = "";
-      const r = b.getBoundingClientRect(); if (!r.width) continue;
-      const over = r.right > W - 4 ? W - 4 - r.right : r.left < 4 ? 4 - r.left : 0;
-      if (over) b.style.marginLeft = over.toFixed(1) + "px";
-    }
+    clampPinList(pinEls.values(), W, !(!W || W > 700 || root.hidden || lay));
   }
   function placePerson(p, b, f) {
     if (!b) {

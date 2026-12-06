@@ -25,7 +25,7 @@ export const OCCLUSION_EVERY = 0.25; // s between line-of-sight tests (4 per sec
 export const FADE_SECONDS = 0.18;
 export const CAST_RANGE = 40; // m: a cast figure's name shows only inside this range (and in line of sight); hosts show at any distance in town
 export const HOST_RANGE = 70; // m: outside the town box a host's name shows only within this distance
-export const OPEN_CLASSES = ["card-open", "talk-open", "panel-open", "locations-open", "help-open", "map-open"]; // on <body> or <html>: a card or panel is open, so no world tag draws
+export const OPEN_CLASSES = ["card-open", "talk-open", "locations-open", "help-open", "map-open"]; // on <body> or <html>: a card or panel is open, so no world tag draws
 export const QUOTE_SHOW = 12; // m: the quote appears at or inside this distance (and in line of sight)
 export const QUOTE_HIDE = 14; // m: ... and disappears only beyond this one (hysteresis)
 export const ANNOUNCE_GAP = 60; // s: minimum time between two announcements for the same host
@@ -297,6 +297,7 @@ export function initNametags(app, env = {}) {
     if (retest) acc = 0;
     if ((doc && (openNode(doc.body) || openNode(doc.documentElement))) || (app.ui && app.ui.blocking)) { // a card or panel is open: world tags stay out of its way
       for (let i = 0; i < entries.length; i++) hide(entries[i]);
+      acc = OCCLUSION_EVERY; // the first frame after close re-tests line of sight
       return;
     }
     const inTown = !tb || (pose.x >= tb.x[0] && pose.x <= tb.x[1] && pose.z >= tb.z[0] && pose.z <= tb.z[1]);
