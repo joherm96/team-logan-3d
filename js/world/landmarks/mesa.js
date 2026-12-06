@@ -8,8 +8,9 @@ import { bakeColor } from "../merge.js";
 import { MESA, WALLS, FURNITURE, toWorld, mesaBase } from "./mesa-plan.js";
 
 export { MESA };
-const CONCRETE = 0xc9ccd0, DARK = 0x4a4f58, GLASS = 0x6fa6c8, GLASS_WARM = 0xa86a36, WHITE = 0xe9ecef, GREY = 0x9aa0a8, COOL = 0xdcefff, WARM = 0xffc080;
-const WOOD = 0x6a4430, WOOD2 = 0x4e3322, SHEET = 0xd8d6cc, SCREEN = 0x7fd0ff, FLOOR = { office: 0x5a3d2a, programming: 0x7c8591, repair: 0xaab0b8, operations: 0x69717c, lobby: 0x8a929c, apron: 0x70747a };
+const CONCRETE = 0xc9ccd0, DARK = 0x4a4f58, GLASS = 0x5d8fb0, GLASS_WARM = 0x8c7058, WHITE = 0xe9ecef, GREY = 0x9aa0a8, COOL = 0xdcefff, WARM = 0xffc080;
+const WOOD = 0x6a4430, WOOD2 = 0x4e3322, SHEET = 0xd8d6cc, SCREEN = 0x7fd0ff, FLOOR = { office: 0x4a3223, programming: 0x626b77, repair: 0x7d848d, operations: 0x555d68, lobby: 0x6c747e, apron: 0x5a5e64 };
+const tint = (hex, k) => { const c = [16, 8, 0].map((s) => Math.min(255, Math.round(((hex >> s) & 255) * k))); return (c[0] << 16) | (c[1] << 8) | c[2]; }; // floor tile shade
 const ROOF_T = 0.5, FLOOR_LIFT = 0.06;
 
 const glowPiece = (name, geos, x, z, y) => Object.assign(piece(name, geos, x, z, y, []), { glow: true });
@@ -20,11 +21,12 @@ function floorGeos() {
   const lists = {}, C = 2, y = (u, v) => heightAt(MESA.x + u, MESA.z + v) + FLOOR_LIFT;
   const cell = (u, v, zone) => {
     const a = [u, y(u, v + C), v + C], b = [u + C, y(u + C, v + C), v + C], c = [u + C, y(u + C, v), v], d = [u, y(u, v), v];
-    (lists[zone] ||= []).push(...quad(...[a, b, c, d].map(([uu, yy, vv]) => [MESA.x + uu, yy, MESA.z + vv])));
+    const key = zone + ((Math.round((u + 14.6) / C) + Math.round((v + 10.6) / C)) & 1); // checker: two shades per zone, one geometry each
+    (lists[key] ||= []).push(...quad(...[a, b, c, d].map(([uu, yy, vv]) => [MESA.x + uu, yy, MESA.z + vv])));
   };
   for (let u = -14.6; u < 14.6 - 0.01; u += C) for (let v = -10.6; v < 10.6 - 0.01; v += C) cell(u, v, zoneOf(u + 1, v + 1));
   for (let u = -6; u < 6; u += C) for (let v = 11; v < 17; v += C) cell(u, v, "apron");
-  return Object.entries(lists).map(([zone, list]) => bakeColor(fromTris(list), FLOOR[zone]));
+  return Object.entries(lists).map(([key, list]) => bakeColor(fromTris(list), tint(FLOOR[key.slice(0, -1)], key.endsWith("1") ? 1.12 : 0.92)));
 }
 
 /** Thin bar between two points on a vertical plane: axis "x" (wall facing south/north, plane x-y) or "z" (wall facing east/west, plane z-y). */

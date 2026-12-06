@@ -39,6 +39,7 @@ test("mesa: wall and pier bases sit on heightAt within 0.15 m; nothing floats or
   assert.ok(n >= 30, "checked " + n + " base points");
   const floor = pcs.find((p) => p.name === "floor");
   for (const g of floor.geos) { const pos = g.getAttribute("position"); for (let i = 0; i < pos.count; i++) assert.ok(Math.abs(pos.getY(i) - heightAt(pos.getX(i), pos.getZ(i)) - 0.06) < 1e-3, "floor follows the ground"); }
+  { const cols = new Set(); for (const g of floor.geos) { const c = g.getAttribute("color"); cols.add([c.getX(0), c.getY(0), c.getZ(0)].map((v) => v.toFixed(3)).join()); } assert.ok(cols.size >= 8, "floor has tile shades, not one flat tone"); }
 });
 
 test("mesa: modest triangle count, and glow pieces exist (sign, glass, screens)", () => {
