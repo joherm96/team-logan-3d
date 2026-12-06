@@ -108,10 +108,15 @@ def step_until(pg, expr, limit=100, dt=0.1):
 
 
 def landing(c, pg, out):
-    c.ok(pg.evaluate("__logan.mode") == "LANDING" and pg.evaluate("document.documentElement.dataset.view") == "diorama", "landing view on the day rig (diorama)")
+    c.ok(pg.evaluate("__logan.mode") == "LANDING" and pg.evaluate("document.documentElement.dataset.view") == "diorama", "landing overview (diorama view)")
     title = pg.inner_text("#entry-card h2").strip()
     c.ok(title == "Team Logan", f"4. entry card title reads 'Team Logan' ({title!r})")
     pg.screenshot(path=str(out / "t37-landing.png"))
+    # The landing is night now (Dec 6); the dark-disc and street z-fight glitches are day-ground bugs, so check them on the day rig.
+    look = pg.evaluate("""() => __logan.ext("rig.set")("day")""")
+    pg.evaluate("__logan.step(0.1)")
+    c.ok(look == "day", f"day rig forced for the ground glitch checks (look {look!r})")
+    pg.screenshot(path=str(out / "t37-landing-day.png"))
 
     worst = 9.0
     for z, inner, outer in ROWS:
@@ -126,6 +131,7 @@ def landing(c, pg, out):
         worst = min(worst, ratio)
         c.note(f"row z {z}: inner {a:.4f} outer {b:.4f} ratio {ratio:.2f}")
     street_flat(c, pg)
+    pg.evaluate("""() => __logan.ext("rig.set")("landing")""")
     c.ok(worst >= 0.9, f"1. no dark disc: ground inside r 150 is as light as the desert beyond, row by row (worst ratio {worst:.2f}, >= 0.9)")
 
 

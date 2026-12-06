@@ -1588,14 +1588,14 @@
    "source": "journals/noah.md",
    "blocks": [
     {
-     "type": "status",
-     "text": "In progress",
-     "hash": "c1f88e9d6c4145cf"
+     "type": "li",
+     "text": "I think he would describe consciousness as something which connects different activities/beings/things through similarities between them (such as how board games, card games, and sports games all share “game” yet the material details are different)",
+     "hash": "99670a67d544c398"
     },
     {
-     "type": "p",
-     "text": "I think he would describe consciousness as something which connects different activities/b",
-     "hash": "3c30129a131d3a06"
+     "type": "li",
+     "text": "Perhaps being able to connect different ideas",
+     "hash": "257ef810c13bbc40"
     }
    ]
   }

@@ -199,7 +199,7 @@ export function initMap(app, env = {}) {
     return out;
   }
   let hookReg = false; // app.hooks may not exist yet when initMap runs: register on the first camera tick
-  const regHook = () => { hookReg = true; app.hooks.register("rig.look", () => { const f = scene && scene.fog; return { rig: app.world && app.world.rig, look: app.world && app.world.look, fog: f ? [f.near, f.far, f.color.getHexString()] : null }; }); app.hooks.register("map.markers", () => (camera ? (camera.updateMatrixWorld(true), markerPoints(camera)) : [])); };
+  const regHook = () => { hookReg = true; app.hooks.register("rig.look", () => { const f = scene && scene.fog; return { rig: app.world && app.world.rig, look: app.world && app.world.look, fog: f ? [f.near, f.far, f.color.getHexString()] : null }; }); app.hooks.register("rig.set", (n) => { if (app.world && typeof app.world.setRig === "function") app.world.setRig(n); return app.world && app.world.look; }); app.hooks.register("map.markers", () => (camera ? (camera.updateMatrixWorld(true), markerPoints(camera)) : [])); };
   let prevBefore = null;
   if (scene) {
     prevBefore = scene.onBeforeRender;
