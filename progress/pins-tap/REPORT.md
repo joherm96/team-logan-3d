@@ -7,5 +7,5 @@ Changes
 Results
 - npm test --silent: exit 0 (an earlier run under heavy machine load failed two timing guards, chunks and crowd-data; clean on rerun).
 - T63: "390x844 region map: tap targets >= 40px" PASS, "844x390 region map: tap targets >= 40px" PASS, text-not-clipped PASS.
-- T63 overall still FAILED on "390x844 / 844x390 Back to town button gone as soon as it is used". Outside the owned files (js/ui/hud.js, likely from commit 8e6a573 dropping redundant Back hides); not checked against a clean HEAD.
+- T63 overall still FAILED on "390x844 / 844x390 Back to town button gone as soon as it is used". Outside the owned files (js/ui/hud.js, likely from commit 8e6a573 dropping redundant Back hides); not mine: the lead reverted the hud.js change on main (37d8db5).
 - Screenshot: region-390x844.png
