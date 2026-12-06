@@ -17,14 +17,14 @@ function wall(w, x, z, W, D, h, hex, yaw = 0, y0 = null, sink = 0.1) {
   return w.add(seated(x, z, W, D, h, hex, yaw, y0, sink));
 }
 
-function barrel(w, x, z, hex = WOOD) {
+export function barrel(w, x, z, hex = WOOD) {
   const y = at(x, z);
   w.raw(post(0.28, 0.25, 0.78, 8, x, y, z, hex), x, z);
   for (const dy of [0.18, 0.58]) w.geos.push(post(0.295, 0.295, 0.05, 8, x, y + dy, z, IRON_D));
   w.geos.push(mound(0.27, 0.04, 8, x, y + 0.78, z, DARK_WOOD));
 }
 
-function crateStack(w, x, z, yaw = 0) {
+export function crateStack(w, x, z, yaw = 0) {
   const c = Math.cos(yaw), s = Math.sin(yaw);
   for (const u of [-0.36, 0.36]) {
     const cx = x + u * c, cz = z - u * s, k = wall(w, cx, cz, 0.64, 0.64, 0.48, CRATE, yaw);
@@ -36,7 +36,7 @@ function crateStack(w, x, z, yaw = 0) {
   }
 }
 
-function lanternPost(w, x, z, yaw, armDir = 1) {
+export function lanternPost(w, x, z, yaw, armDir = 1) {
   const y = at(x, z), c = Math.cos(yaw), s = Math.sin(yaw);
   w.raw(post(0.05, 0.07, 2.7, 6, x, y, z, IRON_D), x, z);
   w.geos.push(box(0.18, 0.22, 0.18, x, y, z, IRON_D, yaw));
@@ -47,7 +47,7 @@ function lanternPost(w, x, z, yaw, armDir = 1) {
     box(0.28, 0.05, 0.28, lx, y + 2.64, lz, IRON_D, yaw));
 }
 
-function horse(w, x, z, col, blanket, yaw) {
+export function horse(w, x, z, col, blanket, yaw) {
   const y = at(x, z), c = Math.cos(yaw), s = Math.sin(yaw);
   const Q = (u, v) => [x + u * c + v * s, z - u * s + v * c];
   for (const [lu, lv] of [[-0.26, -0.62], [0.26, -0.62], [-0.26, 0.62], [0.26, 0.62]]) {
@@ -94,7 +94,7 @@ function fireRing(w, x, z) {
   }
 }
 
-function wagon(w, x, z, yaw) {
+export function wagon(w, x, z, yaw) {
   const y0 = Math.max(...footprint(x, z, 2.8, 1.5, yaw).map(([a, b]) => at(a, b)));
   const c = Math.cos(yaw), s = Math.sin(yaw);
   const B = (u, v, h, W, H, D, col, rz = 0) => w.geos.push(box(W, H, D, x + u * c + v * s, y0 + h, z - u * s + v * c, col, yaw, rz));
