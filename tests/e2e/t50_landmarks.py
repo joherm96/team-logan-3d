@@ -63,7 +63,7 @@ with sync_playwright() as p:
     check("7 m away: no prompt", prompt() is None, (prompt(), st()["found"]))
     setpose(-40, -37, 0); steps(5)
     check("3 m away: the landmark prompt shows with its verb", prompt() == "dry-well" and "Look at the dry well" in ptext(), (prompt(), ptext()))
-    check("the prompt is a landmark, not a place (counter unchanged)", pg.evaluate("__logan.ext('landmarks.state') && document.getElementById('hud-count').textContent") .endswith("places visited") and pg.evaluate("__logan.state().visited.length") == 0)
+    check("the prompt is a landmark, not a place (counter unchanged)", pg.evaluate("!!__logan.ext('landmarks.state')") and pg.evaluate("__logan.state().visited.length") == 0)
     settle(pg); pg.screenshot(path=f"{OUT}/t50-prompt-1280x800.png")
     pg.keyboard.press("KeyE"); steps(2)
     check("E opens the card", st()["card"]["open"] and st()["card"]["id"] == "dry-well" and vis("#lm-card"), st()["card"])

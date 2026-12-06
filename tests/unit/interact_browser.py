@@ -96,8 +96,7 @@ with sync_playwright() as p:
         if pg.evaluate("__logan.mode") == "WALK": break
         pg.evaluate("__logan.step(0.1)")
     check("visited survives reload", "build-3" in pg.evaluate("JSON.parse(localStorage.getItem('logan3d.visited')||'[]')"))
-    cnt = pg.inner_text("#hud-count")
-    check("counter after reload", cnt.startswith("Loop 1 · 1 of ") and cnt.endswith("places visited"), cnt)
+    check("Locations button after reload", pg.inner_text("#locations-btn").startswith("") and pg.evaluate("!!document.getElementById('locations-btn')"))
     # coming place does not open
     pg.evaluate("__logan.teleport('build-7'); __logan.step(0.2)")
     pg.wait_for_selector("#hud-prompt:not([hidden])", timeout=5000)

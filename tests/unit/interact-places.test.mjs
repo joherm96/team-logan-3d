@@ -111,6 +111,6 @@ test("prompter: shows on approach, reports changes once, clears when disabled or
 
 test("every string in strings.js has a matching factual-ui entry in tools/ui_strings.py", () => {
   const py = readFileSync(new URL("../../tools/ui_strings.py", import.meta.url), "utf8");
-  const wanted = [STR.keyRead("{label}"), STR.keyOpen, STR.coming, STR.comingToast("{label}"), STR.close, STR.openAsPage, STR.esc, STR.progress("{loop}", "{k}", "{m}")];
+  const wanted = [STR.keyRead("{label}"), STR.keyOpen, STR.coming, STR.comingToast("{label}"), STR.close, STR.openAsPage, STR.esc, STR.locHint];
   for (const w of wanted) assert.ok(py.includes(`("${w}", "factual-ui")`), `ui_strings.py lacks: ${w}`);
 });

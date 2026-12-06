@@ -9,5 +9,5 @@ export const STR = Object.freeze({
   close: "Close",
   openAsPage: "Open as a page",
   esc: "Esc",
-  progress: (loop, k, m) => `Loop ${loop} · ${k} of ${m} places visited`,
+  locHint: "Press F or click Locations to jump anywhere",
 });

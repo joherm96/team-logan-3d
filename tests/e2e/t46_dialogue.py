@@ -96,7 +96,7 @@ with sync_playwright() as p:
     check("3. E opens TALK", talk_to(t, wid))
     ds = t.ds()
     check("3. the panel is open, a dialog with a live line and a name", ds["open"] and pg.evaluate("(() => { const d = document.getElementById('dialogue'); return d.getAttribute('role') === 'dialog' && !d.hidden && document.getElementById('dlg-name').textContent === 'Dolores' && document.getElementById('dlg-line').getAttribute('aria-live') === 'polite'; })()"), ds["panel"]["name"])
-    check("3. the HUD loop counter is hidden", pg.evaluate("document.getElementById('hud-count').hidden"))
+    check("3. the HUD Locations button is hidden", pg.evaluate("document.getElementById('locations-btn').hidden"))
     start_text = ds["panel"]["text"]
     before = t.crowd(); t.steps(120); after = t.crowd()
     moved = [a[0] for a, c in zip(before, after) if math.hypot(a[1] - c[1], a[2] - c[2]) > 1e-6]

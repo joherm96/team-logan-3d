@@ -75,7 +75,7 @@ UI = {
     "game_close": ("Close", "factual-ui"),
     "game_open_page": ("Open as a page", "factual-ui"),
     "game_esc": ("Esc", "factual-ui"),
-    "game_progress": ("Loop {loop} · {k} of {m} places visited", "factual-ui"),
+    "game_loc_hint": ("Press F or click Locations to jump anywhere", "factual-ui"),
     # Maze-look Build pages (WP5a): factual labels from data
     "papers_posted_n": ("{k} of {n} papers posted", "factual-ui"),
     "more_from": ("More from {name}", "factual-ui"),
