@@ -5,7 +5,8 @@
 // The ground is height.js heightAt sampled on the chunk grid; groundAt() interpolates the BUILT triangles (fixed
 // diagonal b-c per cell), so it equals what a ray hits on the mesh. Inside r 150 heightAt is 0, so the town ground is flat.
 import * as THREE from "three";
-import { ORIGIN } from "./biome-data.js";
+import { ORIGIN, TERRAIN } from "./biome-data.js";
+import { toonGradient } from "../style/materials.js";
 import { heightAt } from "./height.js";
 import { chunkSettings } from "../perf/tiers.js";
 
@@ -15,6 +16,22 @@ export const RING_EDGES = Object.freeze([1, 3]); // ring 0: d<=1, ring 1: d<=3, 
 export const ringOf = (d) => (d <= RING_EDGES[0] ? 0 : d <= RING_EDGES[1] ? 1 : 2);
 export const chunkIndex = (v, axis) => Math.floor((v - ORIGIN[axis]) / CHUNK_SIZE);
 const key = (cx, cz) => cx + "," + cz;
+
+// Night ground colour by radius: the town's dark ground blends to the desert over r 150..260 (same blend as terrain.js).
+const _gc = new THREE.Color(), _dc = new THREE.Color();
+const smooth01 = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
+function groundRgb(r, out, o) {
+  const t = smooth01((r - 150) / 110);
+  _gc.set(TERRAIN.ground); _dc.set(TERRAIN.desert);
+  out[o] = _gc.r + (_dc.r - _gc.r) * t; out[o + 1] = _gc.g + (_dc.g - _gc.g) * t; out[o + 2] = _gc.b + (_dc.b - _gc.b) * t;
+}
+
+/** The shared chunk material: toon, vertex colours, pushed back in depth so the town ground (r < 150) always wins. */
+export function createChunkMaterial() {
+  const m = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonGradient() });
+  m.polygonOffset = true; m.polygonOffsetFactor = 2; m.polygonOffsetUnits = 2;
+  return m;
+}
 
 /**
  * Build one chunk's geometry. n = segments per side. Returns BufferGeometry (position, normal, index) in chunk-local
@@ -29,13 +46,14 @@ export function buildChunkGeometry(cx, cz, n) {
     for (let i = -1; i <= n + 1; i++) hs[(j + 1) * m + i + 1] = heightAt(x0 + (i * CHUNK_SIZE) / n, z);
   }
   const w = n + 1, nTop = w * w, nSk = 4 * w;
-  const pos = new Float32Array((nTop + nSk) * 3), nor = new Float32Array((nTop + nSk) * 3);
+  const pos = new Float32Array((nTop + nSk) * 3), nor = new Float32Array((nTop + nSk) * 3), col = new Float32Array((nTop + nSk) * 3);
   const H = (i, j) => hs[(j + 1) * m + i + 1];
   for (let j = 0; j <= n; j++) {
     for (let i = 0; i <= n; i++) {
       const v = (j * w + i) * 3, gx = (H(i + 1, j) - H(i - 1, j)) / (2 * step), gz = (H(i, j + 1) - H(i, j - 1)) / (2 * step);
       const inv = 1 / Math.hypot(gx, 1, gz);
       pos[v] = i * step; pos[v + 1] = H(i, j); pos[v + 2] = j * step;
+      groundRgb(Math.hypot(x0 + pos[v] - ORIGIN[0], z0 + pos[v + 2] - ORIGIN[1]), col, v);
       nor[v] = -gx * inv; nor[v + 1] = inv; nor[v + 2] = -gz * inv;
     }
   }
@@ -59,6 +77,7 @@ export function buildChunkGeometry(cx, cz, n) {
       const s = sv * 3, tp = top * 3;
       pos[s] = pos[tp]; pos[s + 1] = pos[tp + 1] - SKIRT; pos[s + 2] = pos[tp + 2];
       nor[s] = nor[tp]; nor[s + 1] = nor[tp + 1]; nor[s + 2] = nor[tp + 2];
+      col[s] = col[tp]; col[s + 1] = col[tp + 1]; col[s + 2] = col[tp + 2];
       sv++;
     }
     for (let k = 0; k < n; k++) {
@@ -69,6 +88,7 @@ export function buildChunkGeometry(cx, cz, n) {
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
   g.setAttribute("normal", new THREE.BufferAttribute(nor, 3));
+  g.setAttribute("color", new THREE.BufferAttribute(col, 3));
   g.setIndex(new THREE.BufferAttribute(idx, 1));
   g.computeBoundingSphere();
   g.userData = { cx, cz, n };
@@ -137,7 +157,7 @@ export function createColliderRegister(cell = 32) {
  *  colliderSource(cx, cz, bounds{x0,z0,x1,z1}) -> [{id?, ...collider}] optional, called on load; removed on unload.
  *  maxBuilds: cap on chunk builds per update (nearest first); default unlimited.
  */
-export function createChunks({ material = new THREE.MeshStandardMaterial({ color: 0xb59a6c, flatShading: false }), colliderSource = null, maxBuilds = Infinity } = {}) {
+export function createChunks({ material = createChunkMaterial(), colliderSource = null, maxBuilds = Infinity } = {}) {
   const group = new THREE.Group();
   group.name = "terrain-chunks";
   const loaded = new Map(); // key -> {cx,cz,n,mesh,geom,heights,colIds}
@@ -157,6 +177,7 @@ export function createChunks({ material = new THREE.MeshStandardMaterial({ color
     const mesh = new THREE.Mesh(geom, material);
     mesh.position.set(ORIGIN[0] + cx * CHUNK_SIZE, 0, ORIGIN[1] + cz * CHUNK_SIZE);
     mesh.name = "chunk " + key(cx, cz);
+    mesh.userData.noOutline = true; mesh.castShadow = false; mesh.receiveShadow = false;
     mesh.updateMatrixWorld();
     group.add(mesh);
     const c = { cx, cz, n, mesh, geom, heights: geom.attributes.position.array, colIds: [] };

@@ -30,7 +30,14 @@ export function initControls(app, env = {}) {
   const doc = env.doc || globalThis.document;
   const canvas = env.canvas || (app.three && app.three.canvas);
   const layout = app.layout;
-  const collision = createCollision((layout.allColliders || layout.colliders)(), env.area || layout.bounds); // old box or the world object (collide.js)
+  // layout.playerArea(): the radial world object (FEATURES.radialLimit on) or the old town box. Feet follow the chunk mesh
+  // (app.chunks, wired lazily by main.js) and fall back to height.js until it loads; chunk colliders join the scan.
+  const area = layout.playerArea();
+  if (area && area.groundHeight) {
+    const base = area.groundHeight;
+    area.groundHeight = (x, z) => (app.chunks ? app.chunks.groundAt(x, z) : base(x, z));
+  }
+  const collision = createCollision((layout.allColliders || layout.colliders)(), area, { register: () => (app.chunks ? app.chunks.colliders : null) });
   const input = createInput(win, doc);
 
   let pose = { ...layout.spawn() };
@@ -254,7 +261,9 @@ export function initControls(app, env = {}) {
       if (!active()) { vx = vz = wheelV = 0; jmp.clearBuffer(); return; }
       if (dt === 0) return;
       // On the ground and idle: one step, exactly as before. In the air (or about to jump): sub-steps of at most 1/60 s.
-      const n = !jmp.grounded || jmp.buffer > 0 ? Math.ceil(dt / MAX_SUBSTEP - 1e-9) : 1;
+      // Out in the land (r > 150) always sub-step, so a slope never drops the feet more than jump.js SNAP in one step.
+      const land = Math.hypot(pose.x - 0, pose.z - 23) > 150;
+      const n = !jmp.grounded || jmp.buffer > 0 || land ? Math.ceil(dt / MAX_SUBSTEP - 1e-9) : 1;
       for (let i = 0; i < n; i++) stepOnce(dt / n, i === 0);
     },
   };
