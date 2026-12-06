@@ -67,6 +67,20 @@ function maskPole(w, x, z, yaw) {
   w.raw(post(0.05, 0.08, 2.5, 5, x, y, z, DARK_WOOD), x, z);
   w.geos.push(box(0.34, 0.46, 0.05, x, y + 2.05, z, MASK, yaw), box(0.05, 0.38, 0.06, x, y + 2.09, z, BONE, yaw));
 }
+/** Large Ghost Nation mask on a tall pole (stylised): pale hide face, dark eye holes, nose and mouth slits, a dark and a red paint stripe, three feathers, two hide strips. The face box is symmetric so it reads from both sides; `ry` turns the face normal like box(). */
+function bigMask(w, x, z, ry, h = 3.4) {
+  const y = at(x, z), top = y + h, b = top - 0.8, c = Math.cos(ry), s = Math.sin(ry), U = (u) => [x + u * c, z - u * s];
+  const FACE = 0xa89e86, DK = 0x0c0c10, RED = 0x8a3022, FEA = 0x2c2c34, FEB = 0xa89868, HIDE = 0x6a4a34;
+  w.raw(post(0.06, 0.09, h, 5, x, y, z, DARK_WOOD), x, z);
+  const put = (W, H, D, u, yy, hex, rz = 0) => { const [px, pz] = U(u); w.geos.push(box(W, H, D, px, yy, pz, hex, ry, rz)); };
+  put(0.66, 0.84, 0.1, 0, b, FACE);
+  put(0.16, 0.13, 0.14, -0.16, b + 0.5, DK); put(0.16, 0.13, 0.14, 0.16, b + 0.5, DK);
+  put(0.07, 0.26, 0.13, 0, b + 0.2, DK); put(0.3, 0.07, 0.13, 0, b + 0.08, DK);
+  put(0.07, 0.42, 0.12, -0.26, b + 0.1, DK); put(0.07, 0.42, 0.12, 0.26, b + 0.1, RED);
+  put(0.68, 0.07, 0.12, 0, b + 0.72, DK);
+  put(0.05, 0.6, 0.03, -0.2, b + 0.84, FEA, 0.28); put(0.05, 0.7, 0.03, 0, b + 0.84, FEB); put(0.05, 0.6, 0.03, 0.2, b + 0.84, FEA, -0.28);
+  put(0.07, 0.7, 0.03, -0.2, b - 0.62, HIDE); put(0.07, 0.55, 0.03, 0.18, b - 0.47, HIDE);
+}
 /** Well: stone block ring, dark opening, two posts, a beam and a bucket. */
 function wellSet(w, x, z, size = 1.8) {
   const s = wall(w, x, z, size, size, 0.8, STONE), top = s.y + 0.8;
@@ -289,17 +303,26 @@ function sceneFort() { // S2E2-3: Craddock's Confederados: gallows and courtyard
     for (let i = 0; i < 9; i++) w.geos.push(box(0.5, 0.04, 0.05, lx, y + 0.35 + i * 0.46, lz, DARK_WOOD)); }
   return w.done(x, z);
 }
-function sceneEndline() { // S1E7: Ghost Nation masks on poles along the tracks, seen from the train
-  const w = group("scene-end-of-the-line"), F = endlineFrame(), yaw = Math.atan2(-F.tz, F.tx);
-  // S1E7: extend the existing trackside mask display by four poles. Broad, two-sided
-  // silhouettes stay legible from the overlook; no figures or speculative camp props.
-  for (let i = 0; i < 9; i++) {
-    const [px, pz] = F.at(-18 + i * 3.5, F.stubV + 2.6), y = at(px, pz), h = 2.6 + (i % 3) * 0.12;
-    w.raw(post(0.055, 0.085, h, 5, px, y, pz, DARK_WOOD), px, pz);
-    w.geos.push(box(0.5, 0.62, 0.09, px, y + h - 0.63, pz, MASK, yaw),
-      box(0.07, 0.52, 0.11, px, y + h - 0.58, pz, BONE, yaw));
+function sceneEndline() { // S1E7: Ghost Nation masks on poles; two rows of tall masks flank the worn path to the rail, a buffer stop ends the line at the rock
+  const w = group("scene-end-of-the-line"), F = endlineFrame(), { dx, dz, tx, tz } = F, yawD = Math.atan2(-dz, dx);
+  const face = (side) => { const nx = side * 0.87 * tx - 0.5 * dx, nz = side * 0.87 * tz - 0.5 * dz; return Math.atan2(nx, nz); }; // inward, turned toward the approach
+  [-9, -5.5, -2, 1.5].forEach((v, i) => [-1, 1].forEach((side, k) => {
+    const [px, pz] = F.at(side * 3.4, v); bigMask(w, px, pz, face(side), 3.3 + ((i + k) % 3) * 0.2);
+  }));
+  // worn ground: a trodden path between the rows and a wider standing place at the rail
+  [-9, -6.5, -4, -1.5, 0.8].forEach((v, i) => { const [px, pz] = F.at(0.2 * (i % 2), v); thin(w, px, pz, 1.7, 2.4, 0x4a3a2e, yawD + 0.5 * Math.PI, 0.03); });
+  { const [px, pz] = F.at(0, 2.1); thin(w, px, pz, 5.2, 1.6, 0x4a3a2e, yawD + 0.5 * Math.PI, 0.03); }
+  // a few rocks by the rail
+  [[-7.2, 1.8, 0.7, 0.8], [7.6, 1.2, 0.6, 0.65], [-8.6, -1.4, 0.45, 0.5], [6.4, -2.2, 0.4, 0.45]].forEach(([u, v, r, hh], i) => {
+    const [px, pz] = F.at(u, v); w.raw(rock(r, hh, px, at(px, pz), pz, 0x58504a, i * 1.7), px, pz);
+  });
+  { // buffer stop where the line ends at the foot of the rock
+    const [bx, bz] = F.at(15.6, F.stubV), by = at(bx, bz);
+    for (const side of [-0.85, 0.85]) { const [px, pz] = F.at(15.6, F.stubV + side); w.raw(post(0.12, 0.15, 1.05, 6, px, at(px, pz), pz, DARK_WOOD), px, pz); }
+    w.geos.push(box(0.34, 0.3, 2.3, bx, by + 0.6, bz, 0x2e2822, yawD + 0.5 * Math.PI), box(0.36, 0.08, 2.3, bx, by + 0.92, bz, 0x6a3a2c, yawD + 0.5 * Math.PI));
+    w.geos.push(box(0.5, 0.2, 2.1, bx + tx * 0.9, by - 0.04, bz + tz * 0.9, 0x2e2822, yawD + 0.5 * Math.PI)); // sleeper behind the stop
   }
-  const [cx, cz] = F.at(-5, F.stubV + 2.6);
+  const [cx, cz] = F.at(0, -2);
   return w.done(cx, cz);
 }
 function sceneGhost() { // S2E8: Akecheta's maze stone, drying rack, cooking tripod, firewood, clay jars, shield stand, leaning spears; S1E7: mask poles
@@ -410,7 +433,7 @@ export function buildHaltScene(hl) {
     const [tx2, tz2] = P(-6, 8); const top = table(w, tx2, tz2, 1.3, 1.3, 0x2f5a3a, rot);
     w.geos.push(box(0.14, 0.01, 0.2, tx2 - 0.2, top + 0.005, tz2, 0xe8e0c8, rot + 0.3), box(0.14, 0.01, 0.2, tx2 + 0.1, top + 0.005, tz2 + 0.15, 0xe8e0c8, rot - 0.2));
   }
-  else if (hl.id === "endline") for (let i = 0; i < 5; i++) { const [x, z] = P(-8 + i * 4, -5.2); maskPole(w, x, z, yawAlong); } // masks on poles across the tracks from the platform
+  else if (hl.id === "endline") for (let i = 0; i < 5; i++) { const [x, z] = P(-8 + i * 4, -5.2); bigMask(w, x, z, yawAlong, 2.9 + (i % 2) * 0.2); } // masks on poles across the tracks from the platform
   else if (hl.id === "escalante") { // rail stub half buried in sand
     const [sx, sz] = P(-1, -5), y = at(sx, sz);
     w.raw(mound(3, 0.7, 10, sx, y, sz, groundColorAt(sx, sz, "night"), groundColorAt(sx, sz, "day")), sx, sz + 3);
