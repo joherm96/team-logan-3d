@@ -53,7 +53,7 @@ PLACES = [
     # id, standing point, yaw (rad), far shot point, far yaw
     ("pariah", (430, 254), 0.0, (430, 276), 0.0),
     ("las-mudas", (330, -297), 0.0, (330, -275), 0.0),
-    ("fort-forlorn-hope", (610, -484), 0.0, (610, -462), 0.0),
+    ("fort-forlorn-hope", (610, -484), 0.0, (610, -462), 0.0, -0.08),
     ("end-of-the-line", (606, 516), -0.56, (599, 527), -0.56),
     ("ghost-nation", (-565.7, -311.4), 3.43, (-562, -331), 3.2),
 ]
@@ -75,7 +75,7 @@ with sync_playwright() as p:
     pl = pg.evaluate("__logan.ext('places.state')()")
     p2 = pg.evaluate("__logan.ext('places2.state')()")
     check("five wave-2 place meshes and three watchers", sorted(x["name"] for x in p2["places"]) == ["end-of-the-line", "fort-forlorn-hope", "ghost-nation-plaque", "las-mudas", "pariah"] and len(p2["watchers"]) == 3, p2)
-    for pid, (sx, sz), yaw, (fx, fz), fyaw in PLACES:
+    for pid, (sx, sz), yaw, (fx, fz), fyaw, *fpitch in PLACES:
         e = next(i for i in data["items"] if i["id"] == pid)
         # draw calls: shown vs hidden, camera at the standing point
         setpose(sx, sz, yaw); steps(60)  # let the chunks around the new spot finish streaming, or they add draw calls between the two counts
@@ -83,8 +83,11 @@ with sync_playwright() as p:
         pg.evaluate("__logan.ext('places2.state')({visible:true, name:'%s'})" % MESH.get(pid, pid)); c1 = calls()
         check(f"{pid}: draw calls rise by at most 2 ({c0} -> {c1})", 0 <= c1 - c0 <= 2)
         # night screenshot from a little way back, then step up to the place
-        setpose(fx, fz, fyaw, -0.25); steps(5); settle(pg)
+        setpose(fx, fz, fyaw, fpitch[0] if fpitch else -0.25); steps(5); settle(pg)
         pg.screenshot(path=f"{OUT}/t58-{pid}-1280x800.png")
+        if pid == "fort-forlorn-hope":
+            setpose(607, -478, 0.0, 0.05); steps(5); settle(pg)
+            pg.screenshot(path=f"{OUT}/t58-fort-closeup.png")
         setpose(sx, sz, yaw); steps(5); settle(pg)
         check(f"{pid}: the prompt shows", prompt() == pid and "Look at " + e["label"] in ptext(), (prompt(), ptext()))
         pg.keyboard.press("KeyE"); steps(2)
@@ -107,7 +110,7 @@ with sync_playwright() as p:
     setpose(w0["x"] + 60, w0["z"], 0); steps(5); ya = pg.evaluate("__logan.ext('places2.state')()")["watchers"][0]["yaw"]; steps(20)
     yb = pg.evaluate("__logan.ext('places2.state')()")["watchers"][0]["yaw"]
     check("a watcher holds still beyond 30 m", abs(yb - ya) < 1e-6, (ya, yb))
-    setpose(-550, -318, -2.31, -0.1); steps(60); settle(pg)
+    setpose(-521.5, -303.0, 0.96, -0.05); steps(60); settle(pg)
     pg.screenshot(path=f"{OUT}/t58-ghost-watchers-night.png")
     check("no console errors", not errs, errs[:3])
     b.close()

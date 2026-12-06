@@ -6,12 +6,14 @@ import { LANDMARKS } from "../biome-data.js";
 
 export const PARIAH = Object.freeze({ id: "pariah", x: 430, z: 260, budget: 520 });
 export const MUDAS = Object.freeze({ id: "las-mudas", x: 330, z: -300, budget: 520 });
-export const FORT = Object.freeze({ id: "fort-forlorn-hope", x: 610, z: -500, half: 12, gate: 2.6, budget: 900 });
+export const FORT = Object.freeze({ id: "fort-forlorn-hope", x: 610, z: -500, half: 12, gate: 2.6, budget: 2800 });
+export const FORT_TOWER = Object.freeze({ tx: FORT.x + FORT.half - 1.8, tz: FORT.z - FORT.half + 1.8, w: 2.2 }); // north-east corner, inside the wall
+export const FORT_POLE = Object.freeze({ px: FORT.x - 6, pz: FORT.z + 6 });
 export const ENDLINE = Object.freeze({ id: "end-of-the-line", x: 606, z: 516, budget: 800 });
 const C = LANDMARKS.camp;
 export const GHOST = Object.freeze({
   id: "ghost-nation", x: C.x, z: C.z, budget: 700, r: C.r, turnRange: 30, turnRate: 0.7,
-  watchers: Object.freeze([47, 167, 287].map((deg) => { const a = deg * Math.PI / 180, x = C.x + 27 * Math.cos(a), z = C.z + 27 * Math.sin(a); return Object.freeze({ x, z, y: heightAt(x, z), yaw: Math.atan2(C.x - x, C.z - z) }); })),
+  watchers: Object.freeze([-5, 0, 5].map((t) => { const a = 35 * Math.PI / 180, x = C.x + 27 * Math.cos(a) - t * Math.sin(a), z = C.z + 27 * Math.sin(a) + t * Math.cos(a); return Object.freeze({ x, z, y: heightAt(x, z), yaw: Math.atan2(C.x - x, C.z - z) }); })), // a loose line across the approach from town, 5 m apart
   plaque: Object.freeze((() => { const a = 107 * Math.PI / 180; return { x: C.x + 22 * Math.cos(a), z: C.z + 22 * Math.sin(a) }; })()),
 });
 
@@ -42,7 +44,7 @@ export function fortWalls() {
   out.push(wall("solid:fort-s1", x - H, z + H, x - G, z + H, 0.25, 3.4), wall("solid:fort-s2", x + G, z + H, x + H, z + H, 0.25, 3.4));
   out.push(circ("solid:fort-gate-w", x - G, z + H, 0.45, 4.4), circ("solid:fort-gate-e", x + G, z + H, 0.45, 4.4));
   out.push(rect("solid:fort-barracks", x + 6, z - 6, 8, 4, 0, 3));
-  out.push(circ("solid:fort-pole", x - 4, z - 2, 0.3, 7));
+  out.push(rect("solid:fort-tower", FORT_TOWER.tx, FORT_TOWER.tz, FORT_TOWER.w + 0.4, FORT_TOWER.w + 0.4, 0, 4.6), circ("solid:fort-pole", FORT_POLE.px, FORT_POLE.pz, 0.3, 9));
   return out;
 }
 

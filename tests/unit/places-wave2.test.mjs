@@ -90,7 +90,7 @@ test("every model's base corners sit within 0.15 m of heightAt", () => {
       let lo = Infinity;
       for (const g of p.geos) { const pos = g.getAttribute("position"); for (let i = 0; i < pos.count; i++) if (Math.hypot(pos.getX(i) - fx, pos.getZ(i) - fz) < 0.4) lo = Math.min(lo, pos.getY(i)); }
       assert.ok(Number.isFinite(lo), `${id}/${p.name}: no geometry at ${fx},${fz}`);
-      assert.ok(Math.abs(lo - heightAt(fx, fz)) <= 0.15, `${id}/${p.name}: base ${lo.toFixed(2)} vs ground ${heightAt(fx, fz).toFixed(2)}`);
+      assert.ok(Math.abs(lo - (heightAt(fx, fz) - (p.sunk ? 0.3 : 0))) <= 0.15, `${id}/${p.name}: base ${lo.toFixed(2)} vs ground ${heightAt(fx, fz).toFixed(2)}`);
     }
   }
 });
@@ -110,7 +110,7 @@ test("watchers stand on the ground and face the camp; the figure is dark and fla
 });
 
 test("Ghost Nation builder uses no face or feather parts and no speech strings", () => {
-  assert.deepEqual([...FIGURE_PARTS], ["robe", "shoulders", "head"]);
+  assert.deepEqual([...FIGURE_PARTS], ["robe", "shoulders", "arm-l", "arm-r", "neck", "head", "staff"]);
   assert.equal(buildWatcherFigure().length, FIGURE_PARTS.length);
   const src = readFileSync(new URL("../../js/world/landmarks/wave2.js", import.meta.url), "utf8");
   const fn = src.slice(src.indexOf("export const WATCHER_COLOR"));
@@ -151,4 +151,19 @@ test("buildings and walls are solid; the fort gate and the village stay open", (
   assert.ok(solid(440, 266) && solid(420, 272), "Pariah shelter and hut");
   assert.ok(!solid(PARIAH.x, 250), "Pariah arch gap is open");
   for (const w of GHOST.watchers) assert.ok(solid(w.x, w.z), "watcher");
+});
+
+test("Fort Forlorn Hope is a log stockade: pointed vertical logs, each base 0.3 m under its own ground, gate, tower and a pennant", () => {
+  const pcs = buildFort(), names = pcs.map((p) => p.name);
+  for (const n of ["wall-n", "wall-e", "wall-w", "wall-s1", "wall-s2", "gate", "tower", "barracks", "pennant"]) assert.ok(names.includes(n), n);
+  const walls = pcs.filter((p) => p.name.startsWith("wall-"));
+  assert.ok(walls.every((p) => p.sunk) && walls.reduce((n, p) => n + p.foot.length, 0) >= 120, "logs, not slabs");
+  for (const p of walls) for (const [fx, fz] of p.foot) {
+    let lo = Infinity, hi = -Infinity;
+    for (const g of p.geos) { const pos = g.getAttribute("position"); for (let i = 0; i < pos.count; i++) if (Math.hypot(pos.getX(i) - fx, pos.getZ(i) - fz) < 0.31) { lo = Math.min(lo, pos.getY(i)); hi = Math.max(hi, pos.getY(i)); } }
+    assert.ok(Math.abs(lo - (heightAt(fx, fz) - 0.3)) < 0.12, `${p.name} log base ${lo.toFixed(2)} vs ground ${heightAt(fx, fz).toFixed(2)}`);
+    assert.ok(hi - lo > 3.5, "a tall log with a point");
+  }
+  const pen = pcs.find((p) => p.name === "pennant"); pen.geos[1].computeBoundingBox();
+  assert.ok(pen.geos[1].boundingBox.max.y - heightAt(FORT.x - 6, FORT.z + 6) > 7, "the pennant flies above the wall");
 });

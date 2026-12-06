@@ -3,8 +3,8 @@
 // rock) and the Ghost Nation camp's plaque plus three dark watchers. Every wall is conformed to heightAt; collider footprints live in
 // wave2-data.js. Flat colours only. R4 budget per place is in the data file.
 import { heightAt } from "../height.js";
-import { box, gable, post, rock, rng, footprint, groundMin, piece, conform } from "./parts.js";
-import { PARIAH, PARIAH_PARTS, MUDAS, MUDAS_PARTS, FORT, ENDLINE, endlineFrame, GHOST } from "./wave2-data.js";
+import { box, gable, post, mound, pyramid, rock, rng, footprint, groundMin, piece, conform } from "./parts.js";
+import { PARIAH, PARIAH_PARTS, MUDAS, MUDAS_PARTS, FORT, FORT_TOWER, FORT_POLE, ENDLINE, endlineFrame, GHOST } from "./wave2-data.js";
 
 const ADOBE = 0x8c7658, ADOBE2 = 0x7a664c, WOOD = 0x6a5e50, ROOF = 0x4a423a, GREY = 0x7a7a80, TIE = 0x4c4238, IRON = 0x58585e, STONE = 0x6e6a62, ROCK = 0x4a4a54;
 const FLAGS = [0xb8554a, 0xd8c070, 0x6a8ab0, 0xd2cec2];
@@ -75,15 +75,33 @@ export function buildMudas() {
   return pcs;
 }
 
+const LOG = [0x6b4f34, 0x5f452e, 0x765839], LOG_SINK = 0.3, LOG_GAP = 0.56;
+/** A stockade wall from a to b: upright pointed logs side by side, each base at heightAt of its own spot (sunk LOG_SINK), heights vary a little. */
+function stockade(name, x0, z0, x1, z1, R) {
+  const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / LOG_GAP)), geos = [], foot = [];
+  for (let i = 0; i < n; i++) {
+    const t = (i + 0.5) / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t, gy = heightAt(x, z), h = 3.2 + R() * 0.55, c = LOG[(R() * 3) | 0], by = gy - LOG_SINK;
+    geos.push(post(0.28, 0.28, h, 4, x, by, z, c, 0, R()), mound(0.28, 0.5, 4, x, by + h, z, c)); // the log, then its point
+    foot.push([x, z]);
+  }
+  return piece(name, geos, (x0 + x1) / 2, (z0 + z1) / 2, Math.min(...foot.map(([x, z]) => heightAt(x, z))), foot, true);
+}
 export function buildFort() {
-  const pcs = [], { x, z, half: H, gate: G } = FORT;
-  pcs.push(panels("wall-n", x - H, z - H, x + H, z - H, 0.4, 3.4, WOOD), panels("wall-e", x + H, z - H, x + H, z + H, 0.4, 3.4, WOOD), panels("wall-w", x - H, z + H, x - H, z - H, 0.4, 3.4, WOOD));
-  pcs.push(panels("wall-s1", x - H, z + H, x - G, z + H, 0.4, 3.4, WOOD, 3.7), panels("wall-s2", x + G, z + H, x + H, z + H, 0.4, 3.4, WOOD, 3.7));
-  { const ys = [x - G, x + G].map((gx) => at(gx, z + H)), top = Math.min(...ys) + 4.4; // gate posts and the lintel
-    pcs.push(piece("gate", [...[x - G, x + G].map((gx, i) => post(0.3, 0.36, 4.4 + ys[i] - Math.min(...ys), 6, gx, ys[i], z + H, WOOD)), box(2 * G + 1, 0.4, 0.4, x, top, z + H, WOOD)], x, z + H, Math.min(...ys), [[x - G, z + H], [x + G, z + H]])); }
-  { pcs.push(house("barracks", x + 6, z - 6, 8, 4, 2.8, 0, WOOD, false)); }
-  { const px = x - 4, pz = z - 2, y = at(px, pz); // the pole and a grey pennant
-    pcs.push(piece("pennant", [post(0.07, 0.12, 7, 5, px, y, pz, WOOD), box(1.6, 0.7, 0.03, px + 0.85, y + 6.2, pz, GREY, 0.1, 0, -0.08)], px, pz, y, [[px, pz]]));
+  const pcs = [], R = rng(1944), { x, z, half: H, gate: G } = FORT;
+  pcs.push(stockade("wall-n", x - H, z - H, x + H, z - H, R), stockade("wall-e", x + H, z - H, x + H, z + H, R), stockade("wall-w", x - H, z + H, x - H, z - H, R));
+  pcs.push(stockade("wall-s1", x - H, z + H, x - G - 0.4, z + H, R), stockade("wall-s2", x + G + 0.4, z + H, x + H, z + H, R));
+  { const gxs = [x - G, x + G], ys = gxs.map((gx) => at(gx, z + H)), top = Math.max(...ys) + 4.6; // gate: two tall posts, a crossbeam
+    pcs.push(piece("gate", [...gxs.map((gx, i) => post(0.3, 0.34, top - ys[i] + LOG_SINK, 6, gx, ys[i] - LOG_SINK, z + H, LOG[1])), box(2 * G + 1.2, 0.42, 0.42, x, top, z + H, LOG[0])], x, z + H, Math.min(...ys), gxs.map((gx) => [gx, z + H]), true));
+  }
+  { const { tx, tz, w } = FORT_TOWER, hw = w / 2, legs = [[-hw, -hw], [hw, -hw], [hw, hw], [-hw, hw]].map(([u, v]) => [tx + u, tz + v]), ys = legs.map(([lx, lz]) => at(lx, lz)), g = Math.min(...ys), deck = g + 4.6; // corner watchtower: four legs, a deck, a rail, a roof
+    const geos = legs.map(([lx, lz], i) => post(0.16, 0.2, deck - ys[i] + 0.05, 5, lx, ys[i] - 0.05, lz, LOG[0]));
+    geos.push(box(w + 0.7, 0.2, w + 0.7, tx, deck, tz, LOG[1]), box(w + 0.7, 0.8, 0.12, tx, deck + 0.2, tz + hw + 0.3, LOG[2]), box(w + 0.7, 0.8, 0.12, tx, deck + 0.2, tz - hw - 0.3, LOG[2]));
+    geos.push(pyramid(w + 1.6, 1.2, tx, deck + 2.3, tz, ROOF), ...legs.map(([lx, lz]) => post(0.06, 0.06, 2.1, 4, lx, deck + 0.2, lz, LOG[0])));
+    pcs.push(piece("tower", geos, tx, tz, g, legs));
+  }
+  { pcs.push(house("barracks", x + 6, z - 6, 8, 4, 2.8, 0, LOG[0], false)); }
+  { const { px, pz } = FORT_POLE, y = at(px, pz); // a tall pole and a big grey pennant that clears the wall from the approach
+    pcs.push(piece("pennant", [post(0.08, 0.13, 9, 5, px, y, pz, LOG[1]), box(2.8, 1.3, 0.04, px + 1.45, y + 7.5, pz, 0x9a9aa4, 0, 0, 0)], px, pz, y, [[px, pz]]));
   }
   return pcs;
 }
@@ -118,13 +136,17 @@ export function buildEndline() {
 
 // ---- Ghost Nation: the plaque is a normal piece; the watchers are one shared figure placed three times (see index.js) ----
 export const WATCHER_COLOR = 0x0a0a0e;
-export const FIGURE_PARTS = Object.freeze(["robe", "shoulders", "head"]); // dark silhouette only: no other part exists
-/** One watcher, feet at y = 0, front toward +z, flat dark colour. */
+export const FIGURE_PARTS = Object.freeze(["robe", "shoulders", "arm-l", "arm-r", "neck", "head", "staff"]); // dark silhouette only: no other part exists
+/** One watcher, feet at y = 0, front toward +z, flat dark colour: a long coat to the ground, a blanket over the shoulders, arms at the sides, a staff upright. */
 export function buildWatcherFigure() {
   return [
-    post(0.2, 0.32, 1.45, 7, 0, 0, 0, WATCHER_COLOR),
-    box(0.64, 0.22, 0.3, 0, 1.3, 0, WATCHER_COLOR),
-    box(0.26, 0.3, 0.26, 0, 1.55, 0, WATCHER_COLOR),
+    post(0.23, 0.44, 1.45, 9, 0, 0, 0, WATCHER_COLOR),
+    box(0.78, 0.2, 0.34, 0, 1.36, 0, WATCHER_COLOR),
+    box(0.13, 0.78, 0.2, -0.46, 0.6, 0, WATCHER_COLOR, 0, -0.08),
+    box(0.13, 0.78, 0.2, 0.46, 0.6, 0, WATCHER_COLOR, 0, 0.08),
+    post(0.07, 0.09, 0.16, 6, 0, 1.52, 0, WATCHER_COLOR),
+    post(0.12, 0.12, 0.26, 8, 0, 1.64, 0, WATCHER_COLOR),
+    post(0.03, 0.035, 2.3, 5, 0.6, 0, 0.08, WATCHER_COLOR),
   ];
 }
 export function buildGhost() {
