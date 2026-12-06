@@ -144,7 +144,7 @@ test("bad .dlg fixtures are rejected with clear messages", () => {
   const g = run("dlg_bad_graph.dlg"), c = run("dlg_bad_content.dlg");
   assert.equal(g.status, 1); assert.equal(c.status, 1);
   for (const m of [/no such node 'nowhere'/, /dead end/, /orphan/, /6|5 replies/, /opens build-1 for thinker 'milton'/]) assert.match(g.stderr, m);
-  for (const m of [/forbidden word 'exam'/, /status 'FINAL'/, /S1E1..S1E10/, /143 characters/]) assert.match(c.stderr, m);
+  for (const m of [/forbidden word 'exam'/, /status 'FINAL'/, /S1E1..S2E10/, /143 characters/]) assert.match(c.stderr, m);
 });
 
 test("guard target 'end' is rejected (replies may use -> end)", () => {
