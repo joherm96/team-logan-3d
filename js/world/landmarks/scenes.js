@@ -149,7 +149,51 @@ function sceneRailBench() { // S1E1: Teddy steps off the train onto the station 
   hat(w, bx + 0.05, sy, bz - 0.35, 0x4e3e30, 0.3); // dark hat
   // trunk on the deck beside the bench (S1E1: luggage at the arrival)
   { const tx = x + 0.9, tz = z - 1.3, k = 0.78; w.geos.push(box(0.6, 0.4, k, tx, top, tz, 0x4a3a2c, 0.2), box(0.62, 0.1, k + 0.02, tx, top + 0.4, tz, 0x6a5238, 0.2), box(0.06, 0.52, k + 0.04, tx - 0.15, top, tz, IRON, 0.2), box(0.06, 0.52, k + 0.04, tx + 0.15, top, tz, IRON, 0.2)); }
+  railBenchLife(w, x, z, top);
   return w.done(x, z);
+}
+/** Rail-bench "more life" (round 2): the arrival platform dressed as in S1E1 (Teddy's luggage and the Sweetwater station furniture), data rows + loops, merged into this scene's mesh (+0 draw calls).
+ * Episode-sourced: S1E1 Teddy steps off the train with luggage (second case, carpet bag). Generic station dressing, not episode-specific: lantern posts, barrel, crates and mail sack, blank timetable board, boarding planks, scrub and stones.
+ * Lantern heads use a bright flat vertex colour (no light source). No text anywhere. Nothing new is solid; the approach (SW of the deck) stays open. */
+function railBenchLife(w, x, z, top) {
+  const LAMP = 0xffd890, g = w.geos, P = (px, pz, hh, hex, rr = 0.05, y0 = null) => g.push(post(rr, rr * 1.3, hh, 6, px, y0 ?? at(px, pz), pz, hex));
+  // lantern posts: [x, z, y0 (null = ground), height]: one on the deck's east corner, one at the rails, one on the approach side
+  for (const [lx, lz, y0, hh] of [[x + 1.75, z + 1.7, top, 2.5], [x + 3.2, z - 3.2, null, 2.4], [x - 2.6, z + 3.0, null, 2.3]]) {
+    const y = y0 ?? at(lx, lz); P(lx, lz, hh, DARK_WOOD, 0.05, y); g.push(box(0.34, 0.06, 0.34, lx, y + hh, lz, IRON), box(0.22, 0.3, 0.22, lx, y + hh + 0.06, lz, LAMP), box(0.3, 0.05, 0.3, lx, y + hh + 0.36, lz, IRON), box(0.4, 0.04, 0.04, lx + 0.2, y + hh - 0.25, lz, IRON)); }
+  // deck: water barrel with lid and hoops, a second case standing by the trunk, a carpet bag, a small hand lantern
+  { const bx = x + 0.1, bz = z - 1.55; g.push(post(0.3, 0.3, 0.8, 8, bx, top, bz, 0x6a4c30), box(0.62, 0.05, 0.62, bx, top + 0.8, bz, 0x8a7048, 0.4), post(0.31, 0.31, 0.06, 8, bx, top + 0.15, bz, IRON), post(0.31, 0.31, 0.06, 8, bx, top + 0.55, bz, IRON)); }
+  g.push(box(0.5, 0.62, 0.2, x + 0.95, top, z - 0.45, 0x3e3a34, 0.35), box(0.06, 0.62, 0.22, x + 0.95, top, z - 0.45, IRON, 0.35), box(0.5, 0.04, 0.22, x + 0.95, top + 0.62, z - 0.45, 0x6a5238, 0.35)); // standing case
+  g.push(box(0.5, 0.3, 0.3, x + 1.4, top, z + 0.2, 0x6a3a30, -0.3), box(0.34, 0.05, 0.16, x + 1.4, top + 0.3, z + 0.2, 0x3a2a20, -0.3)); // carpet bag
+  g.push(box(0.12, 0.16, 0.12, x + 0.35, top, z + 1.5, 0x3a3a3e), box(0.1, 0.1, 0.1, x + 0.35, top + 0.04, z + 1.5, LAMP)); // hand lantern, lit
+  // ground at the south end: stacked crates, a mail sack, a leaning plank
+  for (const [dx, dz, ww, hh, yy, hex, yaw] of [[1.0, 2.8, 0.7, 0.5, 0, CRATE, 0.2], [1.1, 2.75, 0.55, 0.45, 0.5, LID, 0.5], [0.0, 3.1, 0.6, 0.45, 0, CRATE, -0.2], [-0.6, 2.6, 0.5, 0.4, 0, 0x4a3a2c, 0.1]]) g.push(box(ww, hh, ww, x + dx, at(x + dx, z + dz) + yy, z + dz, hex, yaw));
+  g.push(mound(0.3, 0.45, 7, x + 2.0, at(x + 2.0, z + 2.6), z + 2.6, 0x8a7a5c), box(0.05, 1.1, 0.14, x + 1.7, at(x + 1.7, z + 3.2), z + 3.2, WOOD, 0.4, 0.25));
+  // blank timetable board on two posts behind the deck (S1E1 station; no text)
+  { const tx = x - 0.9, tz = z - 2.4; P(tx - 0.5, tz, 1.9, DARK_WOOD, 0.06); P(tx + 0.5, tz, 1.9, DARK_WOOD, 0.06); g.push(box(1.3, 0.8, 0.06, tx, at(tx, tz) + 1.0, tz + 0.04, 0x8a7a60), box(1.4, 0.06, 0.1, tx, at(tx, tz) + 1.8, tz + 0.04, DARK_WOOD)); }
+  // plank walk from the step to the line (boarding path): flat planks across the dust, every 1.2 m
+  for (let px = x + 3.6; px < 62.4; px += 1.25) { const pz = z + Math.sin(px) * 0.12; g.push(box(0.5, 0.05, 1.1, px, heightAt(px, pz) - 0.02, pz, px % 2.5 < 1.25 ? 0x5a4c3e : 0x4a3e32, 0.05 * Math.sin(px * 3))); }
+  // back-edge railing (west side of the deck): posts and two rails, open at the bench so nothing blocks the way on
+  for (let k = 0; k < 4; k++) { const rz = z - 1.65 + k * 1.1; P(x - 0.62, rz, 0.9, DARK_WOOD, 0.045, top); }
+  g.push(box(0.06, 0.07, 1.4, x - 0.62, top + 0.82, z - 1.1, DARK_WOOD), box(0.06, 0.07, 1.4, x - 0.62, top + 0.5, z - 1.1, DARK_WOOD));
+  // bench: armrests and a plank brace; a worn strap on the bag
+  g.push(box(0.5, 0.05, 0.07, x - 0.15, top + 0.7, z + 1.45, DARK_WOOD), box(0.5, 0.05, 0.07, x - 0.15, top + 0.7, z - 0.25, DARK_WOOD), box(0.04, 0.1, 1.9, x - 0.15, top + 0.18, z + 0.4, DARK_WOOD));
+  // two-wheeled luggage handcart south-west of the deck with a roped case on it (generic station dressing)
+  { const cx = x - 3.2, cz = z - 1.6, y = at(cx, cz), ca = 0.4; g.push(box(1.3, 0.08, 0.7, cx, y + 0.4, cz, 0x6a5238, ca), box(0.06, 0.06, 1.4, cx - 0.9, y + 0.5, cz + 0.4, WOOD, ca - 0.5, 0, 0.0), box(0.9, 0.4, 0.5, cx, y + 0.48, cz, 0x3e3a34, ca), box(0.92, 0.05, 0.52, cx, y + 0.7, cz, IRON, ca), disc(0.38, 0.08, 8, cx + 0.1, y, cz + 0.42, DARK_WOOD, ca + Math.PI / 2), disc(0.38, 0.08, 8, cx + 0.1, y, cz - 0.42, DARK_WOOD, ca + Math.PI / 2)); }
+  // rope coil and bucket by the barrel; a pile of spare rail ties and a lit lantern post at the line
+  g.push(post(0.22, 0.22, 0.1, 8, x - 0.05, top, z - 1.0 - 0.4, 0x8a7a58), post(0.13, 0.1, 0.22, 6, x + 0.5, top, z - 1.9, 0x80808a));
+  for (let k = 0; k < 4; k++) g.push(box(0.25, 0.2, 2.2, 60.6, at(60.6, -37.4) + k * 0.2, -37.4, 0x4a3a2c, 0.1 * k - 0.1), box(0.25, 0.2, 2.2, 60.9, at(60.9, -37.8) + k * 0.2, -37.8, 0x3e3226, 0.05 * k));
+  { const lx = 61.6, lz = -42.2, y = at(lx, lz); P(lx, lz, 3.0, DARK_WOOD, 0.05, y); g.push(box(0.36, 0.06, 0.36, lx, y + 3.0, lz, IRON), box(0.24, 0.34, 0.24, lx, y + 3.06, lz, LAMP), box(0.32, 0.05, 0.32, lx, y + 3.4, lz, IRON)); }
+  // two wagon ruts running in from the west to the platform
+  for (const rz of [z + 4.6, z + 6.0]) for (let px = x - 26; px < x - 4; px += 1.6) { const q = rz + Math.sin(px * 0.2) * 0.9 - (px - x + 26) * 0.08; g.push(box(1.7, 0.03, 0.22, px, heightAt(px, q) - 0.005, q, 0x2a2018, Math.cos(px * 0.2) * 0.12)); }
+  // stones and dry scrub round the platform: [dx, dz, size, kind]
+  const rnd = rng(45);
+  for (let i = 0; i < 64; i++) { // scrub clumps and stones within 15 m of the deck, kept off the planks, the ruts' line and the approach corner
+    const dx = (rnd() - 0.5) * 30, dz = (rnd() - 0.5) * 24, px = x + dx, pz = z + dz;
+    if ((dx > 1.2 && dx < 3.8 && Math.abs(dz) < 2.5) || (Math.abs(dz) < 0.8 && dx > 0) || (Math.abs(dx + 0.5) < 2.0 && Math.abs(dz) < 2.4) || Math.hypot(px - 43.1, pz + 37.4) < 2.2) continue;
+    const y = at(px, pz), r = 0.18 + rnd() * 0.22;
+    if (i % 3 === 0) g.push(rock(r, r * 0.7, px, y, pz, 0x625e58, dx));
+    else for (let q = 0; q < 3; q++) g.push(mound(r * 1.1, r * (1.5 + q * 0.3), 6, px + (q - 1) * 0.18, at(px + (q - 1) * 0.18, pz), pz + (q % 2) * 0.12, q % 2 ? 0x3c4a34 : 0x4e5238));
+  }
 }
 function sceneEscalante() { // S1E10: Dolores meets Arnold beneath the white church: a small door at the foot of the sunk steeple
   const w = group("scene-escalante"), [sx, sz] = ESCALANTE.steeple, x = sx, z = sz + 1.56, y = at(x, z), PEW = 0x6a5a44, PEW_DK = 0x4e4030, drift = [groundColorAt(x, z, "night"), groundColorAt(x, z, "day")];
@@ -638,7 +682,7 @@ function sceneGhost() { // S2E8: Akecheta's maze stone, drying rack, cooking tri
 export const SCENES = Object.freeze([["dry-well", sceneDryWell], ["rail-bench", sceneRailBench], ["escalante", sceneEscalante], ["maze-hill", sceneMazeHill], ["cemetery", sceneCemetery],
   ["pariah", scenePariah], ["las-mudas", sceneMudas], ["fort-forlorn-hope", sceneFort], ["end-of-the-line", sceneEndline], ["ghost-nation", sceneGhost]]);
 export const SCENE_BUDGET = 420;
-export const SCENE_CAPS = Object.freeze({ pariah: 3890, "ghost-nation": 2937, "end-of-the-line": 3400, "maze-hill": 3600 }); // per-place cap (tris) where the more-life pass added dressing; others use SCENE_BUDGET * 3
+export const SCENE_CAPS = Object.freeze({ pariah: 3890, "ghost-nation": 2937, "end-of-the-line": 3400, "maze-hill": 3600, "rail-bench": 2300 }); // per-place cap (tris) where the more-life pass added dressing; others use SCENE_BUDGET * 3
 export const buildScenes = () => SCENES.map(([id, build]) => ({ id, piece: build() }));
 
 // ---- halts: props placed from the stop's own frame (u along the line, v toward the platform) ----
