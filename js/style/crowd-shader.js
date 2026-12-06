@@ -2,7 +2,7 @@
 // Vertices are figure-local and carry aFig (figure index), aPart (0 body, 1 head+hat, 2/3 legs, 4/5 arms) and aPivot (the joint).
 // `crowdState` is an RGBA32F DataTexture, one column per figure, 4 rows (the CPU rewrites it once per frame):
 //   row 0: x, y, z, yaw          row 1: gait phase, leg amplitude, head yaw, body bend (pitch, + forward)
-//   row 2: arm amplitude, visible (0 collapses the figure), lean (roll), right-arm raise (hat tip)     row 3: spare (C2)
+//   row 2: arm amplitude, visible (0 collapses the figure), lean (roll), right-arm raise (hat tip)     row 3: arm sync (0 arms swing opposite, as in a walk; 1 together, as in sweeping)
 // deformPoint() is the JS twin of the GLSL below (tests check them against each other and the pivots).
 import * as THREE from "three";
 import { toon, PAL } from "./materials.js";
@@ -23,14 +23,14 @@ const rx = ([x, y, z], a) => [x, y * Math.cos(a) - z * Math.sin(a), y * Math.sin
 const ry = ([x, y, z], a) => [x * Math.cos(a) + z * Math.sin(a), y, -x * Math.sin(a) + z * Math.cos(a)];
 const rz = ([x, y, z], a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a), z];
 
-/** Figure-local point of part `part` (pivot [x,y,z]) -> world point. row = {x,y,z,yaw,phase,legAmp,headYaw,bend,armAmp,visible,lean,raise}. */
+/** Figure-local point of part `part` (pivot [x,y,z]) -> world point. row = {x,y,z,yaw,phase,legAmp,headYaw,bend,armAmp,visible,lean,raise,armSync}. */
 export function deformPoint(p, part, pivot, row) {
   const sw = Math.sin(row.phase);
   let q = [p[0] - pivot[0], p[1] - pivot[1], p[2] - pivot[2]];
   if (part === 2) q = rx(q, -row.legAmp * LEG_SWING * sw);
   else if (part === 3) q = rx(q, row.legAmp * LEG_SWING * sw);
   else if (part === 4) q = rx(q, row.armAmp * ARM_SWING * sw);
-  else if (part === 5) q = rx(q, -row.armAmp * ARM_SWING * sw - row.raise * HAT_RAISE);
+  else if (part === 5) q = rx(q, -row.armAmp * ARM_SWING * sw * (1 - 2 * (row.armSync || 0)) - row.raise * HAT_RAISE);
   else if (part === 1) q = ry(q, row.headYaw);
   let w = [q[0] + pivot[0], q[1] + pivot[1], q[2] + pivot[2]];
   if (part < 2 || part > 3) { w[1] -= HIP_Y; w = rx(w, row.bend); w[1] += HIP_Y; }
@@ -47,10 +47,10 @@ vec3 cRy(vec3 v,float a){float c=cos(a),s=sin(a);return vec3(v.x*c+v.z*s,v.y,-v.
 vec3 cRz(vec3 v,float a){float c=cos(a),s=sin(a);return vec3(v.x*c-v.y*s,v.x*s+v.y*c,v.z);}
 void crowdPose(inout vec3 p,inout vec3 n){
   int f=int(aFig+0.5),pt=int(aPart+0.5);
-  vec4 r0=texelFetch(crowdState,ivec2(f,0),0),r1=texelFetch(crowdState,ivec2(f,1),0),r2=texelFetch(crowdState,ivec2(f,2),0);
+  vec4 r0=texelFetch(crowdState,ivec2(f,0),0),r1=texelFetch(crowdState,ivec2(f,1),0),r2=texelFetch(crowdState,ivec2(f,2),0),r3=texelFetch(crowdState,ivec2(f,3),0);
   float sw=sin(r1.x),a=0.0;
   if(pt==2)a=-r1.y*${LEG_SWING}*sw;else if(pt==3)a=r1.y*${LEG_SWING}*sw;
-  else if(pt==4)a=r2.x*${ARM_SWING}*sw;else if(pt==5)a=-r2.x*${ARM_SWING}*sw-r2.w*${HAT_RAISE};
+  else if(pt==4)a=r2.x*${ARM_SWING}*sw;else if(pt==5)a=-r2.x*${ARM_SWING}*sw*(1.0-2.0*r3.x)-r2.w*${HAT_RAISE};
   vec3 q=p-aPivot;
   if(pt>=2&&pt<=5){q=cRx(q,a);n=cRx(n,a);}else if(pt==1){q=cRy(q,r1.z);n=cRy(n,r1.z);}
   p=q+aPivot;
