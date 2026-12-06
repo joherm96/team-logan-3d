@@ -9,6 +9,11 @@ import { distanceToCollider } from "../world/layout.js";
 import { peoplePins, personApproach, clusterIndex, layoutRegionPins, NARROW_PLATE, personIconSvg, STR as PSTR } from "./people.js";
 
 export const PLATE = Object.freeze({ cx: ORIGIN[0], cz: ORIGIN[1], half: 1000 }); // metres: the square shown
+/** Pure. A copy of `list` sorted alphabetically by displayed name (case-insensitive localeCompare); `nameOf` picks the text shown. */
+export function sortByName(list, nameOf = (x) => x.name) {
+  const n = (x) => String(nameOf(x) ?? "");
+  return [...list].sort((a, b) => n(a).localeCompare(n(b), undefined, { sensitivity: "base" }));
+}
 export const FADE_SECONDS = 0.35; // each way
 export const STOOD_KEY = "halt:"; // found-store id for "stood on this platform": halt:<stop id>
 export const SWEETWATER = "sweetwater";
@@ -232,7 +237,7 @@ export function initRegion(app, env = {}) {
     const hd = css(doc.createElement("div"), "display:flex;justify-content:space-between;align-items:center;font-size:.8rem;padding:0 .3rem;color:#1f3a2c"); const t = doc.createElement("span"); t.textContent = it.type === "cluster" ? it.label : STR.heading;
     const x = css(doc.createElement("button"), "font:inherit;cursor:pointer;border:0;background:none;color:#1f3a2c;min-width:40px;min-height:40px"); x.type = "button"; x.textContent = "Close"; x.addEventListener("click", closePopup); hd.append(t, x); popup.appendChild(hd);
     const grid = sheet ? css(doc.createElement("div"), "display:grid;grid-template-columns:1fr 1fr;gap:3px") : popup;
-    for (const m of it.members) {
+    for (const m of sortByName(it.members, (q) => q.label)) {
       const b = css(doc.createElement("button"), "display:block;width:100%;text-align:left;font:inherit;font-size:.82rem;cursor:pointer;padding:.35rem .5rem;min-height:40px;background:#e4eadc;color:#1f3a2c;border:1px solid #2f5a44;border-radius:6px;margin-top:" + (sheet ? "0" : "3px") + (sheet ? ";overflow:hidden;text-overflow:ellipsis;white-space:nowrap" : ""));
       b.type = "button"; b.dataset.person = m.ref; b.setAttribute("role", "listitem"); b.textContent = m.role ? `${m.label}, ${m.role}` : m.label;
       b.addEventListener("click", () => { closePopup(); travelTo(m.id); });
@@ -283,7 +288,7 @@ export function initRegion(app, env = {}) {
     if (!peopleList || !crowd() || crowd().namedRev === listRev) return;
     listRev = crowd().namedRev;
     peopleList.textContent = "";
-    for (const f of list) {
+    for (const f of sortByName(list, (q) => q.name || q.id)) {
       const li = doc.createElement("li"), b = doc.createElement("button");
       b.type = "button"; b.dataset.person = f.id; b.className = "map-person";
       const ic = doc.createElement("span"); ic.className = "person-icon"; ic.innerHTML = personIconSvg; ic.style.marginRight = ".4em";

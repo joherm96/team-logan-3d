@@ -1,7 +1,7 @@
 // js/ui/locations.js: the Locations menu. A searchable list of every place on the site (town buildings and member hosts, train halts,
 // landmarks, the named cast), each one travelable from here whether or not it has been found. The list builder is pure (node tests);
 // initLocations(app) adds the DOM panel. Opens from the HUD "Locations" button or the F key; Esc closes; Enter / click travels.
-import { landmarkApproach, haltStand, STOOD_KEY, SWEETWATER } from "../map/region.js";
+import { sortByName, landmarkApproach, haltStand, STOOD_KEY, SWEETWATER } from "../map/region.js";
 import { personApproach, solidsClear } from "../map/people.js";
 import { distanceToCollider } from "../world/layout.js";
 import { placeName } from "../map/strings.js";
@@ -46,7 +46,7 @@ export function buildLocations({ places = [], approach = null, stops = [], haltL
     out.push({ id: "landmark:" + it.id, ref: it.id, kind: "landmark", name: landmarkName(it), detail: "",
       episode: episodeOf(it.card && it.card.title, it.card && it.card.body), pose: landmarkApproach(at, walkable || undefined) });
   }
-  for (const f of figures) {
+  for (const f of sortByName(figures, (q) => q.name || q.id)) {
     const anchor = f.anchor || [f.x, f.z], fig = { x: f.x ?? anchor[0], z: f.z ?? anchor[1], yaw: f.yaw ?? (((f.face ?? 0) * Math.PI) / 180) };
     out.push({ id: "person:" + f.id, ref: f.id, kind: "person", name: f.name || f.id, detail: f.role || "", episode: f.season === "S2" ? "S2" : "S1", pose: personApproach(fig, opt) });
   }
