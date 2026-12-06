@@ -14,6 +14,7 @@ export const CHUNK_SIZE = 128;
 export const SKIRT = 2;
 export const RING_EDGES = Object.freeze([1, 3]); // ring 0: d<=1, ring 1: d<=3, ring 2: rest
 export const ringOf = (d) => (d <= RING_EDGES[0] ? 0 : d <= RING_EDGES[1] ? 1 : 2);
+export const OVERVIEW_RADIUS = 3, OVERVIEW_SEGMENTS = 16; // update(..., "overview"): 49 chunks of at most 640 triangles
 export const chunkIndex = (v, axis) => Math.floor((v - ORIGIN[axis]) / CHUNK_SIZE);
 const key = (cx, cz) => cx + "," + cz;
 
@@ -211,9 +212,16 @@ export function createChunks({ material = createChunkMaterial(), colliderSource 
     stats.tris = t;
   }
 
-  /** Load/unload/re-LOD so exactly the chunks within chunkRadius of (playerX, playerZ) exist. Returns stats. */
-  function update(playerX, playerZ, tier = "high") {
-    const { chunkRadius, lod } = chunkSettings(tier);
+  /**
+   * Load/unload/re-LOD so exactly the chunks within chunkRadius of (playerX, playerZ) exist. Returns stats.
+   * view "overview" (landing / map / fly-up: the camera is 100 m up and nobody walks) keeps a small, coarse set
+   * (OVERVIEW_RADIUS chunks, OVERVIEW_SEGMENTS per side) so a page that is only being looked at does not draw ~250k
+   * triangles every frame; "walk" (default) is the full tier set and re-LODs on the next call.
+   */
+  function update(playerX, playerZ, tier = "high", view = "walk") {
+    const s = chunkSettings(tier), overview = view === "overview";
+    const chunkRadius = overview ? Math.min(s.chunkRadius, OVERVIEW_RADIUS) : s.chunkRadius;
+    const lod = overview ? s.lod.map((n) => Math.min(n, OVERVIEW_SEGMENTS)) : s.lod;
     const pcx = chunkIndex(playerX, 0), pcz = chunkIndex(playerZ, 1);
     const want = new Map();
     for (let dz = -chunkRadius; dz <= chunkRadius; dz++) for (let dx = -chunkRadius; dx <= chunkRadius; dx++) {

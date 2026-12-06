@@ -148,3 +148,20 @@ test("chunks: 32 m spatial hash equals the linear list over 1000 random moves", 
   }
   assert.equal(reg.size, live.length);
 });
+
+test("chunks: overview view keeps a small coarse set (T11: idle landing pages must stay cheap), walk restores the full tier", () => {
+  const ch = createChunks();
+  const { chunkRadius, lod } = CHUNK_TIERS.high;
+  ch.update(0, 23, "high", "overview");
+  const ov = ch.stats.tris, side = 7;
+  assert.equal(ch.stats.loaded, side * side);
+  assert.ok([...ch.chunks.values()].every((c) => c.n <= 16), "every overview chunk is coarse");
+  assert.ok(ov < 40000, "overview triangles " + ov + " (the full high set is ~247000)");
+  ch.update(0, 23, "high", "walk");
+  assert.equal(ch.stats.loaded, (2 * chunkRadius + 1) ** 2);
+  assert.ok([...ch.chunks.values()].some((c) => c.n === lod[0]), "walk re-LODs ring 0 to full");
+  assert.ok(ch.stats.tris > 200000, "walk triangles " + ch.stats.tris);
+  ch.update(0, 23, "high", "overview"); // and back (fly up / map)
+  assert.equal(ch.stats.tris, ov);
+  ch.dispose();
+});

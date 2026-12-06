@@ -92,7 +92,7 @@ async function boot() {
     camera.rotation.set(p.pitch || 0, p.yaw, 0, "YXZ");
   };
   const render = () => { applyCamera(); renderer.render(scene, camera); };
-  const chunkAt = () => { app.chunks.group.visible = app.mode.current !== "MAP"; /* the diorama map shows the plate, not the land */ const p = app.controls.pose(); app.chunks.update(p.x, p.z, app.world.tier || pick.tier); };
+  const chunkAt = () => { app.chunks.group.visible = app.mode.current !== "MAP"; /* the diorama map shows the plate, not the land */ const p = app.controls.pose(); app.chunks.update(p.x, p.z, app.world.tier || pick.tier, app.mode.overview() ? "overview" : "walk"); };
   app.tick = (dt) => {
     app.mode.update(dt);
     if (app.chunks) chunkAt(); // land beyond the town (P3-10b): load/unload around the player before the feet are read
