@@ -143,7 +143,7 @@ function sceneRailBench() { // S1E1: Teddy steps off the train onto the station 
   return w.done(x, z);
 }
 function sceneEscalante() { // S1E10: Dolores meets Arnold beneath the white church: a small door at the foot of the sunk steeple
-  const w = group("scene-escalante"), [sx, sz] = ESCALANTE.steeple, x = sx, z = sz + 1.56, y = at(x, z), PEW = 0x8a7656, PEW_DK = 0x6a553c, drift = [groundColorAt(x, z, "night"), groundColorAt(x, z, "day")];
+  const w = group("scene-escalante"), [sx, sz] = ESCALANTE.steeple, x = sx, z = sz + 1.56, y = at(x, z), PEW = 0x6a5a44, PEW_DK = 0x4e4030, drift = [groundColorAt(x, z, "night"), groundColorAt(x, z, "day")];
   w.raw(box(1.1, 1.8, 0.1, x, y, z, 0x2a2018), x - 0.5, z); w.foot.push([x + 0.5, z]);
   w.geos.push(box(1.4, 0.14, 0.14, x, y + 1.8, z + 0.02, 0xcfc8b8), box(0.14, 1.8, 0.14, x - 0.62, y, z + 0.02, 0xcfc8b8), box(0.14, 1.8, 0.14, x + 0.62, y, z + 0.02, 0xcfc8b8), box(0.09, 0.09, 0.09, x + 0.32, y + 0.9, z + 0.08, 0xb8a050));
   // door dressing: plank seams and two strap hinges on the leaf, a worn sill slab at its foot (the church door of S1E10)
@@ -162,8 +162,11 @@ function sceneEscalante() { // S1E10: Dolores meets Arnold beneath the white chu
     put(1.0, 0, 0.08, 0.52, 0.5, PEW_DK);
     w.foot.push(low);
   };
-  pew(x - 2.9, z + 2.4, 0.5, 0.18);
-  pew(x + 3.0, z + 3.1, -0.35, -0.12);
+  pew(x - 2.9, z + 2.4, 0.5, 0.07);
+  pew(x + 4.4, z + 0.5, 0.2, -0.06);
+  pew(x - 5.0, z + 3.6, 0.25, 0.05); // more pews spilled out of the church, in loose rows (S1E10 interior: plain wooden pews)
+  pew(x + 7.5, z + 2.2, -0.15, -0.04);
+  pew(x + 8.6, z + 0.2, 0.4, 0.05);
   return w.done(x, z);
 }
 /** Maze-hill scene sizes (m). Tour finding: at the 8 m standoff the 0.7 m box, 1.2 m shovel and 0.9 m cross vanished; the box is now 0.8 m wide and the props are chunkier and taller. */
