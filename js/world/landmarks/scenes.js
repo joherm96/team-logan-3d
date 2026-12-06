@@ -2,6 +2,7 @@
 // S1/S2 scene (the episode tag lives in data/landmarks.json and in HALT_CARDS in js/train/halts.js). Props and static camp silhouettes.
 // Every base sits on heightAt (seated boxes are conformed to it; posts start at heightAt - 0.05). Flat night colours, no textures.
 import { ghostLife } from "./ghost-life.js";
+import { wellLife } from "./well-life.js";
 import { heightAt } from "../height.js";
 import { box, post, cross, mound, rock, flat, piece, groundMin, footprint, gable } from "./parts.js";
 import { groundColorAt } from "../chunks.js";
@@ -130,6 +131,7 @@ function sceneDryWell() { // S1E1: Peter Abernathy finds the photograph in the d
   { const bx = x - 1.7, bz = z + 0.5, by = at(bx, bz); w.raw(post(0.15, 0.21, 0.3, 8, bx, by, bz, 0x80808a), bx, bz); w.geos.push(mound(0.15, 0.02, 8, bx, by + 0.3, bz, 0x80808a), box(0.3, 0.025, 0.04, bx + 0.4, by + 0.0, bz - 0.2, 0x80808a, 0.5)); } // the bucket, upside down (narrow base up), its bail lying beside it
   { const rx = x - 1.0, rz = z - 1.55; w.geos.push(rock(0.3, 0.2, rx, at(rx, rz), rz, 0x6a665e, 0.4)); } // a stone knocked off the ring
   { const rx = x + 0.9, rz = z - 1.7; w.geos.push(rock(0.2, 0.14, rx, at(rx, rz), rz, 0x625e58, 1.2)); }
+  wellLife(w, { horse, barrel, lantern, strip: scratchedStrip }); // round 2: ranch-edge life, S1E1
   return w.done(x, z);
 }
 /** Rail-bench layout (m). The Sweetwater line runs north-south at x = 63.5, so the bench faces +x (east) toward it. Tour finding: it used to face south, away from the line, and read as a grey box at 8 m. */
@@ -503,7 +505,7 @@ function sceneGhost() { // S2E8: Akecheta's maze stone, drying rack, cooking tri
 export const SCENES = Object.freeze([["dry-well", sceneDryWell], ["rail-bench", sceneRailBench], ["escalante", sceneEscalante], ["maze-hill", sceneMazeHill], ["cemetery", sceneCemetery],
   ["pariah", scenePariah], ["las-mudas", sceneMudas], ["fort-forlorn-hope", sceneFort], ["end-of-the-line", sceneEndline], ["ghost-nation", sceneGhost]]);
 export const SCENE_BUDGET = 420;
-export const SCENE_CAPS = Object.freeze({ pariah: 3890, "ghost-nation": 2937 }); // per-place cap (tris) where the more-life pass added dressing; others use SCENE_BUDGET * 3
+export const SCENE_CAPS = Object.freeze({ pariah: 3890, "ghost-nation": 2937, "dry-well": 4000 }); // per-place cap (tris) where the more-life pass added dressing; others use SCENE_BUDGET * 3
 export const buildScenes = () => SCENES.map(([id, build]) => ({ id, piece: build() }));
 
 // ---- halts: props placed from the stop's own frame (u along the line, v toward the platform) ----
