@@ -224,8 +224,8 @@ export function initRegion(app, env = {}) {
     const same = popup && popup.dataset.for === it.id; closePopup(); if (same) return;
     const sheet = !!lay; // narrow plate: a bottom sheet under the plate (never over its pins); wide plate: the in-plate list as before
     if (sheet) {
-      const pr = plate.getBoundingClientRect(), vh = (doc.documentElement && doc.documentElement.clientHeight) || 800, top = Math.min(Math.round(pr.bottom) + 6, vh - 150);
-      popup = css(doc.createElement("div"), "position:fixed;left:3%;right:3%;top:" + top + "px;bottom:6px;overflow:auto;z-index:60;background:#f3e6cc;border:2px solid #2f5a44;border-radius:8px;padding:.25rem;box-shadow:0 -4px 14px #0007");
+      const pr = plate.getBoundingClientRect(), vh = (doc.documentElement && doc.documentElement.clientHeight) || 800, top = Math.min(Math.round(pr.bottom) + 6, vh - 230);
+      popup = css(doc.createElement("div"), "position:fixed;left:3%;right:3%;top:" + top + "px;bottom:4rem;overflow:auto;z-index:60;background:#f3e6cc;border:2px solid #2f5a44;border-radius:8px;padding:.25rem;box-shadow:0 -4px 14px #0007");
     } else popup = css(doc.createElement("div"), "position:absolute;left:6%;right:6%;bottom:4%;max-height:46%;overflow:auto;z-index:5;background:#f3e6cc;border:2px solid #2f5a44;border-radius:8px;padding:.3rem;box-shadow:0 4px 14px #0007");
     popup.dataset.for = it.id; popup.id = "region-cluster-list"; popup.setAttribute("role", "list");
     const hd = css(doc.createElement("div"), "display:flex;justify-content:space-between;align-items:center;font-size:.8rem;padding:0 .3rem;color:#1f3a2c"); const t = doc.createElement("span"); t.textContent = it.type === "cluster" ? it.label : STR.heading;
