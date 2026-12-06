@@ -133,7 +133,7 @@ export function createCrowdSim(opts) {
       idx, id: f.id, kind: f.kind || "folk", look: f.look, name: f.name, react: f.react || "head", tiers: f.tiers,
       speed: f.speed || 1.2, wobble: rng() * TAU, x: 0, y: 0, z: 0, yaw: 0, vx: 0, vz: 0, sp: 0, headYaw: 0, headTo: 0, lookT: 6 + rng() * 4, lookHold: 0,
       state: f.post ? "post" : "walk", action: "walk", dwellT: 0, dwellFace: 0, hx: 0, hz: 0, ox: 0, oz: 0,
-      tau: rng(), phase: 0, sweepPhase: rng() * TAU, amp: 0, legAmp: 0, armAmp: 0, bend: 0, lean: 0, raise: 0, hidden: false, sway: rng() * TAU,
+      tau: rng(), act: 0, armSync: 0, broom: false, phase: 0, sweepPhase: rng() * TAU, amp: 0, legAmp: 0, armAmp: 0, bend: 0, lean: 0, raise: 0, hidden: false, sway: rng() * TAU,
       node: -1, goal: -1, path: [], pi: 0, jitter: 0, dodge: rng() < 0.5 ? 1 : -1, picks: 0, goneT: 0, blockedT: 0, arriveT: 0, px: 0, pz: 0, claimedExit: -1, isLeader: false,
       leader: null, pairSide: 1, away: 0, near: false, post: null, waitT: 0, goals: [], trail: [], dist: 0,
     };
@@ -412,10 +412,13 @@ export function createCrowdSim(opts) {
   }
 
   function pose(f, h, moved) { // action -> gait channels (what the shader reads)
-    const walking = f.sp > 0.05 && f.state !== "post", sweeping = !walking && f.state !== "walk" && f.action === "sweep";
+    f.act += (moved / h - f.act) * Math.min(1, 8 * h); // speed actually achieved: a walker held still by a wall, a queue or the player does not step in place
+    const walking = f.sp > 0.05 && f.act > 0.1 && f.state !== "post", sweeping = !walking && f.state !== "walk" && f.action === "sweep" && !f.held;
     const ampT = walking ? clamp(f.sp / 1.25, 0.35, 1) * swing : 0;
-    f.amp = approach(f.amp, ampT, (f.amp < 0.3 ? 2.0 : 0.25) * h);
+    f.amp = approach(f.amp, ampT, (walking && f.amp < 0.3 ? 2.0 : walking ? 0.25 : 2.5) * h); // legs settle quickly once the feet stop
     f.legAmp = f.amp;
+    if (sweeping) f.armSync = 1; else if (f.armAmp < 0.02) f.armSync = 0; // sweeping: both arms swing together (a stroke), walking: opposite (a gait); the flip waits until the arms are down
+    f.broom = f.armSync > 0; // held while sweeping and until the arms have settled
     f.armAmp = approach(f.armAmp, walking ? f.amp : sweeping ? 1.25 * swing : 0, 6 * h);
     if (walking && f.amp > 0.02) {
       f.tau += moved / strideFor(f.amp);
