@@ -9,11 +9,11 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = sys.argv[1] if len(sys.argv) > 1 else "/tmp"
 os.makedirs(OUT, exist_ok=True)
 TEN = "dolores teddy mib maeve clementine hector armistice lawrence william logan".split()
-ALL = json.load(open(os.path.join(ROOT, "data", "cast.json")))["figures"]  # cast27: 27 figures; this test drives the original ten in town
+ALL = json.load(open(os.path.join(ROOT, "data", "cast.json")))["figures"]  # cast32: 32 figures (27 + 5 scene figures); this test drives the original ten in town
 CAST = [c for c in ALL if c["id"] in TEN]
 LOW = [c for c in CAST if "low" in c.get("tiers", ["low", "medium", "high"])]
 ALL_LOW = [c for c in ALL if "low" in c.get("tiers", ["low", "medium", "high"])]
-assert len(CAST) == 10 and len(LOW) == 8 and len(ALL) == 27 and sorted(c["id"] for c in CAST) == sorted(TEN)
+assert len(CAST) == 10 and len(LOW) == 8 and len(ALL) == 32 and sorted(c["id"] for c in CAST) == sorted(TEN)
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), functools.partial(Q, directory=ROOT))
@@ -66,7 +66,7 @@ STATS = """async () => { __logan.step(0); for (let i = 0; i < 2; i++) await new 
 with sync_playwright() as p:
     b, pg, errs = boot(p, "high")
     check("walk starts", mode(pg) == "WALK")
-    check("all 27 named figures are in the crowd", sorted(f["id"] for f in named(pg)) == sorted(c["id"] for c in ALL))
+    check("all 32 named figures are in the crowd", sorted(f["id"] for f in named(pg)) == sorted(c["id"] for c in ALL))
     steps(pg, 600)  # 10 s
     for c in CAST:
         f = fig(pg, c["id"])
@@ -129,7 +129,7 @@ with sync_playwright() as p:
 with sync_playwright() as p:
     b, pg, errs = boot(p, "low")
     nm = named(pg)
-    check("6. Low tier lists the 25 Low figures (the eight Low talkers and the placeholders)", sorted(f["id"] for f in nm) == sorted(c["id"] for c in ALL_LOW), [f["id"] for f in nm])
+    check("6. Low tier lists the 30 Low figures (the eight Low talkers and the placeholders)", sorted(f["id"] for f in nm) == sorted(c["id"] for c in ALL_LOW), [f["id"] for f in nm])
     check("6. the crowd renders in Low", pg.evaluate("__logan.stats().calls") > 0)
     for c in LOW:
         place(pg, c["id"])
