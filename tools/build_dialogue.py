@@ -5,10 +5,12 @@ review page content/review/dialogue-script.html.   --check FILE...  lints only (
 .dlg grammar (one file per character; '#' starts a comment):
   header:   character: id | name: Full Name | status: DRAFT|REVIEWED|APPROVED | thinker: id
             overhead: <line, <25 words> | src: S1E1 Title or S2E3 Title (or 'own' = our line; overhead: none + src: none = no quote, name and role only) | farewell: <line>
+            by: <optional speaker of the overhead quote if not the character, e.g. Dolores, as Wyatt>
   node:     == id ==            (nodes 'start' and optional 'return_visit' are special)
   guards:   if seen(flag) -> node | if !seen(flag) -> node | if visited(build-3) -> node
             if talked(id) -> node | if loop >= 2 -> node        (top to bottom, on entry)
   effects:  set flag | clear flag
+  echo:     echo: S1E4   (optional, once per node: the written scene echoes that episode; shown as a small tag)
   text:     plain line = narration;  Name: "spoken line" (<=140 chars);  src: S1E3 Title (after a spoken
             line = a real show quote, <25 words);  note: author-only (review page only)
   replies:  * "text" -> target | open build-N | thinker id | set flag      (<=4 per node)
@@ -71,7 +73,7 @@ def parse(text, fname="<dlg>"):
             d["nodes"][node] = {"guards": [], "beats": [], "replies": [], "set": [], "clear": [], "notes": [], "line": n}
             continue
         if node is None:
-            m = re.fullmatch(r"(character|name|status|thinker|overhead|src|farewell):\s*(.*)", line)
+            m = re.fullmatch(r"(character|name|status|thinker|overhead|src|by|farewell):\s*(.*)", line)
             if not m:
                 err(n, "expected a header field before the first node, got: %s" % line[:40])
                 continue
@@ -80,6 +82,8 @@ def parse(text, fname="<dlg>"):
                 d["overheadSrc"] = v
             elif k == "character":
                 d["id"] = v
+            elif k == "by":
+                d["overheadBy"] = v
             else:
                 d[k] = v
             continue
@@ -95,6 +99,14 @@ def parse(text, fname="<dlg>"):
         elif re.match(r"(set|clear)\s+[\w.]+$", line):
             k, f = line.split()
             nd[k].append(f)
+        elif re.match(r"echo:", line):
+            ev = line[5:].strip()
+            if not SRC_RE.match(ev):
+                err(n, "echo '%s' must be an episode S1E1..S2E10" % ev)
+            elif "echo" in nd:
+                err(n, "node '%s' has two echo: lines" % node)
+            else:
+                nd["echo"] = ev
         elif line.startswith("note:"):
             nd["notes"].append(line[5:].strip())
         elif line.startswith("src:"):
