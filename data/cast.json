@@ -26,7 +26,7 @@
     {"id": "juliet", "name": "Juliet", "look": "juliet", "anchor": [-226.6, -177], "face": 334, "role": "Delos family", "season": "S2"},
     {"id": "akecheta", "name": "Akecheta", "look": "akecheta", "anchor": [-531.6, -313.2], "face": 240, "role": "Ghost Nation", "season": "S2"},
     {"id": "emily", "name": "Emily", "look": "emily", "anchor": [-143, 143], "face": 315, "role": "Rancher's daughter", "season": "S2"},
-    {"id": "wyatt", "name": "Wyatt", "look": "wyatt", "anchor": [-383, 398], "face": 270, "role": "Outlaw, Escalante", "season": "S2"},
+    {"id": "wyatt", "name": "Wyatt", "look": "wyatt", "anchor": [-340, -401], "face": 270, "role": "Outlaw, Escalante", "season": "S2"},
     {"id": "peterabernathy", "name": "Peter Abernathy", "look": "peterabernathy", "anchor": [-40, -44], "face": 0, "role": "Rancher, the dry well", "ep": "S1E1"},
     {"id": "lawrencesdaughter", "name": "Lawrence's Daughter", "look": "lawrencesdaughter", "anchor": [333.4, -296.8], "face": 180, "role": "Las Mudas fountain", "ep": "S1E4"},
     {"id": "majorcraddock", "name": "Major Craddock", "look": "majorcraddock", "anchor": [610, -480], "face": 180, "role": "Confederado, Fort Forlorn Hope gate", "season": "S2", "ep": "S2E2"},
