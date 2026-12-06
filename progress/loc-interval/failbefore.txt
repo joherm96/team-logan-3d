@@ -1,0 +1,56 @@
+✖ win without setInterval: no throw (11.39625ms)
+✖ retry interval is cleared after the cap when controls never appear (0.248334ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 91.00225
+
+✖ failing tests:
+
+test at tests/unit/loc-interval.test.mjs:13:1
+✖ win without setInterval: no throw (11.39625ms)
+  AssertionError [ERR_ASSERTION]: Got unwanted exception.
+  Actual message: "win.setInterval is not a function"
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/loc-interval/tests/unit/loc-interval.test.mjs:16:16)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: TypeError: win.setInterval is not a function
+        at initLocations (file:///Users/jonahherman/Projects/logan-3d-wt/loc-interval/js/ui/locations.js:232:41)
+        at file:///Users/jonahherman/Projects/logan-3d-wt/loc-interval/tests/unit/loc-interval.test.mjs:16:35
+        at getActual (node:assert:580:5)
+        at strict.doesNotThrow (node:assert:748:32)
+        at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/loc-interval/tests/unit/loc-interval.test.mjs:16:16)
+        at Test.runInAsyncScope (node:async_hooks:226:14)
+        at Test.run (node:internal/test_runner/test:1382:25)
+        at Test.start (node:internal/test_runner/test:1242:17)
+        at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17),
+    expected: undefined,
+    operator: 'doesNotThrow',
+    diff: 'simple'
+  }
+
+test at tests/unit/loc-interval.test.mjs:20:1
+✖ retry interval is cleared after the cap when controls never appear (0.248334ms)
+  AssertionError [ERR_ASSERTION]: stops within 100 ticks, got 199
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/loc-interval/tests/unit/loc-interval.test.mjs:27:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

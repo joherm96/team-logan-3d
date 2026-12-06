@@ -227,9 +227,9 @@ export function initLocations(app, env = {}) {
   const attach = () => {
     const inp = app.controls && app.controls.input;
     if (inp && inp.on) { removeKey = inp.on(OPEN_KEY, () => { if (isOpen) return; open(); }); return true; }
-    return ++tries >= 200;
+    return ++tries >= 100; // give up after ~10 s (100 tries at 100 ms)
   };
-  if (!attach() && win) { const t = win.setInterval(() => { if (attach()) win.clearInterval(t); }, 100); }
+  if (!attach() && win && typeof win.setInterval === "function") { const t = win.setInterval(() => { if (attach()) win.clearInterval(t); }, 100); }
   api.dispose = () => { if (removeKey) removeKey(); root.remove(); };
   return api;
 }
