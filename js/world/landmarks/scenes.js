@@ -129,9 +129,27 @@ function sceneRailBench() { // S1E1: Teddy steps off the train onto the station 
   return w.done(x, z);
 }
 function sceneEscalante() { // S1E10: Dolores meets Arnold beneath the white church: a small door at the foot of the sunk steeple
-  const w = group("scene-escalante"), [sx, sz] = ESCALANTE.steeple, x = sx, z = sz + 1.56, y = at(x, z);
+  const w = group("scene-escalante"), [sx, sz] = ESCALANTE.steeple, x = sx, z = sz + 1.56, y = at(x, z), PEW = 0x8a7656, PEW_DK = 0x6a553c, drift = [groundColorAt(x, z, "night"), groundColorAt(x, z, "day")];
   w.raw(box(1.1, 1.8, 0.1, x, y, z, 0x2a2018), x - 0.5, z); w.foot.push([x + 0.5, z]);
   w.geos.push(box(1.4, 0.14, 0.14, x, y + 1.8, z + 0.02, 0xcfc8b8), box(0.14, 1.8, 0.14, x - 0.62, y, z + 0.02, 0xcfc8b8), box(0.14, 1.8, 0.14, x + 0.62, y, z + 0.02, 0xcfc8b8), box(0.09, 0.09, 0.09, x + 0.32, y + 0.9, z + 0.08, 0xb8a050));
+  // door dressing: plank seams and two strap hinges on the leaf, a worn sill slab at its foot (the church door of S1E10)
+  for (const k of [-0.28, 0.0, 0.28]) w.geos.push(box(0.03, 1.7, 0.03, x + k, y, z + 0.06, 0x14100c));
+  for (const hy of [0.4, 1.35]) w.geos.push(box(0.5, 0.07, 0.04, x - 0.3, y + hy, z + 0.07, IRON));
+  w.geos.push(box(1.5, 0.08, 0.5, x, y - 0.02, z + 0.3, 0x7a7466));
+  // sand drifts banked against the tower either side of the door: the white base no longer ends in a hard line (S1E10: church half swallowed by the desert)
+  for (const [dx, dz, r, h, hs] of [[-2.4, 0.1, 1.2, 0.55, 0], [2.4, 0.0, 1.1, 0.45, 0]]) { const mx = x + dx, mz = z + dz, rim = [[r, 0], [-r, 0], [0, r], [0, -r]].map(([u, v]) => [mx + u, mz + v]).reduce((a, q) => (heightAt(q[0], q[1]) < heightAt(a[0], a[1]) ? q : a)); w.raw(mound(r, h, 8, mx, at(rim[0], rim[1]) - 0.05, mz, ...drift), rim[0], rim[1]); } // base on the lowest rim point, the high side sinks in
+  // two pews tipped out of the church and half sunk in the sand in front of the door (S1E10: the church interior is rows of plain wooden pews)
+  const pew = (px, pz, yaw, tilt) => {
+    const c = Math.cos(yaw), s = Math.sin(yaw), L = (u, v) => [px + u * c + v * s, pz - u * s + v * c], ends = [L(-1.0, 0), L(1.0, 0)], low = ends.reduce((a, q) => (heightAt(q[0], q[1]) < heightAt(a[0], a[1]) ? q : a)), y0 = at(low[0], low[1]) + 0.02; // sits on the lower end, the other end sinks in
+    const put = (u, v, ww, hh, dd, hex, yy = 0) => { const [bx, bz] = L(u, v); w.geos.push(box(ww, hh, dd, bx, y0 + yy, bz, hex, yaw, 0, tilt)); };
+    put(0, 0, 2.1, 0.07, 0.46, PEW, 0.45);          // seat
+    put(0, -0.23, 2.1, 0.5, 0.07, PEW_DK, 0.45);    // back rest
+    put(-1.0, 0, 0.08, 0.52, 0.5, PEW_DK);          // end slabs
+    put(1.0, 0, 0.08, 0.52, 0.5, PEW_DK);
+    w.foot.push(low);
+  };
+  pew(x - 2.9, z + 2.4, 0.5, 0.18);
+  pew(x + 3.0, z + 3.1, -0.35, -0.12);
   return w.done(x, z);
 }
 /** Maze-hill scene sizes (m). Tour finding: at the 8 m standoff the 0.7 m box, 1.2 m shovel and 0.9 m cross vanished; the box is now 0.8 m wide and the props are chunkier and taller. */
