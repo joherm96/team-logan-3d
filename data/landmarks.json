@@ -52,7 +52,7 @@
       "card": { "title": "Fort Forlorn Hope: Craddock's Confederados (S2E2 Reunion)", "draft": true, "body": "A plain wooden stockade stands on open ground with its gate left open and a grey pennant hanging limp. Inside there's one long low barracks and a lot of quiet. It's a wall built to keep watch over a place that doesn't seem to need watching." }
     },
     {
-      "id": "end-of-the-line", "label": "the lookout rail", "pos": [606, 516],
+      "id": "end-of-the-line", "label": "End of the Line overlook", "pos": [606, 516],
       "trigger": "press", "verb": "look", "radius": 8, "discover": 40, "draft": true,
       "actions": [{ "type": "card" }],
       "card": { "title": "End of the Line: Ghost Nation masks on poles (S1E7 Trompe L'Oeil)", "draft": true, "body": "The line runs on into the rock. No one here will say where it goes." }

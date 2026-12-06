@@ -272,7 +272,14 @@ function sceneFort() { // S2E2-3: Craddock's Confederados: gallows and courtyard
 }
 function sceneEndline() { // S1E7: Ghost Nation masks on poles along the tracks, seen from the train
   const w = group("scene-end-of-the-line"), F = endlineFrame(), yaw = Math.atan2(-F.tz, F.tx);
-  for (let i = 0; i < 5; i++) { const [px, pz] = F.at(-16 + i * 5.5, F.stubV + 2.6); maskPole(w, px, pz, yaw); }
+  // S1E7: extend the existing trackside mask display by four poles. Broad, two-sided
+  // silhouettes stay legible from the overlook; no figures or speculative camp props.
+  for (let i = 0; i < 9; i++) {
+    const [px, pz] = F.at(-18 + i * 3.5, F.stubV + 2.6), y = at(px, pz), h = 2.6 + (i % 3) * 0.12;
+    w.raw(post(0.055, 0.085, h, 5, px, y, pz, DARK_WOOD), px, pz);
+    w.geos.push(box(0.5, 0.62, 0.09, px, y + h - 0.63, pz, MASK, yaw),
+      box(0.07, 0.52, 0.11, px, y + h - 0.58, pz, BONE, yaw));
+  }
   const [cx, cz] = F.at(-5, F.stubV + 2.6);
   return w.done(cx, cz);
 }
