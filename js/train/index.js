@@ -18,6 +18,7 @@ import { CAR_OFFSETS } from "./controller.js";
 import { trackPath } from "../world/biome-data.js";
 import { heightAt, walkable } from "../world/height.js";
 import { createStationCall, createHopFade } from "./station.js";
+import { STR } from "../interact/strings.js";
 
 const SEAT_X = 0.55, SEAT_Y = 2.4; // eye position in the first coach: metres right of the centreline, above the railhead
 const CAPTIONS = { whistle: "A train whistle", brake: "Brakes squeal", bell: "A bell rings", clatter: "Wheels on the rails" };
@@ -73,7 +74,7 @@ export async function initTrain(app, env = {}) {
   const rideCars = [0, 1, 2, 3].map(() => ({ x: 0, y: 0, z: 0, h: 0 })); // the one set of car poses for ride / visiting / lingering train
   const tmp = { x: 0, z: 0, h: 0 };
   const walkOk = (x, z) => walkable(x, z, 905);
-  const halts = createHalts({ faces: haltFaces(lm), route, heightAt, walkable: walkOk, cars: rideCars, onBoard: (i, h) => startRide(i, h) });
+  const halts = createHalts({ sweetwater: { platform: stop.platform, z: stop.z }, faces: haltFaces(lm), route, heightAt, walkable: walkOk, cars: rideCars, onBoard: (i, h) => startRide(i, h) });
   const rails = createRails(route, trackPath, heightAt);
   const doc = win.document;
   const hud = createRideHud({ doc, ui: app.ui, input: app.controls && app.controls.input });
@@ -183,7 +184,7 @@ export async function initTrain(app, env = {}) {
       return { kind: "board", id, ref: { id, x: plat.x, z: plat.z, verb: k }, dist, angle: 0, score: dist / 40 };
     },
     model(ref) {
-      const action = ref.verb === "board" ? "E · Board" : "E · Call the train";
+      const action = ref.verb === "board" ? STR.keyBoard : STR.keyCallTrain;
       return { id: ref.id, kind: "board", coming: false, key: "E", action, label: "train", sub: null, text: action };
     },
     activate(ref) {

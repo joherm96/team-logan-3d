@@ -70,7 +70,11 @@ test("halt arrival stands on the platform, >= 3.5 m from the rails, facing the t
   }
   const sw = train.stops.find((x) => x.id === "sweetwater"), a = haltStand(sw);
   assert.ok(a.x >= sw.platform.x[0] && a.x <= sw.platform.x[1] && walkable(a.x, a.z));
-  assert.ok(Math.sin(a.yaw) < -0.99); // forward is east, toward the rails at x 63.5
+  assert.ok(Math.sin(a.yaw) > 0.4); // forward points west, toward the station door and the town, not east at the rails (x 63.5)
+  const fx = -Math.sin(a.yaw), fz = -Math.cos(a.yaw), tx = sw.platform.x[0] - a.x, tz = sw.z - a.z, d = Math.hypot(tx, tz);
+  assert.ok((fx * tx + fz * tz) / d > 0.99, "Sweetwater arrival faces the station's platform door");
+  assert.ok(fx * (sw.x - a.x) < 0, "Sweetwater arrival does not face the rails");
+  assert.ok(Math.hypot(a.x - sw.x, a.z - sw.z) >= 3.5);
 });
 
 test("the plate maps the land square: centre in the middle, north up", () => {

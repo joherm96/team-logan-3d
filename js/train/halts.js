@@ -10,6 +10,7 @@ import { CAR_OFFSETS } from "./controller.js";
 import { RAIL_NIGHT } from "../style/materials.js";
 import { ORIGIN } from "../world/biome-data.js";
 import { distToLine } from "./route.js";
+import { STR } from "../interact/strings.js";
 import { buildHaltScene } from "../world/landmarks/scenes.js";
 
 export const PLAT = Object.freeze({ len: 14, wid: 3, off: 4.6, top: 0.3 });
@@ -60,6 +61,40 @@ export function layoutHalts(route, walkable, skip = ["sweetwater"], faces = {}) 
   return out;
 }
 
+
+const IRON_D = 0x24201e, CRATE = 0x7a5836, CRATE_D = 0x5e4228, BARREL = 0x6a4a30, LAMP_GLOW = 0xffd27a, BOARD = 0x3a2c22;
+/**
+ * Sweetwater platform dressing (the platform itself is drawn by world/props.js): [{geo, hex}] in world space, placed on the platform data box
+ * {x:[a,b], z:[a,b]} and kept to its two edges (wall side x0+0.5, track side x1-0.3), away from the door zone at stopZ and the cast marks.
+ * Two lamp posts, two benches, a crate stack, a water barrel, a blank timetable board. About 450 triangles.
+ */
+export function sweetwaterDressing(platform, stopZ, y0 = 0.05) {
+  const [x0, x1] = platform.x, [z0, z1] = platform.z, out = [];
+  const box = (w, h, d, x, y, z, hex, ry = 0) => { const g = new THREE.BoxGeometry(w, h, d); g.rotateY(ry); g.translate(x, y0 + y, z); out.push({ geo: g, hex }); };
+  const wx = x0 + 0.65, ex = x1 - 0.3; // wall-side and track-side lines
+  const lamp = (x, z) => {
+    box(0.22, 0.3, 0.22, x, 0.15, z, IRON_D); box(0.1, 3.0, 0.1, x, 1.5, z, IRON_D);
+    box(0.5, 0.06, 0.06, x - 0.2, 3.0, z, IRON_D); // arm toward the walkway
+    box(0.26, 0.34, 0.26, x - 0.42, 2.8, z, LAMP_GLOW); box(0.34, 0.06, 0.34, x - 0.42, 3.0, z, IRON_D);
+  };
+  lamp(ex, z0 + 4.5); lamp(ex, z1 - 8);
+  const bench = (z) => { // faces east, back to the wall side
+    box(0.42, 0.08, 2.0, wx, 0.46, z, WOOD); box(0.06, 0.5, 2.0, wx - 0.18, 0.75, z, WOOD);
+    for (const dz of [-0.85, 0.85]) box(0.36, 0.42, 0.08, wx, 0.21, z + dz, IRON_D);
+  };
+  bench(z0 + 5); bench(z1 - 6.5);
+  const cz = z1 - 9.2; // crates
+  box(0.6, 0.5, 0.6, wx, 0.25, cz, CRATE, 0.1); box(0.5, 0.42, 0.5, wx + 0.05, 0.71, cz, CRATE_D, -0.2); box(0.46, 0.4, 0.5, wx + 0.1, 0.2, cz - 0.62, CRATE_D, 0.05);
+  const bz = z1 - 1.2; // water barrel with two hoops
+  const barrel = new THREE.CylinderGeometry(0.34, 0.34, 0.9, 8); barrel.translate(wx, y0 + 0.45, bz); out.push({ geo: barrel, hex: BARREL });
+  for (const y of [0.25, 0.65]) { const h = new THREE.CylinderGeometry(0.36, 0.36, 0.05, 8); h.translate(wx, y0 + y, bz); out.push({ geo: h, hex: IRON_D }); }
+  // timetable board: blank slate in a frame on two posts, track side, readable from the walkway
+  const tz = stopZ - 3.4;
+  for (const dz of [-0.55, 0.55]) box(0.1, 1.9, 0.1, ex, 0.95, tz + dz, POST);
+  box(0.06, 0.9, 1.4, ex - 0.04, 1.4, tz, BOARD); box(0.08, 0.06, 1.5, ex - 0.04, 1.88, tz, WOOD); box(0.08, 0.06, 1.5, ex - 0.04, 0.92, tz, WOOD);
+  return out;
+}
+
 function signTexture(label, line) {
   const cv = document.createElement("canvas");
   cv.width = 512; cv.height = line ? 176 : 128;
@@ -84,6 +119,7 @@ export function createHalts(opts) {
   group.name = "ride-halts";
   const parts = [];
   const add = (g, x, y, z, rot, hex) => { g.rotateY(rot); g.translate(x, y, z); parts.push(bakeColor(g, hex)); };
+  if (opts.sweetwater) for (const { geo, hex } of sweetwaterDressing(opts.sweetwater.platform, opts.sweetwater.z)) parts.push(bakeColor(geo, hex));
   const signs = [], scenes = [];
   for (const hl of halts) {
     const gy = heightAt(hl.plat.cx, hl.plat.cz);
@@ -162,7 +198,7 @@ export function createHalts(opts) {
       }
       return null;
     },
-    model(ref) { const action = ref.verb === "board" ? "E · Board" : "E · Call the train"; return { id: ref.id, kind: "board", coming: false, key: "E", action, label: ref.hl.label, sub: ref.hl.card ? ref.hl.card.tag : null, text: action }; },
+    model(ref) { const action = ref.verb === "board" ? STR.keyBoard : STR.keyCallTrain; return { id: ref.id, kind: "board", coming: false, key: "E", action, label: ref.hl.label, sub: ref.hl.card ? ref.hl.card.tag : null, text: action }; },
     activate(ref) {
       if (ref.verb === "call") return call(ref.hl.i);
       const hl = take();
