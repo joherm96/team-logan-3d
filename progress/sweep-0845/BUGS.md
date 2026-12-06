@@ -7,7 +7,7 @@ Looked at (image reads): desk reader t0 and t3, mob town map, mob region map, mo
 ## Ranked bugs
 
 1. "Back at the gate" button stays on screen after Back to town finishes (mobile, upper centre, under the top bar, over the sky). Same as 0415 #7 and 0700 #6; still present.
-   - Shot: 6-back-at-gate-lingers.png (mob-54, also checked desk-53 step ran same path). Likely js/interact/landmarks.js or js/interact/threshold.js (button not hidden after returning).
+   - Shot: 6-back-at-gate-lingers.png (mob-54; desktop desk-53 not viewed). Likely js/interact/landmarks.js or js/interact/threshold.js (button not hidden after returning).
 2. Mobile approach to the dry well: the "E . Look at the dry well" prompt box is drawn behind/overlapping the Locations button (prompt bottom edge runs under the button's top edge, prompt and button visibly collide).
    - Shot: 5-dry-well-prompt-over-locations.png (mob-24). Likely js/interact/prompt.js (bottom offset on narrow screens vs the Locations button in js/ui/hud.js or locations.js).
 3. Mobile region map, tapped badge ("Sweetwater . 14"): the popup sits on top of the map and hides place labels (Mesa, Dry well partly, Las Mudas/Pariah, Rail bench); it is clipped at the bottom of the plate, so the list shows only 3 rows (Dolores, Teddy, part of Man in Black) and needs scrolling; the Close link floats at the right with a large empty gap below the heading. Readable, nothing overlapping the buttons, but cramped.
