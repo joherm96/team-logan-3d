@@ -6,6 +6,7 @@ import{CAR_OFFSETS}from "./controller.js";
 import{RAIL_NIGHT}from "../style/materials.js";
 import{ORIGIN}from "../world/biome-data.js";
 import{distToLine}from "./route.js";
+import{STR}from "../interact/strings.js";
 import{buildHaltScene}from "../world/landmarks/scenes.js";
 export const PLAT=Object.freeze({len:14,wid:3,off:4.6,top:0.3});
 export const APPROACH_FROM=140,APPROACH_T=7,LEAVE_FAR=180,WAIT_MAX=60,WAIT_AWAY=60;
@@ -47,6 +48,82 @@ sign:{x:cx + tx*5,z:cz + tz*5,rot:h,face:-side},card:HALT_CARDS[s.id]||null,
 });
 return out;
 }
+const IRON_D=0x24201e,CRATE=0x7a5836,CRATE_D=0x5e4228,BARREL=0x6a4a30,LAMP_GLOW=0xffd27a,BOARD=0x3a2c22;
+export function sweetwaterDressing(platform,stopZ,y0=0.05){
+const[x0,x1]=platform.x,[z0,z1]=platform.z,out=[];
+const box=(w,h,d,x,y,z,hex,ry=0)=>{const g=new THREE.BoxGeometry(w,h,d);g.rotateY(ry);g.translate(x,y0 + y,z);out.push({geo:g,hex});};
+const wx=x0 + 0.65,ex=x1 - 0.3;
+const lamp=(x,z)=>{
+box(0.22,0.3,0.22,x,0.15,z,IRON_D);box(0.1,3.0,0.1,x,1.5,z,IRON_D);
+box(0.5,0.06,0.06,x - 0.2,3.0,z,IRON_D);
+box(0.26,0.34,0.26,x - 0.42,2.8,z,LAMP_GLOW);box(0.34,0.06,0.34,x - 0.42,3.0,z,IRON_D);
+};
+lamp(ex,z0 + 4.5);lamp(ex,z1 - 8);
+const bench=(z)=>{
+box(0.42,0.08,2.0,wx,0.46,z,WOOD);box(0.06,0.5,2.0,wx - 0.18,0.75,z,WOOD);
+for(const dz of[-0.85,0.85])box(0.36,0.42,0.08,wx,0.21,z + dz,IRON_D);
+};
+bench(z0 + 5);bench(z1 - 6.5);
+const cz=z1 - 9.2;
+box(0.6,0.5,0.6,wx,0.25,cz,CRATE,0.1);box(0.5,0.42,0.5,wx + 0.05,0.71,cz,CRATE_D,-0.2);box(0.46,0.4,0.5,wx + 0.1,0.2,cz - 0.62,CRATE_D,0.05);
+const bz=z1 - 1.2;
+const barrel=new THREE.CylinderGeometry(0.34,0.34,0.9,8);barrel.translate(wx,y0 + 0.45,bz);out.push({geo:barrel,hex:BARREL});
+for(const y of[0.25,0.65]){const h=new THREE.CylinderGeometry(0.36,0.36,0.05,8);h.translate(wx,y0 + y,bz);out.push({geo:h,hex:IRON_D});}
+const tz=stopZ - 3.4;
+for(const dz of[-0.55,0.55])box(0.1,1.9,0.1,ex,0.95,tz + dz,POST);
+box(0.06,0.9,1.4,ex - 0.04,1.4,tz,BOARD);box(0.08,0.06,1.5,ex - 0.04,1.88,tz,WOOD);box(0.08,0.06,1.5,ex - 0.04,0.92,tz,WOOD);
+return out;
+}
+const MUDAS_DECK=0x8a6c4a,MUDAS_EDGE=0xd8b868,MUDAS_ROOF=0x6b4a34,SACK=0xb9a27a,TIN=0x7d868c;
+export function mudasDressing(hl,gy){
+const out=[],k=-hl.side,y0=gy + PLAT.top;
+const put=(g,x,y,z,hex,ry=0)=>{g.rotateY(ry);g.translate(x,y,z);g.rotateY(hl.plat.rot);g.translate(hl.plat.cx,y0,hl.plat.cz);out.push({geo:g,hex});};
+const box=(w,h,d,x,y,z,hex,ry=0)=>put(new THREE.BoxGeometry(w,h,d),k*x,y,z,hex,ry);
+const cyl=(r,h,x,y,z,hex,seg=10)=>put(new THREE.CylinderGeometry(r,r,h,seg),k*x,y,z,hex);
+const bx=-1.05;
+box(0.14,0.03,PLAT.len - 0.4,1.38,0.015,0,MUDAS_EDGE);
+const sz=-3.6;
+for(const[x,z]of[[-1.3,-1.2],[-0.7,-1.2],[-1.3,1.2],[-0.7,1.2]])box(0.1,2.3,0.1,x,1.15,sz + z,POST);
+box(0.06,1.7,2.5,-1.34,1.1,sz,WOOD);
+const roof=new THREE.BoxGeometry(1.6,0.08,2.9);roof.rotateZ(k*0.12);put(roof,k*-1.0,2.4,sz,MUDAS_ROOF);
+box(0.42,0.07,1.9,-1.0,0.45,sz,WOOD);
+for(const dz of[-0.8,0.8])box(0.36,0.4,0.07,-1.0,0.2,sz + dz,IRON_D);
+const lz=-1.7;
+box(0.2,0.3,0.2,1.2,0.15,lz,IRON_D);box(0.09,2.8,0.09,1.2,1.4,lz,IRON_D);box(0.5,0.06,0.06,1.0,2.8,lz,IRON_D);
+box(0.24,0.32,0.24,0.78,2.62,lz,LAMP_GLOW);box(0.32,0.06,0.32,0.78,2.82,lz,IRON_D);
+const tz=5.9;
+for(const[x,z]of[[-0.85,-0.3],[-0.85,0.3],[-1.3,-0.3],[-1.3,0.3]])box(0.08,0.9,0.08,x,0.45,tz + z,POST);
+cyl(0.55,0.9,-1.075,1.35,tz,TIN,12);for(const y of[1.05,1.65])cyl(0.57,0.05,-1.075,y,tz,IRON_D,12);
+const cz=1.9;
+box(0.6,0.5,0.6,bx - 0.15,0.25,cz,CRATE,0.12);box(0.5,0.42,0.5,bx - 0.12,0.71,cz,CRATE_D,-0.2);box(0.46,0.4,0.5,bx - 0.1,0.2,cz + 0.65,CRATE_D,0.05);
+box(0.5,0.3,0.34,bx - 0.2,0.15,3.7,SACK,0.3);box(0.3,0.14,0.26,bx - 0.2,0.37,3.7,SACK,-0.2);
+cyl(0.15,0.26,-1.15,0.13,-6.2,IRON_D,8);
+return out;
+}
+const PARIAH_DECK=0x735f48,PARIAH_EDGE=0xc2a870,TRUNK=0x4a3426,TRUNK_B=0xa88a4a;
+export function pariahDressing(hl,gy){
+const out=[],k=-hl.side,y0=gy + PLAT.top;
+const put=(g,x,y,z,hex,ry=0)=>{g.rotateY(ry);g.translate(x,y,z);g.rotateY(hl.plat.rot);g.translate(hl.plat.cx,y0,hl.plat.cz);out.push({geo:g,hex});};
+const box=(w,h,d,x,y,z,hex,ry=0)=>put(new THREE.BoxGeometry(w,h,d),k*x,y,z,hex,ry);
+const cyl=(r,h,x,y,z,hex,seg=10)=>put(new THREE.CylinderGeometry(r,r,h,seg),k*x,y,z,hex);
+box(0.14,0.03,PLAT.len - 0.4,1.38,0.015,0,PARIAH_EDGE);
+const bz=-3.2;
+box(0.42,0.08,1.9,-1.0,0.46,bz,WOOD);box(0.06,0.55,1.9,-1.2,0.78,bz,WOOD);
+for(const dz of[-0.8,0.8])box(0.36,0.42,0.07,-1.0,0.21,bz + dz,IRON_D);
+const lz=2.9;
+box(0.2,0.3,0.2,1.2,0.15,lz,IRON_D);box(0.09,2.8,0.09,1.2,1.4,lz,IRON_D);box(0.5,0.06,0.06,1.0,2.8,lz,IRON_D);
+box(0.24,0.32,0.24,0.78,2.62,lz,LAMP_GLOW);box(0.32,0.06,0.32,0.78,2.82,lz,IRON_D);
+const tz=-6.0;
+for(const[x,z]of[[-0.8,-0.35],[-0.8,0.35],[-1.3,-0.35],[-1.3,0.35]])box(0.08,1.2,0.08,x,0.6,tz + z,POST);
+cyl(0.6,1.0,-1.05,1.7,tz,TIN,12);for(const y of[1.4,2.0])cyl(0.62,0.05,-1.05,y,tz,IRON_D,12);
+box(0.7,0.06,0.7,-1.05,1.2,tz,WOOD);
+const cz=2.7;
+box(0.6,0.5,0.6,-1.15,0.25,cz,CRATE,0.12);box(0.5,0.42,0.5,-1.12,0.71,cz,CRATE_D,-0.2);
+box(0.5,0.3,0.34,-1.2,0.15,-1.9,SACK,0.3);box(0.3,0.14,0.26,-1.2,0.37,-1.9,SACK,-0.2);
+box(0.7,0.4,0.42,-1.15,0.2,4.2,TRUNK,0.1);box(0.72,0.05,0.44,-1.15,0.42,4.2,TRUNK_B,0.1);
+box(0.55,0.32,0.36,-1.1,0.16,5.3,TRUNK_B,-0.15);
+return out;
+}
 function signTexture(label,line){
 const cv=document.createElement("canvas");
 cv.width=512;cv.height=line ? 176:128;
@@ -69,10 +146,13 @@ const group=new THREE.Group();
 group.name="ride-halts";
 const parts=[];
 const add=(g,x,y,z,rot,hex)=>{g.rotateY(rot);g.translate(x,y,z);parts.push(bakeColor(g,hex));};
+if(opts.sweetwater)for(const{geo,hex}of sweetwaterDressing(opts.sweetwater.platform,opts.sweetwater.z))parts.push(bakeColor(geo,hex));
 const signs=[],scenes=[];
 for(const hl of halts){
 const gy=heightAt(hl.plat.cx,hl.plat.cz);
-add(new THREE.BoxGeometry(PLAT.wid,PLAT.top,PLAT.len),hl.plat.cx,gy + PLAT.top / 2,hl.plat.cz,hl.plat.rot,WOOD);
+add(new THREE.BoxGeometry(PLAT.wid,PLAT.top,PLAT.len),hl.plat.cx,gy + PLAT.top / 2,hl.plat.cz,hl.plat.rot,hl.id==="mudas" ? MUDAS_DECK:hl.id==="pariah" ? PARIAH_DECK:WOOD);
+if(hl.id==="mudas")for(const{geo,hex}of mudasDressing(hl,gy))parts.push(bakeColor(geo,hex));
+if(hl.id==="pariah")for(const{geo,hex}of pariahDressing(hl,gy))parts.push(bakeColor(geo,hex));
 const sy=heightAt(hl.sign.x,hl.sign.z);
 const sx=Math.cos(hl.sign.rot)*hl.sign.face,sz=-Math.sin(hl.sign.rot)*hl.sign.face;
 for(const k of[-0.9,0.9])add(new THREE.BoxGeometry(0.12,2.6,0.12),hl.sign.x + Math.sin(hl.sign.rot)*k,sy + 1.3,hl.sign.z + Math.cos(hl.sign.rot)*k,0,POST);
@@ -141,7 +221,7 @@ return{kind:"board",id,ref:{id,x:hl.plat.cx,z:hl.plat.cz,verb,hl},dist,angle:0,s
 }
 return null;
 },
-model(ref){const action=ref.verb==="board" ? "E · Board":"E · Call the train";return{id:ref.id,kind:"board",coming:false,key:"E",action,label:ref.hl.label,sub:ref.hl.card ? ref.hl.card.tag:null,text:action};},
+model(ref){const action=ref.verb==="board" ? STR.keyBoard:STR.keyCallTrain;return{id:ref.id,kind:"board",coming:false,key:"E",action,label:ref.hl.label,sub:ref.hl.card ? ref.hl.card.tag:null,text:action};},
 activate(ref){
 if(ref.verb==="call")return call(ref.hl.i);
 const hl=take();

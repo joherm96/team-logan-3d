@@ -25,8 +25,8 @@ export function haltStand(stop,haltLayout=null){
 const hl=haltLayout&&haltLayout.find((h)=>h.id===stop.id);
 if(hl)return{x:hl.stand.x,z:hl.stand.z,yaw:hl.stand.yaw,pitch:0};
 if(stop.platform){
-const x=(stop.platform.x[0]+ stop.platform.x[1])/ 2,z=stop.z;
-return{x,z,yaw:yawToward(x,z,stop.x,stop.z),pitch:0};
+const x=stop.platform.x[1]- 1.2,z=stop.z + 4.5;
+return{x,z,yaw:yawToward(x,z,stop.platform.x[0],stop.z),pitch:0};
 }
 return{x:stop.x,z:stop.z,yaw:0,pitch:0};
 }

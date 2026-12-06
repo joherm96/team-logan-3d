@@ -2,7 +2,7 @@ import{heightAt}from "../height.js";
 import{box,gable,post,mound,pyramid,rock,rng,footprint,groundMin,piece,conform}from "./parts.js";
 import{PARIAH,PARIAH_PARTS,MUDAS,MUDAS_PARTS,FORT,FORT_TOWER,FORT_POLE,ENDLINE,endlineFrame,GHOST}from "./wave2-data.js";
 const ADOBE=0x8c7658,ADOBE2=0x7a664c,WOOD=0x6a5e50,ROOF=0x4a423a,GREY=0x7a7a80,TIE=0x4c4238,IRON=0x58585e,STONE=0x6e6a62,ROCK=0x4a4a54;
-const FLAGS=[0xb8554a,0xd8c070,0x6a8ab0,0xd2cec2];
+const DARKW=0x4e3e2e,FLAGS=[0xb8554a,0xd8c070,0x6a8ab0,0xd2cec2];
 const SK=1.2,at=(x,z)=>heightAt(x,z)- 0.05;
 const yawOf=(dx,dz)=>Math.atan2(-dz,dx);
 export function seated(x,z,w,d,h,hex,yaw=0,y0=null,sink=0.1){
@@ -17,11 +17,21 @@ geos.push(s.geo);foot.push(...s.foot.slice(1));
 }
 return piece(name,geos,(x0 + x1)/ 2,(z0 + z1)/ 2,groundMin(foot)- 0.05,foot);
 }
-function house(name,x,z,w,d,h,yaw,hex,flat){
+function house(name,x,z,w,d,h,yaw,hex,flat,detail=false){
 const s=seated(x,z,w,d,h,hex,yaw),geos=[s.geo];
+if(detail)geos.push(...adobeDetail(x,z,w,d,h,yaw,s.y));
 if(flat)geos.push(box(w + 0.3,0.3,d + 0.3,x,s.y + h,z,ADOBE2,yaw));
 else geos.push(gable(w + 0.4,1.2,d*0.95,x,s.y + h,z,ROOF,yaw + Math.PI / 2));
 return piece(name,geos,x,z,s.y,s.foot);
+}
+function adobeDetail(x,z,w,d,h,yaw,y0){
+const c=Math.cos(yaw),s=Math.sin(yaw),P=(u,v)=>[x + u*c + v*s,z - u*s + v*c],out=[],DARK=0x1c1812,FRAME=0x5a4a38;
+const[dx,dz]=P(0,-d / 2 - 0.04),gy=heightAt(dx,dz)- 0.06;
+out.push(box(1.05,y0 + 1.95 - gy,0.1,dx,gy,dz,DARK,yaw),box(1.4,0.18,0.2,dx,y0 + 1.9,dz,FRAME,yaw));
+for(const u of[-w*0.3,w*0.3]){const[wx,wz]=P(u,-d / 2 - 0.03);out.push(box(0.7,0.6,0.08,wx,y0 + 1.35,wz,DARK,yaw),box(0.86,0.1,0.14,wx,y0 + 1.95,wz,FRAME,yaw));}
+{const[wx,wz]=P(w / 2 + 0.03,0.4);out.push(box(0.08,0.55,0.65,wx,y0 + 1.4,wz,DARK,yaw));}
+for(let i=0;i<4;i++){const[bx,bz]=P(-w*0.36 + i*(w*0.24),-d / 2 - 0.12);out.push(box(0.14,0.14,0.6,bx,y0 + h - 0.35,bz,FRAME,yaw + Math.PI / 2));}
+return out;
 }
 function bunting(ax,ay,az,bx,by,bz,n,R){
 const out=[],yaw=yawOf(bx - ax,bz - az);
@@ -48,18 +58,36 @@ const s=seated(px,pz,pw,pd,2.6,WOOD,0,g);geos.push(s.geo);foot.push(...s.foot.sl
 }
 geos.push(box(w + 0.6,0.18,d + 0.6,x,g - 0.05 + 2.7,z,ROOF,0,0,-0.0));
 geos.push(...bunting(x - w / 2,g + 2.5,z + d / 2 + 0.25,x + w / 2,g + 2.5,z + d / 2 + 0.25,7,R));
+const col=(bx,bz,top,bw,bd,hex)=>geos.push(box(bw,g + top - at(bx,bz),bd,bx,at(bx,bz),bz,hex));
+geos.push(seated(x,z + 0.1,w - 0.6,d - 0.5,0.05,0x3a2e24,0,"max",0.05).geo,box(w - 1.2,0.07,0.4,x,g + 0.95,z - d / 2 + 0.55,0x8a7650));
+for(let i=0;i<7;i++)col(x - w / 2 + 0.55 + i*((w - 1.1)/ 6),z - d / 2 + 0.33,2.35,0.1,0.05,DARKW);
+for(const k of[-1,1]){
+for(let i=0;i<5;i++)col(x + k*(w / 2 + 0.02),z - d / 2 + 0.6 + i*((d - 1.2)/ 4),2.35,0.05,0.1,DARKW);
+col(x + k*(w / 2 - 0.1),z + d / 2 + 0.2,2.7,0.2,0.2,WOOD);col(x + k*(w / 2 - 0.9),z - d / 2 + 0.55,0.95,0.1,0.34,DARKW);
+}
 pcs.push(piece("shelter",geos,x,z,g - 0.05,foot));
 }
-{const h=PARIAH_PARTS.hut;pcs.push(house("hut",h.x,h.z,h.w,h.d,2.7,h.yaw,WOOD,false));}
+{
+const h=PARIAH_PARTS.hut,hp=house("hut",h.x,h.z,h.w,h.d,2.7,h.yaw,WOOD,false),c=Math.cos(h.yaw),sn=Math.sin(h.yaw),y0=hp.y,DARK=0x1c1812;
+const P=(u,v)=>[h.x + u*c + v*sn,h.z - u*sn + v*c];
+const[dx,dz]=P(h.w / 2 + 0.04,0),gy=heightAt(dx,dz)- 0.06,[sx,sz]=P(h.w / 2 + 0.25,0),[wx,wz]=P(-0.8,h.d / 2 + 0.03),[px,pz]=P(0,1.0);
+hp.geos.push(box(0.1,y0 + 1.95 - gy,0.95,dx,gy,dz,DARK,h.yaw),box(0.16,0.14,1.25,dx,y0 + 1.95,dz,DARKW,h.yaw),box(0.5,0.12,1.3,sx,heightAt(sx,sz)- 0.06,sz,WOOD,h.yaw),
+box(0.75,0.55,0.08,wx,y0 + 1.3,wz,DARK,h.yaw),
+post(0.07,0.08,0.9,6,px,y0 + 2.7 + 0.9,pz,IRON));
+pcs.push(hp);
+}
 return pcs;
 }
 export function buildMudas(){
 const pcs=[],{x,z}=MUDAS_PARTS.well;
 {
 const w=2.4,s=seated(x,z,w,w,1,STONE),top=s.y + 1;
-pcs.push(piece("well",[s.geo,post(0.08,0.1,1.9,5,x - 0.9,top,z,WOOD),post(0.08,0.1,1.9,5,x + 0.9,top,z,WOOD),box(2.2,0.14,0.14,x,top + 1.9,z,WOOD)],x,z,s.y,s.foot));
+pcs.push(piece("well",[s.geo,post(0.08,0.1,1.9,5,x - 0.9,top,z,WOOD),post(0.08,0.1,1.9,5,x + 0.9,top,z,WOOD),box(2.2,0.14,0.14,x,top + 1.9,z,WOOD),
+box(1.3,0.02,1.3,x,top + 0.01,z,0x14161c),
+post(0.015,0.015,0.8,4,x,top + 1.1,z,TIE),post(0.14,0.11,0.26,7,x,top + 0.84,z,WOOD),
+box(2.6,0.12,0.3,x,top,z - 1.15,STONE),box(2.6,0.12,0.3,x,top,z + 1.15,STONE)],x,z,s.y,s.foot));
 }
-MUDAS_PARTS.houses.forEach((h,i)=>pcs.push(house("house-" + i,h.x,h.z,h.w,h.d,2.9 +(i%3)*0.2,h.yaw,i%2 ? ADOBE:ADOBE2,true)));
+MUDAS_PARTS.houses.forEach((h,i)=>pcs.push(house("house-" + i,h.x,h.z,h.w,h.d,2.9 +(i%3)*0.2,h.yaw,i%2 ? ADOBE:ADOBE2,true,true)));
 return pcs;
 }
 const LOG=[0x6b4f34,0x5f452e,0x765839],LOG_SINK=0.3,LOG_GAP=0.56;

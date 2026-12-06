@@ -28,9 +28,9 @@
     {"id": "emily", "name": "Emily", "look": "emily", "anchor": [-143, 143], "face": 315, "role": "Rancher's daughter", "season": "S2"},
     {"id": "wyatt", "name": "Wyatt", "look": "wyatt", "anchor": [-383, 398], "face": 270, "role": "Outlaw, Escalante", "season": "S2"},
     {"id": "peterabernathy", "name": "Peter Abernathy", "look": "peterabernathy", "anchor": [-40, -44], "face": 0, "role": "Rancher, the dry well", "ep": "S1E1"},
-    {"id": "lawrencesdaughter", "name": "Lawrence's Daughter", "look": "lawrencesdaughter", "anchor": [326, -297], "face": 90, "role": "Las Mudas fountain", "ep": "S1E4"},
+    {"id": "lawrencesdaughter", "name": "Lawrence's Daughter", "look": "lawrencesdaughter", "anchor": [333.4, -296.8], "face": 180, "role": "Las Mudas fountain", "ep": "S1E4"},
     {"id": "majorcraddock", "name": "Major Craddock", "look": "majorcraddock", "anchor": [610, -480], "face": 180, "role": "Confederado, Fort Forlorn Hope gate", "season": "S2", "ep": "S2E2"},
-    {"id": "ellazo", "name": "El Lazo", "look": "ellazo", "anchor": [409, 305], "face": 90, "role": "Outlaw, Pariah Halt", "ep": "S1E5"},
+    {"id": "ellazo", "name": "El Lazo", "look": "ellazo", "anchor": [415.5, 302.6], "face": 90, "role": "Outlaw, Pariah Halt", "ep": "S1E5"},
     {"id": "slimmiller", "name": "Slim Miller", "look": "slimmiller", "anchor": [430, 258], "face": 180, "role": "Guide, Pariah arch", "ep": "S1E5"}
   ]
 }
