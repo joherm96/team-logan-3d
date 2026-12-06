@@ -3,9 +3,9 @@ import{box,flat,conform,piece,fromTris,quad}from "./parts.js";
 import{bakeColor}from "../merge.js";
 import{MESA,WALLS,FURNITURE,toWorld,mesaBase}from "./mesa-plan.js";
 export{MESA};
-const CONCRETE=0x97999c,DARK=0x4a4f58,GLASS=0x5d8fb0,GLASS_WARM=0x8c7058,WHITE=0xe9ecef,GREY=0x9aa0a8,COOL=0xdcefff,WARM=0xffc080;
+const CONCRETE=0xc9ccd0,INT_CONCRETE=0x6b6f76,CEILING=0x6a7078,DARK=0x4a4f58,GLASS=0x5d8fb0,GLASS_WARM=0x8c7058,WHITE=0xe9ecef,GREY=0x9aa0a8,COOL=0xdcefff,WARM=0xffc080;
 const WOOD=0x6a4430,WOOD2=0x4e3322,SHEET=0xd8d6cc,SCREEN=0x7fd0ff,STRIP=0xb4c4d4;
-export const FLOOR={office:0x382619,programming:0x4a5059,repair:0x5e6369,operations:0x40464e,lobby:0x505860,apron:0x44474b};
+export const FLOOR={office:0x302016,programming:0x3f444c,repair:0x50555a,operations:0x363b42,lobby:0x444b52,apron:0x44474b};
 const tint=(hex,k)=>{const c=[16,8,0].map((s)=>Math.min(255,Math.round(((hex>>s)&255)*k)));return(c[0]<<16)|(c[1]<<8)|c[2];};
 const ROOF_T=0.5,FLOOR_LIFT=0.06;
 const glowPiece=(name,geos,x,z,y)=>Object.assign(piece(name,geos,x,z,y,[]),{glow:true});
@@ -45,10 +45,12 @@ for(const[n,u0,v0,u1,v1,t,glass]of WALLS){
 const[x0,z0]=toWorld(u0,v0),[x1,z1]=toWorld(u1,v1),along=Math.abs(x1 - x0)>=Math.abs(z1 - z0);
 const x=(x0 + x1)/ 2,z=(z0 + z1)/ 2,w=along ? Math.abs(x1 - x0):t,d=along ? t:Math.abs(z1 - z0),warm=n.startsWith("office");
 const foot=[[x - w / 2,z - d / 2],[x + w / 2,z - d / 2],[x + w / 2,z + d / 2],[x - w / 2,z + d / 2]],lo=Math.min(...foot.map(([a,b])=>heightAt(a,b)));
-const y0=lo - 0.4,base=(hh)=>conform(box(w,hh,d,x,y0,z,CONCRETE));
-if(!glass){pcs.push(piece("wall-" + n,[base(top - y0)],x,z,lo,foot));continue;}
+const y0=lo - 0.4,base=(hh)=>conform(box(w,hh,d,x,y0,z,warm ? INT_CONCRETE:CONCRETE));
+const inner=!warm,sgn=(along ? Math.sign(cz - z):Math.sign(cx - x))||1,ix=along ? x:x + sgn*(t / 2 + 0.015),iz=along ? z + sgn*(t / 2 + 0.015):z;
+const skin=(y,hh)=>box(along ? w:0.03,hh,along ? 0.03:d,ix,y,iz,INT_CONCRETE);
+if(!glass){pcs.push(piece("wall-" + n,[base(top - y0),...(inner ?[skin(F,top - F)]:[])],x,z,lo,foot));continue;}
 const knee=F + 0.9;
-pcs.push(piece("wall-" + n,[base(knee - y0),box(w,top -(F + 3.5),d,x,F + 3.5,z,CONCRETE)],x,z,lo,foot));
+pcs.push(piece("wall-" + n,[base(knee - y0),box(w,top -(F + 3.5),d,x,F + 3.5,z,warm ? INT_CONCRETE:CONCRETE),...(inner ?[skin(F,knee - F),skin(F + 3.5,top -(F + 3.5))]:[])],x,z,lo,foot));
 pcs.push(glowPiece("glass-" + n,[box(along ? w:t*0.5,2.6,along ? t*0.5:d,x,knee,z,warm ? GLASS_WARM:GLASS)],x,z,knee));
 }
 {const[x,z]=toWorld(0,MESA.d / 2 - 0.2);
@@ -65,7 +67,7 @@ const sy=top + ROOF_T,[bx,bz]=toWorld(0,MESA.d / 2 + 2.9 + 0.2);
 pcs.push(piece("sign-band",[box(9,1.5,0.3,bx,sy,bz,WHITE)],bx,bz,sy,[]));
 pcs.push(glowPiece("sign-letters",letters(bx,sy + 0.25,bz + 0.2),bx,bz,sy));}
 {const y=top - 0.02,[x0,z0]=toWorld(-14.6,-10.6),[x1,z1]=toWorld(14.6,10.6),strips=[];
-pcs.push(piece("ceiling",[flat(x1,z0,x0,z1,y,0x8c939c)],0,0,top,[]));
+pcs.push(piece("ceiling",[flat(x1,z0,x0,z1,y,CEILING)],0,0,top,[]));
 const light=(u0,v0,u1,v1,hex0)=>{const hex=hex0===COOL ? STRIP:hex0;const[a,b]=toWorld(u0,v0),[c,d]=toWorld(u1,v1);strips.push(flat(c,b,a,d,y - 0.02,hex));};
 light(-0.25,-9.5,0.25,10,COOL);light(3,-7.8,13,-7.4,COOL);light(3,-3.2,13,-2.8,COOL);
 light(-13.5,2.8,-4.5,3.2,COOL);light(-13.5,7.2,-4.5,7.6,COOL);light(4,2.8,12,3.2,COOL);light(4,8.2,12,8.6,COOL);
