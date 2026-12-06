@@ -204,8 +204,10 @@ with sync_playwright() as p:
     for _ in range(5): press("KeyE"); steps(3)
     s = st(); check("3a E x5 with steps between while it approaches: still one call", s["calls"] == c0 + 1 and s["state"] in ("approach", "dwell"), (s["state"], s["calls"] - c0))
     wait_dwell(); steps(5)
-    for _ in range(5): press("KeyE"); steps(1)
-    s = st(); check("3a E x5 at the waiting train keeps it waiting, prompt Board", s["state"] == "dwell" and prompt() == "train-board", (s["state"], prompt()))
+    press("KeyE"); steps(3)
+    check("3a E at the waiting train opens the ride list (RIDE)", mode() == "RIDE" and st()["state"] == "dwell", (mode(), st()["state"]))
+    press("Escape"); steps(8); setpose(57.5, 60); steps(5)
+    s = st(); check("3a Esc returns to WALK, train still waiting, prompt Board", mode() == "WALK" and s["state"] == "dwell" and prompt() == "train-board" and s["calls"] == c0 + 1, (mode(), s["state"], prompt()))
     reset_train()
     setpose(57.5, 60); steps(5)
     check("3a after it left the prompt is Call the train again", "Call the train" in ptext() and st()["calls"] == c0 + 1, (ptext(), st()["calls"] - c0))
@@ -241,7 +243,7 @@ with sync_playwright() as p:
     press("KeyE"); steps(3, 1 / 60); finish_typing()
     check("3c E next to Teddy while the train waits opens TALK", mode() == "TALK", (mode(), prompt(), st()["state"]))
     leave_talk()
-    setpose(57.5, 60); steps(5); check("3c back in WALK the prompt is Board", mode() == "WALK" and prompt() == "train-board", (mode(), prompt()))
+    setpose(57.5, 60); steps(5); check("3c after Esc the prompt is back (Board)", mode() == "WALK" and prompt() == "train-board", (mode(), prompt()))
     reset_train()
 
     # ---- 3d. call then M (map) and back ---------------------------------------------------------------------------------
@@ -253,7 +255,7 @@ with sync_playwright() as p:
     check("3d M opens the map with the train approaching", mode() == "MAP", mode())
     a = st(); steps(100); c = st()
     check("3d the map freezes the approaching train", a["s"] == c["s"], (a["s"], c["s"]))
-    press("KeyM")
+    press("Escape")
     for _ in range(80):
         if mode() == "WALK": break
         steps(1)
@@ -265,7 +267,7 @@ with sync_playwright() as p:
     for _ in range(80):
         if mode() == "MAP": break
         steps(1)
-    steps(1200); press("KeyM")
+    steps(1200); press("Escape")
     for _ in range(80):
         if mode() == "WALK": break
         steps(1)
