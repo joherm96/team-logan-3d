@@ -46,13 +46,20 @@ export function createMapUI(doc, places, on) {
   const panel = el(doc, "nav", { id: "map-panel", "aria-labelledby": "map-heading" }, [
     el(doc, "div", { class: "map-head" }, [heading, toggle]), list, back, hint,
   ]);
-  toggle.addEventListener("click", () => {
-    const open = toggle.getAttribute("aria-expanded") !== "true";
+  const setOpen = (open) => {
     toggle.setAttribute("aria-expanded", open ? "true" : "false");
     toggle.textContent = open ? STR.hide : STR.show;
     list.hidden = !open;
     hint.hidden = !open;
-  });
+    panel.dataset.collapsed = open ? "0" : "1";
+  };
+  toggle.addEventListener("click", () => setOpen(toggle.getAttribute("aria-expanded") !== "true"));
+  // Phones: the list starts collapsed so it does not cover the markers on the table (Show list opens it).
+  // The collapsed panel also hides the people list region.js adds, so it stays a short strip (Places header, Region, Back).
+  const css = el(doc, "style", { text: "@media (max-width: 700px) { #map-panel[data-collapsed=\"1\"] #map-people { display: none !important; } }" });
+  root.appendChild(css);
+  const win0 = doc.defaultView;
+  if (win0 && typeof win0.matchMedia === "function" && win0.matchMedia("(max-width: 700px)").matches) setOpen(false);
 
   // ---- card ----
   const cTitle = el(doc, "h3", { id: "map-card-title" });

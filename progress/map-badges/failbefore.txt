@@ -1,0 +1,9 @@
+PASS town map open
+PASS markers found 17
+PASS YOU ARE HERE label shown
+FAIL label does not cover any marker ['build-1', 'build-2', 'build-3', 'dreams', 'build-4', 'cornerstone', 'host-kaylee', 'host-neve', 'host-aaron', 'host-noah']
+FAIL no marker under the Places panel ['gate', 'build-1', 'build-2', 'build-3', 'dreams', 'build-4', 'host-ian', 'host-kaylee', 'host-neve', 'host-aaron']
+PASS no marker under the Places list []
+PASS no page errors []
+FAILED ['label does not cover any marker', 'no marker under the Places panel']
+EXIT 1

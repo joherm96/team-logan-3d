@@ -1,0 +1,8 @@
+PASS town map open
+PASS markers found 17
+PASS YOU ARE HERE label shown
+PASS label does not cover any marker []
+PASS no marker under the Places panel []
+PASS no page errors []
+ALL PASS []
+EXIT 0
