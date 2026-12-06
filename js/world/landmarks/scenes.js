@@ -2,7 +2,7 @@
 // S1/S2 scene (the episode tag lives in data/landmarks.json and in HALT_CARDS in js/train/halts.js). Props and static camp silhouettes.
 // Every base sits on heightAt (seated boxes are conformed to it; posts start at heightAt - 0.05). Flat night colours, no textures.
 import { ghostLife } from "./ghost-life.js";
-import { wellLife } from "./well-life.js";
+import { wellLife, pariahHaltLife } from "./well-life.js";
 import { heightAt } from "../height.js";
 import { box, post, cross, mound, rock, flat, piece, groundMin, footprint, gable, disc, rng } from "./parts.js";
 import { groundColorAt } from "../chunks.js";
@@ -754,23 +754,7 @@ export function buildHaltScene(hl) {
       w.geos.push(box(1.86, 0.018, 0.012, x + Math.sin(yawAlong) * v, at(x, z) + 1.7 + dy, z + Math.cos(yawAlong) * v, DARK_WOOD, yawAlong));
     }
   });
-  else if (hl.id === "pariah") { // freight car stub with nitro crates, and a poker table
-    const [cx, cz] = P(-1, 9.5), s = wall(w, cx, cz, 6.4, 2.4, 2.3, BARN, yawAlong);
-    w.geos.push(box(6.6, 0.14, 2.6, cx, s.y + 2.3, cz, 0x3a2a24, yawAlong), box(0.12, 1.6, 0.06, cx, s.y + 0.3, cz - 0.0, 0x24180f, yawAlong)); // roof, door slot
-    { // battens, sliding door, rail, corner posts on both sides
-      const cy = Math.cos(yawAlong), sy = Math.sin(yawAlong), Q = (u, v) => [cx + u * cy + v * sy, cz - u * sy + v * cy], PL = 0x4a2a22, DR = 0x3a2420;
-      for (const sg of [-1, 1]) {
-        const vv = sg * 1.24;
-        for (let i = 0; i < 12; i++) { const [bx, bz] = Q(-3.0 + i * 0.545, vv); if (Math.abs(-3.0 + i * 0.545 - 0.4) > 0.9) w.geos.push(box(0.09, 1.95, 0.04, bx, s.y + 0.25, bz, PL, yawAlong)); }
-        const [dx, dz] = Q(0.4, vv + sg * 0.02), [rx, rz] = Q(0.9, vv + sg * 0.06), [hx, hz] = Q(-0.2, vv + sg * 0.07);
-        w.geos.push(box(1.7, 1.95, 0.06, dx, s.y + 0.25, dz, DR, yawAlong), box(3.4, 0.09, 0.1, rx, s.y + 2.12, rz, 0x24180f, yawAlong), box(0.06, 0.4, 0.06, hx, s.y + 1.0, hz, IRON, yawAlong));
-        for (const u of [-3.1, 3.1]) { const [qx, qz] = Q(u, vv); const gq = heightAt(qx, qz) - 0.05; w.geos.push(box(0.16, s.y + 2.3 - gq, 0.1, qx, gq, qz, 0x24180f, yawAlong)); }
-      }
-    }
-    const [kx, kz] = P(3.4, 8.3); crates(w, kx, kz, yawAlong);
-    const [tx2, tz2] = P(-6, 8); const top = table(w, tx2, tz2, 1.3, 1.3, 0x2f5a3a, rot);
-    w.geos.push(box(0.14, 0.01, 0.2, tx2 - 0.2, top + 0.005, tz2, 0xe8e0c8, rot + 0.3), box(0.14, 0.01, 0.2, tx2 + 0.1, top + 0.005, tz2 + 0.15, 0xe8e0c8, rot - 0.2));
-  }
+  else if (hl.id === "pariah") pariahHaltLife(w, P, rot, yawAlong);
   else if (hl.id === "endline") for (let i = 0; i < 5; i++) { const [x, z] = P(-8 + i * 4, -5.2); bigMask(w, x, z, yawAlong, 2.9 + (i % 2) * 0.2); } // masks on poles across the tracks from the platform
   else if (hl.id === "escalante") { // rail stub half buried in sand
     const [sx, sz] = P(-1, -5), y = at(sx, sz);
