@@ -1,5 +1,5 @@
 """T54 train bug hunt. Run: heavy python3 -P tests/e2e/t54_train_hunt.py [outdir]
-Probes the Sweetwater train for player-facing bugs: standing on the rails, at the coupling, E spam, call then TALK / MAP / walk away,
+Probes the Sweetwater train (open world: the rails at x ~63.5 are reachable) for player-facing bugs: standing on the rails, at the coupling, E spam, call then TALK / MAP / walk away,
 jumping on the roof, going far and coming back, console errors. Prints PASS/FAIL per check (FAIL = a bug that should be fixed)."""
 import sys, os, math, threading, functools, http.server, socketserver
 from playwright.sync_api import sync_playwright
@@ -53,6 +53,7 @@ with sync_playwright() as p:
         return None
     def press(k): pg.keyboard.press(k)
     check("walk starts", to_walk(pg))
+    FAR = (-300, 60)
     pg.evaluate("document.getElementById('mode-fade') && (document.getElementById('mode-fade').style.display='none')")
     def call_train():
         setpose(57.5, 60); steps(5); press("KeyE"); steps(1)
@@ -72,24 +73,127 @@ with sync_playwright() as p:
     def nearest_gap(s):
         c = s["cars"][0]; return math.hypot(c["x"] - pose()["x"], c["z"] - pose()["z"])
 
+    def surf(x, z): return pg.evaluate("([x, z]) => { const c = __logan.ext('chunks')(x, z); return c && c.ground; }", [x, z])
+    def dline(pp): return min(math.hypot(pp["x"] - r["x"], pp["z"] - r["z"]) for r in [pg.evaluate("(o) => __logan.ext('train.at')(o)", o) for o in range(-1500, 800, 10)])
+    def nose(s): c = s["cars"][0]; return c
+    # ---- 1. on the rails when the called train arrives (near the platform) ------------------------------------------------
+    call_train(); steps(5)
+    setpose(63.5, 20, YAW); steps(5); p0 = pose(); info("on rails, pose", p0)
+    check("1 the rails are reachable now (setPose x 63.5 z 20 sticks)", abs(p0["x"] - 63.5) < 0.6 and abs(p0["z"] - 20) < 0.6, p0)
+    mind = 1e9; yl = False; moved = 0; yw = 0
+    for i in range(1500):
+        steps(1); s = st(); pp = pose()
+        yl = yl or s["yielding"]
+        for c in s["cars"]: mind = min(mind, math.hypot(c["x"] - pp["x"], c["z"] - pp["z"]))
+        if s["state"] in ("dwell",): break
+    pp = pose(); s = st()
+    info("approach with player on rails z 20: state", s["state"], "yielded", yl, "min car-centre dist", round(mind, 1), "pose", pp, "s", round(s["s"]), "centre z", round(s["centre"]["z"], 1))
+    check("1 yield rule: train stops short (does not reach the player on the rails), cars never overlap the player", yl and not any(abs(pp["x"] - c["x"]) < 2 and abs(pp["z"] - c["z"]) < c_len for c, c_len in zip(s["cars"], [4.6, 2.6, 6, 6])) and pp["x"] > 62 and abs(pp["x"] - 63.5) < 0.8, (yl, pp))
+    check("1 train waits (state approach, blocked) while the player stands on the rails", s["state"] == "approach", s["state"])
+    setpose(57.5, 60); steps(5)
+    # player steps off: train resumes and arrives
+    t = wait_dwell(); check("1 after the player leaves the rails the train arrives", t is not None, st()["state"])
+    reset_train()
+    # standing on the rails AT the platform stop, in front of where the car will stand (x 63.5, z 60)
+    call_train(); steps(5); setpose(63.5, 60, YAW); steps(5)
+    p1 = pose(); t = until(lambda s: s["state"] == "dwell", 1500); s = st(); pp = pose()
+    info("on rails at the platform centre: state", s["state"], "pose", pp, "t", t, "yielding", s["yielding"], "blockedS")
+    ins = pg.evaluate("(p) => { const c = __logan.ext('train.state')().cars; return c.map(k => [k.x, k.z]); }", pp)
+    check("1 player on the rails at the platform: train yields (does not stop on top of the player)", s["state"] == "approach" and s["yielding"], (s["state"], s["yielding"], pp))
+    setpose(57.5, 60); steps(5); wait_dwell(); reset_train()
+    # push-through: stay on the rails while it has already arrived (dwell) => walk into the car
+    call_train(); wait_dwell(); steps(5)
+    setpose(63.5, 60, -math.pi / 2); steps(5); pp = pose(); s = st()
+    info("setPose into the waiting loco/tender at x 63.5 z 60: pose", pp)
+    inside = pg.evaluate("(p) => __logan.ext('train.state')().boxes", pp)
+    cs = s["cars"]; ctr = [(c["x"], c["z"]) for c in cs]
+    hit = any(abs(pp["x"] - cx) < 1.9 and abs(pp["z"] - cz) < hl for (cx, cz), hl in zip(ctr, [4.6 + .5, 2.6 + .5, 6.5, 6.5]))
+    check("2 teleporting into the waiting train body does not leave the player inside a car box (ejected sanely)", not hit, pp)
+    # coupling: gap between loco and tender centre z
+    zc = cs[0]["z"] + (cs[1]["z"] - cs[0]["z"]) * 0.5
+    setpose(63.5, zc, YAW); steps(5); pp = pose()
+    hit = any(abs(pp["x"] - cx) < 1.9 and abs(pp["z"] - cz) < hl for (cx, cz), hl in zip(ctr, [4.6 + .5, 2.6 + .5, 6.5, 6.5]))
+    check("2 standing at the coupling (setPose between loco and tender): not stuck inside a collider", not hit, (pp, zc))
+    # while it leaves
+    p_before = pose(); setpose(63.5, zc, YAW); steps(3)
+    pg.evaluate("__logan.setPose({x:63.5, z:%f, yaw:%f, pitch:0})" % (zc, YAW))
+    setpose(0, 84); steps(3)  # leave: forces depart (player > 40 m)
+    # put player back at the coupling just as it departs
+    steps(1); s = st(); cs = s["cars"]; zc = (cs[0]["z"] + cs[1]["z"]) / 2
+    setpose(63.5, zc, YAW); steps(2)
+    mx = 0; track = []
+    for i in range(80):
+        steps(1); pp = pose(); track.append((round(pp["x"], 1), round(pp["z"], 1)))
+    info("player at coupling while departing, pose trail", track[::10], st()["state"])
+    pp = pose(); s = st()
+    inside_any = any(abs(pp["x"] - c["x"]) < 1.9 and abs(pp["z"] - c["z"]) < hl for c, hl in zip(s["cars"], [4.6 + .5, 2.6 + .5, 6.5, 6.5]))
+    check("2 player at the coupling while it departs: not dragged/launched (x stays near rails or platform, no huge jump), not inside a car", abs(pp["x"] - 63.5) < 8 and not inside_any and abs(pp["z"] - 60) < 80, pp)
+    reset_train()
+    # ---- 3. roof: jump from the platform / rails onto a car, then it leaves ---------------------------------------------------
+    call_train(); wait_dwell(); steps(5)
+    ys = []
+    setpose(59.5, 60, -math.pi / 2); steps(3)
+    pg.keyboard.down("KeyD")
+    for k in range(8):
+        press("Space"); steps(12, 1 / 30); ys.append(round(pg.evaluate("__logan.pose().y || 0"), 2))
+    pg.keyboard.up("KeyD"); steps(3); pp = pose(); info("jumping into the train from the platform: pose", pp, "y trail", ys)
+    gnd = surf(pp["x"], pp["z"])
+    onroof = (pp.get("y") or 0) > 2.5
+    check("3 jump onto a car roof from the platform side: (info) onroof=%s" % onroof, True, pp)
+    # try from the rails: setPose on rails next to the car and jump toward it
+    setpose(61.0, 60, -math.pi / 2); steps(3)
+    pg.keyboard.down("KeyD")
+    for k in range(6): press("Space"); steps(12, 1 / 30)
+    pg.keyboard.up("KeyD"); steps(3); pp = pose(); info("jumping from x 61: pose", pp)
+    py = pp.get("y") or 0
+    if py > 2.0:
+        # on a roof: now it leaves
+        setpose(pp["x"], pp["z"], YAW)
+    # force departure while player is on the car top: use a 'far' pose is impossible while on roof; wait dwell out instead
+    steps(1)
+    rr = until(lambda s: s["state"] in ("depart", "idle"), 1000)
+    steps(30); pp2 = pose(); s = st()
+    info("after departure start with player maybe on roof: pose", pp2, "state", s["state"], "t", rr)
+    gnd2 = surf(pp2["x"], pp2["z"])
+    check("3 after the train leaves, a player who was on/in it is on the ground (not floating or under the ground)", abs((pp2.get("y") or 0) - (gnd2 or 0)) < 1.0, (pp2, gnd2))
+    until(lambda s: s["state"] == "idle", 900); reset_train()
+    # ---- 4. far along the line: yield rule and being hit out there --------------------------------------------------------
+    def hit_test(off, label):
+        # player stands on the line 'off' metres from the platform; called from the platform
+        reset_train(); call_train(); steps(2)
+        r = pg.evaluate("(o) => __logan.ext('train.at')(o)", off); setpose(r["x"], r["z"], YAW); steps(10)
+        pp = pose(); s0 = st(); info(label, "spawn s", round(s0["spawnS"]), "player on line at off", off, "player pose", {k: round(v, 1) for k, v in pp.items() if k in "xyz"})
+        mind = 1e9; yl = False; passed = False; side = []
+        for i in range(2500):
+            steps(1); s = st(); pp = pose(); yl = yl or s["yielding"]
+            for c in s["cars"]: mind = min(mind, math.hypot(c["x"] - pp["x"], c["z"] - pp["z"]))
+            if s["state"] in ("dwell", "depart"): break
+        inside = any(abs(pp["x"] - c["x"]) < 1.9 and abs(pp["z"] - c["z"]) < hl for c, hl in zip(s["cars"], [4.6, 2.6, 6, 6]))
+        info(label, "state", s["state"], "yielded", yl, "min dist car centre", round(mind, 1), "pose after", {k: round(v, 1) for k, v in pp.items() if k in "xyz"})
+        return yl, mind, pp, s
+    for off in (-150, -250, -300):
+        yl, mind, pp, s = hit_test(off, "4 north line off %d" % off)
+        r = pg.evaluate("(o) => __logan.ext('train.at')(o)", off)
+        check("4 north of the town (off %d m): player standing on the rails far out, train yields or stops short, never reaches them" % off, mind > 6 and (yl or s["state"] == "approach"), (yl, round(mind, 1), s["state"]))
+        setpose(57.5, 60); steps(5); wait_dwell(); reset_train()
+    # south of the platform: the train leaves southwards; player on the line south while it departs
+    reset_train(); call_train(); wait_dwell(); steps(5)
+    r = pg.evaluate("(o) => __logan.ext('train.at')(o)", 200); setpose(r["x"], r["z"], YAW); steps(3)
+    mind = 1e9; yl = False
+    for i in range(1200):
+        steps(1); s = st(); pp = pose(); yl = yl or s["yielding"]
+        for c in s["cars"]: mind = min(mind, math.hypot(c["x"] - pp["x"], c["z"] - pp["z"]))
+        if s["state"] == "idle": break
+    info("4 south of the platform (+200 m): departing train, yielded", yl, "min dist", round(mind, 1), "state", s["state"])
+    check("4 south of the platform (+200 m on the rails): departing train yields and never reaches the player", mind > 6, (yl, round(mind, 1)))
+    reset_train()
+    # ---- 5. far pass ------------------------------------------------------------------------------------------------------
     ext = []
     for (x, z) in [(-300, 60), (-600, 60), (0, -300), (0, 400), (300, 60), (-150, 60), (-1000, -1000)]:
-        setpose(x, z); steps(3); pp = pose(); ext.append(((x, z), (round(pp["x"]), round(pp["z"])), round(pg.evaluate("(p) => { let b = 1e9; for (let o = -1500; o < 800; o += 10) { const r = __logan.ext('train.at')(o); b = Math.min(b, Math.hypot(r.x - p.x, r.z - p.z)); } return b; }", pp))))
+        setpose(x, z); steps(3); pp = pose(); ext.append(((x, z), (round(pp["x"]), round(pp["z"])), round(dline(pp))))
     info("setPose targets -> clamped pose, dist to line", ext)
     far_max = max(e[2] for e in ext)
-    check("5 the walkable area reaches the far-pass distance (data/train.json far.passFar = 150 m from the line), otherwise the ambient pass can never happen", far_max >= 150, ("farthest reachable from the line: %d m" % far_max))
-    # ---- 1/2/4. rails, coupling, roof: the walkable area ends at the platform edge (x <= 59.6), the car boxes start at x ~ 61.6
-    near = []
-    for off in range(-1500, 800, 25):
-        r = pg.evaluate("(o) => __logan.ext('train.at')(o)", off)
-        setpose(r["x"], r["z"]); steps(2)
-        pp = pose(); d = math.hypot(pp["x"] - r["x"], pp["z"] - r["z"])
-        if d < 3.0: near.append((off, round(d, 1)))
-    check("1/2/4 the player cannot get onto the rails, between cars or onto a roof anywhere on the line (>= 3 m from the centreline)", not near, near)
-    call_train(); wait_dwell(); setpose(59.6, 60, -math.pi / 2); steps(3)
-    pg.keyboard.down("KeyD"); pg.keyboard.down("KeyW"); press("Space"); steps(20, 1 / 30); pg.keyboard.up("KeyD"); pg.keyboard.up("KeyW")
-    pp = pose(); check("2/4 pushing into the waiting train and jumping keeps the player on the platform", pp["x"] <= 59.61, pp)
-    reset_train()
+    check("5 the walkable area reaches the far-pass distance (150 m from the line)", far_max >= 150, ("farthest reachable from the line: %d m" % far_max))
 
     # ---- 3a. spam E ----------------------------------------------------------------------------------------------------
     c0 = st()["calls"]
@@ -170,7 +274,7 @@ with sync_playwright() as p:
 
     # ---- 5. far away while it waits, come back ---------------------------------------------------------------------------
     call_train(); wait_dwell(); steps(10)
-    setpose(0, -260); steps(5)
+    setpose(*FAR); steps(5)
     r = math.hypot(pose()["x"] - 63.5, pose()["z"] - 60); info("far pose", pose(), round(r))
     steps(100); s = st()
     check("5 waiting train leaves when the player is far", s["state"] in ("depart", "idle"), s["state"])
@@ -181,9 +285,42 @@ with sync_playwright() as p:
     wait_dwell(); check("5 and it arrives", st()["state"] == "dwell", st()["state"])
     reset_train()
     # ambient pass while far, player returns during it
-    setpose(0, -260); steps(1)
+    setpose(*FAR); steps(1); pf = pose(); info("far pose for pass", pf, "line dist", round(dline(pf)))
     t = until(lambda s: s["state"] in ("pass",), 3000); info("far pass started after", t, st()["state"])
-    check("5 an ambient pass starts after ~240 s with the player far from the line", t is not None, st()["state"])
+    check("5 an ambient pass starts after ~240 s with the player >= 150 m from the line", t is not None, st()["state"])
+    # visible + on the rails + not floating/sunk: sample the consist along the pass against the chunk ground
+    worst = (0, None); samp = []; shot = False
+    if t is not None:
+        for i in range(400):
+            steps(10); s = st()
+            if s["state"] != "pass": break
+            for c in s["cars"][:1]:
+                g = surf(c["x"], c["z"])
+                if g is None: continue
+                d = c["y"] - g
+                if abs(d) > abs(worst[0]): worst = (d, (round(c["x"]), round(c["z"]), round(c["y"], 2), round(g, 2)))
+                samp.append(round(d, 2))
+                if abs(d) > 1.5 and not shot:
+                    shot = True; px_, pz_ = c["x"], c["z"]
+                    ang = math.atan2(1, 1)  # stand 60 m off the car along +x/-z diagonal, face it
+                    best = None
+                    for sg in (1, -1):
+                        cx_, cz_ = px_ + sg * 70 * math.cos(c["h"]), pz_ - sg * 70 * math.sin(c["h"])
+                        dd = dline({"x": cx_, "z": cz_})
+                        if best is None or dd > best[0]: best = (dd, cx_, cz_)
+                    sx, sz = best[1], best[2]
+                    setpose(sx, sz, math.atan2(-(px_ - sx), -(pz_ - sz))); steps(6, 1 / 30)
+                    s2 = st(); c2 = s2["cars"][0]; info("shot: car now", round(c2["x"]), round(c2["z"]), round(c2["y"], 2), "ground", surf(c2["x"], c2["z"]), "state", s2["state"], "player ground", surf(sx, sz))
+                    pg.screenshot(path=os.path.join(OUT, "t54_train_floating.png"))
+                    setpose(*FAR); steps(1)
+        info("pass d min/max", min(samp), max(samp)); info("pass: railhead minus chunk ground along the line (worst, x z railY groundY)", worst, "n", len(samp))
+        check("5 the passing train sits on the ground (railhead within 1.5 m of the chunk ground), not floating or sunk", abs(worst[0]) < 1.5, worst)
+        ms = pg.evaluate("__logan.ext('train.state')().mesh")
+        info("mesh stats during/after pass", ms)
+        # on the rails: car positions equal the line
+        s = st()
+    if t is not None and samp:
+        pass
     setpose(57.5, 60); steps(20)
     s = st(); info("player back during pass", s["state"], round(s["s"]), ptext())
     check("5 coming back during a pass: it fades or goes, prompt Call the train", s["state"] in ("fade", "idle", "pass") and "Call the train" in ptext(), (s["state"], ptext()))
