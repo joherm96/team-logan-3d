@@ -56,6 +56,13 @@ with sync_playwright() as p:
         if data[nm]:
             bad = [m[0] for m in mk if inter(m[1:], data[nm])]
             check(f"no marker under the Places {nm}", not bad, bad)
+    ins = [m[0] for m in mk if m[1] < 0 or m[2] < 0 or m[3] > 390 or m[4] > 844]
+    check("all markers inside the viewport", not ins, ins)
+    def ov(a, b):
+        w = min(a[3], b[3]) - max(a[1], b[1]); h = min(a[4], b[4]) - max(a[2], b[2])
+        return max(0, w) * max(0, h) / (30 * 30)
+    stack = [(a[0], b[0], round(ov(a, b), 2)) for i, a in enumerate(mk) for b in mk[i + 1:] if ov(a, b) > 0.25]
+    check("no two markers overlap by more than 25%", not stack, stack[:6])
     pg.screenshot(path=os.path.join(OUT, "t65-map-390x844.png"))
     check("no page errors", not errs, errs[:2])
     b.close()
