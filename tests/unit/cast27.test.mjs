@@ -72,7 +72,7 @@ test("people pins: one per figure, never gated, ids match the cast", () => {
   assert.equal(pins.find((p) => p.ref === "juliet").season, "S2");
   const fan = clusterIndex(pins);
   assert.equal(fan.size, 32);
-  const mesa = pins.filter((p) => Math.hypot(p.x + 250, p.z + 150) < 20);
+  const mesa = pins.filter((p) => Math.hypot(p.x + 231, p.z + 183) < 20);
   assert.equal(mesa.length, 11); assert.equal(new Set(mesa.map((p) => fan.get(p.id).k)).size, 11, "the Mesa pins fan out");
 });
 
