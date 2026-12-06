@@ -1,0 +1,133 @@
+✖ sortByName is case-insensitive and non-mutating (0.63475ms)
+✖ Locations People group is alphabetical by displayed name (9.763208ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 112.819958
+
+✖ failing tests:
+
+test at tests/unit/people-alpha.test.mjs:11:1
+✖ sortByName is case-insensitive and non-mutating (0.63475ms)
+  TypeError: region.sortByName is not a function
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/people-abc/tests/unit/people-alpha.test.mjs:13:22)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+
+test at tests/unit/people-alpha.test.mjs:18:1
+✖ Locations People group is alphabetical by displayed name (9.763208ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'Dolores',
+  +   'Teddy',
+  +   'Man in Black',
+  +   'Maeve',
+  +   'Clementine',
+  +   'Hector',
+  +   'Armistice',
+  +   'Lawrence',
+  +   'William',
+  +   'Logan',
+  -   'Akecheta',
+      'Angela',
+  +   'Rebus',
+  +   'Pickett',
+  +   'Ford',
+  +   'Bernard',
+  -   'Armistice',
+      'Arnold',
+  -   'Bernard',
+  -   'Clementine',
+  -   'Dolores',
+  -   'El Lazo',
+      'Elsie',
+  +   'Theresa',
+  +   'Hale',
+  +   'Stubbs',
+  -   'Emily',
+      'Felix',
+  +   'Sylvester',
+  -   'Ford',
+  -   'Hale',
+  -   'Hector',
+      'James Delos',
+      'Juliet',
+  +   'Akecheta',
+  +   'Emily',
+  +   'Wyatt',
+  +   'Peter Abernathy',
+  -   'Lawrence',
+      "Lawrence's Daughter",
+  -   'Logan',
+  -   'Maeve',
+      'Major Craddock',
+  +   'El Lazo',
+  -   'Man in Black',
+  -   'Peter Abernathy',
+  -   'Pickett',
+  -   'Rebus',
+      'Slim Miller',
+  -   'Stubbs',
+  -   'Sylvester',
+  -   'Teddy',
+  -   'Theresa',
+  -   'William',
+  -   'Wyatt'
+    ]
+  
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/people-abc/tests/unit/people-alpha.test.mjs:21:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [
+      'Dolores',             'Teddy',
+      'Man in Black',        'Maeve',
+      'Clementine',          'Hector',
+      'Armistice',           'Lawrence',
+      'William',             'Logan',
+      'Angela',              'Rebus',
+      'Pickett',             'Ford',
+      'Bernard',             'Arnold',
+      'Elsie',               'Theresa',
+      'Hale',                'Stubbs',
+      'Felix',               'Sylvester',
+      'James Delos',         'Juliet',
+      'Akecheta',            'Emily',
+      'Wyatt',               'Peter Abernathy',
+      "Lawrence's Daughter", 'Major Craddock',
+      'El Lazo',             'Slim Miller'
+    ],
+    expected: [
+      'Akecheta',        'Angela',
+      'Armistice',       'Arnold',
+      'Bernard',         'Clementine',
+      'Dolores',         'El Lazo',
+      'Elsie',           'Emily',
+      'Felix',           'Ford',
+      'Hale',            'Hector',
+      'James Delos',     'Juliet',
+      'Lawrence',        "Lawrence's Daughter",
+      'Logan',           'Maeve',
+      'Major Craddock',  'Man in Black',
+      'Peter Abernathy', 'Pickett',
+      'Rebus',           'Slim Miller',
+      'Stubbs',          'Sylvester',
+      'Teddy',           'Theresa',
+      'William',         'Wyatt'
+    ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
