@@ -9,6 +9,7 @@ import { ORIGIN, TERRAIN } from "./biome-data.js";
 import { toonGradient } from "../style/materials.js";
 import { heightAt } from "./height.js";
 import { chunkSettings } from "../perf/tiers.js";
+import { trailWeightAt } from "./trails.js";
 
 export const CHUNK_SIZE = 128;
 export const SKIRT = 2;
@@ -28,10 +29,20 @@ function groundRgb(r, out, o) {
   _gc.set(TERRAIN.ground); _dc.set(TERRAIN.desert).multiplyScalar(NIGHT_DESERT);
   out[o] = _gc.r + (_dc.r - _gc.r) * t; out[o + 1] = _gc.g + (_dc.g - _gc.g) * t; out[o + 2] = _gc.b + (_dc.b - _gc.b) * t;
 }
+// Worn dirt trails (P3-13b): a dusty tone blended in by trailWeightAt, soft at the edge. Night keeps the same dim factor as the desert.
+const TRAIL_DAY = new THREE.Color(0xa88a68), TRAIL_NIGHT = new THREE.Color(0xa88a68).multiplyScalar(0.68);
+const TRAIL_STRENGTH = 0.8;
+function paintTrail(x, z, out, o, night, edge = 2.5) {
+  const w = trailWeightAt(x, z, edge) * TRAIL_STRENGTH;
+  if (w <= 0) return;
+  const c = night ? TRAIL_NIGHT : TRAIL_DAY;
+  out[o] += (c.r - out[o]) * w; out[o + 1] += (c.g - out[o + 1]) * w; out[o + 2] += (c.b - out[o + 2]) * w;
+}
 /** Hex colour of the chunk ground at (x, z) for a rig ("night" | "day"), the same values buildChunkGeometry writes. */
 export function groundColorAt(x, z, rig = "night") {
   const o = [0, 0, 0];
   if (rig === "day") desertRgb(o, 0); else groundRgb(Math.hypot(x - ORIGIN[0], z - ORIGIN[1]), o, 0);
+  paintTrail(x, z, o, 0, rig !== "day");
   return new THREE.Color().setRGB(o[0], o[1], o[2]).getHex();
 }
 function desertRgb(out, o) { _dc.set(TERRAIN.desert); out[o] = _dc.r; out[o + 1] = _dc.g; out[o + 2] = _dc.b; }
@@ -55,6 +66,7 @@ export function buildChunkGeometry(cx, cz, n) {
     const z = z0 + (j * CHUNK_SIZE) / n;
     for (let i = -1; i <= n + 1; i++) hs[(j + 1) * m + i + 1] = heightAt(x0 + (i * CHUNK_SIZE) / n, z);
   }
+  const edge = Math.max(2.5, 1.2 * step); // trail soft edge widens with vertex spacing so far LODs show a soft band, not dashes
   const w = n + 1, nTop = w * w, nSk = 4 * w;
   const pos = new Float32Array((nTop + nSk) * 3), nor = new Float32Array((nTop + nSk) * 3), col = new Float32Array((nTop + nSk) * 3), day = new Float32Array((nTop + nSk) * 3);
   const H = (i, j) => hs[(j + 1) * m + i + 1];
@@ -63,8 +75,10 @@ export function buildChunkGeometry(cx, cz, n) {
       const v = (j * w + i) * 3, gx = (H(i + 1, j) - H(i - 1, j)) / (2 * step), gz = (H(i, j + 1) - H(i, j - 1)) / (2 * step);
       const inv = 1 / Math.hypot(gx, 1, gz);
       pos[v] = i * step; pos[v + 1] = H(i, j); pos[v + 2] = j * step;
-      groundRgb(Math.hypot(x0 + pos[v] - ORIGIN[0], z0 + pos[v + 2] - ORIGIN[1]), col, v);
+      const wx = x0 + pos[v], wz = z0 + pos[v + 2];
+      groundRgb(Math.hypot(wx - ORIGIN[0], wz - ORIGIN[1]), col, v);
       desertRgb(day, v);
+      paintTrail(wx, wz, col, v, true, edge); paintTrail(wx, wz, day, v, false, edge);
       nor[v] = -gx * inv; nor[v + 1] = inv; nor[v + 2] = -gz * inv;
     }
   }
