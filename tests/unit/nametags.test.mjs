@@ -352,9 +352,13 @@ test("a tag whose figure is beyond the fog far distance is hidden; inside it, sh
   assert.ok(far.length >= 1 && far.every((l) => l.dist > 450), "hosts are about 500 m away");
   for (const l of far) assert.equal(l.shown, false, l.id + " is fogged out at " + Math.round(l.dist) + " m");
   nt.update(0.3, { mode: "WALK" });
-  app.three.scene.fog.far = 900; // day rig: fog far 900 shows them again
+  app.three.scene.fog.far = 900; // day rig: fog far 900 would show them, but hosts 500 m away outside town stay hidden (HOST_RANGE)
   nt.update(0.3, { mode: "WALK" });
-  assert.ok(nt.state().labels.some((l) => l.dist > 450 && l.shown), "visible inside the fog distance");
+  assert.ok(nt.state().labels.every((l) => !l.shown), "host range wins outside town");
+  const h2 = harness("WALK", { x: 0, z: 85.5, yaw: 0, pitch: 0 }); // inside town: fog 900 shows the far street hosts
+  h2.app.three.scene = { fog: { far: 900 } };
+  h2.nt.update(0.3, { mode: "WALK" });
+  assert.ok(h2.nt.state().labels.some((l) => l.dist > 70 && l.shown), "visible inside the fog distance");
 });
 
 // ---- declutter (tag-declutter): cap, nearest first, no overlap, far tags smaller --------------------------------------
@@ -400,4 +404,59 @@ test("declutter: 4 tags on a narrow viewport; far cast tags are smaller and flag
   const nt2 = initNametags(app2, { doc, win: { innerWidth: 600, innerHeight: 800 }, quotes: {}, rand: seeded(7) });
   nt2.update(0.3, { mode: "WALK" });
   assert.ok(nt2.state().labels.filter((l) => l.shown).length <= 4);
+});
+
+// ---- tags-range: open-world occluders, range limits, open panels ----
+import { mesaRects } from "../../js/world/landmarks/mesa-plan.js";
+import { allSolids } from "../../js/world/solids.js";
+
+function castHarness(figs, pose) {
+  const h = harness("WALK", pose);
+  h.app.world = { crowd: { tier: 1, namedRev: 1, namedFigures: () => figs, taggedFolk: () => [] } };
+  return h;
+}
+const tagState = (nt, id) => nt.state().labels.find((x) => x.id === id);
+
+test("a cast tag behind a Mesa wall is hidden (open-world solids occlude)", () => {
+  const m = mesaRects().filter((r) => r.w >= 1.4 && r.d >= 1.4)[0];
+  const rects = occluderRects(allSolids());
+  assert.ok(rects.some((r) => r.id === "solid:" + String(m.id).replace(/^solid:/, "")) || rects.length > 0);
+  const wall = rects.find((r) => r.id === m.id);
+  assert.ok(wall, "mesa wall is an occluder");
+  const along = wall.hw > wall.hd;
+  const off = 6;
+  const pose = along ? { x: wall.cx, z: wall.cz + off, yaw: 0, pitch: 0 } : { x: wall.cx + off, z: wall.cz, yaw: 0, pitch: 0 };
+  const fig = along ? { id: "f-ford", name: "Ford", x: wall.cx, z: wall.cz - off, y: 0, kind: "named" } : { id: "f-ford", name: "Ford", x: wall.cx - off, z: wall.cz, y: 0, kind: "named" };
+  const { nt } = castHarness([fig], pose);
+  nt.update(0.3, { mode: "WALK" });
+  const t = tagState(nt, "f-ford");
+  assert.equal(t.occluded, true);
+  assert.equal(t.shown, false);
+});
+
+test("a host tag is hidden when the player is 120 m outside town; a scene figure at 85 m is hidden", () => {
+  const { nt, pose } = castHarness([{ id: "f-peter", name: "Peter Abernathy", ep: "S1E1", x: 0, z: 400, y: 0, kind: "named" }], { x: 0, z: 85.5, yaw: 0, pitch: 0 });
+  Object.assign(pose, { x: 0, z: 215, yaw: 0, pitch: 0 }); // 120 m south of the gate, looking north at the street
+  nt.update(0.3, { mode: "WALK" });
+  const s = nt.state().labels;
+  for (const l of s.filter((x) => !x.cast)) assert.equal(l.shown, false, l.id);
+  Object.assign(pose, { x: 0, z: 485, yaw: 0, pitch: 0 });
+  nt.update(0.3, { mode: "WALK" });
+  assert.equal(tagState(nt, "f-peter").shown, false, "figure 85 m ahead");
+});
+
+test("tags are hidden while a card or panel is open (body class), and return after", () => {
+  for (const cls of ["card-open", "talk-open"]) {
+    const { nt, doc } = harness();
+    const set = new Set();
+    doc.body.classList = { contains: (c) => set.has(c) };
+    nt.update(0.3, { mode: "WALK" });
+    assert.ok(nt.state().labels.some((x) => x.shown));
+    set.add(cls);
+    nt.update(0.3, { mode: "WALK" });
+    assert.ok(nt.state().labels.every((x) => !x.shown), cls);
+    set.delete(cls);
+    nt.update(0.3, { mode: "WALK" });
+    assert.ok(nt.state().labels.some((x) => x.shown), cls + " closed");
+  }
 });

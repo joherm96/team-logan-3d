@@ -15,6 +15,7 @@
 // app.world.register({update, runIn:["WALK"]}) and app.hooks.register("nametags.state", state) when those exist.
 
 import { loadData } from "../data.js";
+import { allSolids } from "../world/solids.js";
 
 export const NAME_Y = 2.65; // m: anchor above the feet (tallest hat tops out near 2.5)
 export const FONT_MIN = 13; // px at the far end of the street
@@ -23,6 +24,8 @@ export const FONT_REF_DIST = 8; // m: size starts shrinking beyond this
 export const OCCLUSION_EVERY = 0.25; // s between line-of-sight tests (4 per second)
 export const FADE_SECONDS = 0.18;
 export const CAST_RANGE = 40; // m: a cast figure's name shows only inside this range (and in line of sight); hosts show at any distance in town
+export const HOST_RANGE = 70; // m: outside the town box a host's name shows only within this distance
+export const OPEN_CLASSES = ["card-open", "talk-open", "panel-open", "locations-open", "help-open", "map-open"]; // on <body> or <html>: a card or panel is open, so no world tag draws
 export const QUOTE_SHOW = 12; // m: the quote appears at or inside this distance (and in line of sight)
 export const QUOTE_HIDE = 14; // m: ... and disappears only beyond this one (hysteresis)
 export const ANNOUNCE_GAP = 60; // s: minimum time between two announcements for the same host
@@ -156,7 +159,15 @@ export function initNametags(app, env = {}) {
   const doc = env.doc || (typeof document !== "undefined" ? document : undefined);
   const win = env.win || (typeof window !== "undefined" ? window : undefined);
   const hosts = app.layout.places().filter((p) => p.kind === "host");
-  const rects = occluderRects(app.layout.colliders());
+  // town buildings plus the open-world solids (Mesa walls, ranch, cabins ...): one list, built once, same register the collision uses
+  const solids = env.solids || (app.solids && typeof app.solids.all === "function" ? app.solids.all() : allSolids());
+  const rects = occluderRects(app.layout.colliders().concat(solids));
+  const tb = app.layout.town || app.layout.bounds || null; // town box {x:[min,max], z:[min,max]}
+  const openNode = (n) => { // no allocation
+    if (!n || !n.classList) return false;
+    for (let i = 0; i < OPEN_CLASSES.length; i++) if (n.classList.contains(OPEN_CLASSES[i])) return true;
+    return false;
+  };
   const view = { w: (win && win.innerWidth) || 1280, h: (win && win.innerHeight) || 800 };
   const cam = { x: 0, y: 1.6, z: 0, yaw: 0, pitch: 0, fov: 70, aspect: view.w / view.h };
   const proj = { x: 0, y: 0, depth: 0, inView: false };
@@ -284,6 +295,11 @@ export function initNametags(app, env = {}) {
     acc += dt || 0;
     const retest = acc >= OCCLUSION_EVERY;
     if (retest) acc = 0;
+    if ((doc && (openNode(doc.body) || openNode(doc.documentElement))) || (app.ui && app.ui.blocking)) { // a card or panel is open: world tags stay out of its way
+      for (let i = 0; i < entries.length; i++) hide(entries[i]);
+      return;
+    }
+    const inTown = !tb || (pose.x >= tb.x[0] && pose.x <= tb.x[1] && pose.z >= tb.z[0] && pose.z <= tb.z[1]);
     const promptId = app.interact && typeof app.interact.state === "function" ? app.interact.state().prompt : null;
 
     for (let i = 0; i < entries.length; i++) {
@@ -291,7 +307,7 @@ export function initNametags(app, env = {}) {
       if (e.fig) { e.x = e.fig.x; e.z = e.fig.z; e.gy = e.fig.y; }
       if (e.fig && e.fig.kind === "folk" && (e.fig.hidden || !e.fig.tiers.includes(crowdOf().tier))) { e.occluded = true; e.onScreen = false; e.want = false; continue; } // a show folk absent at this tier // a cast figure walks and may stand on high ground
       e.dist = Math.hypot(e.x - cam.x, e.z - cam.z);
-      if (e.cast && e.dist > CAST_RANGE) { e.occluded = true; e.onScreen = false; e.want = false; continue; } // out of range: no test, no projection
+      if ((e.cast ? e.dist > CAST_RANGE : !inTown && e.dist > HOST_RANGE) || (e.fig && e.dist > CAST_RANGE)) { e.occluded = true; e.onScreen = false; e.want = false; continue; } // out of range: no test, no projection
       if (retest) e.occluded = occluded(rects, cam.x, cam.z, e.x, e.z);
       projectPoint(cam, e.x, NAME_Y + e.gy, e.z, view, proj);
       e.onScreen = proj.inView;
