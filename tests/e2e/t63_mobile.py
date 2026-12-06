@@ -45,7 +45,7 @@ AUDIT = """(roots) => {
   const W = innerWidth, H = innerHeight, out = {off: [], small: [], clipped: [], overlap: [], seen: 0};
   const vis = (e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 1 && r.height > 1 && !e.closest('.sr-only') && c.visibility !== 'hidden' && c.display !== 'none' && !e.closest('[hidden]') && +c.opacity > 0.05; };
   const name = (e) => (e.id ? '#' + e.id : e.tagName.toLowerCase() + (e.className && typeof e.className === 'string' ? '.' + e.className.split(' ')[0] : '')) + ':' + (e.textContent || '').trim().slice(0, 18);
-  const els = []; // map pins (data-pin) are exempt from the tap-height check: a 20px marker with an invisible 40px hit area (::after)
+  const els = []; // map pins (data-pin) and cluster badges (data-cluster) are exempt from the tap-height check: a 20px marker with an invisible 40px hit area (::after)
   const scrolls = (t, root) => { for (let a = t.parentElement; a && a !== document.body; a = a.parentElement) { const o = getComputedStyle(a).overflowY; if ((o === 'auto' || o === 'scroll') && a.scrollHeight > a.clientHeight + 1) return true; } return false; };
   for (const s of roots) for (const r of document.querySelectorAll(s)) if (vis(r)) els.push(r);
   const btns = [];
@@ -56,7 +56,7 @@ AUDIT = """(roots) => {
     const tgt = [...(e.matches('button,a,input') ? [e] : []), ...e.querySelectorAll('button,a[href],input')].filter(vis);
     for (const t of tgt) {
       const tr = t.getBoundingClientRect();
-      if (tr.height < 39.5 && !t.closest('[data-notap]') && t.dataset.found !== '0' && !t.dataset.pin) out.small.push([name(t), Math.round(tr.height)]);
+      if (tr.height < 39.5 && !t.closest('[data-notap]') && t.dataset.found !== '0' && !t.dataset.pin && !t.dataset.cluster) out.small.push([name(t), Math.round(tr.height)]);
       if (tr.right > W + 0.5 || tr.left < -0.5 || (tr.bottom > H + 0.5 && !scrolls(t))) out.off.push(['inner ' + name(t), Math.round(tr.left), Math.round(tr.top), Math.round(tr.right), Math.round(tr.bottom)]);
       btns.push(t);
     }
