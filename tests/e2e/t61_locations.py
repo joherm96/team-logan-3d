@@ -2,7 +2,7 @@
 The bottom-left Locations button shows on entering WALK (1280x800 and 390x844) with no "Loop" text; the hint toast appears once; F opens the panel
 (search focused, lists every kind); typing "fort" + Enter travels to within 10 m of Fort Forlorn Hope; a train stop and a person are travelable;
 Esc closes; arrow keys move the selection; zero console errors. Screenshots of the open panel at both sizes go to progress/loc-menu/."""
-import sys, os, math, threading, functools, http.server, socketserver
+import sys, os, json, math, threading, functools, http.server, socketserver
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -61,7 +61,9 @@ with sync_playwright() as p:
     n = pg.evaluate("document.querySelectorAll('#locations .loc-row').length")
     kinds = pg.evaluate("[...new Set([...document.querySelectorAll('#locations .loc-row')].map(r => r.dataset.kind))]")
     check("all four kinds listed", sorted(kinds) == ["halt", "landmark", "person", "town"], (n, kinds))
-    check("17 town + 6 halts + 10 landmarks + 27 people", n == 17 + 6 + 10 + 27, n)
+    n_lm = len(json.load(open(os.path.join(ROOT, "data", "landmarks.json")))["items"])
+    n_people = pg.evaluate("__logan.ext('crowd.named')().length")
+    check(f"17 town + 6 halts + {n_lm} landmarks + {n_people} people (counts from data / the live cast)", n_lm >= 11 and n_people >= 32 and n == 17 + 6 + n_lm + n_people, n)
     check("episode tags present", pg.evaluate("document.querySelectorAll('#locations .loc-ep').length") > 10)
     check("no Loop text in the panel", "loop" not in pg.inner_text("#locations").lower())
     settle(pg); pg.screenshot(path=os.path.join(SHOTS, "panel-1280x800.png"))
