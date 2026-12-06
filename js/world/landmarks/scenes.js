@@ -269,13 +269,20 @@ function cardTable(w, x, z, yaw) {
   w.geos.push(post(0.05, 0.05, 0.22, 6, x - 0.45 * c + 0.4 * s, top, z + 0.45 * s + 0.4 * c, 0x3a5a3a), post(0.02, 0.03, 0.08, 6, x - 0.45 * c + 0.4 * s, top + 0.22, z + 0.45 * s + 0.4 * c, 0x3a5a3a));
   lantern(w, x + 0.4 * c - 0.4 * s, top, z - 0.4 * s - 0.4 * c);
 }
+/** Plain false-front store facing -z: body, taller front plate, awning on two posts, door, windows (warm when lit), a lantern, a barrel and crates. */
+function shop(w, x, z, W, H, hex, i) {
+  const k = wall(w, x, z, W, 3, H, hex), y = k.y, f = z - 1.5, a = 0x5a4a3a;
+  w.geos.push(box(W + 0.1, 1, 0.14, x, y + H, f, hex), box(W, 0.08, 1.3, x, y + 2.5, f - 0.65, a), box(0.9, 1.8, 0.05, x, y, f - 0.03, 0x2a2018));
+  for (const u of [-1, 1]) w.geos.push(box(0.7, 0.7, 0.05, x + u * 1.15, y + 1, f - 0.03, i % 2 ? 0x2a2a30 : 0xb08a4a), post(0.05, 0.05, 2.5, 5, x + u * (W / 2 - 0.1), y, f - 1.3, DARK_WOOD));
+  lantern(w, x + 0.9, y + 1.95, f - 1.2); barrel(w, x - W / 2 + 0.6, f - 0.8); if (i % 2) crates(w, x + W / 2 - 0.9, f - 0.8, 0.1); else barrel(w, x + W / 2 - 0.5, f - 0.7);
+}
 /** Fire ring: stones, glowing embers, flames, crossed logs; optional kettle tripod and a static smoke column. */
 function fireRing(w, x, z, smoke = true, tripod = true) {
   const y = at(x, z);
   for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU, sx = x + Math.cos(a) * 0.6, sz = z + Math.sin(a) * 0.6; w.raw(box(0.24, 0.18, 0.24, sx, at(sx, sz), sz, STONE, a), sx, sz); }
   w.geos.push(box(0.8, 0.08, 0.8, x, y + 0.02, z, 0x24201c), box(0.5, 0.1, 0.5, x, y + 0.08, z, 0xff7a2a, 0.4), box(0.7, 0.1, 0.1, x, y + 0.14, z, 0x3a2a1c, 0.5), box(0.7, 0.1, 0.1, x, y + 0.14, z, 0x3a2a1c, -0.6), mound(0.24, 0.55, 6, x, y + 0.2, z, 0xffc060), mound(0.14, 0.4, 5, x + 0.1, y + 0.2, z, 0xfff0a0));
   if (tripod) { for (let i = 0; i < 3; i++) { const a = (i / 3) * TAU + 0.5; w.geos.push(post(0.02, 0.03, 1.5, 4, x + Math.cos(a) * 0.45, y, z + Math.sin(a) * 0.45, IRON, -Math.cos(a) * 0.3, 0)); } w.geos.push(post(0.2, 0.17, 0.26, 8, x, y + 0.72, z, 0x2c2c32)); }
-  if (smoke) for (let i = 0; i < 4; i++) w.geos.push(mound(0.45 + i * 0.15, 0.14, 7, x + i * 0.22 + 0.2, y + 1.7 + i * 0.7, z + i * 0.1, 0x5c6070), mound(0.4 + i * 0.15, 0.1, 7, x + i * 0.22 + 0.2, y + 1.62 + i * 0.7, z + i * 0.1, 0x4c505e));
+  if (smoke) for (let i = 0; i < 3; i++) w.geos.push(post(0.34 - i * 0.09, 0.22 - i * 0.05, 0.75, 6, x + 0.1 + i * 0.35, y + 1.5 + i * 0.7, z + i * 0.15, [0x74747a, 0x66666d, 0x585860][i], 0.15, 0.2));
 }
 function scenePariah() { // S1E5: Union soldiers at the gates (flag, field cannon, gate guard dressing, no soldiers) and the nitroglycerin crates
   const w = group("scene-pariah"), x = PARIAH.x, z = 254;
@@ -293,25 +300,29 @@ function scenePariah() { // S1E5: Union soldiers at the gates (flag, field canno
   { const bx = x - 2.6, bz = 246.6, y = at(bx, bz); // gate brazier: iron bowl on a tripod, embers
     for (let i = 0; i < 3; i++) { const a = (i / 3) * TAU; w.geos.push(post(0.02, 0.03, 0.9, 4, bx + Math.cos(a) * 0.3, y, bz + Math.sin(a) * 0.3, IRON, -Math.cos(a) * 0.3, 0)); }
     w.geos.push(post(0.4, 0.2, 0.22, 8, bx, y + 0.85, bz, 0x2c2c32), box(0.5, 0.06, 0.5, bx, y + 1.05, bz, 0xff7a2a, 0.4), mound(0.2, 0.5, 6, bx, y + 1.08, bz, 0xffc060)); w.foot.push([bx, bz]); }
-  fireRing(w, x + 13.5, 256.5); // the soldiers' camp fire by the tent
-  for (const [lx, lz, a] of [[x + 11.3, 258.7, 0.2], [x + 15.7, 255.3, 1.5]]) { w.raw(post(0.2, 0.2, 1.3, 7, lx, at(lx, lz) + 0.2, lz, DARK_WOOD, Math.PI / 2, a), lx, lz); } // log seats
-  // hitching rail with three horses and a water trough, west of the street
-  { const rx = x - 4.5, rz = 266;
+  fireRing(w, x + 5.2, 251.2); // the soldiers' camp fire by the tent
+  for (const [lx, lz, a] of [[x + 3.3, 253.2, 0.2], [x + 5.6, 248.7, 1.5]]) { w.raw(post(0.2, 0.2, 1.3, 7, lx, at(lx, lz) + 0.2, lz, DARK_WOOD, Math.PI / 2, a), lx, lz); } // log seats
+  // hitching rail with three horses and a water trough, hay, in the arrival sight line
+  { const rx = x + 4.2, rz = 260.7;
     for (const k of [-2.2, 2.2]) w.raw(box(0.14, 1.2, 0.14, rx, at(rx, rz + k), rz + k, DARK_WOOD), rx, rz + k);
     w.geos.push(box(0.1, 0.1, 4.6, rx, at(rx, rz) + 1.0, rz, WOOD));
-    horse(w, rx - 0.7, rz - 1.3, Math.PI / 2, 0x4a3426); horse(w, rx - 0.7, rz + 1.4, Math.PI / 2, 0x6a5848, 0x3a5a7a); horse(w, rx + 0.7, rz + 0.1, -Math.PI / 2, 0x2e2622, 0x8a6a3a);
-    const tx = rx - 2.4, tz = rz + 3.8; for (const [px, pz, W, D] of [[tx, tz - 0.2, 1.6, 0.07], [tx, tz + 0.2, 1.6, 0.07], [tx - 0.8, tz, 0.07, 0.47], [tx + 0.8, tz, 0.07, 0.47]]) wall(w, px, pz, W, D, 0.4, DARK_WOOD, 0, "max", 0.05);
+    horse(w, rx - 0.9, rz - 1.2, Math.PI / 2, 0x4a3426); horse(w, rx - 0.9, rz + 1.0, Math.PI / 2, 0x6a5848, 0x3a5a7a); horse(w, rx + 0.9, rz + 0.2, -Math.PI / 2, 0x2e2622, 0x8a6a3a);
+    const tx = rx - 0.9, tz = rz + 3.7; for (const [px, pz, W, D] of [[tx, tz - 0.2, 1.6, 0.07], [tx, tz + 0.2, 1.6, 0.07], [tx - 0.8, tz, 0.07, 0.47], [tx + 0.8, tz, 0.07, 0.47]]) wall(w, px, pz, W, D, 0.4, DARK_WOOD, 0, "max", 0.05);
     wall(w, tx, tz, 1.5, 0.4, 0.04, 0x14161c, 0, "max", 0.05);
-    wall(w, rx - 2.6, rz - 1.5, 0.9, 0.5, 0.45, 0xa89860, 0.2); wall(w, rx - 2.6, rz - 1.0, 0.7, 0.45, 0.4, 0x988850, -0.3); } // hay
-  // supply wagon with barrels and sacks
-  { const wx = x - 16.5, wz = 262, y0 = groundMin(footprint(wx, wz, 2.8, 1.5)) - 0.05;
+    wall(w, rx + 1.7, rz + 2.9, 0.9, 0.5, 0.45, 0xa89860, 0.2); wall(w, rx + 2.2, rz + 3.3, 0.7, 0.45, 0.4, 0x988850, -0.3); } // hay
+  // a row of plain false-front stores behind the arch, a lantern string over the street in front of them
+  [[x + 8.6, 2.8, 0x8a8070], [x + 12.4, 3.2, 0x7a6a58], [x + 16.2, 2.7, 0x8e7e66]].forEach(([sx, H, c], i) => shop(w, sx, 262, 3.5, H, c, i));
+  for (const px of [x + 6.8, x + 18.2]) w.raw(post(0.06, 0.06, 3.4, 5, px, at(px, 258.4), 258.4, DARK_WOOD), px, 258.4);
+  w.geos.push(box(11.4, 0.03, 0.03, x + 12.5, at(x + 13, 258.4) + 3.3, 258.4, IRON)); for (let i = 0; i < 4; i++) lantern(w, x + 8.4 + i * 3, at(x + 8.4 + i * 3, 258.4) + 2.75, 258.4);
+  // supply wagon beside the shelter
+  { const wx = x + 3.6, wz = 270, y0 = groundMin(footprint(wx, wz, 2.8, 1.5)) - 0.05;
     w.geos.push(box(2.8, 0.18, 1.4, wx, y0 + 0.75, wz, DARK_WOOD), box(2.8, 0.4, 0.08, wx, y0 + 0.93, wz - 0.66, WOOD), box(2.8, 0.4, 0.08, wx, y0 + 0.93, wz + 0.66, WOOD), box(0.08, 0.4, 1.4, wx - 1.36, y0 + 0.93, wz, WOOD), box(0.08, 0.4, 1.4, wx + 1.36, y0 + 0.93, wz, WOOD), box(0.12, 0.12, 1.9, wx + 0.8, y0 + 0.45, wz, IRON), box(0.12, 0.12, 1.9, wx - 0.8, y0 + 0.45, wz, IRON), box(2.4, 0.1, 0.1, wx + 3.1, y0 + 0.5, wz, DARK_WOOD));
-    for (const [u, k] of [[-0.8, -0.95], [-0.8, 0.95], [0.8, -0.95], [0.8, 0.95]]) { for (let i = 0; i < 4; i++) w.geos.push(box(1.0, 0.07, 0.07, wx + u, y0 + 0.5, wz + k, DARK_WOOD, 0, (i * Math.PI) / 4)); w.foot.push([wx + u, wz + k]); }
+    for (const [u, k] of [[-0.8, -0.95], [-0.8, 0.95], [0.8, -0.95], [0.8, 0.95]]) { for (let i = 0; i < 4; i++) w.geos.push(box(1.0, 0.07, 0.07, wx + u, at(wx + u, wz + k) + 0.5, wz + k, DARK_WOOD, 0, (i * Math.PI) / 4)); w.foot.push([wx + u, wz + k]); }
     w.geos.push(post(0.28, 0.28, 0.5, 8, wx - 0.8, y0 + 0.93, wz, DARK_WOOD), mound(0.5, 0.2, 8, wx - 0.8, y0 + 1.43, wz, LID), post(0.3, 0.26, 0.4, 7, wx + 0.1, y0 + 0.93, wz - 0.2, 0x8a7a5a), mound(0.3, 0.14, 7, wx + 0.1, y0 + 1.33, wz - 0.2, 0x8a7a5a), box(0.5, 0.35, 0.8, wx + 0.8, y0 + 0.93, wz + 0.2, 0x8a7a5a, 0.3)); }
   // card tables with lanterns in the street in front of the shelter, a blank notice board
-  cardTable(w, x + 5.8, 273.5, 0.3); cardTable(w, x + 8.8, 276.5, -0.4);
+  cardTable(w, x + 11.4, 257, 0.3); cardTable(w, x + 15.2, 256.4, -0.4);
   lantern(w, x + 7.35, at(x + 7.35, 268.5) + 2.0, 268.5); lantern(w, 422.9, at(422.9, 272.4) + 0.1, 272.4); // lantern hung on the shelter front post, one at the hut door step
-  { const nx = x + 5.6, nz = 259.5;
+  { const nx = x - 3.6, nz = 259;
     for (const k of [-0.9, 0.9]) w.raw(box(0.1, 2.0, 0.1, nx, at(nx, nz + k), nz + k, DARK_WOOD), nx, nz + k);
     w.geos.push(box(0.06, 1.1, 1.9, nx, at(nx, nz) + 0.9, nz, WOOD), box(0.02, 0.4, 0.3, nx - 0.04, at(nx, nz) + 1.4, nz - 0.5, 0xd8d0b8, 0, 0.1), box(0.02, 0.35, 0.28, nx - 0.04, at(nx, nz) + 1.1, nz + 0.1, 0xc8c0a8, 0, -0.1), box(0.02, 0.3, 0.25, nx - 0.04, at(nx, nz) + 1.5, nz + 0.5, 0xd8d0b8, 0, 0.05)); }
   // wagon ruts down the street
@@ -467,7 +478,7 @@ function sceneGhost() { // S2E8: Akecheta's maze stone, drying rack, cooking tri
 export const SCENES = Object.freeze([["dry-well", sceneDryWell], ["rail-bench", sceneRailBench], ["escalante", sceneEscalante], ["maze-hill", sceneMazeHill], ["cemetery", sceneCemetery],
   ["pariah", scenePariah], ["las-mudas", sceneMudas], ["fort-forlorn-hope", sceneFort], ["end-of-the-line", sceneEndline], ["ghost-nation", sceneGhost]]);
 export const SCENE_BUDGET = 420;
-export const SCENE_CAPS = Object.freeze({ pariah: 3000 }); // per-place cap (tris) where the more-life pass added dressing; others use SCENE_BUDGET * 3
+export const SCENE_CAPS = Object.freeze({ pariah: 3890 }); // per-place cap (tris) where the more-life pass added dressing; others use SCENE_BUDGET * 3
 export const buildScenes = () => SCENES.map(([id, build]) => ({ id, piece: build() }));
 
 // ---- halts: props placed from the stop's own frame (u along the line, v toward the platform) ----

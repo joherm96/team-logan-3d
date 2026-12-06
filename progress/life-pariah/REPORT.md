@@ -30,3 +30,12 @@ Saloon signs or lettering, a gallows, dogs or chickens, soldiers' uniforms, band
 - Pariah scene triangles 724 -> 2950 (+2226, within +2000 to +4000). Draw calls +0 (all geometry pushed into the existing merged `scene-pariah` piece).
 - scene-props test pinned each scene at SCENE_BUDGET*3 = 1260; added `SCENE_CAPS = { pariah: 3000 }` in scenes.js and the test reads it (measured 2950). Other places unchanged.
 - `npm test --silent` exit 0 (777 pass); `python3 -I tests/audit_release.py` ok 7/7 (own JS gzip 213,251 B of 215,000 B cap).
+
+## Pass 2 (lead review: smoke read as floating discs; arrival sight line still bare)
+Shots: `arrival-after2.png`, `contact-after2.png` (arrival, 8 m N/E/S, 8 m W, 25 m S; second row is 8 m S/W/25 m S in the same order as pass 1). Raw: `_runs/life-pariah-2-2/`.
+- Smoke: the 8 stacked flat discs are replaced by 3 tilted, shrinking grey columns, slightly offset (reads as a thin plume, not discs).
+- Arrival sight line (camera at 424.4, 251.0, facing ESE; 8-20 m ahead is x 431-445): camp fire moved to the arch side (435.2, 251.2) with its log seats; hitching rail with three horses and trough moved next to the street at x 434 (about 14 m); two card tables moved to (441.4, 257) and (445.2, 256.4) in front of a new row of three plain false-front stores (z 262, no lettering, awnings on posts, door, windows, one lit lantern, barrel and crates or two barrels each; a fourth was dropped for the budget); a lantern string (two poles, rope, 4 lanterns) across the street over the tables; supply wagon moved beside the shelter (433.6, 270); notice board moved to the west of the street. E prompt spot (430, 254) and Slim Miller (430, 258) stay clear (nearest new prop 3+ m); no colliders added.
+- Wagon wheels now sit on the ground at each corner (the slope broke the scene-props base check).
+- Triangles: 2950 -> 3890 (budget 4000); `SCENE_CAPS.pariah` 3000 -> 3890. Draw calls +0 (one merged piece).
+- Code: new `shop()` helper, data-array loop, smoke shortened; own JS gzip 213,584 B of 215,000 B.
+- Tests: `npm test --silent` exit 0 except the chunks timing test (flake under load, 8/8 pass when rerun alone); `audit_release.py` ok 7/7.
