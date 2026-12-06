@@ -32,6 +32,130 @@
       "trigger": "press", "verb": "look", "radius": 9, "discover": 35, "draft": true,
       "actions": [{ "type": "card" }],
       "card": { "title": "The graveyard", "draft": true, "body": "Plain white crosses with no names, and a fence that's got a gap where the gate should be. Out here the days come around again, so each marker feels less like an ending and more like a place you pass twice. What we remember of the ones who are gone is what keeps going round." }
+    },
+    {
+      "id": "mesa",
+      "label": "the Mesa",
+      "pos": [
+        -229,
+        -171.5
+      ],
+      "trigger": "press",
+      "verb": "look",
+      "radius": 6,
+      "discover": 40,
+      "draft": true,
+      "actions": [
+        {
+          "type": "card"
+        }
+      ],
+      "card": {
+        "title": "The Mesa",
+        "draft": true,
+        "body": "The Mesa is the Delos lab, a low white building of concrete and glass with a wide open front. In the first season it's where staff run the park, build the hosts and fix them when they break. Ford's office, Programming, the repair lab and Operations all share the one floor."
+      },
+      "spots": [
+        {
+          "id": "ford",
+          "area": "office",
+          "pos": [
+            -239.5,
+            -191
+          ],
+          "facing": -3.142
+        },
+        {
+          "id": "arnold",
+          "area": "office",
+          "pos": [
+            -242.6,
+            -186.8
+          ],
+          "facing": 1.571
+        },
+        {
+          "id": "bernard",
+          "area": "programming",
+          "pos": [
+            -220.8,
+            -186.1
+          ],
+          "facing": 0
+        },
+        {
+          "id": "elsie",
+          "area": "programming",
+          "pos": [
+            -220.8,
+            -190.5
+          ],
+          "facing": -3.142
+        },
+        {
+          "id": "felix",
+          "area": "repair",
+          "pos": [
+            -238.5,
+            -180.1
+          ],
+          "facing": -3.142
+        },
+        {
+          "id": "sylvester",
+          "area": "repair",
+          "pos": [
+            -235.3,
+            -176.7
+          ],
+          "facing": 1.571
+        },
+        {
+          "id": "theresa",
+          "area": "operations",
+          "pos": [
+            -220,
+            -179.8
+          ],
+          "facing": -1.951
+        },
+        {
+          "id": "hale",
+          "area": "operations",
+          "pos": [
+            -220,
+            -177.4
+          ],
+          "facing": -1.571
+        },
+        {
+          "id": "stubbs",
+          "area": "operations",
+          "pos": [
+            -220,
+            -175
+          ],
+          "facing": -1.19
+        },
+        {
+          "id": "jamesdelos",
+          "area": "lobby",
+          "pos": [
+            -231.4,
+            -177
+          ],
+          "facing": -2.694
+        },
+        {
+          "id": "juliet",
+          "area": "lobby",
+          "pos": [
+            -226.6,
+            -177
+          ],
+          "facing": 2.694
+        }
+      ]
     }
   ]
 }
