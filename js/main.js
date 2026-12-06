@@ -146,9 +146,10 @@ async function boot() {
   performance.mark("first-frame");
   // P3-10b: the land beyond the town loads after the first frame (lazy), 12 chunk builds per update to spread the cost.
   import("./world/chunks.js").then((m) => {
-    const chunks = m.createChunks({ maxBuilds: 12 });
+    const chunks = m.createChunks({ maxBuilds: 12, budgetMs: flags.test ? Infinity : 6 });
     scene.add(chunks.group);
     app.chunks = chunks;
+    if (app.world && typeof app.world.register === "function") app.world.register({ setRig: (n) => chunks.setRig(n) }); // day ground for LANDING / MAP
     // test/obs hook: __logan.ext("chunks")() -> counts; ("chunks")(x, z) also gives the mesh ground height there
     if (app.hooks) app.hooks.register("chunks", (x, z) => ({
       loaded: chunks.stats.loaded, tris: chunks.stats.tris, built: chunks.stats.built, disposed: chunks.stats.disposed,

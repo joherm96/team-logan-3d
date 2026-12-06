@@ -17,14 +17,17 @@ export const ringOf = (d) => (d <= RING_EDGES[0] ? 0 : d <= RING_EDGES[1] ? 1 : 
 export const chunkIndex = (v, axis) => Math.floor((v - ORIGIN[axis]) / CHUNK_SIZE);
 const key = (cx, cz) => cx + "," + cz;
 
-// Night ground colour by radius: the town's dark ground blends to the desert over r 150..260 (same blend as terrain.js).
+// Night ground colour by radius: the town's dark ground blends to a darker desert over r 150..300, so night out in the land
+// is the same night as the town (no visible band at the edge). Day ground colour: the plain desert everywhere (as terrain.js day rig).
 const _gc = new THREE.Color(), _dc = new THREE.Color();
 const smooth01 = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
+const NIGHT_DESERT = 0.62; // night desert brightness factor (hue kept, darker)
 function groundRgb(r, out, o) {
-  const t = smooth01((r - 150) / 110);
-  _gc.set(TERRAIN.ground); _dc.set(TERRAIN.desert);
+  const t = smooth01((r - 150) / 150);
+  _gc.set(TERRAIN.ground); _dc.set(TERRAIN.desert).multiplyScalar(NIGHT_DESERT);
   out[o] = _gc.r + (_dc.r - _gc.r) * t; out[o + 1] = _gc.g + (_dc.g - _gc.g) * t; out[o + 2] = _gc.b + (_dc.b - _gc.b) * t;
 }
+function desertRgb(out, o) { _dc.set(TERRAIN.desert); out[o] = _dc.r; out[o + 1] = _dc.g; out[o + 2] = _dc.b; }
 
 /** The shared chunk material: toon, vertex colours, pushed back in depth so the town ground (r < 150) always wins. */
 export function createChunkMaterial() {
@@ -46,7 +49,7 @@ export function buildChunkGeometry(cx, cz, n) {
     for (let i = -1; i <= n + 1; i++) hs[(j + 1) * m + i + 1] = heightAt(x0 + (i * CHUNK_SIZE) / n, z);
   }
   const w = n + 1, nTop = w * w, nSk = 4 * w;
-  const pos = new Float32Array((nTop + nSk) * 3), nor = new Float32Array((nTop + nSk) * 3), col = new Float32Array((nTop + nSk) * 3);
+  const pos = new Float32Array((nTop + nSk) * 3), nor = new Float32Array((nTop + nSk) * 3), col = new Float32Array((nTop + nSk) * 3), day = new Float32Array((nTop + nSk) * 3);
   const H = (i, j) => hs[(j + 1) * m + i + 1];
   for (let j = 0; j <= n; j++) {
     for (let i = 0; i <= n; i++) {
@@ -54,6 +57,7 @@ export function buildChunkGeometry(cx, cz, n) {
       const inv = 1 / Math.hypot(gx, 1, gz);
       pos[v] = i * step; pos[v + 1] = H(i, j); pos[v + 2] = j * step;
       groundRgb(Math.hypot(x0 + pos[v] - ORIGIN[0], z0 + pos[v + 2] - ORIGIN[1]), col, v);
+      desertRgb(day, v);
       nor[v] = -gx * inv; nor[v + 1] = inv; nor[v + 2] = -gz * inv;
     }
   }
@@ -78,6 +82,7 @@ export function buildChunkGeometry(cx, cz, n) {
       pos[s] = pos[tp]; pos[s + 1] = pos[tp + 1] - SKIRT; pos[s + 2] = pos[tp + 2];
       nor[s] = nor[tp]; nor[s + 1] = nor[tp + 1]; nor[s + 2] = nor[tp + 2];
       col[s] = col[tp]; col[s + 1] = col[tp + 1]; col[s + 2] = col[tp + 2];
+      day[s] = day[tp]; day[s + 1] = day[tp + 1]; day[s + 2] = day[tp + 2];
       sv++;
     }
     for (let k = 0; k < n; k++) {
@@ -88,7 +93,9 @@ export function buildChunkGeometry(cx, cz, n) {
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
   g.setAttribute("normal", new THREE.BufferAttribute(nor, 3));
-  g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  g.setAttribute("colorNight", new THREE.BufferAttribute(col, 3));
+  g.setAttribute("colorDay", new THREE.BufferAttribute(day, 3));
+  g.setAttribute("color", g.getAttribute("colorNight"));
   g.setIndex(new THREE.BufferAttribute(idx, 1));
   g.computeBoundingSphere();
   g.userData = { cx, cz, n };
@@ -157,12 +164,16 @@ export function createColliderRegister(cell = 32) {
  *  colliderSource(cx, cz, bounds{x0,z0,x1,z1}) -> [{id?, ...collider}] optional, called on load; removed on unload.
  *  maxBuilds: cap on chunk builds per update (nearest first); default unlimited.
  */
-export function createChunks({ material = createChunkMaterial(), colliderSource = null, maxBuilds = Infinity } = {}) {
+export function createChunks({ material = createChunkMaterial(), colliderSource = null, maxBuilds = Infinity, budgetMs = Infinity } = {}) {
   const group = new THREE.Group();
   group.name = "terrain-chunks";
   const loaded = new Map(); // key -> {cx,cz,n,mesh,geom,heights,colIds}
   const colliders = createColliderRegister(32);
   const stats = { loaded: 0, tris: 0, built: 0, disposed: 0, lastBuildMs: 0 };
+  let rig = "night";
+  const paint = (g) => g.setAttribute("color", g.getAttribute(rig === "day" ? "colorDay" : "colorNight"));
+  /** Day / night ground colours: re-points `color` on every loaded chunk (and on later builds); no material change. */
+  function setRig(name) { rig = name === "day" ? "day" : "night"; for (const c of loaded.values()) paint(c.geom); }
 
   function unload(c) {
     group.remove(c.mesh);
@@ -174,6 +185,7 @@ export function createChunks({ material = createChunkMaterial(), colliderSource 
   function load(cx, cz, n) {
     const t0 = performance.now();
     const geom = buildChunkGeometry(cx, cz, n);
+    paint(geom);
     const mesh = new THREE.Mesh(geom, material);
     mesh.position.set(ORIGIN[0] + cx * CHUNK_SIZE, 0, ORIGIN[1] + cz * CHUNK_SIZE);
     mesh.name = "chunk " + key(cx, cz);
@@ -213,7 +225,8 @@ export function createChunks({ material = createChunkMaterial(), colliderSource 
       if (!w || w.n !== c.n) unload(c);
     }
     const todo = [...want.values()].filter((w) => !loaded.has(key(w.cx, w.cz))).sort((a, b) => a.d - b.d);
-    for (let k = 0; k < todo.length && k < maxBuilds; k++) load(todo[k].cx, todo[k].cz, todo[k].n);
+    const tb = performance.now(); // budgetMs: stop building once this call has used its time (at least one build), so a slow GPU/CPU keeps rendering
+    for (let k = 0; k < todo.length && k < maxBuilds; k++) { if (k > 0 && performance.now() - tb > budgetMs) break; load(todo[k].cx, todo[k].cz, todo[k].n); }
     recount();
     return stats;
   }
@@ -231,5 +244,5 @@ export function createChunks({ material = createChunkMaterial(), colliderSource 
   }
 
   function dispose() { for (const c of [...loaded.values()]) unload(c); recount(); }
-  return { group, update, groundAt, colliders, stats, dispose, chunks: loaded };
+  return { group, update, groundAt, setRig, colliders, stats, dispose, chunks: loaded };
 }

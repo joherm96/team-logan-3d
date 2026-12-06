@@ -152,7 +152,7 @@ with sync_playwright() as p:
 
         # ---- looking back at town from the land, perf out in the land ------------------------------------------------
         L = math.hypot(EDGE[0] - GATE[0], EDGE[1] - GATE[1])
-        if tier == "high":   # 200 m out: the town is inside the night fog (far 320 m) and readable
+        if tier == "high":   # 200 m out (250 m is hidden behind the fog and a crest): the town is inside the night fog (far 320 m) and readable; the ground has no colour band
             setpose(GATE[0] + (EDGE[0] - GATE[0]) / L * 200, GATE[1] + (EDGE[1] - GATE[1]) / L * 200, BACK)
             for _ in range(80): pg.evaluate("__logan.step(0.05)")
             shot("back")
@@ -163,6 +163,15 @@ with sync_playwright() as p:
         c = ext(bx, bz)
         print(f"MEASURED [{tier}] chunks loaded {c['loaded']} chunk tris {c['tris']}", flush=True)
         if tier == "high": check("[high] chunk triangles under 260k", c["tris"] < 260000, c["tris"])
+        # ---- river: straight south from the gate (x 0) is stopped at the bank (river centre crosses x 0 at z ~ 334, bank ~ 326, no ford there) ----
+        setpose(0, 92, math.pi)   # yaw pi: forward = +z (south)
+        pg.keyboard.down("ShiftLeft"); pg.keyboard.down("KeyW")
+        w = pg.evaluate(WALK, {"n": 1500, "dt": DT, "stopAt": 0})
+        w2 = pg.evaluate(WALK, {"n": 200, "dt": DT, "stopAt": 0})
+        pg.keyboard.up("KeyW"); pg.keyboard.up("ShiftLeft")
+        zs = w2["last"]["z"]
+        check(f"[{tier}] walking south from the gate is stopped at the river bank (z {zs:.1f}, x {w2['last']['x']:.1f}) and holds", 318 < zs < 327 and abs(w2["last"]["x"]) < 1 and abs(w2["last"]["z"] - w["last"]["z"]) < 0.05, (w["last"]["z"], zs))
+
         check(f"[{tier}] zero console errors", not errs, errs[:5])
         b.close()
 

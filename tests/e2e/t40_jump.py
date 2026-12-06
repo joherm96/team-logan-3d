@@ -144,10 +144,13 @@ with sync_playwright() as p:
         if abs(u) < bd["w"] / 2 - 0.01 and abs(v) < bd["d"] / 2 - 0.01: inside += 1
     check("sprint-jumping into a building wall never enters its footprint", inside == 0 and not state()["readerOpen"], inside)
     check("... and never lands on the roof (stays at ground or deck height)", pose().get("y", 0) <= 0.19 + 1e-6, pose().get("y", 0))
-    for name, (x, z, yaw, axis, lo, hi) in {
-        "east": (50, 40, -math.pi / 2, "x", None, 59.6), "west": (-50, 40, math.pi / 2, "x", -59.6, None),
-        "north": (30, -30, 0, "z", -49.6, None), "south": (30, 70, math.pi, "z", None, 95.6),
-    }.items():
+    # east / west / north: the radial limit (r 905 from ORIGIN (0, 23), P3-10b), started 12 m inside it; south keeps its check
+    for name, (x, z, yaw) in {"east": (893, 23, -math.pi / 2), "west": (-893, 23, math.pi / 2), "north": (0, -870, 0)}.items():
+        track = run_jumping(x, z, yaw, 4)
+        rs = [math.hypot(t[1], t[2] - 23) for t in track]
+        check(f"sprint-jump into the {name} perimeter never leaves the bounds", all(r <= 905 + 1e-3 for r in rs), (round(min(rs), 2), round(max(rs), 2)))
+        if state()["readerOpen"]: pg.click("#reader .reader-close"); steps(2)
+    for name, (x, z, yaw, axis, lo, hi) in {"south": (30, 70, math.pi, "z", None, 95.6)}.items():
         track = run_jumping(x, z, yaw, 4)
         vals = [t[1] if axis == "x" else t[2] for t in track]
         okb = all((lo is None or v >= lo - 1e-3) and (hi is None or v <= hi + 1e-3) for v in vals)
