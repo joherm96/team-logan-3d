@@ -109,13 +109,23 @@ function sceneDryWell() { // S1E1: Peter Abernathy finds the photograph in the d
   { const rx = x + 0.9, rz = z - 1.7; w.geos.push(rock(0.2, 0.14, rx, at(rx, rz), rz, 0x625e58, 1.2)); }
   return w.done(x, z);
 }
-function sceneRailBench() { // S1E1: Teddy steps off the train: a bag and a hat on the bench
-  const w = group("scene-rail-bench"), [x, z] = SCENE_SPOTS["rail-bench"], g = groundMin(footprint(x, z, 1.7, 0.5)) - 0.05;
-  wall(w, x - 0.7, z, 0.08, 0.42, 0.45, WOOD, 0, g + 0.05); wall(w, x + 0.7, z, 0.08, 0.42, 0.45, WOOD, 0, g + 0.05);
-  const top = g + 0.05 + 0.45;
-  w.geos.push(box(1.7, 0.06, 0.46, x, top, z, WOOD), box(1.7, 0.4, 0.05, x, top + 0.06, z - 0.22, WOOD, 0, 0, -0.12));
-  w.geos.push(box(0.52, 0.3, 0.26, x - 0.35, top + 0.06, z + 0.02, BAG, 0.15), box(0.54, 0.05, 0.08, x - 0.35, top + 0.2, z + 0.02, DARK_WOOD, 0.15)); // travel bag, strap across it
-  hat(w, x + 0.4, top + 0.06, z, 0x8a7a62);
+/** Rail-bench layout (m). The Sweetwater line runs north-south at x = 63.5, so the bench faces +x (east) toward it. Tour finding: it used to face south, away from the line, and read as a grey box at 8 m. */
+export const RAIL_BENCH = Object.freeze({ deckW: 2.4, deckL: 3.6, deckH: 0.26, benchL: 2.1 });
+function sceneRailBench() { // S1E1: Teddy steps off the train onto the station platform: a bench with a bag and a hat, a trunk, the plank deck and its step
+  const w = group("scene-rail-bench"), [x, z] = SCENE_SPOTS["rail-bench"], R = RAIL_BENCH;
+  const dk = wall(w, x + 0.5, z, R.deckW, R.deckL, R.deckH, 0x5a4c3e), top = dk.y + R.deckH; // plank deck (S1E1: the arrival platform)
+  w.geos.push(box(0.14, 0.05, R.deckL, x + 0.5 + R.deckW / 2 - 0.07, top, z, 0xa89878), box(0.14, 0.05, R.deckL, x + 0.5 - R.deckW / 2 + 0.07, top, z, 0x3e3226)); // pale edge board toward the line, dark one at the back
+  for (let i = -2; i <= 2; i++) w.geos.push(box(R.deckW - 0.3, 0.012, 0.03, x + 0.5, top + 0.05, z + i * 0.6, 0x3e3226)); // plank seams
+  wall(w, x + 0.5 + R.deckW / 2 + 0.3, z, 0.5, 1.5, 0.12, 0x6a5a48); // the step down toward the rails
+  // bench, long side along z, back on the west, seat facing east
+  const bx = x - 0.15, bz = z + 0.4;
+  for (const u of [-0.9, 0.9]) w.geos.push(box(0.5, 0.42, 0.12, bx, top, bz + u, DARK_WOOD), box(0.1, 0.5, 0.12, bx - 0.2, top + 0.42, bz + u, DARK_WOOD));
+  w.geos.push(box(0.54, 0.07, R.benchL, bx, top + 0.42, bz, 0x9a886c), box(0.06, 0.2, R.benchL, bx - 0.24, top + 0.49, bz, 0x9a886c, 0, 0.12), box(0.06, 0.2, R.benchL, bx - 0.28, top + 0.74, bz, 0x9a886c, 0, 0.12));
+  const sy = top + 0.49; // seat surface
+  w.geos.push(box(0.4, 0.34, 0.62, bx + 0.02, sy, bz + 0.5, BAG, 0.1), box(0.07, 0.36, 0.64, bx + 0.02, sy, bz + 0.5, DARK_WOOD, 0.1), box(0.1, 0.1, 0.2, bx + 0.2, sy + 0.2, bz + 0.5, IRON, 0.1)); // travel bag, strap across it, clasp
+  hat(w, bx + 0.05, sy, bz - 0.35, 0x4e3e30, 0.3); // dark hat
+  // trunk on the deck beside the bench (S1E1: luggage at the arrival)
+  { const tx = x + 0.9, tz = z - 1.3, k = 0.78; w.geos.push(box(0.6, 0.4, k, tx, top, tz, 0x4a3a2c, 0.2), box(0.62, 0.1, k + 0.02, tx, top + 0.4, tz, 0x6a5238, 0.2), box(0.06, 0.52, k + 0.04, tx - 0.15, top, tz, IRON, 0.2), box(0.06, 0.52, k + 0.04, tx + 0.15, top, tz, IRON, 0.2)); }
   return w.done(x, z);
 }
 function sceneEscalante() { // S1E10: Dolores meets Arnold beneath the white church: a small door at the foot of the sunk steeple
