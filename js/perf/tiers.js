@@ -17,6 +17,14 @@ export function pickTier(search, caps = {}, store = null) {
 
 /** Pixel ratio per tier (plan 07 table): High min(dpr, 1.5), Medium 1, Low 0.75. */
 export const pixelRatio = (tier, dpr = 1) => (tier === "low" ? 0.75 : tier === "medium" ? 1 : Math.min(dpr || 1, 1.5));
+/** Terrain chunks (P3-10a, js/world/chunks.js): chunkRadius = chunks (128 m) loaded around the player (Chebyshev);
+ *  lod = grid segments per chunk side for ring 0 (within 1 chunk), ring 1 (within 3), ring 2 (beyond). */
+export const CHUNK_TIERS = Object.freeze({
+  high: Object.freeze({ chunkRadius: 6, lod: Object.freeze([64, 32, 16]) }),
+  medium: Object.freeze({ chunkRadius: 5, lod: Object.freeze([32, 16, 8]) }),
+  low: Object.freeze({ chunkRadius: 4, lod: Object.freeze([16, 8, 4]) }),
+});
+export const chunkSettings = (tier) => CHUNK_TIERS[ok(tier) ? tier : "high"];
 export const lower = (tier) => TIER_ORDER[Math.max(0, TIER_ORDER.indexOf(tier) - 1)];
 
 export function applyTier(app, tier, dpr = 1) {

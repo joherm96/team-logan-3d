@@ -49,8 +49,10 @@ export function createPicker(providers = []) {
       if (!hits.length) return null;
       let best = hits.reduce((a, h) => (h.score < a.score ? h : a));
       for (const h of hits) if (Math.abs(h.dist - best.dist) <= TIE_M && rank(h.kind) < rank(best.kind)) best = h;
+      // a person beats a place: a talk hit in range always outranks the train's board prompt, whatever the scores
+      if (best.kind === "board") for (const h of hits) if (h.kind === "talk" && (best.kind !== "talk" || h.score < best.score)) best = h;
       const kept = cur && hits.find((h) => h.kind === cur.kind && h.id === cur.id);
-      return kept && best.score + SWITCH_MARGIN >= kept.score ? kept : best;
+      return kept && !(best.kind === "talk" && kept.kind === "board") && best.score + SWITCH_MARGIN >= kept.score ? kept : best;
     },
     model(hit) { const p = hit && list.find((q) => q.kind === hit.kind); return p && p.model ? p.model(hit.ref) : null; },
   };

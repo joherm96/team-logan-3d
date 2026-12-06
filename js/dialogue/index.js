@@ -6,6 +6,7 @@
 // world module that runs in TALK moves the camera, types the text and turns the held figure.
 import { createTalk, registerTalkHooks } from "./runtime.js";
 import { createStore } from "./store.js";
+import { loadData } from "../data.js";
 import { createPanel } from "./panel.js";
 import { talkProvider, approachFor, yawToward } from "./talkable.js";
 
@@ -26,6 +27,12 @@ export async function initDialogue(app, env = {}) {
   const win = env.win || window, doc = env.doc || document;
   const chars = env.chars || (await loadChars());
   const crowd = app.world && app.world.crowd;
+  // P3-07: the real cast (data/cast.json: look, anchor, route) stands in town; only characters with a script become talkable
+  if (crowd && crowd.addNamed) {
+    const cast = env.cast || (await loadData("cast", { figures: [] }, env));
+    const ids = crowd.addNamed(((cast && cast.figures) || []).filter((c) => chars[c.id]));
+    if (ids.length && app.bus) app.bus.emit("talk:available", {});
+  }
   const reduced = () => !!((win.LOGAN_CAPS || {}).reducedMotion || (win.matchMedia && win.matchMedia("(prefers-reduced-motion: reduce)").matches));
   const safe = (k) => { try { return win[k]; } catch (_e) { return null; } };
   const store = createStore(safe("localStorage"), safe("sessionStorage"));
@@ -118,7 +125,12 @@ export async function initDialogue(app, env = {}) {
   });
 
   // anything else that leaves TALK (G, mode change) tidies up quietly
-  if (app.bus) app.bus.on("mode:enter", (e) => { if (cur && e && e.mode !== "TALK") { cur.farewell = true; end(); } });
+  // (also releases any held figure when the mode changed behind end(): the figure can never stay frozen)
+  if (app.bus) app.bus.on("mode:enter", (e) => {
+    if (!e || e.mode === "TALK") return;
+    if (cur) { cur.farewell = true; end(); }
+    if (crowd && crowd.held) for (const id of crowd.held()) crowd.release(id);
+  });
 
   // ---- click on a figure: walk up, then open ----
   const c = app.controls;
