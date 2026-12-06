@@ -2,7 +2,7 @@
 // (crowd-looks-folk.js): boxes, 6-sided cylinders and low spheres, figure-local space (feet at y 0, front +z), the same part ids and
 // PIVOTS so the crowd shader poses them. At most 450 triangles each. Each look has one loud silhouette cue so it reads at night:
 //   dolores: pale blue dress, white apron, long light hair      mib: tall, black hat and long black coat, silver hatband
-//   maeve:   crimson dress with a bustle, dark hair up in a bun  teddy: tan hat, brown vest, tan duster
+//   maeve:   crimson dress with a bustle, dark hair up in a bun  teddy: tan hat, brown vest, dark brown duster
 // NAMED_KEY lists each look's loud colours; tests hold them 60 RGB units from the six host coats.
 import { partGeometry } from "./crowd-looks-folk.js";
 
@@ -10,10 +10,10 @@ export const NAMED_COLORS = Object.freeze({
   dolores: { dress: 0x78a8f0, apron: 0xf0ece0, hair: 0xe8dcb0, skin: 0xe0bd9c },
   maeve: { dress: 0xe02040, trim: 0xf0e0c8, hair: 0x2a1c1c, skin: 0xcfa586 },
   mib: { coat: 0x16161c, hat: 0x16161c, band: 0x9a9aa4, shirt: 0xd8d0b8, skin: 0xcfa586 },
-  teddy: { duster: 0xb89c78, vest: 0x5a3a24, hat: 0xc8b088, skin: 0xcfa586 },
+  teddy: { duster: 0x4a3020, vest: 0x5a3a24, hat: 0xc8b088, skin: 0xcfa586 },
 });
 export const NAMED_KEY = Object.freeze({
-  dolores: [0x78a8f0], maeve: [0xe02040], mib: [0x16161c], teddy: [0xb89c78, 0x5a3a24, 0xc8b088],
+  dolores: [0x78a8f0], maeve: [0xe02040], mib: [0x16161c], teddy: [0x4a3020, 0x5a3a24, 0xc8b088],
 });
 export const NAMED_IDS = Object.freeze(Object.keys(NAMED_COLORS));
 const BOOT = 0x2a1c16;

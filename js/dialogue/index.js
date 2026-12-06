@@ -125,7 +125,12 @@ export async function initDialogue(app, env = {}) {
   });
 
   // anything else that leaves TALK (G, mode change) tidies up quietly
-  if (app.bus) app.bus.on("mode:enter", (e) => { if (cur && e && e.mode !== "TALK") { cur.farewell = true; end(); } });
+  // (also releases any held figure when the mode changed behind end(): the figure can never stay frozen)
+  if (app.bus) app.bus.on("mode:enter", (e) => {
+    if (!e || e.mode === "TALK") return;
+    if (cur) { cur.farewell = true; end(); }
+    if (crowd && crowd.held) for (const id of crowd.held()) crowd.release(id);
+  });
 
   // ---- click on a figure: walk up, then open ----
   const c = app.controls;

@@ -81,3 +81,21 @@ test("crowd.js: named figures join the one folk mesh in every tier and survive s
   const figs = new Set(Array.from(geo.getAttribute("aFig").array));
   assert.deepEqual([...figs].sort(), [0, 1, 2]);
 });
+
+for (const [id, label] of [["dolores", "Dolores"], ["mib", "the Man in Black"]]) test(`sim: a player standing on ${label}'s route keeps clear of them (never pushed to the 0.78 m hard gap, min 1.0 m) for 60 s, and they get past and carry on`, () => {
+  const c = cast.find((f) => f.id === id);
+  const sim = createCrowdSim({ graph: { nodes: [], edges: [] }, figures: [], obstacles: walls, doors, bounds: L.bounds, heightAt, seed: 1 });
+  const f = sim.addFigure({ id, kind: "named", look: id, tiers: ["low"], route: c.route, speed: c.speed });
+  const [[ax, az], [bx, bz]] = c.route, fwd = Math.sign(bz - az);
+  const player = { x: ax, z: az + (bz - az) * 0.5, vx: 0, vz: 0 }; // standing mid-route
+  let minD = Infinity, passed = false, zMin = Infinity, zMax = -Infinity, startSide = null;
+  for (let i = 0; i < 60 * 30; i++) {
+    sim.step(1 / 30, player);
+    minD = Math.min(minD, Math.hypot(f.x - player.x, f.z - player.z));
+    if (startSide === null && Math.abs(f.z - player.z) > 2) startSide = Math.sign(f.z - player.z);
+    if (startSide !== null && Math.sign(f.z - player.z) === -startSide && Math.abs(f.z - player.z) > 1) passed = true;
+    zMin = Math.min(zMin, f.z); zMax = Math.max(zMax, f.z);
+  }
+  assert.ok(minD >= 1.0, `${id} came within ${minD.toFixed(2)} m of the player`);
+  assert.ok(passed, `${id} never got past the standing player (z ${zMin.toFixed(1)}..${zMax.toFixed(1)})`);
+});

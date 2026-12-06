@@ -259,6 +259,7 @@ export function createCrowdSim(opts) {
       const k = (PLAYER_R - pd) / PLAYER_R * 2.4;
       ax += (pdx / pd) * k; az += (pdz / pd) * k;
       if (sl2 > 0.25) { const side = Math.sign(segx * pdz - segz * pdx) || 1; const m = Math.hypot(segx, segz); ax += (-segz / m) * -side * k * 0.8; az += (segx / m) * -side * k * 0.8; } // sidestep out of the player's line
+      else if (pdx * -dirx + pdz * -dirz > 0) { ax += dirz * f.dodge * k * 1.2; az += -dirx * f.dodge * k * 1.2; } // a standing player dead ahead: slip past on my usual side, not straight back
     }
     for (const d of doors) { // keep off the line from a door to the reading point while the player stands there
       if (!playerNear(d, P)) continue;
@@ -393,15 +394,20 @@ export function createCrowdSim(opts) {
   function stepRoute(f, h) {
     const r = f.route;
     if (f.held) { f.sp = approach(f.sp, 0, 6 * h); f.vx = f.vz = 0; return; }
-    const [tx, tz] = r.toB ? r.b : r.a, dx = tx - f.x, dz = tz - f.z, d = Math.hypot(dx, dz);
-    if (r.wait > 0) { r.wait -= h; f.sp = approach(f.sp, 0, DECEL * h); }
-    else if (d < 0.15) { r.toB = !r.toB; r.wait = 1.5; f.sp = 0; }
+    const [ex, ez] = r.toB ? r.b : r.a, [sx, sz] = r.toB ? r.a : r.b, dEnd = Math.hypot(ex - f.x, ez - f.z);
+    // aim at the route line 1.5 m ahead of where I am (so a side-step is followed by a return to the line), never past the end
+    const ux = (ex - sx), uz = (ez - sz), ul2 = ux * ux + uz * uz || 1, ul = Math.sqrt(ul2);
+    const u = clamp(((f.x - sx) * ux + (f.z - sz) * uz) / ul2 + 1.5 / ul, 0, 1);
+    const tx = sx + ux * u, tz = sz + uz * u, dx = tx - f.x, dz = tz - f.z, d = Math.hypot(dx, dz);
+    f.arriveT = dEnd < 1 && f.sp < 0.12 ? (f.arriveT || 0) + h : 0; // held just short of the end by the player or a neighbour: close enough
+    if (r.wait > 0) { r.wait -= h; f.sp = approach(f.sp, 0, DECEL * h); f.vx = Math.sin(f.yaw) * f.sp; f.vz = Math.cos(f.yaw) * f.sp; }
+    else if (dEnd < 0.15 || f.arriveT > 0.8) { r.toB = !r.toB; r.wait = 1.5; f.arriveT = 0; f.sp = 0; f.vx = f.vz = 0; }
     else {
-      f.yaw = lerpAngle(f.yaw, Math.atan2(dx, dz), 3 * h);
-      const aligned = Math.abs(wrap(Math.atan2(dx, dz) - f.yaw)) < 0.6;
-      f.sp = approach(f.sp, aligned ? Math.min(f.speed, 1 + d) : 0, (aligned ? ACCEL : DECEL) * h);
+      let v = Math.min(f.speed, Math.sqrt(2 * 1.1 * Math.max(0, dEnd - 0.03)) + 0.1);
+      v = Math.min(v, followCap(f));
+      const dl = d || 1, [px, pz] = avoid(f, Math.sin(f.yaw), Math.cos(f.yaw), dx / dl, dz / dl);
+      drive(f, (dx / dl) * v + px, (dz / dl) * v + pz, h);
     }
-    f.vx = Math.sin(f.yaw) * f.sp; f.vz = Math.cos(f.yaw) * f.sp;
     f.x += f.vx * h; f.z += f.vz * h;
   }
 

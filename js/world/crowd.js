@@ -67,7 +67,7 @@ export function createCrowd(app, layout, tier = "high") {
     reducedMotion: !!caps.reducedMotion,
   });
   let hooked = false; // the hooks registry may not exist yet while the world is built: register on the first update
-  const hookUp = () => { if (!hooked && app && app.hooks && typeof app.hooks.register === "function") { hooked = true; app.hooks.register("crowdObstacles", () => layout.crowdObstacles()); app.hooks.register("crowd.named", () => api.named()); } }; // read-only, for tests
+  const hookUp = () => { if (!hooked && app && app.hooks && typeof app.hooks.register === "function") { hooked = true; app.hooks.register("crowdObstacles", () => layout.crowdObstacles()); app.hooks.register("crowd.named", () => api.named()); app.hooks.register("crowd.held", () => api.held()); } }; // read-only, for tests
   const width = Math.max(1, sim.figures.length) + MAX_NAMED; // spare columns for named figures added later (addNamed)
   const tex = createStateTexture(width);
   const buf = tex.image.data;

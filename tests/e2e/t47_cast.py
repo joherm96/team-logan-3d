@@ -95,6 +95,16 @@ with sync_playwright() as p:
         else:
             a = fig(pg, c["id"])
             check(f"4. {c['id']}: released, it stays at its anchor", on_post(a, c))
+    # ---- 4b. a mode change during TALK that bypasses end() releases the figure (M is ignored in TALK; requestMode("WALK") is the forced exit) ----
+    HELD = "__logan.ext('crowd.held')().length"
+    for cid in ("dolores", "maeve"):
+        place(pg, cid); pg.keyboard.press("KeyE"); steps(pg, 5)
+        in_talk = mode(pg) == "TALK" and pg.evaluate(HELD) == 1
+        pg.keyboard.press("KeyM"); steps(pg, 10)
+        check(f"4b. {cid}: M in TALK is ignored (still talking, still held)", in_talk and mode(pg) == "TALK" and pg.evaluate(HELD) == 1, (mode(pg), pg.evaluate(HELD)))
+        pg.evaluate("__logan.requestMode('WALK')"); steps(pg, 10)
+        check(f"4b. {cid}: forced mode change out of TALK releases the figure and closes the panel", mode(pg) == "WALK" and pg.evaluate(HELD) == 0 and not pg.evaluate("__logan.ext('dialogue.state')()")["open"], (mode(pg), pg.evaluate(HELD)))
+        steps(pg, 300)
     check("no console errors", not errs, errs[:3])
     b.close()
 
