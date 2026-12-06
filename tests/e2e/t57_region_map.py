@@ -179,13 +179,16 @@ def badge_list(c, b, base, outdir):
       const pins = [...document.querySelectorAll('#region [data-pin]')].filter(e => e.dataset.kind !== 'person' && getComputedStyle(e).display !== 'none').map(e => e.getBoundingClientRect());
       const over = pins.filter(q => q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top).length;
       const minH = Math.min(...[...l.querySelectorAll('button')].map(e => e.getBoundingClientRect().height));
-      return {n: rows.length, vis, over, minH, bottom: r.bottom, vh};
+      const d = document.querySelector('.sound-dock'), dr = d && d.getBoundingClientRect();
+      const mute = dr ? (dr.left < r.right && dr.right > r.left && dr.top < r.bottom && dr.bottom > r.top) : null;
+      return {n: rows.length, vis, over, minH, bottom: r.bottom, vh, mute};
     }""")
     c.ok(info is not None, "390px: tapping the badge opens the list")
     if info:
         c.ok(info["over"] == 0, f"390px: list does not overlap the plate's place pins ({info['over']} overlap)")
         c.ok(info["vis"] >= min(6, info["n"]), f"390px: at least 6 rows visible without scrolling ({info['vis']} of {info['n']})")
         c.ok(info["minH"] >= 40 and info["bottom"] <= info["vh"], f"390px: every button >= 40px tall ({info['minH']:.0f}) and the list is on screen")
+        c.ok(info["mute"] is False, f"390px: list does not intersect the Mute button (overlap={info['mute']})")
     pg.click(sel); steps(pg, 1)
     c.ok(pg.evaluate("!document.getElementById('region-cluster-list')"), "390px: tapping the same badge again closes the list")
     pg.click(sel); steps(pg, 1)
