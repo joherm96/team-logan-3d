@@ -76,14 +76,14 @@ test("a transition cancels pending walks, emits exit then enter, and calls every
 test("FLY_IN continues to WALK by itself, switches the rig at the midpoint and emits walk:start", () => {
   const a = rig();
   a.mode.init();
-  assert.deepEqual(a.rigs, ["day"]);
+  assert.deepEqual(a.rigs, ["landing"]);
   to(a, "FLY_IN");
   assert.equal(a.mode.overview(), true);
   a.mode.update(FLY_IN_SECONDS * 0.3);
   assert.equal(a.mode.current, "FLY_IN");
-  assert.deepEqual(a.rigs, ["day"]);
+  assert.deepEqual(a.rigs, ["landing"]);
   a.mode.update(FLY_IN_SECONDS * 0.3);
-  assert.deepEqual(a.rigs, ["day", "night"]);
+  assert.deepEqual(a.rigs, ["landing", "night"]);
   assert.equal(a.mode.overview(), false, "second half shows first person");
   assert.equal(a.log.some((l) => l[0] === "walk:start"), false);
   a.mode.update(FLY_IN_SECONDS);
@@ -105,8 +105,8 @@ test("requesting WALK during FLY_IN finishes it: night rig, no leftover fade, ti
   assert.equal(a.log.filter((l) => l[0] === "mode:enter").length, 2);
 });
 
-test("rig: day for LANDING and MAP, night otherwise", () => {
-  assert.deepEqual(MODES.map(rigFor), ["day", "night", "night", "night", "day", "night", "night", "night"]);
+test("rig: landing look for LANDING, day for MAP, night otherwise", () => {
+  assert.deepEqual(MODES.map(rigFor), ["landing", "night", "night", "night", "day", "night", "night", "night"]);
   const a = rig();
   a.mode.init();
   to(a, "FLY_IN", "WALK", "FLY_UP");
@@ -178,7 +178,7 @@ test("rig: TALK and RIDE are night; a WALK to TALK to WALK trip does not touch t
   assert.equal(rigFor("RIDE"), "night");
 });
 
-test("session day override survives a MAP round trip and a READER round trip; LANDING and MAP stay day", () => {
+test("session day override survives a MAP round trip and a READER round trip; MAP stays day", () => {
   const a = rig();
   a.mode.init();
   to(a, "FLY_IN");

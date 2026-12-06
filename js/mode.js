@@ -21,8 +21,8 @@ export const ALLOWED = Object.freeze({
 export const HANDLES = ["world", "controls", "interact", "map", "sound", "entry", "hud"];
 export const FLY_IN_SECONDS = 0.7; // first half fades out, rig switches at the middle, second half fades in
 export const RIG_FADE_SECONDS = 0.35;
-/** Day rig for LANDING and MAP, night everywhere else (conv. 30). */
-export const rigFor = (mode, override = null) => (mode === "LANDING" || mode === "MAP" ? "day" : override === "day" ? "day" : "night");
+/** Landing look (night rig, relaxed warm fog) for LANDING, day rig for MAP, night everywhere else (conv. 30). */
+export const rigFor = (mode, override = null) => (mode === "LANDING" ? "landing" : mode === "MAP" ? "day" : override === "day" ? "day" : "night");
 
 function createFadeEl(doc) {
   if (!doc || typeof doc.createElement !== "function" || !doc.body) return null;
