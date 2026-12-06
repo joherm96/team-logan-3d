@@ -3,7 +3,7 @@
 // Every base sits on heightAt (seated boxes are conformed to it; posts start at heightAt - 0.05). Flat night colours, no textures.
 import { ghostLife } from "./ghost-life.js";
 import { heightAt } from "../height.js";
-import { box, post, cross, mound, rock, flat, piece, groundMin, footprint, gable } from "./parts.js";
+import { box, post, cross, mound, rock, flat, piece, groundMin, footprint, gable, disc } from "./parts.js";
 import { groundColorAt } from "../chunks.js";
 import { seated } from "./wave2.js";
 import { MAZE_HILL } from "./maze-hill.js";
@@ -510,6 +510,58 @@ export const SCENE_CAPS = Object.freeze({ pariah: 3890, "ghost-nation": 2937 });
 export const buildScenes = () => SCENES.map(([id, build]) => ({ id, piece: build() }));
 
 // ---- halts: props placed from the stop's own frame (u along the line, v toward the platform) ----
+/** Requested rail forecourt dressing; the halt is an adaptation of Las Mudas, S1E4, not a shot reconstruction. */
+function mudasForecourt(w, P, yaw) {
+  const put = (u, v, f) => { const [x, z] = P(u, v); f(x, z); };
+  // Freight apron off the platform: planks follow the terrain, centre exit stays open.
+  for (const u of [-5.8, -5.4, -5, -4.6, -4.2, -3.8, -3.4, -3, -2.6, -2.2, -1.8, -1.4]) put(u, 7.7, (x, z) => wall(w, x, z, 0.36, 3.2, 0.13, WOOD, yaw));
+  // Braced freight crates, each with individual side boards and lid battens.
+  for (const [u, v, h] of [[-5.4, 8.3, .8], [-4.3, 8.5, 1.1], [-2.6, 8.6, .7], [5, 7.8, .8]]) put(u, v, (x, z) => {
+    const base = wall(w, x, z, .9, .8, h, CRATE, yaw).y;
+    for (const side of [-1, 1]) for (let i = 0; i < 5; i++) {
+      const a = (i - 2) * .17, b = side * .415;
+      w.geos.push(box(.14, h, .025, x + a * Math.cos(yaw) + b * Math.sin(yaw), base, z - a * Math.sin(yaw) + b * Math.cos(yaw), i % 2 ? WOOD : LID, yaw));
+    }
+    for (const a of [-.32, .32]) w.geos.push(box(.075, .06, .85, x + a * Math.cos(yaw), base + h, z - a * Math.sin(yaw), DARK_WOOD, yaw));
+  });
+  // Water casks with staves and iron hoops, beside the freight rather than in the walking lane.
+  for (const [u, v] of [[-6.8, 8.5], [-6.8, 7.5], [5.8, 8.5]]) put(u, v, (x, z) => {
+    const y = at(x, z); w.raw(post(.4, .4, .95, 12, x, y, z, BAG), x, z);
+    for (let i = 0; i < 12; i++) { const a = i * TAU / 12; w.geos.push(box(.045, .92, .045, x + Math.cos(a) * .4, y, z + Math.sin(a) * .4, WOOD, a)); }
+    for (const h of [.13, .72]) w.geos.push(post(.425, .425, .065, 12, x, y + h, z, IRON));
+    w.geos.push(mound(.4, .025, 12, x, y + .95, z, LID));
+  });
+  // Waiting wagon, four solid low-poly wheels with iron tyres and spoke overlays.
+  put(5.2, 11, (x, z) => {
+    const y = at(x, z), c = Math.cos(yaw), s = Math.sin(yaw);
+    const B = (u, v, h, W, H, D, col, rz = 0) => w.geos.push(box(W, H, D, x + u*c + v*s, y+h, z-u*s+v*c, col, yaw, rz));
+    B(0,0,.8,2.8,.16,1.5,DARK_WOOD);
+    for (const v of [-.74,.74]) for (const h of [.98,1.18,1.38]) B(0,v,h,2.8,.16,.07,WOOD);
+    for (const u of [-1.35,1.35]) B(u,0,.96,.08,.58,1.5,WOOD);
+    for (const u of [-.9,.9]) {
+      B(u,0,.48,.12,.12,2,IRON);
+      for (const v of [-.94,.94]) {
+        const wx=x+u*c+v*s,wz=z-u*s+v*c;
+        w.geos.push(disc(.5,.11,12,wx,at(wx,wz),wz,IRON,yaw+Math.PI/2),disc(.43,.13,12,wx,at(wx,wz)+.07,wz,DARK_WOOD,yaw+Math.PI/2));
+        for (let i=0;i<4;i++) B(u,v,.48,.9,.045,.15,LID,i*Math.PI/4);
+      }
+    }
+    for (const v of [-.38,.38]) B(2.4,v,.68,2.5,.09,.09,DARK_WOOD);
+    B(-.6,0,.96,.8,.65,.75,CRATE); B(.5,0,.96,.7,.48,.8,BAG);
+  });
+  put(9.4, 11, (x,z) => horse(w,x,z,yaw,0x694932));
+  // Two-wheel freight handcart parked beside the loading apron.
+  put(-3.4, 10.5, (x,z) => {
+    const y=at(x,z); w.geos.push(box(1.4,.12,.85,x,y+.5,z,WOOD,yaw));
+    for (const k of [-.52,.52]) { const wx=x+Math.sin(yaw)*k,wz=z+Math.cos(yaw)*k; w.geos.push(disc(.32,.1,10,wx,at(wx,wz),wz,IRON,yaw+Math.PI/2)); w.foot.push([wx,wz]); }
+    for (const k of [-.3,.3]) w.geos.push(box(1.9,.07,.07,x+Math.cos(yaw)*.65+Math.sin(yaw)*k,y+.55,z-Math.sin(yaw)*.65+Math.cos(yaw)*k,DARK_WOOD,yaw));
+    w.geos.push(box(.7,.65,.65,x,y+.62,z,CRATE,yaw));
+  });
+  // Lamp-lit approach and paired worn wheel ruts toward the village; no invented lettering.
+  for (const u of [-7.5, 7.5]) put(u, 7, (x,z) => { const y=at(x,z);w.raw(post(.055,.08,2.8,6,x,y,z,DARK_WOOD),x,z);lantern(w,x,y+2.35,z); });
+  for (let i=0;i<8;i++) for (const u of [-.8,.8]) put(u, 8+i*2, (x,z) => scratchedStrip(w,x,z,.16,1.95,0x72573e,yaw));
+}
+
 export function buildHaltScene(hl) {
   const rot = hl.plat.rot, tx = Math.sin(rot), tz = Math.cos(rot), nx = Math.cos(rot) * hl.side, nz = -Math.sin(rot) * hl.side;
   const P = (u, v) => [hl.x + tx * u + nx * v, hl.z + tz * u + nz * v], yawAlong = rot + Math.PI / 2, w = group("scene-halt-" + hl.id);
@@ -548,6 +600,7 @@ export function buildHaltScene(hl) {
     for (let i = 0; i < 4; i++) { const [px, pz] = P(2.4 + i * 1.3, -5); wall(w, px, pz, 0.3, 1.5, 0.12, DARK_WOOD, yawAlong, "max", 0.03); }
     for (const k of [-0.5, 0.5]) { const [rx, rz] = P(4.6, -5 + k); wall(w, rx, rz, 4.4, 0.1, 0.2, IRON, yawAlong, "max", 0.03); }
   }
+  if (hl.id === "mudas") mudasForecourt(w, (u, v) => P(u, -v), yawAlong);
   const [cx, cz] = P(0, 6);
   return w.geos.length ? w.done(cx, cz) : null;
 }
