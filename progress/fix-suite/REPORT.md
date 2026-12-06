@@ -16,3 +16,13 @@
    `python3 -I tests/audit_release.py --self-test` covers the rule. Audit 7/7.
 5. T11: now PASS 26/26 on this branch with a PARTIAL note ("reduced-motion camera bob / instant transitions and pointer-lock-throws
    click-to-walk: features not built yet"); it is a gap note, not a failing check. Pre-existing (a not-built-yet gap), left alone.
+
+## After `git merge main` (b6b63ad, show-people + loc-menu)
+The merge could not be committed here: the pre-commit hook rejects files outside this worktree's ownership (data/cast.json,
+data/town.json, js/ui/*, crowd-looks-*.js, tests/run.py, ...). The merge was tried in the working tree, tested and aborted;
+this branch is still on its pre-merge parent plus the fix commit. Findings on the merged tree, for the lead (needs: someone who owns those files):
+- T59 passes 35/35, T11 26/26 (same PARTIAL gap note), npm test 626/626.
+- T33 (all tiers) now fails only the crowd tri budget: Low +8336 (cap 8000), Medium +20776 (17000), High +23704 (21000). Calls are right (1/2/2).
+  Cause is show-people's richer folk and named looks (crowd-looks-folk.js / crowd-looks-named.js), measured 6756 / 16984 / 19536 before. If that is intended cost, raise CROWD_BUDGET in t33_crowd.py.
+- T47 aborts at line 16: asserts a 27-figure cast (`len(ALL) == 27`); data/cast.json now has 32. Stale test, needs the show-people owner.
+- audit_release: illusion fails on town.json crowd names like 'Mariposa Bartender · S1E1' (not on the cast allow-list), and size fails (per-file gzip 267,409 B > 260,000). Both come from main's show-people data/JS, not from this branch.
