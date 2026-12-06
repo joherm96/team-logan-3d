@@ -26,7 +26,7 @@ test("loadData returns the fallback on HTTP errors, network errors and bad JSON;
 
 test("data/cast.json lists the approved first-wave cast and layout.cast() returns [] until setCast", () => {
   const cast = JSON.parse(readFileSync(new URL("../../data/cast.json", import.meta.url), "utf8"));
-  assert.equal(cast.figures.length, 27); // cast27: the first ten, then the placeholders
+  assert.equal(cast.figures.length, 32); // cast27: the first ten, then the placeholders, then five scene figures
   assert.deepEqual(cast.figures.slice(0, 10).map((f) => f.id), ["dolores", "teddy", "mib", "maeve", "clementine", "hector", "armistice", "lawrence", "william", "logan"]);
   const L = createLayout(town);
   assert.deepEqual(L.cast(), []);
