@@ -1,5 +1,6 @@
 import{landmarkApproach,haltStand,STOOD_KEY,SWEETWATER}from "../map/region.js";
-import{personApproach}from "../map/people.js";
+import{personApproach,solidsClear}from "../map/people.js";
+import{distanceToCollider}from "../world/layout.js";
 import{placeName}from "../map/strings.js";
 export const KINDS=Object.freeze({town:"Town",halt:"Train stops",landmark:"Landmarks",person:"People"});
 export const KIND_LABEL=Object.freeze({town:"Town",halt:"Train stop",landmark:"Landmark",person:"Person"});
@@ -16,9 +17,9 @@ const label=String(it.label||it.id),idName=String(it.id).split("-").map(cap).joi
 const bare=(t)=>t.toLowerCase().replace(/^the /,"").replace(/[^a-z0-9]+/g," ").trim();
 return bare(label)===bare(idName)? cap(label.replace(/^the /,"")):`${idName} (${label})`;
 }
-export function buildLocations({places=[],approach=null,stops=[],haltLayout=null,items=[],figures=[],walkable}={}){
+export function buildLocations({places=[],approach=null,stops=[],haltLayout=null,items=[],figures=[],walkable,clear}={}){
 const out=[];
-const opt=walkable ?{walkable}:{};
+const opt={walkable,clear};
 for(const p of places){
 const a=approach ? approach(p.id):{x:p.x,z:p.z,yaw:0};
 out.push({id:"town:" + p.id,ref:p.id,kind:"town",name:placeName(p),detail:p.kind==="host" ?(p.character ? "Host, " + p.character:"Host"):(p.sub||""),
@@ -84,6 +85,13 @@ let fresh=false,list=[],loaded=false,isOpen=false,sel=0,shown=[],removeEsc=null,
 const state={open:false};
 const api={isOpen:()=>isOpen,state:()=>({open:isOpen,count:list.length,shown:shown.length,query}),all:()=>list,travel:(id)=>travelTo(id),open:()=>open(),close:()=>close(),search:(q)=>{if(input){input.value=q;onInput();}}};
 if(!doc)return api;
+let wallsCache=null;
+const clear=(x,z)=>{
+if(!solidsClear(x,z))return false;
+if(!app.layout||!app.layout.crowdObstacles)return true;
+if(!wallsCache)wallsCache=app.layout.crowdObstacles().filter((c)=>c.top===undefined||c.top===Infinity);
+return wallsCache.every((c)=>distanceToCollider(c,x,z)>=0.5);
+};
 const fetchJson=(u)=>fetch(u,{cache:"no-cache"}).then((r)=>(r.ok ? r.json():null)).catch(()=>null);
 const dataReady=Promise.all([fetchJson("data/cast.json"),fetchJson("data/train.json")]).then(([c,t])=>{cast=c;train=t;});
 const visitedSet=()=>{
@@ -102,7 +110,7 @@ const figures=((cast&&cast.figures)||[]).map((f)=>{const l=live.get(f.id);return
 list=buildLocations({
 places:app.layout ? app.layout.places():[],approach:app.layout ?(id)=>app.layout.approach(id):null,
 stops:(train&&train.stops)||[],haltLayout:(app.train&&app.train.halts&&app.train.halts.halts)||null,
-items:(app.landmarks&&app.landmarks.items)||[],figures,
+items:(app.landmarks&&app.landmarks.items)||[],figures,clear,
 });
 loaded=true;
 }
@@ -188,7 +196,7 @@ const c=app.controls;
 let pose=l.pose;
 if(l.kind==="person"){
 const crowd=app.world&&app.world.crowd,live=crowd&&crowd.namedFigures ? crowd.namedFigures().find((q)=>q.id===l.ref):null;
-if(live)pose=personApproach({x:live.x,z:live.z,yaw:live.yaw});
+if(live)pose=personApproach({x:live.x,z:live.z,yaw:live.yaw},{clear});
 }
 if(c&&c.setPose)c.setPose({x:pose.x,z:pose.z,yaw:pose.yaw,pitch:0});
 if(app.bus&&app.bus.emit)app.bus.emit("locations:travel",{id:l.id,x:pose.x,z:pose.z});

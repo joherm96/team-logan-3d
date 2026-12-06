@@ -6,7 +6,7 @@ export const TRAIL_CORE=1.0,TRAIL_EDGE=2.5;
 export const TRAIL_MAX_EDGE=12;
 export const TRAIL_STOP_SHORT=3;
 export const LANDMARK_SPOTS=Object.freeze([
-["dry-well",-40,-40],["rail-bench",45,-40],["escalante",-395,398],["maze-hill",201.5,173],["cemetery",-70,-120],
+["dry-well",-40,-40],["rail-bench",45,-40],["escalante",-352,-401],["maze-hill",201.5,173],["cemetery",-70,-120],
 ["pariah",430,254],["las-mudas",330,-297],["fort-forlorn-hope",610,-484],["end-of-the-line",606,516],
 ["ghost-nation",-565.7,-311.4],["mesa",-229,-171.5],
 ]);

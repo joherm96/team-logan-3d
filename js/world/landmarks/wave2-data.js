@@ -39,7 +39,7 @@ return out;
 export function endlineFrame(){
 const[dx,dz]=overlookDir(),tx=-dz,tz=dx,{x,z}=ENDLINE;
 const at=(u,v)=>[x + tx*u + dx*v,z + tz*u + dz*v];
-return{dx,dz,tx,tz,at,railV:3.2,railHalf:5.5,stubV:6,stubFrom:-22,stubTo:14,rockAt:at(20,6)};
+return{dx,dz,tx,tz,at,railV:3.2,railHalf:5.5,stubV:6,stubFrom:-22,stubTo:15,rockAt:at(20,6)};
 }
 export function endlineSolids(){
 const F=endlineFrame(),[ax,az]=F.at(-F.railHalf,F.railV),[bx,bz]=F.at(F.railHalf,F.railV),out=[wall("solid:endline-rail",ax,az,bx,bz,0.2,1.2)];

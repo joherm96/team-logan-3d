@@ -3,6 +3,7 @@ import{heightAt}from "./height.js";
 import{rng}from "./biome-kit.js";
 import{wave2Colliders}from "./landmarks/wave2-data.js";
 import{mesaRects}from "./landmarks/mesa-plan.js";
+import{MAZE_HILL}from "./landmarks/maze-hill.js";
 const TALL=30;
 const BUTTE_INSET=0.84;
 const MESA_INSET=0.84;
@@ -35,6 +36,7 @@ out.push(circle("solid:camp-tipi:" + i,C.x + C.r*Math.cos(a),C.z + C.r*Math.sin(
 }
 const H=LANDMARKS.mazeHill;
 out.push(circle("solid:maze-hill",H.x,H.z,H.r*0.93,H.h));
+out.push(rect("solid:maze-table",...MAZE_HILL.pedestal,1.4,1.4,0,0.7));
 LANDMARKS.cabins.forEach((cb,i)=>out.push(rect("solid:" + cb.id,cb.x,cb.z,4.4,3.4,rng(5000 + i)()*3,4)));
 for(const m of mesaRects())out.push(rect(m.id,m.x,m.z,m.w,m.d,0,m.h));
 const X=CROSSINGS.trestle,[dx,dz]=nearestDir(trackPath,X.x,X.z),m=Math.round(X.len / 5);

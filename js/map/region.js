@@ -91,7 +91,6 @@ const crowd=()=>(app.world&&app.world.crowd)||null;
 const figs=()=>(crowd()&&crowd().namedFigures ? crowd().namedFigures():[]);
 const clear=(x,z)=>{
 if(!app.layout||!app.layout.crowdObstacles)return true;
-if(Math.hypot(x,z)>110)return true;
 if(!wallsCache)wallsCache=app.layout.crowdObstacles().filter((c)=>c.top===undefined||c.top===Infinity);
 for(let i=0;i<wallsCache.length;i++)if(distanceToCollider(wallsCache[i],x,z)<0.5)return false;
 return true;
