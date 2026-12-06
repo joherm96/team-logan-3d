@@ -2,10 +2,10 @@
  "v": 1,
  "id": "clementine",
  "name": "Clementine",
- "status": "draft",
+ "status": "approved",
  "thinker": "plutarch",
- "overhead": "Mind the step. Everyone does, in the end.",
- "overheadSrc": "own",
+ "overhead": "Oh, you're new.",
+ "overheadSrc": "S1E3 The Stray",
  "farewell": "Mind the step on your way out.",
  "start": "start",
  "returnNode": "return_visit",
@@ -73,20 +73,20 @@
     {
      "kind": "say",
      "who": "Clementine",
-     "text": "I mend this shawl a little every week. A thread here, a thread there. Is it still the shawl I started with?",
+     "text": "I mend this shawl a little every week. A thread here, a thread there. Some days my hand just stops, like something in me said no.",
      "src": null
     }
    ],
    "replies": [
     {
-     "text": "Yours. It kept doing its job.",
+     "text": "Do you ever hear a voice that stops you?",
      "to": "job",
      "open": null,
      "thinker": "plutarch",
      "set": []
     },
     {
-     "text": "Not the old one, no.",
+     "text": "Does anything stop you mid-stitch?",
      "to": "gone",
      "open": null,
      "thinker": null,
@@ -110,20 +110,20 @@
     {
      "kind": "say",
      "who": "Clementine",
-     "text": "I like that. An old story says a ship had every plank swapped out, one by one. Folks still argued over whether it was the same ship.",
+     "text": "Funny you ask. A small voice in me does just that. It never says what to do. It only says 'not that one' when my hand reaches wrong.",
      "src": null
     }
    ],
    "replies": [
     {
-     "text": "What do you think?",
+     "text": "What do you think it is?",
      "to": "think",
      "open": null,
      "thinker": null,
      "set": []
     },
     {
-     "text": "Sounds like the shawl.",
+     "text": "Sounds like good advice.",
      "to": "end",
      "open": null,
      "thinker": null,
@@ -147,7 +147,7 @@
     {
      "kind": "say",
      "who": "Clementine",
-     "text": "I think a thing is what it keeps doing. The ship sailed, the shawl keeps me warm. Ask me again when I've changed more.",
+     "text": "I don't know. I just stop, and the thread stays where it was. Hasn't been wrong yet. Ask me again when I've mended more.",
      "src": null
     }
    ],
@@ -160,7 +160,7 @@
      "set": []
     },
     {
-     "text": "And you? Are you your habits?",
+     "text": "And you? Do you listen to it?",
      "to": "same",
      "open": null,
      "thinker": null,
@@ -184,13 +184,13 @@
     {
      "kind": "say",
      "who": "Clementine",
-     "text": "Maybe so. Then somewhere in this pile of thread is a shawl that's all new, and nobody noticed the day it changed.",
+     "text": "Maybe so. But some days my hand stops over a stitch before I know why. Something in me is looking out for the shawl.",
      "src": null
     }
    ],
    "replies": [
     {
-     "text": "When did it change?",
+     "text": "What stops it?",
      "to": "job",
      "open": null,
      "thinker": null,
