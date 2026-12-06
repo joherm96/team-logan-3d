@@ -97,23 +97,62 @@ export const PLACEHOLDER_COLORS = Object.freeze({
   juliet: { kind: "dress", top: 0x3a6a5a, pants: 0x3a6a5a, hair: 0x3a2418, skin: 0xd8b090 },
   jamesdelos: { kind: "suit", top: 0x3e3e48, pants: 0x3e3e48, hair: 0xd0ccc4, skin: 0xe0bd9c },
   wyatt: { kind: "plain", top: 0x4a5a6a, pants: 0x3a3a3a, hair: 0x5a4a30, skin: 0xcfa586 },
+  // show-people scene figures (non-talkable, standing at a landmark): each has a hat, apron or coat cue
+  peterabernathy: { kind: "coat", top: 0x7a5a3a, pants: 0x4a4034, hair: 0xb8b4ac, skin: 0xd8b090, hat: { c: 0xc8b070, r: 0.34, h: 0.18 }, stache: 0xb8b4ac },
+  lawrencesdaughter: { kind: "dress", top: 0xc8a878, pants: 0xc8a878, hair: 0x2a1c1c, skin: 0xcfa586, shawl: 0x9a4a38 },
+  majorcraddock: { kind: "long", top: 0x6c7078, pants: 0x4a4a52, hair: 0x3a3028, skin: 0xcfa586, hat: { c: 0x8c9096, r: 0.36, h: 0.2 }, band: 0xd8c070, stache: 0x3a3028 },
+  ellazo: { kind: "long", top: 0x3a2a22, pants: 0x2a2018, hair: 0x14100e, skin: 0xa07858, hat: { c: 0x2a1c16, r: 0.42, h: 0.2 }, band: 0x9a2a2a, bandana: 0x9a2a2a },
+  slimmiller: { kind: "plain", top: 0x8a7a5a, pants: 0x4a3c30, hair: 0x6a5a48, skin: 0xcfa586, hat: { c: 0xa09070, r: 0.34, h: 0.2 }, vest: 0x4a3a2a },
 });
+// Sweetwater townsfolk who are show characters (folk id -> look in FOLK_SHOW_LOOK, crowd-looks-folk.js). Same builder as the placeholders.
+export const SHOW_COLORS = Object.freeze({
+  kissy: { kind: "plain", top: 0xe8e4d8, pants: 0x2a2a30, hair: 0x14100e, skin: 0xa87a58, vest: 0x2a5a3a },
+  mariposabartender: { kind: "plain", top: 0xe8e4d8, pants: 0x2c2c34, hair: 0x14100e, skin: 0xcfa586, apron: 0xf4f0e4, sleeves: 0xe8e4d8 },
+  walter: { kind: "long", top: 0x8a7a62, pants: 0x4a4034, hair: 0x6a5a48, skin: 0xcfa586, hat: { c: 0x6a5a44, r: 0.34, h: 0.2 } },
+  sheriffreed: { kind: "suit", top: 0x4a3a2c, pants: 0x2c2c34, hair: 0x8a8478, skin: 0xcfa586, hat: { c: 0x3a2a1e, r: 0.4, h: 0.24 }, badge: 0xd8d8e0 },
+  deputyfoss: { kind: "plain", top: 0xd8d0b8, pants: 0x4a3c30, hair: 0x14100e, skin: 0x8a6448, vest: 0x5a3a24, badge: 0xd8d8e0 },
+  deputyroe: { kind: "plain", top: 0x5a6a7a, pants: 0x3a3a44, hair: 0x6a4a2a, skin: 0xe0bd9c, hat: { c: 0x6a5a40, r: 0.34, h: 0.18 }, badge: 0xd8d8e0 },
+  horacecalhoun: { kind: "long", top: 0x4a4038, pants: 0x3a3028, hair: 0x3a2a20, skin: 0xcfa586, bandana: 0xa83a2a, ragged: true },
+  holden: { kind: "long", top: 0x3a3a3c, pants: 0x2c2c34, hair: 0x5a4a30, skin: 0xcfa586, hat: { c: 0x2a2622, r: 0.38, h: 0.22 } },
+  samuelwalrus: { kind: "plain", top: 0x8a6a48, pants: 0x4a4034, hair: 0x6a5a48, skin: 0xe0bd9c, hat: { c: 0x7a6a50, r: 0.36, h: 0.18 }, stache: 0x4a3a28, bigStache: true },
+  tenderloin: { kind: "long", top: 0x6a5a40, pants: 0x3a3028, hair: 0x14100e, skin: 0xa07858, hat: { c: 0x3a2e24, r: 0.4, h: 0.22 }, band: 0xc8b890 },
+  marti: { kind: "suit", top: 0xece0c4, pants: 0xece0c4, hair: 0x7a5a30, skin: 0xe0bd9c, hat: { c: 0xf4f0e4, r: 0.36, h: 0.2 } },
+  craig: { kind: "suit", top: 0xb8c0cc, pants: 0x6a727c, hair: 0x3a2a20, skin: 0xe0bd9c, hat: { c: 0x8a9098, r: 0.34, h: 0.18 } },
+  maurice: { kind: "plain", top: 0xa83a3a, pants: 0x3a3a44, hair: 0x3a2a20, skin: 0xcfa586, plaid: 0x2a2a2e },
+  cookie: { kind: "plain", top: 0xd8d0b8, pants: 0x4a4034, hair: 0x8a8478, skin: 0xcfa586, apron: 0xe8e0cc, hat: { c: 0xf0ece0, r: 0.2, h: 0.1 } },
+});
+export const SHOW_IDS = Object.freeze(Object.keys(SHOW_COLORS));
 export const PLACEHOLDER_IDS = Object.freeze(Object.keys(PLACEHOLDER_COLORS));
 const placeholder = (c) => {
+  const long = c.kind === "long";
   const body = c.kind === "dress"
-    ? [...boots(), cyl(0.2, 0.38, 0.8, 0, 0.55, 0, c.top), box(0.44, 0.4, 0.28, 0, 1.2, 0, c.top)]
+    ? [...boots(), cyl(0.2, 0.38, 0.8, 0, 0.55, 0, c.top), box(0.44, 0.4, 0.28, 0, 1.2, 0, c.top), ...(c.shawl ? [box(0.58, 0.14, 0.32, 0, 1.36, 0, c.shawl)] : [])]
     : c.kind === "coat"
       ? [...legs(c.pants), cyl(0.24, 0.36, 0.9, 0, 0.78, 0, c.top), box(0.5, 0.5, 0.3, 0, 1.2, 0, c.top), box(0.12, 0.3, 0.02, 0, 1.3, 0.17, 0x6a7a9a)]
-      : [...legs(c.pants), box(0.5, 0.5, 0.3, 0, 1.2, 0, c.top), ...(c.kind === "suit" ? [box(0.08, 0.32, 0.02, 0, 1.28, 0.17, 0xd8d8e0)] : [])];
-  return [...body, ...arms(c.kind === "dress" ? c.skin : c.top, c.skin), ...head(c.skin), sph(0.18, 0, 1.69, -0.03, c.hair)];
+      : long
+        ? [...boots(), ...legs(c.pants), cyl(0.26, 0.38, 1.0, 0, 0.75, 0, c.top), box(0.54, 0.5, 0.32, 0, 1.3, 0, c.top), box(0.12, 0.5, 0.02, 0, 1.3, 0.17, 0xd8d0b8)]
+        : [...legs(c.pants), box(0.5, 0.55, 0.3, 0, 1.2, 0, c.top), ...(c.kind === "suit" ? [box(0.08, 0.32, 0.02, 0, 1.28, 0.17, 0xd8d8e0)] : [])];
+  const x = [];
+  if (c.vest) x.push(box(0.52, 0.46, 0.32, 0, 1.2, 0.01, c.vest));
+  if (c.plaid) x.push(box(0.52, 0.06, 0.31, 0, 1.3, 0.01, c.plaid), box(0.52, 0.06, 0.31, 0, 1.1, 0.01, c.plaid));
+  if (c.apron) x.push(box(0.44, 0.62, 0.03, 0, 0.95, 0.18, c.apron));
+  if (c.badge) x.push(box(0.09, 0.09, 0.03, 0.14, 1.34, 0.19, c.badge));
+  if (c.ragged) x.push(box(0.1, 0.3, 0.02, 0.2, 0.7, 0.2, 0x2a2420), box(0.1, 0.24, 0.02, -0.2, 0.74, 0.2, 0x2a2420));
+  const sleeve = c.sleeves || (c.kind === "dress" ? c.skin : c.top);
+  const face = [];
+  if (c.bandana) face.push(box(0.24, 0.1, 0.22, 0, 1.55, 0.04, c.bandana, 1));
+  if (c.stache) face.push(box(c.bigStache ? 0.3 : 0.18, c.bigStache ? 0.07 : 0.04, 0.05, 0, 1.6, 0.17, c.stache, 1));
+  const hat = c.hat ? [cyl(c.hat.r, c.hat.r, 0.03, 0, 1.8, 0, c.hat.c, 1), cyl(0.14, 0.17, c.hat.h, 0, 1.8 + c.hat.h / 2, 0, c.hat.c, 1), ...(c.band ? [cyl(0.175, 0.175, 0.04, 0, 1.84, 0, c.band, 1)] : [])] : [];
+  return [...body, ...x, ...arms(sleeve, c.skin), ...head(c.skin), sph(0.18, 0, 1.69, -0.03, c.hair), ...face, ...hat];
 };
 
 /** True for a look this module builds (the ten named looks and the placeholders). */
-export const isNamedLook = (id) => !!BUILD[id] || !!PLACEHOLDER_COLORS[id];
+export const isNamedLook = (id) => !!BUILD[id] || !!PLACEHOLDER_COLORS[id] || !!SHOW_COLORS[id];
 
 /** Part specs of a named look id. Fresh array each call. */
 export function namedSpec(id) {
   if (PLACEHOLDER_COLORS[id]) return placeholder(PLACEHOLDER_COLORS[id]);
+  if (SHOW_COLORS[id]) return placeholder(SHOW_COLORS[id]);
   if (!BUILD[id]) throw new RangeError(`named look "${id}" unknown`);
   return BUILD[id](NAMED_COLORS[id]);
 }

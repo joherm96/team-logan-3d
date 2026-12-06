@@ -17,9 +17,9 @@ const mk = () => { const app = { mode: { current: "WALK" } }; const crowd = crea
 const walls = L.crowdObstacles().filter((c) => c.top === undefined || c.top === Infinity);
 const clear = (x, z) => Math.hypot(x, z) > 110 || walls.every((c) => distanceToCollider(c, x, z) >= 0.5);
 
-test("data: 27 figures, the ten first, S2 only on the five S2 characters, role text", () => {
-  assert.equal(cast.length, 27);
-  assert.deepEqual(cast.filter((c) => c.season === "S2").map((c) => c.id).sort(), ["akecheta", "emily", "jamesdelos", "juliet", "wyatt"]);
+test("data: 32 figures (27 + 5 scene figures), the ten first, S2 only on the six S2 characters, role text", () => {
+  assert.equal(cast.length, 32);
+  assert.deepEqual(cast.filter((c) => c.season === "S2").map((c) => c.id).sort(), ["akecheta", "emily", "jamesdelos", "juliet", "majorcraddock", "wyatt"]);
   for (const c of cast) assert.ok(!c.season || c.season === "S1" || c.season === "S2", c.id);
   for (const id of "angela rebus pickett ford bernard arnold elsie theresa hale stubbs felix sylvester akecheta emily juliet jamesdelos wyatt".split(" ")) assert.ok(cast.some((c) => c.id === id), id);
 });
@@ -33,10 +33,10 @@ test("the crowd holds up to 32 named figures, no more", () => {
   assert.equal(crowd.namedFigures().length, 32);
 });
 
-test("all 27 are placed (no script needed), only scripted ones are talkable, season and role are kept", () => {
+test("all 32 are placed (no script needed), only scripted ones are talkable, season and role are kept", () => {
   const { crowd } = mk();
   const ids = crowd.addNamed(cast, { talk: (c) => ["dolores", "teddy"].includes(c.id) });
-  assert.equal(ids.length, 27);
+  assert.equal(ids.length, 32);
   assert.deepEqual(crowd.talkables().map((t) => t.id).sort(), ["dolores", "teddy"]);
   const w = crowd.namedFigures().find((f) => f.id === "wyatt");
   assert.equal(w.season, "S2"); assert.ok(w.role);
@@ -71,7 +71,7 @@ test("people pins: one per figure, never gated, ids match the cast", () => {
   for (const p of pins) { assert.equal(p.kind, "person"); assert.equal(p.found, true); assert.ok(p.label); }
   assert.equal(pins.find((p) => p.ref === "juliet").season, "S2");
   const fan = clusterIndex(pins);
-  assert.equal(fan.size, 27);
+  assert.equal(fan.size, 32);
   const mesa = pins.filter((p) => Math.hypot(p.x + 250, p.z + 150) < 20);
   assert.equal(mesa.length, 11); assert.equal(new Set(mesa.map((p) => fan.get(p.id).k)).size, 11, "the Mesa pins fan out");
 });
@@ -119,7 +119,7 @@ test("nametags: cast figures get a card, S2 shows the small season tag, S1 does 
   const { nt, doc } = harness({ x: 0, z: 85.5, yaw: 0, pitch: 0 });
   nt.update(0.1, { mode: "WALK" });
   const labels = nt.state().labels.filter((l) => l.cast);
-  assert.equal(labels.length, 27);
+  assert.equal(labels.length, 32 + 14); // 32 cast + 14 show folk
   assert.equal(labels.find((l) => l.id === "wyatt").season, "S2");
   assert.equal(labels.find((l) => l.id === "ford").season, "S1");
   const tags = (id) => { const card = [...doc.getElementById("nametags").children].find((c) => c.dataset.id === id); return card ? card.children.filter((k) => k.className === "nt-season") : null; };

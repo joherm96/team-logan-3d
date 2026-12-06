@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Validate data/cast.json (P3-07): each figure has id, name, look, anchor [x, z] and either a two-point route starting at the anchor
-(+ speed) or a facing in degrees; optional season ("S1" or "S2") and role (short text); a figure outside the town bounds lies inside the
+(+ speed) or a facing in degrees; optional season ("S1" or "S2"), ep (episode tag such as "S1E4", shown after the name) and role (short text); a figure outside the town bounds lies inside the
 open world (r 905 from the origin); everything is 8 m from the spawn. A dialogue script is optional (placeholders have none yet).
 Wall and door clearances are checked by tests/unit/crowd-named.test.mjs. Run: python3 -I tools/validate_cast.py"""
-import json, math, os, sys
+import json, math, os, re, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 LOOKS = {"dolores", "teddy", "mib", "maeve", "clementine", "hector", "armistice", "lawrence", "william", "logan",
-         "angela", "rebus", "pickett", "ford", "bernard", "arnold", "elsie", "theresa", "hale", "stubbs", "felix", "sylvester", "akecheta", "emily", "juliet", "jamesdelos", "wyatt"}
+         "angela", "rebus", "pickett", "ford", "bernard", "arnold", "elsie", "theresa", "hale", "stubbs", "felix", "sylvester", "akecheta", "emily", "juliet", "jamesdelos", "wyatt",
+         "peterabernathy", "lawrencesdaughter", "majorcraddock", "ellazo", "slimmiller"}
 WORLD_R = 905
 errs = []
 
@@ -30,6 +31,8 @@ for f in cast.get("figures", []):
     if f.get("look") not in LOOKS: errs.append(f"{i}: look {f.get('look')!r} unknown")
     if f.get("season", "S1") not in ("S1", "S2"): errs.append(f"{i}: season must be S1 or S2")
     if "role" in f and not (isinstance(f["role"], str) and len(f["role"]) <= 60): errs.append(f"{i}: role must be short text")
+    if "ep" in f and not (isinstance(f["ep"], str) and re.fullmatch(r"S[12]E\d{1,2}", f["ep"])): errs.append(f"{i}: ep must look like S1E4")
+    if "ep" in f and f["ep"][:2] != f.get("season", "S1"): errs.append(f"{i}: ep {f['ep']} does not match season {f.get('season', 'S1')}")
     if not pt(f.get("anchor")): errs.append(f"{i}: anchor must be [x, z]"); continue
     pts = [f["anchor"]]
     if "route" in f:

@@ -11,7 +11,7 @@
 import * as THREE from "three";
 import { createCrowdSim } from "./crowd-sim.js";
 import { heightAt as groundHeight } from "./height.js";
-import { folkParts } from "./crowd-looks-folk.js";
+import { folkParts, FOLK_SHOW_LOOK } from "./crowd-looks-folk.js";
 import { namedParts, isNamedLook } from "./crowd-looks-named.js";
 import { mergeParts, bakeColor } from "./merge.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -157,6 +157,7 @@ export function createCrowd(app, layout, tier = "high") {
   // ---- P3-07: named (show) figures share the folk mesh and hull (no extra draw calls) and are in every tier, so setTier keeps them ----
   /** Place the cast ([{id, name, look, anchor, face, route:[[x,z],[x,z]], speed}]) and make each talkable. Returns the ids placed. */
   const namedList = [];
+  const folkTagged = sim.figures.filter((f) => f.kind === "folk" && f.name);
   function addNamed(list, opts = {}) {
     const ids = [];
     const canTalk = opts.talk || (() => true); // cast27: figures without a dialogue script stand there but are not talkable
@@ -166,7 +167,7 @@ export function createCrowd(app, layout, tier = "high") {
       const fig = sim.addFigure({ id: c.id, kind: "named", look: c.look, name: c.name, tiers: c.tiers || ["low", "medium", "high"], react: "head", speed: c.speed || 1,
         ...(c.route ? { route: c.route } : { post: [c.anchor[0], c.anchor[1], c.face || 0, "idle"] }) });
       byId.set(fig.id, fig); namedList.push(fig);
-      fig.season = c.season === "S2" ? "S2" : "S1"; fig.role = c.role || "";
+      fig.season = c.season === "S2" ? "S2" : "S1"; fig.role = c.role || ""; fig.ep = c.ep || "";
       if (canTalk(c)) talk.set(fig.id, { name: c.name || c.id, char: c.id });
       ids.push(fig.id);
     }
@@ -180,7 +181,7 @@ export function createCrowd(app, layout, tier = "high") {
     st.tier = name;
     const list = sim.figures.filter((f) => (f.kind === "folk" || f.kind === "named") && f.tiers.includes(name));
     const old = mesh.geometry;
-    mesh.geometry = buildCrowdGeometry(list, extent(list)) || new THREE.BufferGeometry();
+    mesh.geometry = buildCrowdGeometry(list.map((f) => (FOLK_SHOW_LOOK[f.id] ? { idx: f.idx, look: FOLK_SHOW_LOOK[f.id] } : f)), extent(list)) || new THREE.BufferGeometry();
     old.dispose();
     st.count = list.filter((f) => f.kind === "folk").length; // stats().folk counts townsfolk only
     if (!hull && mesh.geometry.getAttribute("smoothN")) { hull = addHull(mesh); hull.material = hullMat; }
@@ -221,6 +222,8 @@ export function createCrowd(app, layout, tier = "high") {
     get namedRev() { return namedRev; },
     /** The live named figures (sim objects: x, y, z, yaw, name, season, role, far). Read-only, no allocation: the same array every call. */
     namedFigures: () => namedList,
+    /** Sweetwater folk that are show characters (town.json gives them a name "Name · S1E#"): nametags only, no pins, not talkable. */
+    taggedFolk: () => folkTagged,
     /** P3-06: mark a figure as someone you can talk to ({name, char} = display name and dialogue id). Returns false for an unknown id. */
     setTalkable(id, info) { if (!byId.has(id)) return false; if (info) talk.set(id, { name: String(info.name || id), char: String(info.char || id) }); else talk.delete(id); return true; },
     /** Live talkables present at this tier: [{id, name, char, x, z}] (positions follow the walking figure). */

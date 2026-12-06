@@ -96,6 +96,14 @@ edge("ring-w--130", "ring-back"); edge("ring-back", "ring-e--130");
 
 // ---- figures ----
 const old = town.crowd.figures;
+// Show characters among the townsfolk: nametag text "Name \u00b7 S1E#" (town.json carries it as the figure's name; the look is FOLK_SHOW_LOOK in
+// js/world/crowd-looks-folk.js). folk-13, -15, -16 (the sweeper) and -18 stay generic.
+const FOLK_SHOW_NAME = Object.freeze({
+  "folk-01": "Mariposa Bartender \u00b7 S1E1", "folk-02": "Maurice \u00b7 S1E3", "folk-03": "Kissy \u00b7 S1E1", "folk-04": "Walter \u00b7 S1E1", "folk-05": "Cookie \u00b7 S1E3",
+  "folk-06": "Marti \u00b7 S1E1", "folk-07": "Deputy Foss \u00b7 S1E1", "folk-08": "Samuel \"Walrus\" \u00b7 S1E1", "folk-09": "Tenderloin \u00b7 S1E1", "folk-10": "Deputy Roe \u00b7 S1E4",
+  "folk-11": "Craig \u00b7 S1E1", "folk-12": "Horace Calhoun \u00b7 S1E3", "folk-14": "Holden \u00b7 S1E3", "folk-17": "Sheriff Reed \u00b7 S1E4",
+});
+
 const SPEED = [1.12, 1.38, 1.25, 1.5, 1.18, 1.44, 1.3, 1.1, 1.36, 1.22, 1.48, 1.15, 1.4, 1.27, 1.33];
 const WITH = { "folk-05": "folk-02", "folk-10": "folk-07", "folk-14": "folk-12" };
 // standing figures: the free side of a deck, out of the barrels, facing the street
@@ -103,6 +111,7 @@ const postAt = (id, lx, depth) => { const p = places.find((q) => q.id === id), w
 const POSTS = { "folk-16": [...postAt("build-4", 3.0, 1.0), "sweep"], "folk-17": [...postAt("build-5", 3.2, 0.7), "lean"], "folk-18": [...postAt("cornerstone", -3.2, 0.7), "lean"] };
 const figures = old.map((f, i) => {
   const o = { id: f.id, kind: "folk", look: f.look, tiers: f.tiers };
+  if (FOLK_SHOW_NAME[f.id]) o.name = FOLK_SHOW_NAME[f.id]; // show characters: name + episode (the look comes from FOLK_SHOW_LOOK)
   if (POSTS[f.id]) o.post = POSTS[f.id]; else { o.speed = SPEED[i]; if (WITH[f.id]) o.with = WITH[f.id]; }
   o.react = f.react;
   return o;
