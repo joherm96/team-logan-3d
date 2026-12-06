@@ -1,20 +1,8 @@
 {
   "figures": [
-    {
-      "id": "dolores",
-      "name": "Dolores"
-    },
-    {
-      "id": "teddy",
-      "name": "Teddy"
-    },
-    {
-      "id": "mib",
-      "name": "Man in Black"
-    },
-    {
-      "id": "maeve",
-      "name": "Maeve"
-    }
+    { "id": "dolores", "name": "Dolores", "look": "dolores", "anchor": [-1.6, 70], "route": [[-1.6, 70], [-1.6, 30]], "speed": 0.9 },
+    { "id": "teddy", "name": "Teddy", "look": "teddy", "anchor": [57.6, 66], "face": 270 },
+    { "id": "mib", "name": "Man in Black", "look": "mib", "anchor": [0, 60], "route": [[0, 60], [0, 16]], "speed": 1.0 },
+    { "id": "maeve", "name": "Maeve", "look": "maeve", "anchor": [-6.2, 51.5], "face": 90 }
   ]
 }
