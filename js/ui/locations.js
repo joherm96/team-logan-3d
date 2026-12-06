@@ -211,8 +211,13 @@ export function initLocations(app, env = {}) {
     if (!l) return false;
     close();
     const c = app.controls;
-    if (c && c.setPose) c.setPose({ x: l.pose.x, z: l.pose.z, yaw: l.pose.yaw, pitch: 0 });
-    if (app.bus && app.bus.emit) app.bus.emit("locations:travel", { id: l.id, x: l.pose.x, z: l.pose.z });
+    let pose = l.pose;
+    if (l.kind === "person") { // walkers move: meet the figure where it is now, not where it was when the menu opened
+      const crowd = app.world && app.world.crowd, live = crowd && crowd.namedFigures ? crowd.namedFigures().find((q) => q.id === l.ref) : null;
+      if (live) pose = personApproach({ x: live.x, z: live.z, yaw: live.yaw });
+    }
+    if (c && c.setPose) c.setPose({ x: pose.x, z: pose.z, yaw: pose.yaw, pitch: 0 });
+    if (app.bus && app.bus.emit) app.bus.emit("locations:travel", { id: l.id, x: pose.x, z: pose.z });
     return true;
   }
 

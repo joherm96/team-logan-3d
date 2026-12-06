@@ -94,9 +94,10 @@ export function createCrowd(app, layout, tier = "high") {
   // brooms: baked into the shared folk mesh for figures posted to sweep (aPart 6), shown while f.broom (state row 3, y). broomMesh only records what is drawn.
   const broomMesh = { name: "crowd:brooms", count: 0, visible: false };
   const sweepers = new Set((data.figures || []).filter((f) => f.post && f.post[3] === "sweep").map((f) => f.id));
-  let broomIds = [];
+  const broomIds = []; // reused every frame (no allocation)
   function writeBrooms() {
-    broomIds = [];
+    if (sweepers.size === 0) return;
+    broomIds.length = 0;
     for (const f of sim.figures) if (f.broom && !f.hidden && sweepers.has(f.id) && f.tiers.includes(st.tier)) broomIds.push(f.id);
     broomMesh.count = broomIds.length;
     broomMesh.visible = broomIds.length > 0;
@@ -188,6 +189,7 @@ export function createCrowd(app, layout, tier = "high") {
     root, sim, mesh, broomMesh,
     /** Ids of the figures drawn with a broom this frame (read-only, for tests). */
     brooms: () => broomIds.slice(),
+    _broomArray: () => broomIds, // tests: same instance every frame
     wallCount: walls.length,
     get enabled() { return st.enabled; },
     get tier() { return st.tier; },

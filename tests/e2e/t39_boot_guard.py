@@ -173,7 +173,20 @@ def run(ctx):
     with tempfile.TemporaryDirectory(prefix="logan-t39-") as tmp:
         new, old = build_trees(ctx.root, tmp)
         with ctx.playwright() as p:
-            b = lib.launch(p, gl=True)
+            # Each case gets its own browser process (and its own MixSite server + context): the slow case needs ~40 s of
+            # uninterrupted GPU-process/network-stack progress, and sharing one Chromium with the stale/missing cases
+            # (whose pages are torn down mid-load, leaving broken pipes and a GPU process under load) is the only cross-case
+            # state left. The one-at-a-time lock in MixSite cannot leak: it is held only around time.sleep, per server.
+            class _Per:
+                def __init__(self): self.b = None
+                def fresh(self, label):
+                    if self.b:
+                        self.b.close()
+                    self.b = lib.launch(p, gl=True)
+                    print(f"[t39] {label} start {time.strftime('%H:%M:%S')}", flush=True)
+                    return self.b
+            per = _Per()
+            b = per.fresh("stale")
 
             # 1. stale index + cached old modules + fresh town.json (the 1:41pm report)
             with MixSite(new, old, stale_index=True) as s:
@@ -189,6 +202,7 @@ def run(ctx):
                 c.ok(st and not st["retry"], f"stale: retry marker cleared after boot ({st and st['retry']})")
                 pg.context.close()
 
+            b = per.fresh("missing")
             # 2. a module 404s: graph never runs; one retry, then a message and the archive
             with MixSite(new, missing={"js/world/props.js"}) as s:
                 pg, col = lib.new_page(b, viewport={"width": 1280, "height": 720})
@@ -204,6 +218,7 @@ def run(ctx):
                 c.ok(len(idx) == 2 and "_b=" in idx[1], f"missing: exactly one reload, no loop ({idx})")
                 pg.context.close()
 
+            b = per.fresh("slow")
             # 3. slow but working: > 20 s of module loading, always progressing -> no reload
             with MixSite(new, delay=0.5) as s:
                 pg, col = lib.new_page(b, viewport={"width": 1280, "height": 720})
@@ -218,6 +233,7 @@ def run(ctx):
                 c.ok(len(idx) == 1, f"slow: no reload ({idx})")
                 pg.context.close()
 
+            b = per.fresh("test=1")
             # 4. ?test=1: the guard is off (test hooks drive boot themselves)
             with MixSite(new, missing={"js/world/props.js"}) as s:
                 pg, col = lib.new_page(b, viewport={"width": 1280, "height": 720})
@@ -227,7 +243,7 @@ def run(ctx):
                 c.ok(len(index_hits(s)) == 1 and st and "_b=" not in st["url"] and "/archive/" not in st["url"],
                      f"test=1: no reload or redirect ({index_hits(s)}, {st and st['url']})")
                 pg.context.close()
-            b.close()
+            per.b.close()
     c.note(f"screenshots: {shots}")
     return c
 
