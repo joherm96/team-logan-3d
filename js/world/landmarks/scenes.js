@@ -1,6 +1,7 @@
 // js/world/landmarks/scenes.js (scene-props): one small low-poly set piece per landmark and per train halt, taken from a real Westworld
-// S1/S2 scene (the episode tag lives in data/landmarks.json and in HALT_CARDS in js/train/halts.js). Props only: no figures.
+// S1/S2 scene (the episode tag lives in data/landmarks.json and in HALT_CARDS in js/train/halts.js). Props and static camp silhouettes.
 // Every base sits on heightAt (seated boxes are conformed to it; posts start at heightAt - 0.05). Flat night colours, no textures.
+import { ghostLife } from "./ghost-life.js";
 import { heightAt } from "../height.js";
 import { box, post, cross, mound, rock, flat, piece, groundMin, footprint, gable } from "./parts.js";
 import { groundColorAt } from "../chunks.js";
@@ -367,7 +368,7 @@ function sceneGhost() { // S2E8: Akecheta's maze stone, drying rack, cooking tri
   const fx = -560, fz = -314, fy = at(fx, fz);
   for (let i = 0; i < 3; i++) {
     const a = (i / 3) * TAU + 0.2, lx = fx + Math.cos(a) * 1.05, lz = fz + Math.sin(a) * 1.05;
-    w.raw(post(0.035, 0.05, 1.9, 5, lx, at(lx, lz), lz, DARK_WOOD, -0.45, Math.atan2(fz - lz, lx - fx)), lx, lz);
+    w.raw(post(0.035, 0.05, 1.9, 5, lx, at(lx, lz), lz, DARK_WOOD, 0.5, Math.atan2(fz - lz, lx - fx)), lx, lz);
   }
   w.geos.push(
     post(0.015, 0.015, 0.65, 4, fx, fy + 0.95, fz, IRON),
@@ -398,6 +399,7 @@ function sceneGhost() { // S2E8: Akecheta's maze stone, drying rack, cooking tri
     const a = (i / 3) * TAU + 0.4, lx = spx + Math.cos(a) * 0.35, lz = spz + Math.sin(a) * 0.35, ly = at(lx, lz);
     w.raw(post(0.022, 0.028, 2.25, 5, lx, ly, lz, DARK_WOOD, -0.16, Math.atan2(spz - lz, lx - spx)), lx, lz);
   }
+  ghostLife(w);
   return w.done(sx, sz);
 }
 

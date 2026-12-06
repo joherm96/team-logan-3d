@@ -68,4 +68,5 @@ export function endlineSolids() {
 
 export const wave2Colliders = () => [PARIAH_PARTS.shelter, PARIAH_PARTS.hut, ...[-1, 1].map((s) => circ("solid:pariah-arch-" + s, PARIAH.x + s * PARIAH_PARTS.archHalf, PARIAH_PARTS.archZ, 0.35, 4.2)),
   MUDAS_PARTS.well, ...MUDAS_PARTS.houses, ...fortWalls(), ...endlineSolids(),
+  ...[["brown", -549, -322], ["dun", -546, -325]].map(([id, x, z]) => rect("solid:ghost-horse-" + id, x, z, 0.9, 2.2, 0, 2.2)),
   ...GHOST.watchers.map((w, i) => circ("solid:ghost-watcher-" + i, w.x, w.z, 0.5, 1.9)), circ("solid:ghost-plaque", GHOST.plaque.x, GHOST.plaque.z, 0.5, 1.1)];
