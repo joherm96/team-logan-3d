@@ -307,6 +307,17 @@ export function createHalts(opts) {
   const add = (g, x, y, z, rot, hex) => { g.rotateY(rot); g.translate(x, y, z); parts.push(bakeColor(g, hex)); };
   if (opts.sweetwater) for (const { geo, hex } of sweetwaterDressing(opts.sweetwater.platform, opts.sweetwater.z)) parts.push(bakeColor(geo, hex));
   const signs = [], scenes = [];
+  let scenesAll = null, lowTier = false;
+  const scenePer = [], LOW_HALT_R = 90, LOW_HALT_HYST = 30; // low: a halt's dressing draws within 90 m (30 m hysteresis)
+  function setTier(t) {
+    lowTier = t === "low";
+    if (scenesAll) scenesAll.visible = !lowTier;
+    for (const s of scenePer) s.mesh.visible = lowTier && s.near !== false;
+  }
+  function cull(p) {
+    if (!lowTier || !p) return;
+    for (const s of scenePer) { const d = Math.hypot(p.x - s.x, p.z - s.z); s.near = s.mesh.visible ? d < LOW_HALT_R + LOW_HALT_HYST : d < LOW_HALT_R - LOW_HALT_HYST; s.mesh.visible = s.near; }
+  }
   for (const hl of halts) {
     const gy = heightAt(hl.plat.cx, hl.plat.cz);
     add(new THREE.BoxGeometry(PLAT.wid, PLAT.top, PLAT.len), hl.plat.cx, gy + PLAT.top / 2, hl.plat.cz, hl.plat.rot, hl.id === "mudas" ? MUDAS_DECK : hl.id === "pariah" ? PARIAH_DECK : hl.id === "escalante" ? ESC_DECK : hl.id === "forlorn" ? FORLORN_DECK : hl.id === "endline" ? ENDLINE_DECK : WOOD);
@@ -330,6 +341,12 @@ export function createHalts(opts) {
     const sm = mergeChunk(scenes.flatMap((p) => p.geos).map((geo) => ({ geo, outline: false })), { name: "ride-halt-scenes", outline: false });
     sm.frustumCulled = false;
     group.add(sm);
+    scenesAll = sm;
+    // Low only: the same dressing split per halt so each can be hidden when far (swapped in by setTier; medium/high keep the single mesh).
+    scenes.forEach((sp, i) => {
+      const m = mergeChunk(sp.geos.map((geo) => ({ geo, outline: false })), { name: "ride-halt-scene-" + i, outline: false });
+      m.frustumCulled = false; m.visible = false; group.add(m); scenePer.push({ mesh: m, x: sp.x, z: sp.z });
+    });
   }
   if (parts.length) {
     const mesh = new THREE.Mesh(mergeGeometries(parts, false), toon());
@@ -356,6 +373,7 @@ export function createHalts(opts) {
   }
   const atPlat = (p, hl, pad) => Math.hypot(p.x - hl.plat.cx, p.z - hl.plat.cz) <= 8 + pad;
   function update(dt, p) {
+    cull(p);
     if (sh.phase === "idle") return;
     sh.t += dt;
     if (sh.phase === "approach") {
@@ -398,7 +416,7 @@ export function createHalts(opts) {
       return !!hl;
     },
   };
-  return { group, halts, provider, call, update, visible, take, release, drop, find, state: () => ({ phase: sh.phase, stop: sh.halt && sh.halt.id, d: sh.d }) };
+  return { group, halts, provider, call, update, setTier, visible, take, release, drop, find, state: () => ({ phase: sh.phase, stop: sh.halt && sh.halt.id, d: sh.d }) };
 }
 
 // ---- rails (was rails.js): rail bed and two rails for the land beyond the town (terrain.js draws them inside r 146) ----
