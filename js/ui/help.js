@@ -8,6 +8,7 @@
 // app.hooks.register("help.addRow") (read at call time through __logan.ext("help.addRow")); "help.state" reports {open, shown, rows}.
 // A row: {id, keys: ["W","A","S","D"], action: "Walk", note?: "..."}; keys are separate badges, "/" between groups is plain text.
 // Style: the dark translucent card and Spectral font of the name cards. All CSS here; no external fonts. Reduced motion: no animation.
+import { syncOpenClasses } from "./open-classes.js";
 
 const STYLE_ID = "logan-help-style";
 const FONT_URL = "archive/fonts/spectral-500.woff2";
@@ -112,7 +113,7 @@ export function initHelp(app, env = {}) {
     open = v;
     if (btn) btn.setAttribute("aria-expanded", v ? "true" : "false");
     if (card) card.hidden = !v;
-    if (doc) if (doc.body && doc.body.classList && doc.querySelector) { const q = (s) => !!doc.querySelector(s); doc.body.classList.toggle("card-open", q("#lm-card:not([hidden]), #dialogue:not([hidden]), #help-card:not([hidden])")); doc.body.classList.toggle("talk-open", q("#dialogue:not([hidden])")); doc.body.classList.toggle("help-open", q("#help-card:not([hidden])")); }
+    if (doc) syncOpenClasses(doc);
     const input = app.controls && app.controls.input;
     if (v) {
       if (input && typeof input.clear === "function") input.clear(); // no stuck movement key while the card has focus
