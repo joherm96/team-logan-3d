@@ -8,7 +8,8 @@ import { bakeColor } from "../merge.js";
 import { MESA, WALLS, FURNITURE, toWorld, mesaBase } from "./mesa-plan.js";
 
 export { MESA };
-const CONCRETE = 0xc9ccd0, INT_CONCRETE = 0x6b6f76, CEILING = 0x6a7078, DARK = 0x4a4f58, GLASS = 0x5d8fb0, GLASS_WARM = 0x8c7058, WHITE = 0xe9ecef, GREY = 0x9aa0a8, COOL = 0xdcefff, WARM = 0xffc080;
+const CONCRETE = 0xc9ccd0, INT_CONCRETE = 0x6b6f76, CEILING = 0x6a7078, DARK = 0x4a4f58, GLASS = 0x4a6a80, GLASS_WARM = 0x8c7058, WHITE = 0xe9ecef, GREY = 0x9aa0a8, COOL = 0xdcefff, WARM = 0xffc080;
+const FRAME = 0x8d939b, ROOF = 0xa4a9b0; // structure frame (piers, header) and roof slab / sign band: toned down so the lit strips and screens are the brightest things
 const WOOD = 0x6a4430, WOOD2 = 0x4e3322, SHEET = 0xd8d6cc, SCREEN = 0x7fd0ff, STRIP = 0xb4c4d4;
 export const FLOOR = { office: 0x302016, programming: 0x3f444c, repair: 0x50555a, operations: 0x363b42, lobby: 0x444b52, apron: 0x44474b };
 const tint = (hex, k) => { const c = [16, 8, 0].map((s) => Math.min(255, Math.round(((hex >> s) & 255) * k))); return (c[0] << 16) | (c[1] << 8) | c[2]; }; // floor tile shade
@@ -70,19 +71,19 @@ export function buildMesa() {
   }
   // entrance header over the open doorway, and the solid-glass head of the lobby
   { const [x, z] = toWorld(0, MESA.d / 2 - 0.2);
-    pcs.push(piece("door-head", [box(2 * MESA.door, top - (F + 3.2), 0.4, x, F + 3.2, z, CONCRETE)], x, z, F, []));
+    pcs.push(piece("door-head", [box(2 * MESA.door, top - (F + 3.2), 0.4, x, F + 3.2, z, FRAME)], x, z, F, []));
     pcs.push(glowPiece("door-glass", [box(2 * MESA.door - 0.4, 0.9, 0.16, x, F + 3.25, z, GLASS)], x, z, F)); }
   // concrete piers at the corners and each side of the doorway (visual weight)
   for (const [u, v] of [[-15, -11], [15, -11], [-15, 11], [15, 11], [-4.2, 11], [4.2, 11]]) {
     const [x, z] = toWorld(u, v), lo = gy(u, v), foot = [[x - 0.45, z - 0.45], [x + 0.45, z - 0.45], [x + 0.45, z + 0.45], [x - 0.45, z + 0.45]];
-    pcs.push(piece(`pier-${u}-${v}`, [conform(box(0.9, top - (lo - 0.4) + 0.2, 0.9, x, lo - 0.4, z, WHITE))], x, z, lo, foot));
+    pcs.push(piece(`pier-${u}-${v}`, [conform(box(0.9, top - (lo - 0.4) + 0.2, 0.9, x, lo - 0.4, z, FRAME))], x, z, lo, foot));
   }
   // roof slab with a canopy over the entrance, edge light, sign band with MESA
   { const [x, z] = toWorld(0, 0), [cxn, czn] = toWorld(0, MESA.d / 2 + 1.4), [sx, sz] = toWorld(0, MESA.d / 2 + 2.9);
-    pcs.push(piece("roof", [box(MESA.w + 0.8, ROOF_T, MESA.d + 0.8, x, top, z, WHITE), box(13, ROOF_T, 3.4, cxn, top, czn + 1.4 - 1.4 + 0.5, WHITE)], x, z, top, []));
-    pcs.push(glowPiece("roof-edge", [box(13, 0.08, 0.1, sx, top + ROOF_T - 0.04, sz + 0.55 - 0.05, COOL)], sx, sz, top));
+    pcs.push(piece("roof", [box(MESA.w + 0.8, ROOF_T, MESA.d + 0.8, x, top, z, ROOF), box(13, ROOF_T, 3.4, cxn, top, czn + 1.4 - 1.4 + 0.5, ROOF)], x, z, top, []));
+    pcs.push(glowPiece("roof-edge", [box(13, 0.08, 0.1, sx, top + ROOF_T - 0.04, sz + 0.55 - 0.05, STRIP)], sx, sz, top));
     const sy = top + ROOF_T, [bx, bz] = toWorld(0, MESA.d / 2 + 2.9 + 0.2);
-    pcs.push(piece("sign-band", [box(9, 1.5, 0.3, bx, sy, bz, WHITE)], bx, bz, sy, []));
+    pcs.push(piece("sign-band", [box(9, 1.5, 0.3, bx, sy, bz, ROOF)], bx, bz, sy, []));
     pcs.push(glowPiece("sign-letters", letters(bx, sy + 0.25, bz + 0.2), bx, bz, sy)); }
   // ceiling (underside) with cool lights; the office strips are warm
   { const y = top - 0.02, [x0, z0] = toWorld(-14.6, -10.6), [x1, z1] = toWorld(14.6, 10.6), strips = [];
