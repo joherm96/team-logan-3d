@@ -309,7 +309,7 @@ export function createHalts(opts) {
   for (const hl of halts) {
     const gy = heightAt(hl.plat.cx, hl.plat.cz);
     add(new THREE.BoxGeometry(PLAT.wid, PLAT.top, PLAT.len), hl.plat.cx, gy + PLAT.top / 2, hl.plat.cz, hl.plat.rot, hl.id === "mudas" ? MUDAS_DECK : hl.id === "pariah" ? PARIAH_DECK : hl.id === "escalante" ? ESC_DECK : hl.id === "forlorn" ? FORLORN_DECK : hl.id === "endline" ? ENDLINE_DECK : WOOD);
-    if (hl.id === "endline") add(new THREE.BoxGeometry(PLAT.wid - 0.08, 0.55, PLAT.len - 0.08), hl.plat.cx, gy - 0.275, hl.plat.cz, hl.plat.rot, POST); // timber foundation so the downhill end meets the slope
+    if (hl.id === "endline" || hl.id === "forlorn") add(new THREE.BoxGeometry(PLAT.wid - 0.08, 0.55, PLAT.len - 0.08), hl.plat.cx, gy - 0.275, hl.plat.cz, hl.plat.rot, POST); // timber foundation so the downhill end meets the slope
     if (hl.id === "mudas") for (const { geo, hex } of mudasDressing(hl, gy)) parts.push(bakeColor(geo, hex));
     if (hl.id === "pariah") for (const { geo, hex } of pariahDressing(hl, gy)) parts.push(bakeColor(geo, hex));
     if (hl.id === "escalante") for (const { geo, hex } of escalanteDressing(hl, gy)) parts.push(bakeColor(geo, hex));
