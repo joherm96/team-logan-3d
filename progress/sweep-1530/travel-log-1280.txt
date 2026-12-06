@@ -1,0 +1,180 @@
+landing text: LOGAN
+Skip to the archive
+Team Logan
+Enter the town
+
+Sound on · click anywhere or press Enter
+
+Mute
+mode WALK errs so far ['console.warning [.WebGL-0x1040047cc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels', 'console.warning [.WebGL-0x1040047fc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels', 'console.warning [.WebGL-0x1040047fc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels', 'console.warning [.WebGL-0x1040047fc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)']
+visible buttons ['skip:Skip to the archive', ':Mute', 'locations-btn:⚲\nLocations\nF', 'help-btn:Controls']
+OK town:gate {"x":0,"z":85.5,"yaw":0,"pitch":0} prompt: None
+  E -> {"m":"WALK","talk":false}
+OK town:build-1 {"x":-6.5,"z":70,"yaw":1.5707963267948966,"pitch":0,"y":0.19,"height":0,"airborne":false} prompt: place
+  E -> {"m":"READER","talk":false}
+  mode after esc READER
+FAIL town:build-2 Page.wait_for_function: Timeout 8000ms exceeded.
+FAIL town:build-3 Page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator("#locations .loc-row[data-loc='town:build-3']")
+    - locator resolved to <button data-idx="3" type="button" role="option" tabind
+OK town:dreams {"x":6.5,"z":50,"yaw":-1.5707963267948966,"pitch":0,"y":0.19,"height":0,"airborne":false} prompt: place
+  E -> {"m":"READER","talk":false}
+  mode after esc READER
+FAIL town:build-4 Page.wait_for_function: Timeout 8000ms exceeded.
+FAIL town:cornerstone Page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator("#locations .loc-row[data-loc='town:cornerstone']")
+    - locator resolved to <button data-idx="6" type="button" role="option" ta
+OK town:build-5 {"x":-6.5,"z":25,"yaw":1.5707963267948966,"pitch":0,"y":0.19,"height":0,"airborne":false} prompt: place
+  E -> {"m":"READER","talk":false}
+  mode after esc READER
+FAIL town:build-6 Page.wait_for_function: Timeout 8000ms exceeded.
+OK town:build-7 {"x":-13.5,"z":-1.9999999999999996,"yaw":1.5707963267948966,"pitch":0,"y":0.19,"height":0,"airborne":false} prompt: place
+  E -> {"m":"WALK","talk":false}
+OK town:build-8 {"x":0,"z":12.5,"yaw":0,"pitch":0} prompt: place
+  E -> {"m":"WALK","talk":false}
+OK town:host-ian {"x":1.7,"z":79,"yaw":-1.5707963267948966,"pitch":0} prompt: place
+  E -> {"m":"READER","talk":false}
+  mode after esc READER
+FAIL town:host-kaylee Page.wait_for_function: Timeout 8000ms exceeded.
+FAIL town:host-neve Page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator("#locations .loc-row[data-loc='town:host-neve']")
+    - locator resolved to <button type="button" data-idx="13" role="option" tab
+OK town:host-aaron {"x":-1.7,"z":40,"yaw":1.5707963267948966,"pitch":0} prompt: place
+  E -> {"m":"READER","talk":false}
+  mode after esc READER
+FAIL town:host-noah Page.wait_for_function: Timeout 8000ms exceeded.
+FAIL town:host-jonah Page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator("#locations .loc-row[data-loc='town:host-jonah']")
+    - locator resolved to <button type="button" data-idx="16" role="option" ta
+OK halt:forlorn {"x":552.2973510873128,"z":-545.0147549659246,"yaw":-2.3840863325914086,"pitch":0,"y":12.604883145408373,"height":0,"airborne":false} prompt: board
+  E -> {"m":"WALK","talk":false}
+OK halt:mudas {"x":275.04511484146815,"z":-365.5254295766457,"yaw":-2.4656556741612228,"pitch":0,"y":17.90436205196712,"height":0,"airborne":false} prompt: None
+  E -> {"m":"WALK","talk":false}
+OK halt:sweetwater {"x":58.4,"z":64.5,"yaw":0.5724598138180509,"pitch":0} prompt: board
+  E -> {"m":"WALK","talk":false}
+OK halt:pariah {"x":411.8869243945603,"z":309.463301770727,"yaw":-0.31565818103037974,"pitch":0,"y":10.112874270517226,"height":0,"airborne":false} prompt: None
+  E -> {"m":"WALK","talk":false}
+OK halt:endline {"x":616.6987829318135,"z":403.20343032836905,"yaw":3.04702531941444,"pitch":0,"y":6.1158109921832855,"height":0,"airborne":false} prompt: None
+  E -> {"m":"WALK","talk":false}
+OK halt:escalante {"x":-376.32,"z":-382.76,"yaw":-0.9272952180016119,"pitch":0,"y":16.3749356842041,"height":0,"airborne":false} prompt: None
+  E -> {"m":"WALK","talk":false}
+OK landmark:dry-well {"x":-37.85596745333891,"z":-36.62314873900878,"yaw":0.5657014686561772,"pitch":0} prompt: landmark
+  E -> {"m":"WALK","talk":false}
+OK landmark:rail-bench {"x":43.14003778009889,"z":-37.39605289213845,"yaw":-0.6202494859828213,"pitch":0} prompt: landmark
+  E -> {"m":"WALK","talk":false}
+OK landmark:escalante {"x":-347.40096129529485,"z":-395.4602488329688,"yaw":0.6928795422777995,"pitch":0,"y":16.593185584471637,"height":0,"airborne":false} prompt: landmark
+  E -> {"m":"WALK","talk":false}
+OK landmark:maze-hill {"x":197.64970624068116,"z":170.13377635782717,"yaw":-2.2107146483704745,"pitch":0,"y":4.330294987989569,"height":0,"airborne":false} prompt: landmark
+  E -> {"m":"WALK","talk":false}
+OK landmark:cemetery {"x":-66.83444312553753,"z":-113.5332195278838,"yaw":0.45522084217702785,"pitch":0,"y":0.002778881780385641,"height":0,"airborne":false} prompt: landmark
+  E -> {"m":"WALK","talk":false}
+OK landmark:pariah {"x":424.36204053064,"z":250.97123572692522,"yaw":-2.063766418095665,"pitch":0,"y":14.715856631187465,"height":0,"airborne":false} prompt: landmark
+  E -> {"m":"WALK","talk":false}
+OK landmark:las-mudas {"x":324.8311171671524,"z":-291.987749980269,"yaw":-0.8007815651780414,"pitch":0,"y":13.501218305136616,"height":0,"airborne":false} prompt: landmark
+  E -> {"m":"WALK","talk":false}
+OK landmark:fort-forlorn-hope {"x":604.4628590839812,"z":-479.3978189435713,"yaw":-0.8773494138835857,"pitch":0,"y":12.335618025666177,"height":0,"airborne":false} prompt: landmark
+  E -> {"m":"WALK","talk":false}
+OK landmark:end-of-the-line {"x":601.0353772816713,"z":511.9611237621518,"yaw":-2.253733806768362,"pitch":0,"y":14.293338204407851,"height":0,"airborne":false} prompt: landmark
+  E -> {"m":"WALK","talk":false}
+OK landmark:ghost-nation {"x":-560.8792695624569,"z":-308.5503407136036,"yaw":1.0369273500492924,"pitch":0,"y":8.570452771326368,"height":0,"airborne":false} prompt: landmark
+  E -> {"m":"WALK","talk":false}
+OK landmark:mesa {"x":-225.34150899494333,"z":-168.39267903718985,"yaw":0.8666826594150757,"pitch":0,"y":3.081361862005446,"height":0,"airborne":false} prompt: landmark
+  E -> {"m":"WALK","talk":false}
+OK person:dolores {"x":-1.5998765778074138,"z":41.48337369334136,"yaw":0.00008066810007453237,"pitch":0} prompt: talk
+  E -> {"m":"TALK","talk":true}
+  mode after esc WALK
+OK person:teddy {"x":55.001923788646685,"z":67.5,"yaw":-1.0471975511965979,"pitch":0} prompt: talk
+  E -> {"m":"TALK","talk":true}
+  mode after esc WALK
+OK person:mib {"x":0.000007022568564566191,"z":31.72546725152018,"yaw":0.000004579936020493616,"pitch":0} prompt: talk
+  E -> {"m":"TALK","talk":true}
+  mode after esc WALK
+OK person:maeve {"x":-3.2,"z":51.5,"yaw":1.5707963267948966,"pitch":0} prompt: talk
+  E -> {"m":"TALK","talk":true}
+  mode after esc WALK
+OK person:clementine {"x":-3.2,"z":58.5,"yaw":1.5707963267948966,"pitch":0} prompt: talk
+  E -> {"m":"TALK","talk":true}
+  mode after esc WALK
+OK person:hector {"x":1.8,"z":55,"yaw":1.5707963267948966,"pitch":0} prompt: talk
+  E -> {"m":"TALK","talk":true}
+  mode after esc WALK
+OK person:armistice {"x":0.3999999999999999,"z":54,"yaw":1.5707963267948966,"pitch":0} prompt: talk
+  E -> {"m":"TALK","talk":true}
+  mode after esc WALK
+OK person:lawrence {"x":54,"z":74,"yaw":-1.5707963267948966,"pitch":0} prompt: talk
+  E -> {"m":"TALK","talk":true}
+  mode after esc WALK
+OK person:william {"x":54.4,"z":49.5,"yaw":-1.5707963267948966,"pitch":0} prompt: talk
+  E -> {"m":"TALK","talk":true}
+  mode after esc WALK
+OK person:logan {"x":54.4,"z":50.7,"yaw":-1.5707963267948966,"pitch":0} prompt: talk
+  E -> {"m":"TALK","talk":true}
+  mode after esc WALK
+OK person:angela {"x":54.4,"z":44,"yaw":-1.5707963267948966,"pitch":0} prompt: talk
+  E -> {"m":"TALK","talk":true}
+  mode after esc WALK
+OK person:rebus {"x":1.8369701987210297e-16,"z":92,"yaw":3.141592653589793,"pitch":0} prompt: talk
+  E -> {"m":"TALK","talk":true}
+  mode after esc WALK
+OK person:pickett {"x":7.5,"z":61,"yaw":1.5707963267948966,"pitch":0,"y":0.19,"height":0,"airborne":false} prompt: talk
+  E -> {"m":"TALK","talk":true}
+  mode after esc WALK
+OK person:ford {"x":-241.62132034355963,"z":-188.87867965644037,"yaw":-0.7853981633974483,"pitch":0,"y":2.5962210240260295,"height":0,"airborne":false} prompt: talk
+  E -> {"m":"TALK","talk":true}
+  mode after esc WALK
+OK person:bernard {"x":-218.67867965644038,"z":-188.22132034355963,"yaw":2.356194490192345,"pitch":0,"y":2.9184350663618366,"height":0,"airborne":false} prompt: talk
+  E -> {"m":"TALK","talk":true}
+  mode after esc WALK
+OK person:arnold {"x":-245.6,"z":-186.8,"yaw":-1.5707963267948966,"pitch":0,"y":2.5988201379776004,"height":0,"airborne":false} prompt: talk
+  E -> {"m":"TALK","talk":true}
+  mode after esc WALK
+OK person:elsie {"x":-222.92132034355964,"z":-188.37867965644037,"yaw":-0.7853981633974483,"pitch":0,"y":2.8267135386637783,"height":0,"airborne":false} prompt: talk
+  E -> {"m":"TALK","talk":true}
+  mode after esc WALK
+OK person:theresa {"x":-217.60409346985813,"z":-177.99455493054387,"yaw":0.9250245035569944,"pitch":0,"y":3.017601953132751,"height":0,"airborne":false} prompt: talk
+  E -> {"m":"TALK","talk":true}
+  mode after esc WALK
+OK person:hale {"x":-217.87867965644037,"z":-175.27867965644037,"yaw":0.7853981633974483,"pitch":0,"y":3.048478609726603,"height":0,"airborne":false} prompt: talk
+  E -> {"m":"TALK","talk":true}
+  mode after esc WALK
+OK person:stubbs {"x":-217.60409346985813,"z":-176.80544506945614,"yaw":2.2165681500327987,"pitch":0,"y":3.0323630538516717,"height":0,"airborne":false} prompt: talk
+  E -> {"m":"TALK","talk":true}
+  mode after esc WALK
+OK person:felix {"x":-238.5,"z":-177.1,"yaw":0,"pitch":0,"y":2.6705663323402407,"height":0,"airborne":false} prompt: talk
+  E -> {"m":"TALK","talk":true}
+  mode after esc WALK
+OK person:sylvester {"x":-238.3,"z":-176.7,"yaw":-1.5707963267948966,"pitch":0,"y":2.679154813289642,"height":0,"airborne":false} prompt: talk
+  E -> {"m":"TALK","talk":true}
+  mode after esc WALK
+OK person:jamesdelos {"x":-230.08488655963276,"z":-174.3036178611025,"yaw":0.45378560551853,"pitch":0,"y":2.9014398474056864,"height":0,"airborne":false} prompt: talk
+  E -> {"m":"TALK","talk":true}
+  mode after esc WALK
+OK person:juliet {"x":-227.91511344036724,"z":-174.3036178611025,"yaw":-0.45378560551853,"pitch":0,"y":2.9301429871746296,"height":0,"airborne":false} prompt: talk
+  E -> {"m":"TALK","talk":true}
+  mode after esc WALK
+OK person:akecheta {"x":-534.1980762113533,"z":-314.7,"yaw":-2.094395102393205,"pitch":0,"y":8.44132735402059,"height":0,"airborne":false} prompt: talk
+  E -> {"m":"TALK","talk":true}
+  mode after esc WALK
+OK person:emily {"x":-145.59807621135332,"z":144.5,"yaw":-1.0471975511965979,"pitch":0,"y":0.9049595150984558,"height":0,"airborne":false} prompt: talk
+  E -> {"m":"TALK","talk":true}
+  mode after esc WALK
+OK person:wyatt {"x":-343,"z":-401,"yaw":-1.5707963267948966,"pitch":0,"y":16.570883750915527,"height":0,"airborne":false} prompt: talk
+  E -> {"m":"TALK","talk":true}
+  mode after esc WALK
+OK person:peterabernathy {"x":-40,"z":-41,"yaw":0,"pitch":0} prompt: landmark
+  E -> {"m":"WALK","talk":false}
+OK person:lawrencesdaughter {"x":333.4,"z":-299.8,"yaw":-3.141592653589793,"pitch":0,"y":13.856280040740968,"height":0,"airborne":false} prompt: landmark
+  E -> {"m":"WALK","talk":false}
+OK person:majorcraddock {"x":610,"z":-483,"yaw":-3.141592653589793,"pitch":0,"y":12.401995658874512,"height":0,"airborne":false} prompt: landmark
+  E -> {"m":"WALK","talk":false}
+OK person:ellazo {"x":418.5,"z":302.6,"yaw":1.5707963267948966,"pitch":0,"y":11.057500934600826,"height":0,"airborne":false} prompt: None
+  E -> {"m":"WALK","talk":false}
+OK person:slimmiller {"x":430,"z":255,"yaw":-3.141592653589793,"pitch":0,"y":14.405109405517578,"height":0,"airborne":false} prompt: landmark
+  E -> {"m":"WALK","talk":false}
+ride.state before {"phase":"idle","stop":-1,"dest":-1,"x":0,"y":0,"z":0,"h":0,"seat":{"x":0,"y":0,"z":0,"yaw":0},"timeLeft":0,"total":0,"legIndex":0,"legId":-1,"s":0,"rev":false,"mode":"WALK","cam":{"x":0,"y":0,"z":0,"yaw":0,"pitch":0},"look":{"yaw":0,"pitch":0},"linger":false,"halts":{"phase":"idle","stop":null,"d":-181.49999999999923},"list":{"listOpen":false,"items":[],"panelShown":false,"text":""},"railTris":3384,"cars":[{"x":720.6724503723588,"y":59.36991675923375,"z":-647.386557434918,"h":2.0937302949500944},{"x":713.9148609667527,"y":59.13887388662338,"z":-643.4910490694746,"h":2.0937302949500944},{"x":705.9443708986018,"y":59.17643816448522,"z":-638.8963468948489,"h":2.0937302949500944},{"x":695.0282649356998,"y":58.66843707532478,"z":-632.6036026122094,"h":2.0937302949500944}]}
+after E mode WALK Where to?Esc to stay
+DONE errs 4
