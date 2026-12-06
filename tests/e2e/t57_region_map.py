@@ -5,10 +5,9 @@ Run alone: python3 -P tests/e2e/t57_region_map.py [outdir]    (screenshots t57-r
   b. The Region button does the same.
   c. Unfound pins read "?" and clicking one does nothing; found pins show their name (Sweetwater always).
   d. Clicking a found place pin: fade, WALK, standing at the approach point facing the place, with no camera flight (mode never FLY_UP at the end).
-  e. A found halt pin (saved halt:pariah) lands on the platform; Esc from the region leaves to WALK at the same pose.
+  e. A found halt pin (halt:pariah recorded for this visit) lands on the platform; Esc from the region leaves to WALK at the same pose.
   f. Reduced motion: travel ends in WALK with no map flight, fade only.
   g. Back to town (B) still works after a trip; zero console errors."""
-import json
 import math
 import os
 import sys
@@ -19,7 +18,6 @@ import lib  # noqa: E402
 from lib import Checks  # noqa: E402
 
 ID, NAME = "T57", "Region map: pins, found rule, fast travel, Esc, reduced motion"
-FOUND = ["cemetery", "halt:pariah"]
 
 
 def steps(pg, n, dt=0.1):
@@ -61,16 +59,30 @@ def pin(pg, pid):
     return pg.evaluate("(id) => { const b = document.querySelector(`#region [data-pin='${id}']`); return b ? {text: b.textContent, found: b.dataset.found} : null; }", pid)
 
 
+def find_places(pg):
+    """Discover the cemetery and stand on Pariah's platform during this visit."""
+    pg.wait_for_function("!!__logan.ext('landmarks.state') && !!__logan.ext('region.state')")
+    pg.evaluate("__logan.setPose({x: -70, z: -120, yaw: 0, pitch: 0})")
+    steps(pg, 3)
+    open_map(pg); pg.keyboard.press("m"); steps(pg, 2)
+    stand = next(p["arrive"] for p in rs(pg)["pins"] if p["id"] == "halt:pariah")
+    pg.keyboard.press("Escape"); step_until(pg, lambda: mode(pg) == "WALK")
+    pg.evaluate("p => __logan.setPose(p)", {**stand, "pitch": 0})
+    steps(pg, 3)
+    pg.evaluate("__logan.setPose({x: 0, z: 84, yaw: 0, pitch: 0})")
+    steps(pg, 3)
+
+
 def core(c, b, base, outdir, reduced=False):
     ctx = b.new_context(viewport={"width": 1280, "height": 800}, reduced_motion="reduce" if reduced else "no-preference")
     pg = ctx.new_page()
     col = lib.Collector(pg)
-    pg.add_init_script("try { localStorage.setItem('logan3d.found', %s); } catch (e) {}" % json.dumps(json.dumps(FOUND)))
     pg.goto(base + "index.html?test=1&force3d=1")
     lib.wait_ready(pg)
     c.ok(enter_walk(pg), "Enter reaches WALK")
     pg.wait_for_function("window.__logan && __logan.ext('region.state')")
     pg.wait_for_function("document.querySelector('#help-btn')")
+    find_places(pg)
     steps(pg, 3)
     tag = "reduced: " if reduced else ""
 
@@ -157,10 +169,10 @@ def badge_list(c, b, base, outdir):
     """Narrow phone: a cluster badge opens a list that clears the plate's place pins, shows >= 6 rows, and travels."""
     ctx = b.new_context(viewport={"width": 390, "height": 844})
     pg = ctx.new_page()
-    pg.add_init_script("try { localStorage.setItem('logan3d.found', %s); } catch (e) {}" % json.dumps(json.dumps(FOUND)))
     pg.goto(base + "index.html?test=1&force3d=1")
     lib.wait_ready(pg)
     enter_walk(pg)
+    find_places(pg)
     pg.wait_for_function("window.__logan && __logan.ext('region.state')")
     steps(pg, 3)
     open_map(pg); pg.keyboard.press("m"); steps(pg, 2)
