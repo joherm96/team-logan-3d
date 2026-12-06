@@ -1,0 +1,25 @@
+file:///Users/jonahherman/Projects/logan-3d-wt/pins-phone/tests/unit/region-cluster.test.mjs:7
+import { peoplePins, clusterIndex, layoutRegionPins, NARROW_PLATE } from "../../js/map/people.js";
+                                                     ^^^^^^^^^^^^
+SyntaxError: The requested module '../../js/map/people.js' does not provide an export named 'NARROW_PLATE'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:335:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:439:5)
+    at async node:internal/modules/esm/loader:646:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v26.4.0
+✖ tests/unit/region-cluster.test.mjs (46.304459ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 49.557709
+
+✖ failing tests:
+
+test at tests/unit/region-cluster.test.mjs:1:1
+✖ tests/unit/region-cluster.test.mjs (46.304459ms)
+  'test failed'

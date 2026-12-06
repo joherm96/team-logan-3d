@@ -6,7 +6,7 @@
 import { ORIGIN, LIMITS, RIVER, ROAD, RANCH_ROAD, BUTTES } from "../world/biome-data.js";
 import { walkable as groundWalkable } from "../world/height.js";
 import { distanceToCollider } from "../world/layout.js";
-import { peoplePins, personApproach, clusterIndex, personIconSvg, STR as PSTR } from "./people.js";
+import { peoplePins, personApproach, clusterIndex, layoutRegionPins, NARROW_PLATE, personIconSvg, STR as PSTR } from "./people.js";
 
 export const PLATE = Object.freeze({ cx: ORIGIN[0], cz: ORIGIN[1], half: 1000 }); // metres: the square shown
 export const FADE_SECONDS = 0.35; // each way
@@ -97,6 +97,7 @@ export function initRegion(app, env = {}) {
   let trainData = env.trainData || null;
   let pins = [], pinEls = new Map(), isOpen = false, removeEsc = null, built = false, hereEl = null, btn = null, panelTried = false;
   let travel = null; // {phase:'out'|'in', t, pin}
+  let lay = null, clusterEls = new Map(), popup = null, layW = -1; // narrow-plate clustering (computed on open / resize, never per frame)
   let lastTravel = null, stoodT = 0;
   const stoodNow = new Set();
 
@@ -153,6 +154,7 @@ export function initRegion(app, env = {}) {
       seen.add(p.id);
       let b = pinEls.get(p.id);
       if (p.kind === "person") { placePerson(p, b, fan.get(p.id)); continue; }
+      if (b) b.style.transform = "translate(-50%,-100%)";
       if (!b) {
         b = css(doc.createElement("button"), "position:absolute;transform:translate(-50%,-100%);font:inherit;font-size:.78rem;cursor:pointer;white-space:nowrap;padding:.12rem .45rem;border-radius:10px;border:1.5px solid #7a1f1a;z-index:2");
         b.type = "button"; b.dataset.pin = p.id; b.dataset.kind = p.kind;
@@ -169,12 +171,61 @@ export function initRegion(app, env = {}) {
       b.style.color = p.found ? (p.kind === "halt" ? "#ffc062" : "#3a2216") : "#5b4630";
       b.style.cursor = p.found ? "pointer" : "default";
     }
+    layW = -1; relayout();
     if (!hereEl) { hereEl = css(doc.createElement("div"), "position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#d23a2a;border:3px solid #fff;pointer-events:none;box-shadow:0 0 0 3px #d23a2a88"); hereEl.id = "region-here"; hereEl.title = STR.here; plate.appendChild(hereEl); }
+  }
+  /** Narrow plate (< NARROW_PLATE px drawn): person pins become count badges, place pins are nudged clear. Wide plate: the fan-out, untouched. */
+  function relayout() {
+    const w = plate.getBoundingClientRect ? plate.getBoundingClientRect().width : 0;
+    if (w === layW) return; layW = w;
+    closePopup();
+    for (const e of clusterEls.values()) e.remove();
+    clusterEls.clear(); lay = null;
+    const placePins_ = pins.filter((q) => q.kind !== "person"), people = pins.filter((q) => q.kind === "person");
+    const narrow = w > 0 && w < NARROW_PLATE;
+    for (const [id, b] of pinEls) { // reset to the wide look first
+      const nm = b.querySelector(".person-name"); if (nm) nm.style.display = "";
+      b.style.margin = ""; b.dataset.clustered = "0";
+      if (id.startsWith("person:")) { b.hidden = !peopleOn; b.style.display = peopleOn ? "" : "none"; }
+    }
+    if (!narrow) { const fan = clusterIndex(people); for (const p of people) { const b = pinEls.get(p.id); if (b) placePerson(p, b, fan.get(p.id)); } for (const b of pinEls.values()) if (b.dataset.kind !== "person") b.style.transform = "translate(-50%,-100%)"; return; }
+    const hubOf = (id, name) => { const h = pins.find((q) => q.id === id); return h ? { x: h.x, z: h.z, name } : null; };
+    lay = layoutRegionPins({ places: placePins_, people, plateW: w, pinText, hubs: [hubOf("place:mesa", "Mesa staff"), hubOf("halt:sweetwater", "Sweetwater")].filter(Boolean), proj: (p) => { const u = toPlate(p.x, p.z); return { x: u.u * w, y: u.v * w }; } });
+    for (const it of lay.items) {
+      const pos = `translate(calc(-50% + ${it.dx}px), calc(-100% + ${it.dy}px))`, left = (it.x / w * 100).toFixed(3) + "%", top = (it.y / w * 100).toFixed(3) + "%";
+      if (it.type === "place") { const b = pinEls.get(it.id); if (b) { b.style.transform = pos; } continue; }
+      const memberEls = it.members.map((m) => pinEls.get(m.id)).filter(Boolean);
+      for (const b of memberEls) { b.style.display = "none"; b.dataset.clustered = "1"; }
+      const c = css(doc.createElement("button"), "position:absolute;font:inherit;font-size:.72rem;cursor:pointer;white-space:nowrap;padding:.08rem .4rem;border-radius:10px;border:1.5px solid #2f5a44;background:#e4eadc;color:#1f3a2c;z-index:3;left:" + left + ";top:" + top + ";transform:" + pos);
+      c.type = "button"; c.dataset.cluster = it.id; c.dataset.count = String(it.members.length);
+      if (it.type === "cluster") c.textContent = it.label; else c.innerHTML = personIconSvg;
+      c.setAttribute("aria-label", it.type === "cluster" ? `${it.label}: ${it.members.map((m) => m.label).join(", ")}` : `${PSTR.travel} ${it.label}`);
+      c.title = it.members.map((m) => m.label).join(", ");
+      c.hidden = !peopleOn; c.style.display = peopleOn ? "" : "none";
+      c.addEventListener("click", (ev) => { ev.stopPropagation(); openPopup(it, c); });
+      plate.appendChild(c); clusterEls.set(it.id, c);
+    }
+  }
+  function closePopup() { if (popup) { popup.remove(); popup = null; } }
+  /** A small list inside the map plate: one button per person, tap to travel. */
+  function openPopup(it, anchor) {
+    const same = popup && popup.dataset.for === it.id; closePopup(); if (same) return;
+    popup = css(doc.createElement("div"), "position:absolute;left:6%;right:6%;bottom:4%;max-height:46%;overflow:auto;z-index:5;background:#f3e6cc;border:2px solid #2f5a44;border-radius:8px;padding:.3rem;box-shadow:0 4px 14px #0007");
+    popup.dataset.for = it.id; popup.id = "region-cluster-list"; popup.setAttribute("role", "list");
+    const hd = css(doc.createElement("div"), "display:flex;justify-content:space-between;font-size:.72rem;padding:.1rem .3rem;color:#1f3a2c"); const t = doc.createElement("span"); t.textContent = it.type === "cluster" ? it.label : STR.heading;
+    const x = css(doc.createElement("button"), "font:inherit;cursor:pointer;border:0;background:none;color:#1f3a2c;min-width:32px;min-height:32px"); x.type = "button"; x.textContent = "Close"; x.addEventListener("click", closePopup); hd.append(t, x); popup.appendChild(hd);
+    for (const m of it.members) {
+      const b = css(doc.createElement("button"), "display:block;width:100%;text-align:left;font:inherit;font-size:.82rem;cursor:pointer;padding:.35rem .5rem;min-height:36px;background:#e4eadc;color:#1f3a2c;border:1px solid #2f5a44;border-radius:6px;margin-top:3px");
+      b.type = "button"; b.dataset.person = m.ref; b.setAttribute("role", "listitem"); b.textContent = m.role ? `${m.label}, ${m.role}` : m.label;
+      b.addEventListener("click", () => { closePopup(); travelTo(m.id); });
+      popup.appendChild(b);
+    }
+    plate.appendChild(popup);
   }
   /** On a phone the plate is narrower than the screen's pin labels reach: slide any pin that would cross the screen edge back inside (margin only, so desktop is untouched). */
   function clampPins() {
     const W = (doc.documentElement && doc.documentElement.clientWidth) || 0;
-    if (!W || W > 700 || root.hidden) return;
+    if (!W || W > 700 || root.hidden || lay) return;
     for (const b of pinEls.values()) {
       if (b.style.display === "none") continue;
       b.style.marginLeft = "";
@@ -188,7 +239,7 @@ export function initRegion(app, env = {}) {
       b = css(doc.createElement("button"), "position:absolute;font:inherit;font-size:.72rem;cursor:pointer;white-space:nowrap;padding:.08rem .4rem;border-radius:10px;border:1.5px solid #2f5a44;background:#e4eadc;color:#1f3a2c;z-index:1");
       b.type = "button"; b.dataset.pin = p.id; b.dataset.kind = "person"; b.dataset.found = "1";
       const ic = doc.createElement("span"); ic.className = "person-icon"; ic.style.cssText = "display:inline-block;margin-right:.3em;vertical-align:-1px"; ic.innerHTML = personIconSvg;
-      const nm = doc.createElement("span"); nm.textContent = p.label;
+      const nm = doc.createElement("span"); nm.textContent = p.label; nm.className = "person-name";
       b.append(ic, nm);
       if (p.season === "S2") { const t = doc.createElement("span"); t.textContent = "S2"; t.className = "person-season"; t.style.cssText = "margin-left:.35em;padding:0 .25em;font-size:.6rem;background:#2f5a44;color:#e4eadc;border-radius:3px"; b.append(t); }
       b.addEventListener("click", () => travelTo(p.id));
@@ -199,7 +250,7 @@ export function initRegion(app, env = {}) {
     b.style.transform = "translate(-50%,-100%)";
     b.setAttribute("aria-label", `${PSTR.travel} ${p.label}${p.role ? ", " + p.role : ""}`);
     b.title = p.role ? `${p.label}: ${p.role}` : p.label;
-    b.hidden = !peopleOn; b.style.display = peopleOn ? "" : "none";
+    b.hidden = !peopleOn; b.style.display = peopleOn && b.dataset.clustered !== "1" ? "" : "none";
   }
   function buildPeopleList() { // the town map panel: a People section (toggle + one button per figure)
     const list = figs();
@@ -284,7 +335,7 @@ export function initRegion(app, env = {}) {
     open() {
       if (modeNow() !== "MAP" || isOpen || travel) return false;
       if (app.map && app.map.ui) app.map.ui.closeCard(false);
-      build(); placePins(); placeHere(); show(true); clampPins();
+      build(); placePins(); placeHere(); show(true); layW = -1; relayout(); clampPins();
       return true;
     },
     /** Back to the town map (M or the button). */
@@ -298,7 +349,9 @@ export function initRegion(app, env = {}) {
     setPeople(on) {
       peopleOn = !!on;
       for (const b of [regionPeopleBtn, peopleBtn]) if (b) { b.setAttribute("aria-pressed", peopleOn ? "true" : "false"); b.textContent = peopleOn ? PSTR.on : PSTR.off; }
-      for (const [id, b] of pinEls) if (id.startsWith("person:")) { b.hidden = !peopleOn; b.style.display = peopleOn ? "" : "none"; }
+      for (const [id, b] of pinEls) if (id.startsWith("person:")) { b.hidden = !peopleOn; b.style.display = peopleOn && b.dataset.clustered !== "1" ? "" : "none"; }
+      for (const c of clusterEls.values()) { c.hidden = !peopleOn; c.style.display = peopleOn ? "" : "none"; }
+      if (!peopleOn) closePopup();
       if (peopleList) { peopleList.hidden = !peopleOn; }
       return peopleOn;
     },
@@ -331,7 +384,7 @@ export function initRegion(app, env = {}) {
       }
     },
     state: () => ({ open: isOpen, travelling: travel ? travel.phase : null, last: lastTravel, reduced: reduced(), pins: pins.map((p) => ({ id: p.id, kind: p.kind, found: p.found, text: pinText(p), x: p.x, z: p.z, arrive: p.arrive })), stood: [...stoodNow] }),
-    dispose() { popEsc(); root.remove(); fade.remove(); if (btn) btn.remove(); },
+    dispose() { popEsc(); closePopup(); root.remove(); fade.remove(); if (btn) btn.remove(); },
   };
 
   let rowDone = false;
@@ -343,6 +396,7 @@ export function initRegion(app, env = {}) {
   if (!trainData) {
     fetch("data/train.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((d) => { trainData = d; if (isOpen) { build(); placePins(); } }).catch(() => {});
   }
+  if (win.addEventListener) win.addEventListener("resize", () => { if (isOpen) { relayout(); clampPins(); } });
   if (app.hooks) app.hooks.register("region.state", api.state);
   return api;
 }
