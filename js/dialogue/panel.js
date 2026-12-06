@@ -1,3 +1,4 @@
+import{syncOpenClasses}from "../ui/open-classes.js";
 export const CPS=45;
 export const FAREWELL_HOLD=1.5;
 const FONT_URL="archive/fonts/spectral-500.woff2";
@@ -89,7 +90,7 @@ el:root,
 isOpen:()=>isOpen,
 open(who,meta){
 name=who;nameEl.textContent=who;noteEl.textContent=noteText(who);
-const src=quoteSource(meta);quoteEl.hidden=!src;quoteText.textContent=src ? `\u201c${meta.overhead}\u201d`:"";quoteSrc.textContent=src;echoEl.hidden=true;root.hidden=false;if(doc.body&&doc.body.classList&&doc.querySelector){const q=(s)=>!!doc.querySelector(s);doc.body.classList.toggle("card-open",q("#lm-card:not([hidden]), #dialogue:not([hidden]), #help-card:not([hidden])"));doc.body.classList.toggle("talk-open",q("#dialogue:not([hidden])"));doc.body.classList.toggle("help-open",q("#help-card:not([hidden])"));};isOpen=true;kind="node";list.hidden=true;list.textContent="";replies=[];
+const src=quoteSource(meta);quoteEl.hidden=!src;quoteText.textContent=src ? `\u201c${meta.overhead}\u201d`:"";quoteSrc.textContent=src;echoEl.hidden=true;root.hidden=false;syncOpenClasses(doc);;isOpen=true;kind="node";list.hidden=true;list.textContent="";replies=[];
 root.focus({preventScroll:true});
 },
 showView(view,echo){
@@ -115,7 +116,7 @@ if(n>0){shown=Math.min(total,shown + n);paint();if(!typing()){byKey=false;settle
 }else if(kind==="farewell"&&hold>0){hold -=dt;if(hold<=0)onClose();}
 },
 finishLine,
-hide(){isOpen=false;root.hidden=true;if(doc.body&&doc.body.classList&&doc.querySelector){const q=(s)=>!!doc.querySelector(s);doc.body.classList.toggle("card-open",q("#lm-card:not([hidden]), #dialogue:not([hidden]), #help-card:not([hidden])"));doc.body.classList.toggle("talk-open",q("#dialogue:not([hidden])"));doc.body.classList.toggle("help-open",q("#help-card:not([hidden])"));}list.textContent="";live.textContent="";},
+hide(){isOpen=false;root.hidden=true;syncOpenClasses(doc);list.textContent="";live.textContent="";},
 key(e){
 if(!isOpen)return false;
 if(e.code==="Tab"){

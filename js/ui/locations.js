@@ -200,7 +200,7 @@ const inp=app.controls&&app.controls.input;
 if(inp&&inp.on){removeKey=inp.on(OPEN_KEY,()=>{if(isOpen)return;open();});return true;}
 return ++tries>=200;
 };
-if(!attach()&&win){const t=win.setInterval(()=>{if(attach())win.clearInterval(t);},100);}
+if(!attach()&&win&&typeof win.setInterval==="function"){const t=win.setInterval(()=>{if(attach())win.clearInterval(t);},100);}
 api.dispose=()=>{if(removeKey)removeKey();root.remove();};
 return api;
 }

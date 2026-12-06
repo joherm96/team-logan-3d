@@ -1,3 +1,4 @@
+import{syncOpenClasses}from "./open-classes.js";
 const STYLE_ID="logan-help-style";
 const FONT_URL="archive/fonts/spectral-500.woff2";
 export const HELP_Z=46;
@@ -90,7 +91,7 @@ if(v===open)return;
 open=v;
 if(btn)btn.setAttribute("aria-expanded",v ? "true":"false");
 if(card)card.hidden=!v;
-if(doc)if(doc.body&&doc.body.classList&&doc.querySelector){const q=(s)=>!!doc.querySelector(s);doc.body.classList.toggle("card-open",q("#lm-card:not([hidden]), #dialogue:not([hidden]), #help-card:not([hidden])"));doc.body.classList.toggle("talk-open",q("#dialogue:not([hidden])"));doc.body.classList.toggle("help-open",q("#help-card:not([hidden])"));}
+if(doc)syncOpenClasses(doc);
 const input=app.controls&&app.controls.input;
 if(v){
 if(input&&typeof input.clear==="function")input.clear();

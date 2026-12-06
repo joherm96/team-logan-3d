@@ -1,3 +1,4 @@
+import{syncOpenClasses}from "./open-classes.js";
 const STYLE_ID="logan-lmcard-style";
 export const CARD_Z=48;
 const CSS=`
@@ -51,14 +52,14 @@ title.textContent=cur.title;
 body.textContent="";
 for(const para of String(c.body||"").split(/\n\s*\n/))if(para.trim()){const p=doc.createElement("p");p.textContent=para.trim();body.appendChild(p);}
 el.hidden=false;
-if(doc.body&&doc.body.classList&&doc.querySelector){const q=(s)=>!!doc.querySelector(s);doc.body.classList.toggle("card-open",q("#lm-card:not([hidden]), #dialogue:not([hidden]), #help-card:not([hidden])"));doc.body.classList.toggle("talk-open",q("#dialogue:not([hidden])"));doc.body.classList.toggle("help-open",q("#help-card:not([hidden])"));}
+syncOpenClasses(doc);
 }
 if(input&&input.pushEsc)removeEsc=input.pushEsc(()=>{close();return true;});
 return true;
 }
 function close(){
 if(removeEsc){removeEsc();removeEsc=null;}
-if(el){el.hidden=true;if(doc.body&&doc.body.classList&&doc.querySelector){const q=(s)=>!!doc.querySelector(s);doc.body.classList.toggle("card-open",q("#lm-card:not([hidden]), #dialogue:not([hidden]), #help-card:not([hidden])"));doc.body.classList.toggle("talk-open",q("#dialogue:not([hidden])"));doc.body.classList.toggle("help-open",q("#help-card:not([hidden])"));}}
+if(el){el.hidden=true;syncOpenClasses(doc);}
 const was=!!cur;
 cur=null;
 return was;
