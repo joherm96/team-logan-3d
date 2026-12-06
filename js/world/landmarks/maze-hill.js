@@ -1,7 +1,7 @@
 // js/world/landmarks/maze-hill.js (P3-15a): the pieces added to the existing Maze hill (the hill and its ring inlay stay in biome-kit):
 // a stone toy-maze pedestal at the foot and a ring of eight cairn stones around the hill. R4 budget: 260 tris.
 import { heightAt } from "../height.js";
-import { box, rock, flat, rng, footprint, groundMin, piece } from "./parts.js";
+import { box, rock, flat, rng, footprint, groundMin, piece, conform } from "./parts.js";
 import { LANDMARKS } from "../biome-data.js";
 
 const H = LANDMARKS.mazeHill;
@@ -14,7 +14,7 @@ export function buildMazeHill() {
     const foot = footprint(px, pz, 0.7, 0.7), y = groundMin(foot) - 0.05, top = y + 1.0 + 0.1, s = 0.18;
     const strips = [[-s, -s, s, -s + 0.04], [-s, s - 0.04, s, s], [-s, -s, -s + 0.04, s - 0.1], [s - 0.04, -s + 0.1, s, s], [-0.1, -0.1, 0.1, -0.06], [-0.1, 0.06, 0.1, 0.1]];
     pcs.push(piece("pedestal", [
-      box(0.7, 0.9 + 0.3, 0.7, px, y - 0.3, pz, STONE),
+      conform(box(0.7, 0.9 + 0.3, 0.7, px, y - 0.3, pz, STONE)),
       box(0.5, 0.1, 0.5, px, y + 0.9, pz, DARK),
       ...strips.map(([x0, z0, x1, z1]) => flat(px + x0, pz + z0, px + x1, pz + z1, top + 0.01, PALE)),
     ], px, pz, y, foot));

@@ -16,7 +16,9 @@ export function buildPlaces() {
 
 export function initPlaces(app) {
   const places = buildPlaces();
-  if (app.world && app.world.register) app.world.register({ meshes: places.map((p) => p.mesh), runIn: ["WALK"] });
+  if (app.world && app.world.register) app.world.register({ meshes: places.map((p) => p.mesh), runIn: ["WALK"], setRig: (n) => { // day/night ground colour for the buried-church mound
+    for (const p of places) { const g = p.mesh.geometry, a = g.getAttribute(n === "day" ? "colorDay" : "colorNight"); if (a) g.setAttribute("color", a); }
+  } });
   if (app.hooks && app.hooks.register) app.hooks.register("places.state", (o = {}) => { // test hook: tris per place, and show/hide them to count draw calls
     if (typeof o.visible === "boolean") for (const p of places) p.mesh.visible = o.visible;
     return places.map((p) => ({ name: p.name, tris: p.mesh.geometry.getAttribute("position").count / 3, visible: p.mesh.visible }));

@@ -39,6 +39,15 @@ export function box(w, h, d, x, y, z, hex, ry = 0, rz = 0, rx = 0) {
   const out = fromTris(keep.map((i) => [0, 1, 2].map((k) => [pos.getX(i + k), pos.getY(i + k) + h / 2, pos.getZ(i + k)])));
   return bakeColor(place(out, x, y, z, ry, rz, rx), hex);
 }
+/** Seat a wall box on the terrain: every vertex on the geometry's bottom plane drops/rises to heightAt there, less `sink` (default 0.1 m). */
+export function conform(g, sink = 0.1) {
+  const pos = g.getAttribute("position");
+  let lo = Infinity;
+  for (let i = 0; i < pos.count; i++) lo = Math.min(lo, pos.getY(i));
+  for (let i = 0; i < pos.count; i++) if (pos.getY(i) < lo + 1e-4) pos.setY(i, heightAt(pos.getX(i), pos.getZ(i)) - sink);
+  pos.needsUpdate = true; g.computeVertexNormals(); g.computeBoundingBox();
+  return g;
+}
 /** Gabled roof, ridge along local x: eaves at y, ridge at y + rise (6 tris). */
 export function gable(w, rise, d, x, y, z, hex, ry = 0) {
   const a = w / 2, b = d / 2; // ridge runs along x: eaves at z = -b and +b
@@ -67,10 +76,12 @@ export function post(rt, rb, h, seg, x, y, z, hex, rz = 0, ry = 0) {
   return bakeColor(place(g, x, y, z, ry, rz), hex);
 }
 /** Low cone, no base: `seg` tris. */
-export function mound(r, h, seg, x, y, z, hex) {
+export function mound(r, h, seg, x, y, z, hex, dayHex = null) {
   const g = new THREE.ConeGeometry(r, h, seg, 1, true).toNonIndexed();
   g.translate(0, h / 2, 0);
-  return bakeColor(place(g, x, y, z), hex);
+  const out = bakeColor(place(g, x, y, z), hex);
+  if (dayHex != null) { const d = bakeColor(out, dayHex); out.setAttribute("colorDay", d.getAttribute("color")); } // day rig colour; `color` is the night one
+  return out;
 }
 /** Rough stone: triangular bipyramid (6 tris). */
 export function rock(r, hgt, x, y, z, hex, ry = 0) {

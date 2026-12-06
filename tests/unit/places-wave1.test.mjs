@@ -1,6 +1,7 @@
 // P3-15a: the first three named places (Escalante, Maze hill extras, cemetery): triangle budgets, seating on heightAt,
 // card entries and the forbidden-word check. Pure node: builds the geometry, no renderer.
 import test from "node:test";
+import * as THREE from "three";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { buildEscalante, ESCALANTE } from "../../js/world/landmarks/escalante.js";
@@ -8,6 +9,7 @@ import { buildMazeHill, MAZE_HILL } from "../../js/world/landmarks/maze-hill.js"
 import { buildCemetery, CEMETERY } from "../../js/world/landmarks/cemetery.js";
 import { pieceTris } from "../../js/world/landmarks/parts.js";
 import { heightAt } from "../../js/world/height.js";
+import { groundColorAt } from "../../js/world/chunks.js";
 import { normalize } from "../../js/interact/landmarks.js";
 
 const data = JSON.parse(readFileSync(new URL("../../data/landmarks.json", import.meta.url), "utf8"));
@@ -32,6 +34,28 @@ for (const [id, build, meta] of PLACES) {
     }
   });
 }
+
+test("every model's base corners sit within 0.15 m of heightAt (walls follow the ground, nothing floats or is buried deeper)", () => {
+  for (const [id, build] of PLACES) for (const p of build()) {
+    if (p.sunk) continue;
+    for (const [fx, fz] of p.foot.length === 5 ? p.foot.slice(1) : p.foot) { // footprints list the centre first: the open bottom has no vertex there
+      let lo = Infinity;
+      for (const g of p.geos) {
+        const pos = g.getAttribute("position");
+        for (let i = 0; i < pos.count; i++) if (Math.hypot(pos.getX(i) - fx, pos.getZ(i) - fz) < 0.4) lo = Math.min(lo, pos.getY(i));
+      }
+      assert.ok(Number.isFinite(lo), `${id}/${p.name}: no geometry at base point ${fx},${fz}`);
+      assert.ok(Math.abs(lo - heightAt(fx, fz)) <= 0.15, `${id}/${p.name}: base ${lo.toFixed(2)} vs ground ${heightAt(fx, fz).toFixed(2)} at ${fx.toFixed(1)},${fz.toFixed(1)}`);
+    }
+  }
+});
+
+test("Escalante's mound uses the chunk ground colour for night and day", () => {
+  const m = buildEscalante().find((p) => p.name === "buried-steeple").geos[0], [x, z] = ESCALANTE.steeple;
+  const rgb = (a) => [a.getX(0), a.getY(0), a.getZ(0)], hexOf = (c) => new THREE.Color().setRGB(...c).getHex();
+  assert.equal(hexOf(rgb(m.getAttribute("color"))), groundColorAt(x, z, "night"));
+  assert.equal(hexOf(rgb(m.getAttribute("colorDay"))), groundColorAt(x, z, "day"));
+});
 
 test("meshes carry colour and normals, no NaN", () => {
   for (const [id, build] of PLACES) for (const p of build()) for (const g of p.geos) {

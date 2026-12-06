@@ -19,19 +19,19 @@
       "id": "escalante", "label": "the buried church", "pos": [-395, 398],
       "trigger": "press", "verb": "look", "radius": 9, "discover": 40, "draft": true,
       "actions": [{ "type": "card" }],
-      "card": { "title": "Escalante", "draft": true, "body": "The top of a church stands out of the sand, its cross leaning a little, and the street beside it has gone quiet. A newer story was built over this ground, but it did not cover all of it. Jaynes would say the old voice is still down there, and memory works the same way: what came first sits just under what came after." }
+      "card": { "title": "Escalante", "draft": true, "body": "The top of a church stands out of the sand, its cross leaning a little, and the street beside it has gone quiet. A newer story was built over this ground, but it didn't cover all of it. Jaynes would say the old voice is still down there, and memory works the same way: what came first sits just under what came after." }
     },
     {
       "id": "maze-hill", "label": "the toy maze", "pos": [201.5, 173],
       "trigger": "press", "verb": "look", "radius": 6, "discover": 40, "draft": true,
       "actions": [{ "type": "card" }],
-      "card": { "title": "The Maze hill", "draft": true, "body": "A little stone maze sits on a post at the foot of the hill, small enough to hold in one hand. The big one on top has the same shape, with the way in leading toward the middle. A maze like this is less a way out than a journey inward, one turn at a time." }
+      "card": { "title": "The Maze hill", "draft": true, "body": "A little stone maze sits on a post at the foot of the hill, small enough to hold in one hand. The big one on top has the same shape, with the way in leading toward the middle. A maze like this is less a way out than a way in, one turn at a time." }
     },
     {
       "id": "cemetery", "label": "the old graveyard", "pos": [-70, -120],
       "trigger": "press", "verb": "look", "radius": 9, "discover": 35, "draft": true,
       "actions": [{ "type": "card" }],
-      "card": { "title": "The graveyard", "draft": true, "body": "Plain white crosses with no names, and a fence that has a gap where the gate should be. Out here the days come around again, so each marker feels less like an ending and more like a place you pass twice. What we remember of the ones who are gone is what keeps going round." }
+      "card": { "title": "The graveyard", "draft": true, "body": "Plain white crosses with no names, and a fence that's got a gap where the gate should be. Out here the days come around again, so each marker feels less like an ending and more like a place you pass twice. What we remember of the ones who are gone is what keeps going round." }
     }
   ]
 }

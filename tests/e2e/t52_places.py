@@ -74,7 +74,7 @@ with sync_playwright() as p:
     for pid, (sx, sz), yaw, (fx, fz), fyaw in PLACES:
         e = next(i for i in data["items"] if i["id"] == pid)
         # draw calls: shown vs hidden, camera at the standing point
-        setpose(sx, sz, yaw); steps(3)
+        setpose(sx, sz, yaw); steps(60)  # let the chunks around the new spot finish streaming, or they add draw calls between the two counts
         pg.evaluate("__logan.ext('places.state')({visible:false})"); c0 = calls()
         pg.evaluate("__logan.ext('places.state')({visible:true})"); c1 = calls()
         check(f"{pid}: draw calls rise by at most 2 ({c0} -> {c1})", 0 <= c1 - c0 <= 2)
