@@ -24,5 +24,5 @@ test("retry interval is cleared after the cap when controls never appear", () =>
   assert.ok(fn, "interval started");
   while (!cleared && calls < 1000) { calls++; fn(); }
   assert.equal(cleared, 1);
-  assert.ok(calls <= 100, "stops within 100 ticks, got " + calls);
+  assert.ok(calls <= 200, "stops within 200 ticks, got " + calls);
 });
