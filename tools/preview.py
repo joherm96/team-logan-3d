@@ -70,6 +70,9 @@ def cmd_build(out, ref="main", repo=ROOT, log=print):
         release.archive_ref(repo, sha, src)
         log("2. validator, pipeline, stamp, checks (no leak check)")
         run_checks_keep_hooks(src, log)
+        # P3-20: minify own JS in this throwaway archive copy (never the repo) before stamping, so the digest matches.
+        nfiles, b0, b1 = release.minify_tree(src)
+        log(f"   minified {nfiles} own JS files: {b0:,} -> {b1:,} B")
         # stamp keeps an existing version.json while the digest is unchanged; drop it so source_commit = sha.
         (src / stamp.VERSION_JSON).unlink(missing_ok=True)
         stamp.write(src, stamp.plan(src, source_commit=sha))
