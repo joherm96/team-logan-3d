@@ -107,8 +107,9 @@ export function initRegion(app, env = {}) {
   let peopleOn = true, wallsCache = null, listRev = -1, peopleBox = null, peopleList = null, peopleBtn = null, regionPeopleBtn = null;
   const crowd = () => (app.world && app.world.crowd) || null;
   const figs = () => (crowd() && crowd().namedFigures ? crowd().namedFigures() : []);
-  const clear = (x, z) => { // town walls only (terrain is checked by personApproach): 0.5 m clear of every wall, post and clutter
-    if (Math.hypot(x, z) > 110 || !app.layout || !app.layout.crowdObstacles) return true;
+  const clear = (x, z) => { // town walls only (terrain and open-world solids are checked by personApproach): 0.5 m clear of every wall, post and clutter
+    if (!app.layout || !app.layout.crowdObstacles) return true;
+    if (Math.hypot(x, z) > 110) return true; // town walls only exist near the origin
     if (!wallsCache) wallsCache = app.layout.crowdObstacles().filter((c) => c.top === undefined || c.top === Infinity);
     for (let i = 0; i < wallsCache.length; i++) if (distanceToCollider(wallsCache[i], x, z) < 0.5) return false;
     return true;

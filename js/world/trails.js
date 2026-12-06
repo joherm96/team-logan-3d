@@ -71,8 +71,8 @@ const SEG = new Float64Array(segs), NSEG = SEG.length / 4;
 const cellStart = new Int32Array(GN * GN + 1), cellList = (() => {
   const lists = Array.from({ length: GN * GN }, () => []);
   for (let s = 0; s < NSEG; s++) {
-    const a = s * 4, minx = Math.min(SEG[a], SEG[a + 2]) - TRAIL_EDGE, maxx = Math.max(SEG[a], SEG[a + 2]) + TRAIL_MAX_EDGE;
-    const minz = Math.min(SEG[a + 1], SEG[a + 3]) - TRAIL_EDGE, maxz = Math.max(SEG[a + 1], SEG[a + 3]) + TRAIL_MAX_EDGE;
+    const a = s * 4, minx = Math.min(SEG[a], SEG[a + 2]) - TRAIL_MAX_EDGE, maxx = Math.max(SEG[a], SEG[a + 2]) + TRAIL_MAX_EDGE;
+    const minz = Math.min(SEG[a + 1], SEG[a + 3]) - TRAIL_MAX_EDGE, maxz = Math.max(SEG[a + 1], SEG[a + 3]) + TRAIL_MAX_EDGE;
     const i0 = clamp(Math.floor((minx - GMIN) / CELL), 0, GN - 1), i1 = clamp(Math.floor((maxx - GMIN) / CELL), 0, GN - 1);
     const j0 = clamp(Math.floor((minz - GMIN) / CELL), 0, GN - 1), j1 = clamp(Math.floor((maxz - GMIN) / CELL), 0, GN - 1);
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) lists[j * GN + i].push(s);
