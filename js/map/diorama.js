@@ -254,6 +254,7 @@ export function initMap(app, env = {}) {
       dt = Math.max(0, dt || 0);
       swayT += dt;
       if (here) here.pulse(dt, reduced());
+      if (app.region) app.region.update(dt); // P3-19: region fade, halt-platform finds
       if (pending) {
         const want = pending;
         pending = null;
@@ -312,7 +313,7 @@ export function initMap(app, env = {}) {
   const unM = input && typeof input.on === "function" ? input.on("KeyM", () => {
     const m = modeNow();
     if (m === "WALK") map.open();
-    else if (m === "MAP") map.close();
+    else if (m === "MAP" && !(app.region && app.region.onM())) map.close(); // P3-19: a second M opens the region view
   }) : null;
 
   // ---- picking: click a building on the table -> its card; click elsewhere closes the card ----
