@@ -5,7 +5,7 @@ import { heightAt } from "../height.js";
 import { box, post, rock, mound } from "./parts.js";
 import { seated } from "./wave2.js";
 import { groundColorAt } from "../chunks.js";
-const WOOD = 0x655644, DARK = 0x43392f, STONE = 0x8a806c;
+const WOOD = 0x4a3f33, DARK = 0x30291f, STONE = 0x5c5446;
 
 export function escalanteHaltLife(w, P, yaw) {
   const B = (u,v,W,D,H,col=WOOD,turn=0) => {
@@ -31,7 +31,7 @@ export function escalanteHaltLife(w, P, yaw) {
   for (const side of [-1,1]) {
     for (let i=0;i<14;i++) {
       const u=side*(4.2+(i%3)*.47),v=15+Math.floor(i/3)*.6;
-      B(u,v,.42,.48,.22+(i%3)*.07,i%2?STONE:0x756d5e,(i%3)*.13);
+      B(u,v,.42,.48,.22+(i%3)*.07,i%2?STONE:0x4e473b,(i%3)*.13);
     }
     for (let i=0;i<23;i++) {
       const [x,z]=P(side*(3.7+(i%5)*.65),18+Math.floor(i/5)*.65);

@@ -1,24 +1,21 @@
-# Escalante halt: incomplete pass
+# Escalante halt: more-life pass
 
-The required browser baseline never started. The machine-wide heavy lock was held by pid 14273 running the main worktree quick suite for more than ten minutes. This job's capture remained queued at position 2. It was cancelled to respect the delegated job's step limit. No before or after screenshots exist; no visual verification is claimed.
+Shots (1280x800, high, night): `../_runs/life-eschalt-1206/{before,after2}`; contact sheet `contact-before-after.png` (arrival from Locations travel, 8 m inside, 4 directions at 8 m, 2 at 25 m), plus `before-arrival.png`, `after-arrival.png`, `after-inside.png`.
 
-## Draft work
+## Defects found -> fixed
+- Arrival and 8 m views read as bare sand beside a lone buried rail stub (and a distant church) -> `escalante-halt-life.js` is now wired into the halt scene (`buildHaltScene`, id escalante): two collapsed boardwalk ends with exposed joists and broken porch posts, fallen shutters, collapsed siding, broken masonry footings and rubble, a fallen paling section, timber fragments by the buried spur, sand tongues. The centre lane from the platform to the church stays clear; the E prompt (S2E3 Virtu e Fortuna) still shows.
+- First wired version glared: the dressing read near-white under the moon light (stone rubble especially) -> colours darkened (WOOD 0x4a3f33, DARK 0x30291f, STONE 0x5c5446, second stone 0x4e473b); re-shot and checked.
+- Low-tier budget: the halt-scene mesh is one merged, never-frustum-culled mesh for all halts, so the new dressing pushed T32 low gate/plaza/map over the 60,000 triangle cap (66,890 / 67,168 / 65,232). Fixed by culling it on low beyond 60 m of any halt (30 m hysteresis), as c89be19 did for landmark scenes; medium/high unchanged. T32 low now: gate 58 / 53,538, plaza 52 / 53,816, platform 43 / 38,878, map 41 / 51,880 (more margin than before). T33 low gate 58 / 53,538, all pass.
+- The cull lives in `js/world/landmarks/index.js` (existing scene-prop update, low only, reads `userData.centers` set in `js/train/halts.js`); no files outside the ownership list were changed.
 
-`js/world/landmarks/escalante-halt-life.js` is intentionally **not imported** into the runtime. It prepares terrain-seated collapsed boardwalks, exposed joists and broken porch posts, fallen louvered shutters, collapsed siding, masonry footings, loose rubble, fallen palings, loose spur-side timber, and terrain-coloured sand tongues. These are environmental adaptations of the abandoned timber town and encroaching sand associated with S1E10, not literal individually verified screen props. No new S2E3 detail is claimed. Animals, occupied camps, active work areas, additional signs and dialogue were uncertain and skipped. Card text is unchanged.
+## Scene details
+Environmental adaptation of the ruined timber town and encroaching sand (S1E10 The Bicameral Mind, per the file header; the halt card stays S2E3 Virtu e Fortuna and is unchanged). These are generic ruin dressing, not claimed as individually verified screen props.
 
-Draft geometry measurement: 2,084 additional triangles; existing halt scene: 70 triangles. Proposed final scene: 2,154 triangles, +0 draw calls through the existing halt merge. **Active runtime delta: 0 triangles / 0 calls**, since the draft is disconnected. No count-pinning tests were changed.
+## Unsure, skipped
+Animals, campers, active work areas, extra signs, lettering, dialogue. Not confident the show placed them here.
 
-## Defects found and fixed
+## Budget
+Dressing 2,084 triangles (cap 4000; SCENE_CAPS key "escalante-halt" added), +0 draw calls (merged into the existing halt-scene mesh). No unit test pins this place's counts; none changed.
 
-No screenshot-based defect list can be supplied without the blocked baseline. Code inspection shows the existing surrounding halt scene has only a buried rail stub. The draft addresses sparse surroundings but has not been visually inspected, integrated, or checked for collision conflicts. No defects are claimed fixed in the active scene.
-
-## Validation and unfinished work
-
-- `python3 -I tests/audit_release.py` (Homebrew Python 3.12): PASS, 7/7.
-- Direct geometry construction and triangle measurement: PASS, 2,084 draft triangles.
-- `npm test --silent`: not run; full suite requires the occupied heavy lock.
-- Before/after views and contact sheets: absent.
-- Interaction, arrival view, grounding, clearance and final-revision browser verification: unfinished.
-- Runtime integration, necessary colliders, and acceptance checks remain for a follow-up with browser time available.
-
-Capture script and lock log: `/Users/jonahherman/Projects/logan-3d-wt/_runs/life-eschalt-1206/`. System Python lacks `-P`; Homebrew Python 3.12 supports Playwright. The requested `/Users/jonahherman/Projects/logan-3d/node_modules` target does not exist; runtime Three.js is vendored. No Loom browser or background-process tools were exposed in this session.
+## Verification
+`npm test --silent` exit 0 (789 pass); `tests/audit_release.py` ok 7/7; T32 low and T33 low exit 0. Not re-shot after the culling change (high tier unaffected; 8 m views are inside the 60 m range).

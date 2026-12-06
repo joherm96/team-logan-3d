@@ -328,7 +328,7 @@ export function createHalts(opts) {
   }
   if (scenes.length) {
     const sm = mergeChunk(scenes.flatMap((p) => p.geos).map((geo) => ({ geo, outline: false })), { name: "ride-halt-scenes", outline: false });
-    sm.frustumCulled = false;
+    sm.frustumCulled = false; sm.userData.centers = halts.filter((h) => h.scene).map((h) => [h.x, h.z]); // landmarks/index.js culls this mesh on low (beyond 60 m of every centre)
     group.add(sm);
   }
   if (parts.length) {

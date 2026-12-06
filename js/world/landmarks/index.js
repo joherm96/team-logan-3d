@@ -61,7 +61,7 @@ export function buildPlaces() {
 }
 
 export function initPlaces(app) {
-  let low = false;
+  let low = false, haltMesh = null;
   const places = buildPlaces();
   if (app.world && app.world.register) app.world.register({ meshes: places.flatMap((p) => (p.glow ? [p.mesh, p.glow] : [p.mesh])), runIn: ["WALK"], setTier: (tier) => {
     if (low && tier !== "low") for (const p of places) if (LOW_DETAIL_PLACES.has(p.name)) p.mesh.visible = true;
@@ -91,6 +91,10 @@ export function initPlaces(app) {
   const sc = buildScenes().map(({ id, piece }) => ({ id, piece, mesh: mergeChunk(piece.geos.map((geo) => ({ geo, outline: false })), { name: `place-scene-${id}`, outline: false }), hide: false })); // scene-props: one small set piece per landmark
   if (app.world && app.world.register) app.world.register({ meshes: sc.map((s) => s.mesh), runIn: ["WALK"], update: (dt, ctx) => {
     if (!ctx || !ctx.pose) return;
+    if (low && app.three && app.three.scene) { // halt-scene dressing (one merged mesh for all halts, train/halts.js): low draws it only near a halt
+      haltMesh = haltMesh || app.three.scene.getObjectByName("ride-halt-scenes");
+      if (haltMesh) { const on0 = haltMesh.visible, lim = LOW_SCENE_R + (on0 ? 30 : 0); let on = false; for (const [hx, hz] of haltMesh.userData.centers || []) if (Math.hypot(ctx.pose.x - hx, ctx.pose.z - hz) < lim) { on = true; break; } haltMesh.visible = on; }
+    } else if (haltMesh && !haltMesh.visible) haltMesh.visible = true;
     const r = low ? LOW_SCENE_R : SHOW_R;
     for (const s of sc) { const dx = s.piece.x - ctx.pose.x, dz = s.piece.z - ctx.pose.z; s.mesh.visible = !s.hide && dx * dx + dz * dz < r * r; }
   } });
