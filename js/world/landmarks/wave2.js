@@ -181,6 +181,14 @@ export function buildWatcherFigure() {
   ];
 }
 export function buildGhost() {
-  const { x, z } = GHOST.plaque, yaw = Math.atan2(GHOST.x - x, GHOST.z - z), s = seated(x, z, 1, 0.22, 1.1, STONE, yaw);
-  return [piece("plaque", [s.geo, box(0.8, 0.5, 0.1, x, s.y + 1.1, z, ADOBE2, yaw)], x, z, s.y, s.foot)];
+  const { x, z } = GHOST.plaque, yaw = Math.atan2(x - GHOST.x, z - GHOST.z);
+  const s = seated(x, z, 1.04, 0.26, 1.02, STONE, yaw), top = s.y + 1.02;
+  const geos = [
+    s.geo,
+    box(1.12, 0.08, 0.34, x, top - 0.02, z, STONE, yaw),
+    box(0.88, 0.56, 0.1, x, top + 0.06, z, DARKW, yaw),
+    box(0.76, 0.44, 0.12, x, top + 0.12, z, ADOBE, yaw),
+  ];
+  for (const hy of [0.22, 0.33, 0.43]) geos.push(box(0.58, 0.035, 0.135, x, top + hy, z, 0x26201a, yaw));
+  return [piece("plaque", geos, x, z, s.y, s.foot)];
 }

@@ -276,11 +276,80 @@ function sceneEndline() { // S1E7: Ghost Nation masks on poles along the tracks,
   const [cx, cz] = F.at(-5, F.stubV + 2.6);
   return w.done(cx, cz);
 }
-function sceneGhost() { // S2E8: Akecheta draws the maze on a stone
-  const w = group("scene-ghost-nation"), x = GHOST.plaque.x + 2.2, z = GHOST.plaque.z + 0.6;
-  const s = wall(w, x, z, 1.5, 1.1, 0.35, STONE, 0.3);
-  w.geos.push(...[[-0.35, -0.25, 0.7, 0.05], [-0.35, 0.25, 0.7, 0.05], [-0.35, -0.25, 0.05, 0.55], [0.35, -0.15, 0.05, 0.4], [0, 0, 0.3, 0.05]].map(([u, v, ww, dd]) => box(ww, 0.012, dd, x + u * 0.96 + v * 0.29, s.y + 0.36, z - u * 0.29 + v * 0.96, PALE, 0.3)));
-  return w.done(x, z);
+function sceneGhost() { // S2E8: Akecheta's maze stone, drying rack, cooking tripod, firewood, clay jars, shield stand, leaning spears; S1E7: mask poles
+  const w = group("scene-ghost-nation"), px = GHOST.plaque.x, pz = GHOST.plaque.z;
+  // 1. Akecheta's carved maze stone (S2E8 Kiksuya)
+  const sx = px + 2.2, sz = pz + 0.6, yaw = 0.35, c = Math.cos(yaw), sn = Math.sin(yaw);
+  const s = wall(w, sx, sz, 1.15, 0.95, 0.24, STONE, yaw), top = s.y + 0.28;
+  w.geos.push(box(0.96, 0.05, 0.78, sx, s.y + 0.23, sz, 0x58544e, yaw - 0.08));
+  const P = (u, v) => [sx + u * c + v * sn, sz - u * sn + v * c];
+  const seg = (u0, v0, u1, v1) => {
+    const [mx, mz] = P((u0 + u1) / 2, (v0 + v1) / 2);
+    w.geos.push(box(Math.max(Math.abs(u1 - u0), 0.045), 0.014, Math.max(Math.abs(v1 - v0), 0.045), mx, top, mz, PALE, yaw));
+  };
+  for (const [r, gap] of [[0.32, 0], [0.19, 1]]) {
+    const sides = [[-r, -r, r, -r], [r, -r, r, r], [r, r, -r, r], [-r, r, -r, -r]];
+    sides.forEach(([a, b, d, e], i) => {
+      if (i !== gap) seg(a, b, d, e);
+      else { const mx = (a + d) / 2, mz = (b + e) / 2, q = r * 0.34; if (a === d) { seg(a, b, a, mz - q); seg(a, mz + q, a, e); } else { seg(a, b, mx - q, b); seg(mx + q, b, d, b); } }
+    });
+  }
+  seg(-0.08, 0, 0.08, 0); seg(0, -0.08, 0, 0.08);
+
+  // 2. Two Ghost Nation spirit / mask poles flanking the camp edge (S1E7 Trompe L'Oeil, S2E8 Kiksuya)
+  maskPole(w, px - 3.2, pz - 3.2, 0.25);
+  maskPole(w, px + 5.6, pz + 1.2, -0.35);
+
+  // 3. Wooden hide-drying rack with stretched pelt (S2E8 Kiksuya)
+  const rx = px + 4.8, rz = pz - 2.6, ryaw = 0.4, rc = Math.cos(ryaw), rs = Math.sin(ryaw);
+  for (const u of [-0.75, 0.75]) {
+    const ux = rx + u * rc, uz = rz - u * rs;
+    w.raw(post(0.05, 0.07, 1.75, 5, ux, at(ux, uz), uz, DARK_WOOD), ux, uz);
+  }
+  const ry = Math.max(at(rx - 0.75 * rc, rz + 0.75 * rs), at(rx + 0.75 * rc, rz - 0.75 * rs));
+  w.geos.push(
+    box(1.75, 0.08, 0.08, rx, ry + 1.62, rz, DARK_WOOD, ryaw),
+    box(1.55, 0.06, 0.06, rx, ry + 0.42, rz, DARK_WOOD, ryaw),
+    box(1.15, 0.98, 0.05, rx, ry + 0.56, rz, BAG, ryaw),
+    box(0.85, 0.65, 0.06, rx, ry + 0.72, rz, CLAY, ryaw),
+  );
+
+  // 4. Campfire cooking tripod & iron kettle over the south fire ring + firewood stack (S2E8 Kiksuya)
+  const fx = -560, fz = -314, fy = at(fx, fz);
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * TAU + 0.2, lx = fx + Math.cos(a) * 1.05, lz = fz + Math.sin(a) * 1.05;
+    w.raw(post(0.035, 0.05, 1.9, 5, lx, at(lx, lz), lz, DARK_WOOD, -0.45, Math.atan2(fz - lz, lx - fx)), lx, lz);
+  }
+  w.geos.push(
+    post(0.015, 0.015, 0.65, 4, fx, fy + 0.95, fz, IRON),
+    post(0.15, 0.2, 0.24, 7, fx, fy + 0.72, fz, IRON),
+    mound(0.2, 0.07, 7, fx, fy + 0.96, fz, IRON),
+  );
+  const wx = fx - 2.4, wz = fz - 0.8, wy = at(wx, wz);
+  for (let i = 0; i < 3; i++) w.raw(post(0.07, 0.075, 0.75, 5, wx + (i - 1) * 0.16, wy, wz, CRATE, Math.PI / 2, 0.25), wx + (i - 1) * 0.16, wz);
+  for (let i = 0; i < 2; i++) w.geos.push(post(0.065, 0.07, 0.72, 5, wx + (i - 0.5) * 0.16, wy + 0.12, wz, DARK_WOOD, Math.PI / 2, 0.25));
+
+  // 5. Clay water jars & woven storage basket (S2E8 Kiksuya)
+  const jx = -558.5, jz = -310.8;
+  for (const [dx, dz, rt, rb, h, col] of [[0, 0, 0.13, 0.2, 0.42, CLAY], [0.46, 0.18, 0.11, 0.17, 0.35, CLAY], [0.22, -0.38, 0.28, 0.22, 0.3, LID]]) {
+    const qx = jx + dx, qz = jz + dz, qy = at(qx, qz);
+    w.raw(post(rt, rb, h, 7, qx, qy, qz, col), qx, qz);
+    if (col === CLAY) w.geos.push(post(rt * 0.85, rt, 0.07, 7, qx, qy + h, qz, col));
+  }
+
+  // 6. Painted rawhide shield on a low wooden stand beside the maze stone (S2E8 Kiksuya)
+  const shx = sx + 1.25, shz = sz + 0.55, shy = at(shx, shz);
+  w.raw(post(0.03, 0.04, 0.75, 5, shx - 0.18, at(shx - 0.18, shz), shz, DARK_WOOD, -0.22), shx - 0.18, shz);
+  w.raw(post(0.03, 0.04, 0.75, 5, shx + 0.18, at(shx + 0.18, shz), shz, DARK_WOOD, 0.22), shx + 0.18, shz);
+  w.geos.push(box(0.54, 0.54, 0.06, shx, shy + 0.22, shz + 0.06, BAG, 0.35, 0, -0.15), box(0.42, 0.08, 0.075, shx, shy + 0.45, shz + 0.06, PALE, 0.35, 0, -0.15));
+
+  // 7. Leaning wooden spears west of the plaque (S2E8 Kiksuya)
+  const spx = px - 2.1, spz = pz - 0.4;
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * TAU + 0.4, lx = spx + Math.cos(a) * 0.35, lz = spz + Math.sin(a) * 0.35, ly = at(lx, lz);
+    w.raw(post(0.022, 0.028, 2.25, 5, lx, ly, lz, DARK_WOOD, -0.16, Math.atan2(spz - lz, lx - spx)), lx, lz);
+  }
+  return w.done(sx, sz);
 }
 
 export const SCENES = Object.freeze([["dry-well", sceneDryWell], ["rail-bench", sceneRailBench], ["escalante", sceneEscalante], ["maze-hill", sceneMazeHill], ["cemetery", sceneCemetery],
