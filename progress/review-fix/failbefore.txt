@@ -1,0 +1,25 @@
+file:///Users/jonahherman/Projects/logan-3d-wt/review-fix/tests/unit/review-fix.test.mjs:6
+import { clampPinList } from "../../js/map/region.js";
+         ^^^^^^^^^^^^
+SyntaxError: The requested module '../../js/map/region.js' does not provide an export named 'clampPinList'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:335:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:439:5)
+    at async node:internal/modules/esm/loader:646:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v26.4.0
+✖ tests/unit/review-fix.test.mjs (41.379666ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 44.501833
+
+✖ failing tests:
+
+test at tests/unit/review-fix.test.mjs:1:1
+✖ tests/unit/review-fix.test.mjs (41.379666ms)
+  'test failed'
