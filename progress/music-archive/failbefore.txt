@@ -1,0 +1,18 @@
+PASS town: music playing after entering {'playing': True, 'muted': False, 'loaded': True, 'position': 0.17, 'state': 'running', 'gestured': True, 'stub': False}
+numbers town->archive {"before": {"playing": true, "muted": false, "loaded": true, "position": 2.67, "state": "running", "gestured": true, "stub": false}, "after": {"playing": false, "muted": false, "loaded": false, "position": 2.76, "state": "none"}}
+FAIL archive: playing after Skip {'playing': False, 'muted': False, 'loaded': False, 'position': 2.76, 'state': 'none'}
+PASS archive: position not restarted (>= position left, within tolerance) 2.67
+PASS archive: Mute button shows Mute
+numbers archive->dreams {"before": {"playing": false, "muted": false, "loaded": false, "position": 2.76, "state": "none"}, "after": {"playing": false, "muted": false, "loaded": false, "position": 2.76, "state": "none"}}
+FAIL second archive page: still playing, not restarted {'playing': False, 'muted': False, 'loaded': False, 'position': 2.76, 'state': 'none'}
+numbers archive->town {"before": {"playing": false, "muted": false, "loaded": false, "position": 2.76, "state": "none"}, "after": {"playing": false, "muted": false, "loaded": false, "position": 2.76, "state": "none"}}
+FAIL back in the town: still playing, not restarted {'playing': False, 'muted': False, 'loaded': False, 'position': 2.76, 'state': 'none'}
+PASS town: muted by the dock {'playing': False, 'muted': True, 'loaded': False, 'position': 2.76, 'state': 'none'}
+PASS town after reload: still muted and silent {'playing': False, 'muted': True, 'loaded': False, 'position': 2.76, 'state': 'none', 'gestured': False, 'stub': False}
+numbers muted town->archive {"playing": false, "muted": true, "loaded": false, "position": 2.76, "state": "none"}
+PASS archive after mute: still muted and silent {'playing': False, 'muted': True, 'loaded': False, 'position': 2.76, 'state': 'none'}
+PASS archive after mute: button shows Unmute
+PASS next archive page after mute: still muted and silent {'playing': False, 'muted': True, 'loaded': False, 'position': 2.76, 'state': 'none'}
+PASS fresh visit: nothing plays before the first interaction {'playing': False, 'muted': False, 'loaded': False, 'position': 0, 'state': 'none', 'gestured': False, 'stub': False}
+FAILS: archive: playing after Skip, second archive page: still playing, not restarted, back in the town: still playing, not restarted
+EXIT 1
