@@ -262,7 +262,7 @@ const sp=buildHaltScene(hl);if(sp){scenes.push(sp);hl.scene=sp.name;}
 }
 if(scenes.length){
 const sm=mergeChunk(scenes.flatMap((p)=>p.geos).map((geo)=>({geo,outline:false})),{name:"ride-halt-scenes",outline:false});
-sm.frustumCulled=false;
+sm.frustumCulled=false;sm.userData.centers=halts.filter((h)=>h.scene).map((h)=>[h.x,h.z]);
 group.add(sm);
 scenesAll=sm;
 scenes.forEach((sp,i)=>{
