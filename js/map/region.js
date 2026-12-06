@@ -1,7 +1,7 @@
 import{ORIGIN,LIMITS,RIVER,ROAD,RANCH_ROAD,BUTTES}from "../world/biome-data.js";
 import{walkable as groundWalkable}from "../world/height.js";
 import{distanceToCollider}from "../world/layout.js";
-import{peoplePins,personApproach,clusterIndex,personIconSvg,STR as PSTR}from "./people.js";
+import{peoplePins,personApproach,clusterIndex,layoutRegionPins,NARROW_PLATE,personIconSvg,STR as PSTR}from "./people.js";
 export const PLATE=Object.freeze({cx:ORIGIN[0],cz:ORIGIN[1],half:1000});
 export const FADE_SECONDS=0.35;
 export const STOOD_KEY="halt:";
@@ -61,6 +61,17 @@ g.fillStyle="#7a4a2a";g.fillRect(X(ORIGIN[0])- 75*k,Z(ORIGIN[1])- 75*k,150*k,150
 if(trainData&&trainData.legs)for(const l of trainData.legs){line(l.pts,"#2a1e16",4);g.setLineDash([2,7]);line(l.pts,"#f3e6cc",2);g.setLineDash([]);}
 }
 const css=(e,s)=>{e.style.cssText=s;return e;};
+export function clampPinList(els,W,active){
+const list=Array.from(els);
+for(const b of list)b.style.marginLeft="";
+if(!active)return;
+for(const b of list){
+if(b.style.display==="none")continue;
+const r=b.getBoundingClientRect();if(!r.width)continue;
+const over=r.right>W - 4 ? W - 4 - r.right:r.left<4 ? 4 - r.left:0;
+if(over)b.style.marginLeft=over.toFixed(1)+ "px";
+}
+}
 export function initRegion(app,env={}){
 const win=env.win||window,doc=env.doc||document;
 const reduced=()=>!!(win.LOGAN_CAPS&&win.LOGAN_CAPS.reducedMotion)||!!(win.matchMedia&&win.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -69,6 +80,7 @@ const bus=(n,p)=>{if(app.bus)app.bus.emit(n,p);};
 let trainData=env.trainData||null;
 let pins=[],pinEls=new Map(),isOpen=false,removeEsc=null,built=false,hereEl=null,btn=null,panelTried=false;
 let travel=null;
+let lay=null,clusterEls=new Map(),popup=null,layW=-1;
 let lastTravel=null,stoodT=0;
 const stoodNow=new Set();
 const found=(id)=>!!(app.landmarks&&app.landmarks.foundIds().includes(id))||(app.store&&app.store.found ? app.store.found().includes(id):false);
@@ -87,7 +99,7 @@ return true;
 const compute=()=>buildPins({items:(app.landmarks&&app.landmarks.items)||[],stops:(trainData&&trainData.stops)||[],found,stood,haltLayout:haltLayout()}).concat(peoplePins(figs(),{clear}));
 const root=css(doc.createElement("div"),"position:fixed;inset:0;z-index:53;display:none;align-items:center;justify-content:center;background:#2b1d12;font-family:Georgia,'Times New Roman',serif;color:#3a2216");
 const mst=doc.createElement("style");
-mst.textContent="@media (max-width: 700px), (max-height: 520px) { #region-head button { min-height: 40px; } #region [data-pin]::after { content: ''; position: absolute; inset: -10px -4px; } #region-head { flex-wrap: wrap; right: 1rem; top: 3.6rem !important; } #region-head h2 { flex: 1 0 100%; } #region-hint { right: 7.5rem; } } @media (max-height: 520px) and (min-width: 701px) { #region-head { flex-direction: column; align-items: flex-start; width: calc(50vw - 43vh - 1.5rem); right: auto; top: 3.6rem !important; } #region-hint { max-width: calc(50vw - 43vh - 1.5rem); } }";
+mst.textContent="@media (max-width: 700px), (max-height: 520px) { #region-head button { min-height: 40px; } #region [data-pin]::after { content: ''; position: absolute; inset: -10px -4px; } #region [data-cluster]::after { content: ''; position: absolute; inset: -10px 0; } #region-head { flex-wrap: wrap; right: 1rem; top: 3.6rem !important; } #region-head h2 { flex: 1 0 100%; } #region-hint { right: 7.5rem; } } @media (max-height: 520px) and (min-width: 701px) { #region-head { flex-direction: column; align-items: flex-start; width: calc(50vw - 43vh - 1.5rem); right: auto; top: 3.6rem !important; } #region-hint { max-width: calc(50vw - 43vh - 1.5rem); } }";
 doc.head.appendChild(mst);
 root.id="region";root.hidden=true;root.setAttribute("role","dialog");root.setAttribute("aria-label",STR.heading);
 const head=css(doc.createElement("div"),"position:absolute;left:1rem;top:1rem;display:flex;gap:.8rem;align-items:center");
@@ -120,6 +132,7 @@ for(const p of pins){
 seen.add(p.id);
 let b=pinEls.get(p.id);
 if(p.kind==="person"){placePerson(p,b,fan.get(p.id));continue;}
+if(b)b.style.transform="translate(-50%,-100%)";
 if(!b){
 b=css(doc.createElement("button"),"position:absolute;transform:translate(-50%,-100%);font:inherit;font-size:.78rem;cursor:pointer;white-space:nowrap;padding:.12rem .45rem;border-radius:10px;border:1.5px solid #7a1f1a;z-index:2");
 b.type="button";b.dataset.pin=p.id;b.dataset.kind=p.kind;
@@ -136,25 +149,65 @@ b.style.background=p.found ?(p.kind==="halt" ? "#2a1e16":"#f3e6cc"):"#d9c7a4";
 b.style.color=p.found ?(p.kind==="halt" ? "#ffc062":"#3a2216"):"#5b4630";
 b.style.cursor=p.found ? "pointer":"default";
 }
+layW=-1;relayout();
 if(!hereEl){hereEl=css(doc.createElement("div"),"position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#d23a2a;border:3px solid #fff;pointer-events:none;box-shadow:0 0 0 3px #d23a2a88");hereEl.id="region-here";hereEl.title=STR.here;plate.appendChild(hereEl);}
+}
+function relayout(){
+const w=plate.getBoundingClientRect ? plate.getBoundingClientRect().width:0;
+if(w===layW)return;layW=w;
+closePopup();
+for(const e of clusterEls.values())e.remove();
+clusterEls.clear();lay=null;
+const placePins_=pins.filter((q)=>q.kind!=="person"),people=pins.filter((q)=>q.kind==="person");
+const narrow=w>0&&w<NARROW_PLATE;
+for(const[id,b]of pinEls){
+const nm=b.querySelector(".person-name");if(nm)nm.style.display="";
+b.style.margin="";b.dataset.clustered="0";
+if(id.startsWith("person:")){b.hidden=!peopleOn;b.style.display=peopleOn ? "":"none";}
+}
+if(!narrow){const fan=clusterIndex(people);for(const p of people){const b=pinEls.get(p.id);if(b)placePerson(p,b,fan.get(p.id));}for(const b of pinEls.values())if(b.dataset.kind!=="person")b.style.transform="translate(-50%,-100%)";return;}
+const hubOf=(id,name)=>{const h=pins.find((q)=>q.id===id);return h ?{x:h.x,z:h.z,name:typeof name==="function" ? name(h):name}:null;};
+lay=layoutRegionPins({places:placePins_,people,plateW:w,pinText,hubs:[hubOf("place:mesa",(h)=>String(h.label).replace(/^the\s+/i,"")+ " staff"),hubOf("halt:sweetwater","Sweetwater")].filter(Boolean),proj:(p)=>{const u=toPlate(p.x,p.z);return{x:u.u*w,y:u.v*w};}});
+for(const it of lay.items){
+const pos=`translate(calc(-50% + ${it.dx}px), calc(-100% + ${it.dy}px))`,left=(it.x / w*100).toFixed(3)+ "%",top=(it.y / w*100).toFixed(3)+ "%";
+if(it.type==="place"){const b=pinEls.get(it.id);if(b){b.style.transform=pos;}continue;}
+const memberEls=it.members.map((m)=>pinEls.get(m.id)).filter(Boolean);
+for(const b of memberEls){b.style.display="none";b.dataset.clustered="1";}
+const c=css(doc.createElement("button"),"position:absolute;font:inherit;font-size:.72rem;cursor:pointer;white-space:nowrap;padding:.08rem .4rem;border-radius:10px;border:1.5px solid #2f5a44;background:#e4eadc;color:#1f3a2c;z-index:3;left:" + left + ";top:" + top + ";transform:" + pos);
+c.type="button";c.dataset.cluster=it.id;c.dataset.count=String(it.members.length);
+if(it.type==="cluster")c.textContent=it.label;else c.innerHTML=personIconSvg;
+c.setAttribute("aria-label",it.type==="cluster" ? `${it.label}: ${it.members.map((m)=>m.label).join(", ")}`:`${PSTR.travel} ${it.label}`);
+c.title=it.members.map((m)=>m.label).join(", ");
+c.hidden=!peopleOn;c.style.display=peopleOn ? "":"none";
+c.addEventListener("click",(ev)=>{ev.stopPropagation();openPopup(it,c);});
+plate.appendChild(c);clusterEls.set(it.id,c);
+}
+}
+function closePopup(){if(popup){popup.remove();popup=null;}}
+function openPopup(it,anchor){
+const same=popup&&popup.dataset.for===it.id;closePopup();if(same)return;
+popup=css(doc.createElement("div"),"position:absolute;left:6%;right:6%;bottom:4%;max-height:46%;overflow:auto;z-index:5;background:#f3e6cc;border:2px solid #2f5a44;border-radius:8px;padding:.3rem;box-shadow:0 4px 14px #0007");
+popup.dataset.for=it.id;popup.id="region-cluster-list";popup.setAttribute("role","list");
+const hd=css(doc.createElement("div"),"display:flex;justify-content:space-between;font-size:.72rem;padding:.1rem .3rem;color:#1f3a2c");const t=doc.createElement("span");t.textContent=it.type==="cluster" ? it.label:STR.heading;
+const x=css(doc.createElement("button"),"font:inherit;cursor:pointer;border:0;background:none;color:#1f3a2c;min-width:40px;min-height:40px");x.type="button";x.textContent="Close";x.addEventListener("click",closePopup);hd.append(t,x);popup.appendChild(hd);
+for(const m of it.members){
+const b=css(doc.createElement("button"),"display:block;width:100%;text-align:left;font:inherit;font-size:.82rem;cursor:pointer;padding:.35rem .5rem;min-height:40px;background:#e4eadc;color:#1f3a2c;border:1px solid #2f5a44;border-radius:6px;margin-top:3px");
+b.type="button";b.dataset.person=m.ref;b.setAttribute("role","listitem");b.textContent=m.role ? `${m.label}, ${m.role}`:m.label;
+b.addEventListener("click",()=>{closePopup();travelTo(m.id);});
+popup.appendChild(b);
+}
+plate.appendChild(popup);
 }
 function clampPins(){
 const W=(doc.documentElement&&doc.documentElement.clientWidth)||0;
-if(!W||W>700||root.hidden)return;
-for(const b of pinEls.values()){
-if(b.style.display==="none")continue;
-b.style.marginLeft="";
-const r=b.getBoundingClientRect();if(!r.width)continue;
-const over=r.right>W - 4 ? W - 4 - r.right:r.left<4 ? 4 - r.left:0;
-if(over)b.style.marginLeft=over.toFixed(1)+ "px";
-}
+clampPinList(pinEls.values(),W,!(!W||W>700||root.hidden||lay));
 }
 function placePerson(p,b,f){
 if(!b){
 b=css(doc.createElement("button"),"position:absolute;font:inherit;font-size:.72rem;cursor:pointer;white-space:nowrap;padding:.08rem .4rem;border-radius:10px;border:1.5px solid #2f5a44;background:#e4eadc;color:#1f3a2c;z-index:1");
 b.type="button";b.dataset.pin=p.id;b.dataset.kind="person";b.dataset.found="1";
 const ic=doc.createElement("span");ic.className="person-icon";ic.style.cssText="display:inline-block;margin-right:.3em;vertical-align:-1px";ic.innerHTML=personIconSvg;
-const nm=doc.createElement("span");nm.textContent=p.label;
+const nm=doc.createElement("span");nm.textContent=p.label;nm.className="person-name";
 b.append(ic,nm);
 if(p.season==="S2"){const t=doc.createElement("span");t.textContent="S2";t.className="person-season";t.style.cssText="margin-left:.35em;padding:0 .25em;font-size:.6rem;background:#2f5a44;color:#e4eadc;border-radius:3px";b.append(t);}
 b.addEventListener("click",()=>travelTo(p.id));
@@ -165,7 +218,7 @@ b.style.left=`calc(${(u.u*100).toFixed(3)}% + ${col*96}px)`;b.style.top=`calc(${
 b.style.transform="translate(-50%,-100%)";
 b.setAttribute("aria-label",`${PSTR.travel} ${p.label}${p.role ? ", " + p.role:""}`);
 b.title=p.role ? `${p.label}: ${p.role}`:p.label;
-b.hidden=!peopleOn;b.style.display=peopleOn ? "":"none";
+b.hidden=!peopleOn;b.style.display=peopleOn&&b.dataset.clustered!=="1" ? "":"none";
 }
 function buildPeopleList(){
 const list=figs();
@@ -244,7 +297,7 @@ pins:()=>pins,
 open(){
 if(modeNow()!=="MAP"||isOpen||travel)return false;
 if(app.map&&app.map.ui)app.map.ui.closeCard(false);
-build();placePins();placeHere();show(true);clampPins();
+build();placePins();placeHere();show(true);layW=-1;relayout();clampPins();
 return true;
 },
 close(){if(!isOpen)return false;show(false);const m=app.map;if(m&&m.ui&&m.ui.focusHeading)m.ui.focusHeading();return true;},
@@ -254,7 +307,9 @@ travelTo,
 setPeople(on){
 peopleOn=!!on;
 for(const b of[regionPeopleBtn,peopleBtn])if(b){b.setAttribute("aria-pressed",peopleOn ? "true":"false");b.textContent=peopleOn ? PSTR.on:PSTR.off;}
-for(const[id,b]of pinEls)if(id.startsWith("person:")){b.hidden=!peopleOn;b.style.display=peopleOn ? "":"none";}
+for(const[id,b]of pinEls)if(id.startsWith("person:")){b.hidden=!peopleOn;b.style.display=peopleOn&&b.dataset.clustered!=="1" ? "":"none";}
+for(const c of clusterEls.values()){c.hidden=!peopleOn;c.style.display=peopleOn ? "":"none";}
+if(!peopleOn)closePopup();
 if(peopleList){peopleList.hidden=!peopleOn;}
 return peopleOn;
 },
@@ -286,7 +341,7 @@ if(k>=1){fade.style.opacity="0";travel=null;}
 }
 },
 state:()=>({open:isOpen,travelling:travel ? travel.phase:null,last:lastTravel,reduced:reduced(),pins:pins.map((p)=>({id:p.id,kind:p.kind,found:p.found,text:pinText(p),x:p.x,z:p.z,arrive:p.arrive})),stood:[...stoodNow]}),
-dispose(){popEsc();root.remove();fade.remove();if(btn)btn.remove();},
+dispose(){popEsc();closePopup();root.remove();fade.remove();if(btn)btn.remove();},
 };
 let rowDone=false;
 const addRow=()=>{
@@ -296,6 +351,7 @@ return add ?!!add({id:"region",keys:["M","M"],action:"Region map"},"home"):false
 if(!trainData){
 fetch("data/train.json",{cache:"no-cache"}).then((r)=>(r.ok ? r.json():null)).then((d)=>{trainData=d;if(isOpen){build();placePins();}}).catch(()=>{});
 }
+if(win.addEventListener)win.addEventListener("resize",()=>{if(isOpen){relayout();clampPins();}});
 if(app.hooks)app.hooks.register("region.state",api.state);
 return api;
 }

@@ -8,7 +8,7 @@ export const OCCLUSION_EVERY=0.25;
 export const FADE_SECONDS=0.18;
 export const CAST_RANGE=40;
 export const HOST_RANGE=70;
-export const OPEN_CLASSES=["card-open","talk-open","panel-open","locations-open","help-open","map-open"];
+export const OPEN_CLASSES=["card-open","talk-open","locations-open","help-open","map-open"];
 export const QUOTE_SHOW=12;
 export const QUOTE_HIDE=14;
 export const ANNOUNCE_GAP=60;
@@ -245,6 +245,7 @@ const retest=acc>=OCCLUSION_EVERY;
 if(retest)acc=0;
 if((doc&&(openNode(doc.body)||openNode(doc.documentElement)))||(app.ui&&app.ui.blocking)){
 for(let i=0;i<entries.length;i++)hide(entries[i]);
+acc=OCCLUSION_EVERY;
 return;
 }
 const inTown=!tb||(pose.x>=tb.x[0]&&pose.x<=tb.x[1]&&pose.z>=tb.z[0]&&pose.z<=tb.z[1]);
@@ -278,15 +279,16 @@ if(e.el&&e.el.style)e.el.style.fontSize=e.fs + "px";
 e.px=e.fs;
 measure(e);
 }
-const x=Math.round(e.sx);
+const x0=Math.round(e.sx);
 const sy=Math.round(e.sy);
 let q=e.qOn;
 if(q){
 const qy=Math.max(sy,e.hQ + 6);
-for(let k=0;k<n&&q;k++)if(overlaps(placed[k],x - e.wQ / 2,qy - e.hQ,x + e.wQ / 2,qy))q=false;
+for(let k=0;k<n&&q;k++)if(overlaps(placed[k],x0 - e.wQ / 2,qy - e.hQ,x0 + e.wQ / 2,qy))q=false;
 }
 showQuote(e,q);
 const w=q ? e.wQ:e.wN,hgt=q ? e.hQ:e.hN;
+const half=w / 2,x=w>=view.w ? view.w / 2:Math.min(Math.max(x0,half),view.w - half);
 let y=q ? Math.max(sy,hgt + 6):sy;
 if(e.cast){
 let hit=false;

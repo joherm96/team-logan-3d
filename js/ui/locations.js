@@ -179,6 +179,7 @@ if(doc.activeElement&&root.contains(doc.activeElement))doc.activeElement.blur();
 if(app.bus&&app.bus.emit)app.bus.emit("locations:close",{});
 return true;
 }
+if(app.bus&&typeof app.bus.on==="function")app.bus.on("mode:enter",(e)=>{if(e&&e.mode!=="WALK")close();});
 function travelTo(id){
 const l=list.find((q)=>q.id===id);
 if(!l)return false;

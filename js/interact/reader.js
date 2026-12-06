@@ -1,6 +1,7 @@
 import{STR}from "./strings.js";
 import{displaySub}from "./places.js";
 const STYLE_ID="logan-reader-style";
+const LOADING_TEXT="Opening the page\u2026";
 const CSS=`
 .reader { position: fixed; left: 0; right: 0; bottom: 0; top: 0; z-index: 90; display: flex; flex-direction: column; background: #0b1020;
   font-family: Georgia, "Times New Roman", serif; }
@@ -13,7 +14,11 @@ const CSS=`
 .reader-link:hover, .reader-link:focus-visible { background: #ffd98a; color: #0b1020; }
 .reader-close:hover { background: #ffe6b0; }
 .reader-close:focus-visible, .reader-link:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.reader-body { position: relative; flex: 1; display: flex; min-height: 0; background: #efe3c8; }
 .reader iframe { flex: 1; width: 100%; border: 0; background: #efe3c8; }
+.reader-loading { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center;
+  color: #4a3a22; font-size: 1.1rem; letter-spacing: .06em; pointer-events: none; opacity: 1; }
+.reader-loading[hidden] { display: none; }
 .reader-sentinel { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
 `;
 export function embedHref(href){
@@ -116,11 +121,19 @@ const end=doc.createElement("span");
 end.className="reader-sentinel";
 end.setAttribute("tabindex","0");
 end.setAttribute("aria-hidden","true");
-el.append(start,bar,iframe,end);
-return{el,start,end,closeBtn,iframe,link};
+const body=doc.createElement("div");
+body.className="reader-body";
+const loading=doc.createElement("p");
+loading.className="reader-loading";
+loading.setAttribute("role","status");
+loading.textContent=LOADING_TEXT;
+body.append(iframe,loading);
+el.append(start,bar,body,end);
+return{el,start,end,closeBtn,iframe,link,loading};
 }
 function onFrameLoad(){
 if(!open)return;
+if(open.loading)open.loading.hidden=true;
 try{
 const w=open.iframe.contentWindow;
 const d=open.iframe.contentDocument;

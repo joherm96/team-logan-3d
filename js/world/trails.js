@@ -1,4 +1,5 @@
-import{TRACK,trackPath}from "./biome-data.js";
+import{TRACK,trackPath,riverPath,RIVER,FORD,CROSSINGS,polylineCross,distToPolyline}from "./biome-data.js";
+const CROSSING_POINTS=[...FORD.at,[CROSSINGS.bridge.x,CROSSINGS.bridge.z]];
 export const GATE=Object.freeze([0,88]);
 export const TOWN_BOX=Object.freeze({x0:-60,x1:60,z0:-50,z1:96});
 export const TRAIL_CORE=1.0,TRAIL_EDGE=2.5;
@@ -17,6 +18,25 @@ export function railDistance(x,z){
 let best=Infinity;
 for(let i=0;i<trackPath.length;i++){const d=Math.hypot(trackPath[i][0]- x,trackPath[i][1]- z);if(d<best)best=d;}
 return best;
+}
+function riverSamples(a,b){
+const n=Math.max(1,Math.ceil(Math.hypot(b[0]- a[0],b[1]- a[1])/ 5));let c=0;
+for(let k=0;k<=n;k++){
+const x=a[0]+(b[0]- a[0])*k / n,z=a[1]+(b[1]- a[1])*k / n;
+if(CROSSING_POINTS.some((q)=>Math.hypot(x - q[0],z - q[1])<=FORD.halfLen))continue;
+if(distToPolyline(riverPath,x,z)<RIVER.widthFar / 2 + 1)c++;
+}
+return c;
+}
+function riverNormal(c,toward){
+let bd=Infinity,tx=1,tz=0;
+for(let i=1;i<riverPath.length;i++){
+const a=riverPath[i - 1],b=riverPath[i],mx=(a[0]+ b[0])/ 2 - c[0],mz=(a[1]+ b[1])/ 2 - c[1],d=mx*mx + mz*mz;
+if(d<bd){bd=d;tx=b[0]- a[0];tz=b[1]- a[1];}
+}
+const l=Math.hypot(tx,tz)||1;let nx=-tz / l,nz=tx / l;
+if((toward[0]- c[0])*nx +(toward[1]- c[1])*nz<0){nx=-nx;nz=-nz;}
+return[nx,nz];
 }
 function buildTrail(id,lx,lz){
 const r=rng(hashId(id));
@@ -38,6 +58,16 @@ const t=i / n,off=Math.sin(t*Math.PI)*amp*(r()*0.6 + 0.7)*Math.sin(phase + t*3.1
 pts.push([sx +(ex - sx)*t + px*off,sz +(ez - sz)*t + pz*off]);
 }
 pts.push([ex,ez]);
+if(pts.some((q,i)=>i&&polylineCross([pts[i - 1],q],riverPath))){
+const A=pts[0],B=pts[pts.length - 1],L=18;
+let best=null,bs=Infinity;
+for(const c of CROSSING_POINTS){
+const[nx,nz]=riverNormal(c,A),p1=[c[0]+ nx*L,c[1]+ nz*L],p2=[c[0]- nx*L,c[1]- nz*L];
+const score=(riverSamples(A,p1)+ riverSamples(p2,B))*1e4 + Math.hypot(p1[0]- A[0],p1[1]- A[1])+ Math.hypot(p2[0]- B[0],p2[1]- B[1]);
+if(score<bs){bs=score;best=[p1,[c[0],c[1]],p2];}
+}
+pts.splice(1,pts.length - 2,...best);
+}
 let line=pts;
 for(let pass=0;pass<2;pass++){
 const o=[line[0]];

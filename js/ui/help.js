@@ -8,7 +8,7 @@ export const HELP_ROWS=Object.freeze([
 {id:"look",keys:["Mouse"],action:"Look",note:"Drag to look. Press L to lock the mouse for free look, L or Esc to let go"},
 {id:"run",keys:["Shift"],action:"Run"},
 {id:"jump",keys:["Space"],action:"Jump"},
-{id:"open",keys:["E"],action:"Open a building",note:"Talking to characters comes later"},
+{id:"open",keys:["E"],action:"Open a building",note:"Press E at a door or sign"},
 {id:"map",keys:["M"],action:"Map"},
 {id:"locations",keys:["F"],action:"Locations menu"},
 {id:"home",keys:["G"],action:"Back to the town entrance"},

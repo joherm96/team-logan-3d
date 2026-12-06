@@ -93,6 +93,7 @@ scenery=null;
 }
 function applyCamera(cam=camera){
 if(!cam)return false;
+if(!hookReg&&app.hooks&&app.hooks.register)regHook();
 const m=modeNow();
 const over=app.mode&&typeof app.mode.overview==="function" ? app.mode.overview():OVERVIEW_MODES.has(m);
 const day=isDay();
@@ -126,11 +127,38 @@ const show=m==="MAP"&&!flight&&here&&here.group.visible;
 if(show&&renderer&&renderer.domElement){
 const v=new THREE.Vector3(here.x,0.3,here.z).project(cam);
 const r=renderer.domElement.getBoundingClientRect();
-ui.setHere(r.left +((v.x + 1)/ 2)*r.width,r.top +((1 - v.y)/ 2)*r.height - 24,v.z<1);
+let hx=r.left +((v.x + 1)/ 2)*r.width,hy=r.top +((1 - v.y)/ 2)*r.height - 24;
+if(win&&win.innerWidth<=700&&ui.here){
+const mk=markerPoints(cam),w=ui.here.offsetWidth||110,h=ui.here.offsetHeight||22,pad=MARKER_HALF + 3;
+const hit=(x,y)=>mk.some((q)=>q.x>x - w / 2 - pad&&q.x<x + w / 2 + pad&&q.y>y - h - pad&&q.y<y + pad);
+const x0=hx,y0=hy;
+let found=false;
+for(const dy of[0,22,44,66,90,120,160,-60,-100]){
+for(const dx of[0,-70,70,-130,130]){
+const x=Math.min(Math.max(x0 + dx,r.left + w / 2 + 4),r.right - w / 2 - 4),y=y0 - dy;
+if(!hit(x,y)){hx=x;hy=y;found=true;break;}
+}
+if(found)break;
+}
+}
+ui.setHere(hx,hy,v.z<1);
 }else ui.setHere(0,0,false);
 }
 return true;
 }
+const MARKER_HALF=15;
+function markerPoints(cam){
+const out=[];
+if(!markers||!renderer||!renderer.domElement)return out;
+const r=renderer.domElement.getBoundingClientRect(),v=new THREE.Vector3();
+for(const[id,it]of markers.items){
+v.copy(it.sprite.position).project(cam);
+out.push({id,x:r.left +((v.x + 1)/ 2)*r.width,y:r.top +((1 - v.y)/ 2)*r.height});
+}
+return out;
+}
+let hookReg=false;
+const regHook=()=>{hookReg=true;app.hooks.register("map.markers",()=>(camera ?(camera.updateMatrixWorld(true),markerPoints(camera)):[]));};
 let prevBefore=null;
 if(scene){
 prevBefore=scene.onBeforeRender;
