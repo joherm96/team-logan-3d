@@ -2,7 +2,8 @@
 // landmarks, the named cast), each one travelable from here whether or not it has been found. The list builder is pure (node tests);
 // initLocations(app) adds the DOM panel. Opens from the HUD "Locations" button or the F key; Esc closes; Enter / click travels.
 import { landmarkApproach, haltStand, STOOD_KEY, SWEETWATER } from "../map/region.js";
-import { personApproach } from "../map/people.js";
+import { personApproach, solidsClear } from "../map/people.js";
+import { distanceToCollider } from "../world/layout.js";
 import { placeName } from "../map/strings.js";
 
 export const KINDS = Object.freeze({ town: "Town", halt: "Train stops", landmark: "Landmarks", person: "People" });
@@ -29,9 +30,9 @@ export function landmarkName(it) {
  * Pure. data: {places (layout place records), approach(id), stops, haltLayout, items (normalized landmarks), figures (cast.json figures or live sim figures),
  * walkable}. Returns a flat list: [{id, kind, name, detail, episode, pose:{x,z,yaw,pitch}, key}] in group order Town, halts, landmarks, people.
  */
-export function buildLocations({ places = [], approach = null, stops = [], haltLayout = null, items = [], figures = [], walkable } = {}) {
+export function buildLocations({ places = [], approach = null, stops = [], haltLayout = null, items = [], figures = [], walkable, clear } = {}) {
   const out = [];
-  const opt = walkable ? { walkable } : {};
+  const opt = { walkable, clear };
   for (const p of places) {
     const a = approach ? approach(p.id) : { x: p.x, z: p.z, yaw: 0 };
     out.push({ id: "town:" + p.id, ref: p.id, kind: "town", name: placeName(p), detail: p.kind === "host" ? (p.character ? "Host, " + p.character : "Host") : (p.sub || ""),
@@ -106,6 +107,14 @@ export function initLocations(app, env = {}) {
   const api = { isOpen: () => isOpen, state: () => ({ open: isOpen, count: list.length, shown: shown.length, query }), all: () => list, travel: (id) => travelTo(id), open: () => open(), close: () => close(), search: (q) => { if (input) { input.value = q; onInput(); } } };
   if (!doc) return api;
 
+  let wallsCache = null;
+  const clear = (x, z) => {
+    if (!solidsClear(x, z)) return false;
+    if (!app.layout || !app.layout.crowdObstacles) return true;
+    if (!wallsCache) wallsCache = app.layout.crowdObstacles().filter((c) => c.top === undefined || c.top === Infinity);
+    return wallsCache.every((c) => distanceToCollider(c, x, z) >= 0.5);
+  };
+
   const fetchJson = (u) => fetch(u, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const dataReady = Promise.all([fetchJson("data/cast.json"), fetchJson("data/train.json")]).then(([c, t]) => { cast = c; train = t; });
 
@@ -126,7 +135,7 @@ export function initLocations(app, env = {}) {
     list = buildLocations({
       places: app.layout ? app.layout.places() : [], approach: app.layout ? (id) => app.layout.approach(id) : null,
       stops: (train && train.stops) || [], haltLayout: (app.train && app.train.halts && app.train.halts.halts) || null,
-      items: (app.landmarks && app.landmarks.items) || [], figures,
+      items: (app.landmarks && app.landmarks.items) || [], figures, clear,
     });
     loaded = true;
   }
@@ -215,7 +224,7 @@ export function initLocations(app, env = {}) {
     let pose = l.pose;
     if (l.kind === "person") { // walkers move: meet the figure where it is now, not where it was when the menu opened
       const crowd = app.world && app.world.crowd, live = crowd && crowd.namedFigures ? crowd.namedFigures().find((q) => q.id === l.ref) : null;
-      if (live) pose = personApproach({ x: live.x, z: live.z, yaw: live.yaw });
+      if (live) pose = personApproach({ x: live.x, z: live.z, yaw: live.yaw }, { clear });
     }
     if (c && c.setPose) c.setPose({ x: pose.x, z: pose.z, yaw: pose.yaw, pitch: 0 });
     if (app.bus && app.bus.emit) app.bus.emit("locations:travel", { id: l.id, x: pose.x, z: pose.z });
