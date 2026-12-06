@@ -128,7 +128,7 @@ export function createCrowdSim(opts) {
 
   // ---- figures ----
   const order = figures.map((f, i) => i).sort((a, b) => TIER_RANK(figures[a]) - TIER_RANK(figures[b]) || a - b);
-  const figs = figures.map((f, idx) => {
+  const makeFig = (f, idx) => {
     const fig = {
       idx, id: f.id, kind: f.kind || "folk", look: f.look, name: f.name, react: f.react || "head", tiers: f.tiers,
       speed: f.speed || 1.2, wobble: rng() * TAU, x: 0, y: 0, z: 0, yaw: 0, vx: 0, vz: 0, sp: 0, headYaw: 0, headTo: 0, lookT: 6 + rng() * 4, lookHold: 0,
@@ -142,8 +142,13 @@ export function createCrowdSim(opts) {
       fig.x = fig.hx = x; fig.z = fig.hz = z; fig.yaw = fig.dwellFace = (deg * Math.PI) / 180; fig.action = action || "idle"; fig.post = { x, z };
     }
     fig.with = f.with || null;
+    if (f.route) { // P3-07 named walker: paces between two points, never on the walk graph
+      fig.route = { a: f.route[0], b: f.route[1], toB: true, wait: 0 }; fig.state = "route"; fig.held = false;
+      fig.x = fig.route.a[0]; fig.z = fig.route.a[1]; fig.yaw = Math.atan2(fig.route.b[0] - fig.x, fig.route.b[1] - fig.z);
+    }
     return fig;
-  });
+  };
+  const figs = figures.map(makeFig);
   const byId = new Map(figs.map((f) => [f.id, f]));
   for (const f of figs) if (f.with) f.leader = byId.get(f.with) || null;
 
@@ -254,6 +259,7 @@ export function createCrowdSim(opts) {
       const k = (PLAYER_R - pd) / PLAYER_R * 2.4;
       ax += (pdx / pd) * k; az += (pdz / pd) * k;
       if (sl2 > 0.25) { const side = Math.sign(segx * pdz - segz * pdx) || 1; const m = Math.hypot(segx, segz); ax += (-segz / m) * -side * k * 0.8; az += (segx / m) * -side * k * 0.8; } // sidestep out of the player's line
+      else if (pdx * -dirx + pdz * -dirz > 0) { ax += dirz * f.dodge * k * 1.2; az += -dirx * f.dodge * k * 1.2; } // a standing player dead ahead: slip past on my usual side, not straight back
     }
     for (const d of doors) { // keep off the line from a door to the reading point while the player stands there
       if (!playerNear(d, P)) continue;
@@ -384,6 +390,27 @@ export function createCrowdSim(opts) {
     f.x = hx + f.ox; f.z = hz + f.oz;
   }
 
+  /** P3-07: a named walker paces between route.a and route.b, pausing 1.5 s at each end. A held figure stands still. */
+  function stepRoute(f, h) {
+    const r = f.route;
+    if (f.held) { f.sp = approach(f.sp, 0, 6 * h); f.vx = f.vz = 0; return; }
+    const [ex, ez] = r.toB ? r.b : r.a, [sx, sz] = r.toB ? r.a : r.b, dEnd = Math.hypot(ex - f.x, ez - f.z);
+    // aim at the route line 1.5 m ahead of where I am (so a side-step is followed by a return to the line), never past the end
+    const ux = (ex - sx), uz = (ez - sz), ul2 = ux * ux + uz * uz || 1, ul = Math.sqrt(ul2);
+    const u = clamp(((f.x - sx) * ux + (f.z - sz) * uz) / ul2 + 1.5 / ul, 0, 1);
+    const tx = sx + ux * u, tz = sz + uz * u, dx = tx - f.x, dz = tz - f.z, d = Math.hypot(dx, dz);
+    f.arriveT = dEnd < 1 && f.sp < 0.12 ? (f.arriveT || 0) + h : 0; // held just short of the end by the player or a neighbour: close enough
+    if (r.wait > 0) { r.wait -= h; f.sp = approach(f.sp, 0, DECEL * h); f.vx = Math.sin(f.yaw) * f.sp; f.vz = Math.cos(f.yaw) * f.sp; }
+    else if (dEnd < 0.15 || f.arriveT > 0.8) { r.toB = !r.toB; r.wait = 1.5; f.arriveT = 0; f.sp = 0; f.vx = f.vz = 0; }
+    else {
+      let v = Math.min(f.speed, Math.sqrt(2 * 1.1 * Math.max(0, dEnd - 0.03)) + 0.1);
+      v = Math.min(v, followCap(f));
+      const dl = d || 1, [px, pz] = avoid(f, Math.sin(f.yaw), Math.cos(f.yaw), dx / dl, dz / dl);
+      drive(f, (dx / dl) * v + px, (dz / dl) * v + pz, h);
+    }
+    f.x += f.vx * h; f.z += f.vz * h;
+  }
+
   function pose(f, h, moved) { // action -> gait channels (what the shader reads)
     const walking = f.sp > 0.05 && f.state !== "post", sweeping = !walking && f.state !== "walk" && f.action === "sweep";
     const ampT = walking ? clamp(f.sp / 1.25, 0.35, 1) * swing : 0;
@@ -469,6 +496,13 @@ export function createCrowdSim(opts) {
 
   const sim = {
     figures: figs, graph: { nodes: gnodes },
+    /** P3-07: add a named figure after creation ({id, kind:"named", look, name, tiers, post|route, speed}). Returns the figure. */
+    addFigure(f) {
+      const fig = makeFig(f, figs.length);
+      figs.push(fig); byId.set(fig.id, fig);
+      fig.y = heightAt(fig.x, fig.z);
+      return fig;
+    },
     get time() { return clock; },
     step(dt, player = { x: 1e9, z: 1e9, vx: 0, vz: 0 }) {
       for (let left = dt; left > 1e-9;) {
@@ -478,7 +512,8 @@ export function createCrowdSim(opts) {
         P = { x: player.x, z: player.z, vx: (player.vx || 0) * 0.8, vz: (player.vz || 0) * 0.8 }; // vx, vz: 0.8 s of the player's own motion ahead
         for (const f of figs) { // leaders first (they come earlier in `order` for pairs), then followers read their fresh state
           f.px = f.x; f.pz = f.z;
-          if (f.state === "post") shuffle(f, h);
+          if (f.state === "post") { if (!f.held) shuffle(f, h); }
+          else if (f.state === "route") stepRoute(f, h);
           else if (f.state === "gone") { f.goneT -= h; if (f.goneT <= 0) respawn(f); }
           else {
             stepWalker(f, h);

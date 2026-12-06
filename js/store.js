@@ -3,6 +3,7 @@
 // `raw` keys hold a plain string (not JSON) because js/perf/gate.js reads them without a JSON parser.
 export const LOCAL_KEYS = Object.freeze({
   visited: { key: "logan3d.visited" },
+  found: { key: "logan3d.found" }, // landmark ids found beyond town (never counted as places visited)
   loop: { key: "logan3d.loop" },
   music: { key: "logan3d.music" },
   controls: { key: "logan3d.controls" },
@@ -74,6 +75,18 @@ export function createStore({ local, session } = {}) {
     const list = store.visited();
     if (!list.includes(id)) { list.push(id); store.set("visited", list); }
     return list;
+  };
+  /** Found landmark ids: always an array of unique strings. */
+  store.found = () => {
+    const v = store.get("found", []);
+    return Array.isArray(v) ? [...new Set(v.filter((x) => typeof x === "string"))] : [];
+  };
+  /** True only the first time `id` is added (written once). */
+  store.addFound = (id) => {
+    const list = store.found();
+    if (list.includes(id)) return false;
+    list.push(id);
+    return store.set("found", list);
   };
   return store;
 }

@@ -44,7 +44,7 @@ def settle(pg):
     pg.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r())))")
     pg.wait_for_timeout(600)
 
-EXPECT = {"walk": ["W", "A", "S", "D"], "turn": ["←", "→"], "look": ["Mouse"], "run": ["Shift"], "jump": ["Space"], "open": ["E"],
+EXPECT = {"walk": ["W", "A", "S", "D"], "turn": ["←", "→"], "look": ["Mouse"], "run": ["Shift"], "jump": ["Space"], "open": ["E"], "talk": ["E"], "train": ["E"],
           "map": ["M"], "home": ["G"], "click": ["Click"], "esc": ["Esc"], "help": ["H"]}
 
 with sync_playwright() as p:
@@ -66,7 +66,7 @@ with sync_playwright() as p:
     pg.click("#entry-card button")
     check("FLY_IN: not shown", pg.evaluate("__logan.mode") == "FLY_IN" and not vis("#help-btn"), pg.evaluate("__logan.mode"))
     check("walk starts", to_walk(pg))
-    setpose(0, 60, 0); steps(5)
+    setpose(0, 60, math.pi); steps(5)  # face the gate: the Man in Black walks the street centre south of here, and a click on him opens TALK
     pg.wait_for_function("document.getElementById('help-btn') && getComputedStyle(document.getElementById('help-btn')).display !== 'none'")
     pg.evaluate("document.getElementById('mode-fade') && (document.getElementById('mode-fade').style.display='none')")
 
@@ -146,7 +146,7 @@ with sync_playwright() as p:
     pg.mouse.move(640, 500); pg.mouse.down(); pg.mouse.move(700, 500, steps=5); pg.mouse.up()
     check("dragging the mouse looks", abs(pose()["yaw"] - y0) > 0.05, (y0, pose()["yaw"]))
     # click to walk
-    setpose(0, 60, 0); steps(5)
+    setpose(4, 60, 0); steps(5)  # off the street centre: the Man in Black walks x = 0, and a click on him opens TALK, not a walk
     p0 = pose(); pg.mouse.click(640, 640); steps(90, 1/30); p1 = pose()
     check("a click on the ground walks to a spot", math.hypot(p1["x"] - p0["x"], p1["z"] - p0["z"]) > 0.5, (p0["x"], p0["z"], p1["x"], p1["z"]))
     # G
@@ -188,9 +188,9 @@ with sync_playwright() as p:
         for _ in range(80):
             if pg.evaluate("__logan.mode") == "WALK": break
             step(0.1)
-    ok = pg.evaluate("__logan.ext('help.addRow')({id: 'talk', keys: ['T'], action: 'Talk', note: 'test row'})")
+    ok = pg.evaluate("__logan.ext('help.addRow')({id: 'wave', keys: ['T'], action: 'Wave', note: 'test row'})")
     pg.keyboard.press("KeyH")
-    check("a row added through the help.addRow hook appears in the card", ok and pg.evaluate("!!document.querySelector('#help-card [data-row=talk]')") and len(hs()["rows"]) == 12)
+    check("a row added through the help.addRow hook appears in the card", ok and pg.evaluate("!!document.querySelector('#help-card [data-row=wave]')") and len(hs()["rows"]) == 14)
     pg.keyboard.press("Escape")
     check("no console errors", not errs, errs[:3])
     b.close()
