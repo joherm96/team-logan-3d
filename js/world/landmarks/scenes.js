@@ -404,25 +404,123 @@ function sceneFort() { // S2E2-3: Craddock's Confederados: gallows and courtyard
     for (let i = 0; i < 9; i++) w.geos.push(box(0.5, 0.04, 0.05, lx, y + 0.35 + i * 0.46, lz, DARK_WOOD)); }
   return w.done(x, z);
 }
-function sceneEndline() { // S1E7: Ghost Nation masks on poles; two rows of tall masks flank the worn path to the rail, a buffer stop ends the line at the rock
-  const w = group("scene-end-of-the-line"), F = endlineFrame(), { dx, dz, tx, tz } = F, yawD = Math.atan2(-dz, dx);
+function sceneEndline() { // S1E7: Ghost Nation masks on poles at the park edge, buffer stop; Round 2: cairns, watch-fire + smoke, survey transit, rail-crew stores, spare ties, bench, lanterns, scrub
+  const w = group("scene-end-of-the-line"), F = endlineFrame(), { dx, dz, tx, tz } = F, yawD = Math.atan2(-dz, dx), yawL = yawD + 0.5 * Math.PI;
   const face = (side) => { const nx = side * 0.87 * tx - 0.5 * dx, nz = side * 0.87 * tz - 0.5 * dz; return Math.atan2(nx, nz); }; // inward, turned toward the approach
   [-9, -5.5, -2, 1.5].forEach((v, i) => [-1, 1].forEach((side, k) => {
-    const [px, pz] = F.at(side * 3.4, v); bigMask(w, px, pz, face(side), 3.3 + ((i + k) % 3) * 0.2);
+    const [px, pz] = F.at(side * 3.4, v);
+    bigMask(w, px, pz, face(side), 3.3 + ((i + k) % 3) * 0.2);
+    // Stone cairn around each pole base (S1E7)
+    for (let s = 0; s < 4; s++) {
+      const a = (s / 4) * TAU + i * 0.5, sx = px + Math.cos(a) * 0.28, sz = pz + Math.sin(a) * 0.28;
+      w.raw(rock(0.18, 0.16, sx, at(sx, sz) - 0.02, sz, STONE, a), sx, sz);
+    }
   }));
-  // worn ground: a trodden path between the rows and a wider standing place at the rail
-  [-9, -6.5, -4, -1.5, 0.8].forEach((v, i) => { const [px, pz] = F.at(0.2 * (i % 2), v); thin(w, px, pz, 1.7, 2.4, 0x4a3a2e, yawD + 0.5 * Math.PI, 0.03); });
-  { const [px, pz] = F.at(0, 2.1); thin(w, px, pz, 5.2, 1.6, 0x4a3a2e, yawD + 0.5 * Math.PI, 0.03); }
-  // a few rocks by the rail
-  [[-7.2, 1.8, 0.7, 0.8], [7.6, 1.2, 0.6, 0.65], [-8.6, -1.4, 0.45, 0.5], [6.4, -2.2, 0.4, 0.45]].forEach(([u, v, r, hh], i) => {
-    const [px, pz] = F.at(u, v); w.raw(rock(r, hh, px, at(px, pz), pz, 0x58504a, i * 1.7), px, pz);
+  // Conformed trodden path between the pole rows and standing pad at the rail (no stepped slab edges)
+  [-8.5, -5.5, -2.5, 0.3].forEach((v, i) => { const [px, pz] = F.at(0.15 * (i % 2), v); scratchedStrip(w, px, pz, 1.8, 2.8, 0x4a3a2e, yawL); });
+  { const [px, pz] = F.at(0, 2.0); scratchedStrip(w, px, pz, 5.4, 1.7, 0x4a3a2e, yawL); }
+  // Dark gravel ballast strip under the rail stub (u = -18..10, clear of the buffer stop)
+  for (let u = -18; u <= 10; u += 4) { const [px, pz] = F.at(u, F.stubV); scratchedStrip(w, px, pz, 4.1, 2.2, 0x3a3430, yawL); }
+  // Rocks along the ridge and by the rail
+  [[-7.2, 1.8, 0.7, 0.8], [7.6, 1.2, 0.6, 0.65], [-8.6, -1.4, 0.45, 0.5], [6.4, -2.2, 0.4, 0.45],
+    [-4.8, 4.1, 0.55, 0.5], [4.5, 4.2, 0.5, 0.48], [11.2, 3.6, 0.85, 0.9]].forEach(([u, v, r, hh], i) => {
+    const [px, pz] = F.at(u, v); w.raw(rock(r, hh, px, at(px, pz) - 0.05, pz, 0x58504a, i * 1.7), px, pz);
   });
-  { // buffer stop where the line ends at the foot of the rock
+  { // Buffer stop where the line ends at the foot of the rock + lantern post (S1E7)
     const [bx, bz] = F.at(15.6, F.stubV), by = at(bx, bz);
     for (const side of [-0.85, 0.85]) { const [px, pz] = F.at(15.6, F.stubV + side); w.raw(post(0.12, 0.15, 1.05, 6, px, at(px, pz), pz, DARK_WOOD), px, pz); }
-    w.geos.push(box(0.34, 0.3, 2.3, bx, by + 0.6, bz, 0x2e2822, yawD + 0.5 * Math.PI), box(0.36, 0.08, 2.3, bx, by + 0.92, bz, 0x6a3a2c, yawD + 0.5 * Math.PI));
-    w.geos.push(box(0.5, 0.2, 2.1, bx + tx * 0.9, by - 0.04, bz + tz * 0.9, 0x2e2822, yawD + 0.5 * Math.PI)); // sleeper behind the stop
+    w.geos.push(box(0.34, 0.3, 2.3, bx, by + 0.6, bz, 0x2e2822, yawL), box(0.36, 0.08, 2.3, bx, by + 0.92, bz, 0x6a3a2c, yawL));
+    const [sx, sz] = [bx + tx * 0.9, bz + tz * 0.9];
+    w.geos.push(box(0.5, 0.2, 2.1, sx, at(sx, sz), sz, 0x2e2822, yawL));
+    const [lx, lz] = F.at(14.6, F.stubV - 1.4), ly = at(lx, lz);
+    w.raw(post(0.05, 0.06, 1.9, 5, lx, ly, lz, DARK_WOOD), lx, lz);
+    w.geos.push(box(0.35, 0.05, 0.05, lx + dx * 0.14, ly + 1.82, lz + dz * 0.14, IRON, yawL));
+    lantern(w, lx + dx * 0.24, ly + 1.44, lz + dz * 0.24);
   }
+  // Lit lanterns on the two end posts of the lookout rail (S1E7 night visibility)
+  for (const u of [-F.railHalf, F.railHalf]) {
+    const [px, pz] = F.at(u, F.railV), py = at(px, pz);
+    w.raw(post(0.05, 0.06, 1.95, 5, px, py, pz, DARK_WOOD), px, pz);
+    w.geos.push(box(0.34, 0.05, 0.05, px - dx * 0.15, py + 1.88, pz - dz * 0.15, IRON, yawL));
+    lantern(w, px - dx * 0.26, py + 1.5, pz - dz * 0.26);
+  }
+  // Wooden overlook bench just inside the rail (west of center path) with hat & canteen (S1E7)
+  { const [bx, bz] = F.at(-1.8, 1.9), by = groundMin(footprint(bx, bz, 1.7, 0.5, yawL)) - 0.05;
+    for (const u of [-0.65, 0.65]) { const [lx, lz] = F.at(-1.8 + u, 1.9); w.raw(post(0.05, 0.06, by + 0.45 - at(lx, lz), 5, lx, at(lx, lz), lz, DARK_WOOD), lx, lz); }
+    w.geos.push(box(1.65, 0.07, 0.46, bx, by + 0.45, bz, WOOD, yawL));
+    hat(w, bx - tx * 0.35, by + 0.52, bz - tz * 0.35, HAT, 0.24);
+    w.geos.push(post(0.11, 0.11, 0.09, 8, bx + tx * 0.38, by + 0.52, bz + tz * 0.38, 0x5c5848, Math.PI / 2, yawL));
+  }
+  // Ghost Nation boundary watch-fire with static smoke, kettle tripod, log seats & firewood (S1E7 / S2E8)
+  { const [fx, fz] = F.at(-6.2, -3.8);
+    fireRing(w, fx, fz, true, true);
+    for (const [du, dv, rYaw] of [[-1.3, 0.4, yawD + 0.3], [0.4, -1.35, yawL - 0.2]]) {
+      const [lx, lz] = F.at(-6.2 + du, -3.8 + dv);
+      wall(w, lx, lz, 1.35, 0.28, 0.26, DARK_WOOD, rYaw, null, 0.04);
+    }
+    for (let i = 0; i < 4; i++) {
+      const [wx, wz] = F.at(-7.5 + (i % 2) * 0.22, -2.5 + Math.floor(i / 2) * 0.22);
+      w.raw(post(0.07, 0.08, 0.9, 5, wx, at(wx, wz), wz, WOOD, 0.15, yawD + i * 0.3), wx, wz);
+    }
+    // Leaning spears & hide shield on a wooden stand beside the watch-fire (S2E8 / S1E7)
+    const [sx, sz] = F.at(-7.8, -4.6), sy = at(sx, sz);
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * TAU + 0.3, lx = sx + Math.cos(a) * 0.28, lz = sz + Math.sin(a) * 0.28;
+      w.raw(post(0.02, 0.026, 2.2, 5, lx, at(lx, lz), lz, DARK_WOOD, -0.15, Math.atan2(sz - lz, lx - sx)), lx, lz);
+    }
+    w.raw(post(0.04, 0.05, 1.05, 5, sx + 0.6, at(sx + 0.6, sz), sz, DARK_WOOD), sx + 0.6, sz);
+    w.geos.push(box(0.52, 0.52, 0.06, sx + 0.6, sy + 0.38, sz + 0.05, BAG, yawD, 0, -0.15));
+  }
+  // Surveyor's tripod & brass transit by the east end of the lookout rail (S1E7)
+  { const [tx0, tz0] = F.at(4.8, 2.1), ty0 = at(tx0, tz0);
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * TAU + 0.4, lx = tx0 + Math.cos(a) * 0.42, lz = tz0 + Math.sin(a) * 0.42;
+      w.raw(post(0.025, 0.032, 1.42, 5, lx, at(lx, lz), lz, DARK_WOOD, -0.26, Math.atan2(tz0 - lz, lx - tx0)), lx, lz);
+    }
+    w.geos.push(box(0.24, 0.06, 0.24, tx0, ty0 + 1.32, tz0, IRON, yawL),
+      post(0.05, 0.05, 0.42, 8, tx0, ty0 + 1.42, tz0, 0x9c8248, Math.PI / 2, yawD));
+  }
+  // Rail-crew supply crates, water barrel, burlap sacks, coiled rope, pickaxe, shovel & lantern (S1E7)
+  { const [cx, cz] = F.at(4.8, -0.8);
+    crates(w, cx, cz, yawL + 0.15);
+    lantern(w, cx + 0.22, at(cx, cz) + 0.91, cz - 0.1);
+    const [bx, bz] = F.at(5.8, -1.1); barrel(w, bx, bz, DARK_WOOD);
+    for (const [su, sv, syw] of [[5.3, -1.7, 0.2], [5.7, -1.6, -0.4]]) {
+      const [sx, sz] = F.at(su, sv); wall(w, sx, sz, 0.55, 0.36, 0.24, 0x7c6e54, yawL + syw, null, 0.03);
+    }
+    const [rx, rz] = F.at(4.2, -1.4), ry = at(rx, rz);
+    w.raw(post(0.24, 0.24, 0.12, 8, rx, ry, rz, 0x8a7858), rx, rz); // coiled rope
+    const [px, pz] = F.at(4.3, -0.4), py = at(px, pz); // leaning shovel & pickaxe
+    w.raw(post(0.022, 0.025, 1.25, 5, px, py, pz, WOOD, 0.22, yawL), px, pz);
+    w.geos.push(box(0.22, 0.26, 0.03, px + tx * 0.12, py + 0.08, pz + tz * 0.12, IRON, yawL, 0.22));
+  }
+  // Stacked spare railroad ties & leaning broken wagon wheel east of the overlook (S1E7)
+  { for (let row = 0; row < 2; row++) for (let k = 0; k < 3 - row; k++) {
+      const [ux, uz] = F.at(7.2 + (k - (2 - row) * 0.5) * 0.42, 2.2);
+      if (row === 0) wall(w, ux, uz, 0.32, 1.75, 0.16, DARK_WOOD, yawL, null, 0.03);
+      else w.geos.push(box(0.32, 0.16, 1.75, ux, at(ux, uz) + 0.16, uz, DARK_WOOD, yawL));
+    }
+    const [wx, wz] = F.at(9.5, 2.8), wy = at(wx, wz);
+    w.raw(post(0.52, 0.52, 0.08, 10, wx, wy + 0.45, wz, WOOD, Math.PI / 2 - 0.25, yawD), wx, wz);
+    for (let s = 0; s < 4; s++) w.geos.push(box(0.05, 0.96, 0.05, wx, wy + 0.02, wz, DARK_WOOD, yawD, s * Math.PI / 4));
+  }
+  // Hitching rail, water trough & tethered horse outside the west pole row (S1E7 riders at the park border)
+  { const [hx, hz] = F.at(-6.6, -7.2);
+    for (const u of [-1.1, 1.1]) { const [px, pz] = F.at(-6.6 + u, -7.2); w.raw(post(0.06, 0.08, 1.25, 5, px, at(px, pz), pz, DARK_WOOD), px, pz); }
+    w.geos.push(box(2.4, 0.09, 0.09, hx, at(hx, hz) + 1.02, hz, WOOD, yawL));
+    const [tx1, tz1] = F.at(-6.6, -8.2); wall(w, tx1, tz1, 1.6, 0.48, 0.4, WOOD, yawL);
+    const [hrx, hrz] = F.at(-6.8, -6.1); horse(w, hrx, hrz, yawD + 0.35, 0x5c3824, 0x7a3a30);
+  }
+  // Desert agave/scrub clusters breaking up the bare dirt outside the walking path
+  const scrub = [[-5.6, -7.2], [-6.8, -1.2], [-7.5, 1.0], [-4.8, -8.5], [5.4, -5.8], [6.8, -4.2], [8.2, -1.8], [10.4, 0.5], [12.5, 2.2], [-9.2, -5.5], [-8.8, -2.5], [6.2, 0.8], [9.0, -3.5], [11.5, 4.2]];
+  scrub.forEach(([u, v], idx) => {
+    const [sx, sz] = F.at(u, v), sy = at(sx, sz), col = idx % 2 ? 0x3e5434 : 0x526042;
+    w.foot.push([sx, sz]);
+    for (let b = 0; b < 5; b++) {
+      const a = (b / 5) * TAU + idx * 0.7;
+      w.geos.push(box(0.11, 0.48 + (b % 2) * 0.12, 0.05, sx + Math.cos(a) * 0.12, sy, sz + Math.sin(a) * 0.12, col, a, 0.42));
+    }
+  });
   const [cx, cz] = F.at(0, -2);
   return w.done(cx, cz);
 }
@@ -506,7 +604,7 @@ function sceneGhost() { // S2E8: Akecheta's maze stone, drying rack, cooking tri
 export const SCENES = Object.freeze([["dry-well", sceneDryWell], ["rail-bench", sceneRailBench], ["escalante", sceneEscalante], ["maze-hill", sceneMazeHill], ["cemetery", sceneCemetery],
   ["pariah", scenePariah], ["las-mudas", sceneMudas], ["fort-forlorn-hope", sceneFort], ["end-of-the-line", sceneEndline], ["ghost-nation", sceneGhost]]);
 export const SCENE_BUDGET = 420;
-export const SCENE_CAPS = Object.freeze({ pariah: 3890, "ghost-nation": 2937 }); // per-place cap (tris) where the more-life pass added dressing; others use SCENE_BUDGET * 3
+export const SCENE_CAPS = Object.freeze({ pariah: 3890, "ghost-nation": 2937, "end-of-the-line": 3400 }); // per-place cap (tris) where the more-life pass added dressing; others use SCENE_BUDGET * 3
 export const buildScenes = () => SCENES.map(([id, build]) => ({ id, piece: build() }));
 
 // ---- halts: props placed from the stop's own frame (u along the line, v toward the platform) ----

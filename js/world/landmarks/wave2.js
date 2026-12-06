@@ -369,18 +369,31 @@ export function buildEndline() {
     }
     pcs.push(piece("lookout-rail", geos, ax, az, y, foot));
   }
-  { // the line: ties and two rails along the ledge below, then into the rock
+  { // the line: ties and two rails along the ledge below, pitched to follow the terrain slope into the rock
     const len = F.stubTo - F.stubFrom, geos = [], foot = [], ties = Math.floor(len / 2), segs = Math.ceil(len / 3);
-    for (let i = 0; i <= ties; i++) { const [tx, tz] = F.at(F.stubFrom + (i * len) / ties, F.stubV), s = seated(tx, tz, 0.35, 1.7, 0.14, TIE, yaw, "max", 0.03); geos.push(s.geo); foot.push(...s.foot.slice(1)); }
+    const crossYaw = yaw + Math.PI / 2;
+    for (let i = 0; i <= ties; i++) {
+      const u = F.stubFrom + (i * len) / ties;
+      const [lx, lz] = F.at(u, F.stubV - 0.85), [rx, rz] = F.at(u, F.stubV + 0.85), [tx, tz] = F.at(u, F.stubV);
+      const yl = at(lx, lz), yr = at(rx, rz), rise = yr - yl;
+      geos.push(box(1.75, 0.14, 0.34, tx, (yl + yr) / 2 - 0.02, tz, TIE, crossYaw, Math.atan2(rise, 1.7)));
+      foot.push([lx, lz], [rx, rz]);
+    }
     for (const side of [-0.7, 0.7]) for (let i = 0; i < segs; i++) {
-      const u = F.stubFrom + ((i + 0.5) * len) / segs, [rx, rz] = F.at(u, F.stubV + side), s = seated(rx, rz, len / segs + 0.02, 0.12, 0.24, IRON, yaw, "max", 0.03);
-      geos.push(s.geo); foot.push(...s.foot.slice(1));
+      const u0 = F.stubFrom + (i * len) / segs, u1 = F.stubFrom + ((i + 1) * len) / segs;
+      const [x0, z0] = F.at(u0, F.stubV + side), [x1, z1] = F.at(u1, F.stubV + side);
+      const y0 = at(x0, z0) + 0.08, y1 = at(x1, z1) + 0.08, span = Math.hypot(x1 - x0, z1 - z0), rise = y1 - y0;
+      geos.push(box(Math.hypot(span, rise) + 0.06, 0.14, 0.12, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, IRON, yaw, Math.atan2(rise, span)));
+      foot.push([x0, z0], [x1, z1]);
     }
     pcs.push(piece("line", geos, F.at(0, F.stubV)[0], F.at(0, F.stubV)[1], groundMin(foot) - 0.05, foot));
   }
-  { // the rock the line runs into
+  { // the rock the line runs into, with base boulders
     const geos = [], foot = [], [bx, bz] = F.rockAt;
-    [[0, 0, 3.4, 6.5], [2.6, 3.2, 2.7, 5], [-2.4, 3.4, 2.5, 4.4]].forEach(([u, v, r, h], i) => {
+    [[0, 0, 3.4, 6.5], [2.6, 3.2, 2.7, 5], [-2.4, 3.4, 2.5, 4.4]].forEach(([u, v, r, h]) => {
+      const [rx, rz] = F.at(20 + u, 6 + v); foot.push([rx, rz]); geos.push(rock(r, h, rx, at(rx, rz), rz, ROCK, R() * 3));
+    });
+    [[-3.6, 1.8, 1.2, 1.4], [-1.8, -0.6, 1.0, 1.1], [2.2, 0.4, 1.1, 1.3], [3.8, 2.0, 1.3, 1.5]].forEach(([u, v, r, h]) => {
       const [rx, rz] = F.at(20 + u, 6 + v); foot.push([rx, rz]); geos.push(rock(r, h, rx, at(rx, rz), rz, ROCK, R() * 3));
     });
     pcs.push(piece("rock", geos, bx, bz, groundMin(foot) - 0.05, foot));
