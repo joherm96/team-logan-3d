@@ -26,11 +26,23 @@ function panels(name, x0, z0, x1, z1, th, h, hex, len = 4) {
   return piece(name, geos, (x0 + x1) / 2, (z0 + z1) / 2, groundMin(foot) - 0.05, foot);
 }
 /** A one-room house: seated body, a gabled or flat roof. */
-function house(name, x, z, w, d, h, yaw, hex, flat) {
+function house(name, x, z, w, d, h, yaw, hex, flat, detail = false) {
   const s = seated(x, z, w, d, h, hex, yaw), geos = [s.geo];
+  if (detail) geos.push(...adobeDetail(x, z, w, d, h, yaw, s.y));
   if (flat) geos.push(box(w + 0.3, 0.3, d + 0.3, x, s.y + h, z, ADOBE2, yaw));
   else geos.push(gable(w + 0.4, 1.2, d * 0.95, x, s.y + h, z, ROOF, yaw + Math.PI / 2));
   return piece(name, geos, x, z, s.y, s.foot);
+}
+/** Village house details on the wall facing the well (local -v side): a plank door under a lintel, a window either side, a window in
+ *  the end wall, and four roof beams (vigas) poking through the front parapet. Boxes sit on heightAt at their own spot. */
+function adobeDetail(x, z, w, d, h, yaw, y0) {
+  const c = Math.cos(yaw), s = Math.sin(yaw), P = (u, v) => [x + u * c + v * s, z - u * s + v * c], out = [], DARK = 0x1c1812, FRAME = 0x5a4a38;
+  const [dx, dz] = P(0, -d / 2 - 0.04), gy = heightAt(dx, dz) - 0.06;
+  out.push(box(1.05, y0 + 1.95 - gy, 0.1, dx, gy, dz, DARK, yaw), box(1.4, 0.18, 0.2, dx, y0 + 1.9, dz, FRAME, yaw));
+  for (const u of [-w * 0.3, w * 0.3]) { const [wx, wz] = P(u, -d / 2 - 0.03); out.push(box(0.7, 0.6, 0.08, wx, y0 + 1.35, wz, DARK, yaw), box(0.86, 0.1, 0.14, wx, y0 + 1.95, wz, FRAME, yaw)); }
+  { const [wx, wz] = P(w / 2 + 0.03, 0.4); out.push(box(0.08, 0.55, 0.65, wx, y0 + 1.4, wz, DARK, yaw)); }
+  for (let i = 0; i < 4; i++) { const [bx, bz] = P(-w * 0.36 + i * (w * 0.24), -d / 2 - 0.12); out.push(box(0.14, 0.14, 0.6, bx, y0 + h - 0.35, bz, FRAME, yaw + Math.PI / 2)); }
+  return out;
 }
 /** A short string of bunting flags from (ax,ay,az) to (bx,by,bz), sagging a little. */
 function bunting(ax, ay, az, bx, by, bz, n, R) {
@@ -69,9 +81,12 @@ export function buildMudas() {
   const pcs = [], { x, z } = MUDAS_PARTS.well;
   { // the well: a stone block with two posts and a beam
     const w = 2.4, s = seated(x, z, w, w, 1, STONE), top = s.y + 1;
-    pcs.push(piece("well", [s.geo, post(0.08, 0.1, 1.9, 5, x - 0.9, top, z, WOOD), post(0.08, 0.1, 1.9, 5, x + 0.9, top, z, WOOD), box(2.2, 0.14, 0.14, x, top + 1.9, z, WOOD)], x, z, s.y, s.foot));
+    pcs.push(piece("well", [s.geo, post(0.08, 0.1, 1.9, 5, x - 0.9, top, z, WOOD), post(0.08, 0.1, 1.9, 5, x + 0.9, top, z, WOOD), box(2.2, 0.14, 0.14, x, top + 1.9, z, WOOD),
+      box(1.3, 0.02, 1.3, x, top + 0.01, z, 0x14161c), // the dark mouth of the well
+      post(0.015, 0.015, 0.8, 4, x, top + 1.1, z, TIE), post(0.14, 0.11, 0.26, 7, x, top + 0.84, z, WOOD), // rope and bucket from the beam
+      box(2.6, 0.12, 0.3, x, top, z - 1.15, STONE), box(2.6, 0.12, 0.3, x, top, z + 1.15, STONE)], x, z, s.y, s.foot));
   }
-  MUDAS_PARTS.houses.forEach((h, i) => pcs.push(house("house-" + i, h.x, h.z, h.w, h.d, 2.9 + (i % 3) * 0.2, h.yaw, i % 2 ? ADOBE : ADOBE2, true)));
+  MUDAS_PARTS.houses.forEach((h, i) => pcs.push(house("house-" + i, h.x, h.z, h.w, h.d, 2.9 + (i % 3) * 0.2, h.yaw, i % 2 ? ADOBE : ADOBE2, true, true)));
   return pcs;
 }
 
