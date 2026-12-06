@@ -1,0 +1,125 @@
+PASS 390x844 landing: something visible 3
+PASS 390x844 landing: inside viewport []
+PASS 390x844 landing: tap targets >= 40px []
+PASS 390x844 landing: text not clipped []
+PASS 390x844 landing: no overlapping buttons []
+PASS 390x844 entered WALK
+PASS 390x844 compass: panel does not collide with HUD buttons []
+PASS 390x844 walking HUD: something visible 6
+PASS 390x844 walking HUD: inside viewport []
+PASS 390x844 walking HUD: tap targets >= 40px []
+PASS 390x844 walking HUD: text not clipped []
+PASS 390x844 walking HUD: no overlapping buttons []
+PASS 390x844 help panel: something visible 4
+PASS 390x844 help panel: inside viewport []
+PASS 390x844 help panel: tap targets >= 40px []
+PASS 390x844 help panel: text not clipped []
+PASS 390x844 help panel: no overlapping buttons []
+PASS 390x844 help open hides the HUD prompt/toast behind it
+PASS 390x844 body.help-open set
+PASS 390x844 help card is opaque
+PASS 390x844 help card scrolls if taller than its box [54.390625, 738.703125, 844, 682, 682, 'auto']
+PASS 390x844 Locations panel: something visible 1
+PASS 390x844 Locations panel: inside viewport []
+PASS 390x844 Locations panel: tap targets >= 40px []
+PASS 390x844 Locations panel: text not clipped []
+PASS 390x844 Locations panel: no overlapping buttons []
+PASS 390x844 body.locations-open set
+PASS 390x844 talk panel opened
+PASS 390x844 talk panel: something visible 2
+PASS 390x844 talk panel: inside viewport []
+PASS 390x844 talk panel: tap targets >= 40px []
+PASS 390x844 talk panel: text not clipped []
+PASS 390x844 talk panel: no overlapping buttons []
+PASS 390x844 talk: panel does not collide with HUD buttons []
+PASS 390x844 body.talk-open set
+PASS 390x844 body.card-open set with the talk panel
+PASS 390x844 landmark card opened
+PASS 390x844 landmark card: something visible 1
+PASS 390x844 landmark card: inside viewport []
+PASS 390x844 landmark card: tap targets >= 40px []
+PASS 390x844 landmark card: text not clipped []
+PASS 390x844 landmark card: no overlapping buttons []
+PASS 390x844 landmark: panel does not collide with HUD buttons []
+PASS 390x844 body.card-open set with the landmark card
+PASS 390x844 Back to town button gone as soon as it is used
+PASS 390x844 interaction prompt visible near the dry well {'text': 'E · Look at the dry well', 'hit': [], 'rect': [98, 694, 293, 767]}
+PASS 390x844 interaction prompt clear of Locations and Mute buttons {'text': 'E · Look at the dry well', 'hit': [], 'rect': [98, 694, 293, 767]}
+PASS 390x844 town map: something visible 3
+PASS 390x844 town map: inside viewport []
+PASS 390x844 town map: tap targets >= 40px []
+PASS 390x844 town map: text not clipped []
+PASS 390x844 town map: no overlapping buttons []
+PASS 390x844 town map: panel does not collide with HUD buttons []
+PASS 390x844 card-open cleared after the cards closed
+PASS 390x844 region map shown
+PASS 390x844 body.map-open set in the region map
+PASS 390x844 region map: something visible 6
+PASS 390x844 region map: inside viewport []
+PASS 390x844 region map: tap targets >= 40px []
+PASS 390x844 region map: text not clipped []
+PASS 390x844 region map: no overlapping buttons []
+PASS 390x844 zero console errors []
+PASS 844x390 landing: something visible 3
+PASS 844x390 landing: inside viewport []
+PASS 844x390 landing: tap targets >= 40px []
+PASS 844x390 landing: text not clipped []
+PASS 844x390 landing: no overlapping buttons []
+PASS 844x390 entered WALK
+PASS 844x390 compass: panel does not collide with HUD buttons []
+PASS 844x390 walking HUD: something visible 6
+PASS 844x390 walking HUD: inside viewport []
+PASS 844x390 walking HUD: tap targets >= 40px []
+PASS 844x390 walking HUD: text not clipped []
+PASS 844x390 walking HUD: no overlapping buttons []
+PASS 844x390 help panel: something visible 4
+PASS 844x390 help panel: inside viewport []
+PASS 844x390 help panel: tap targets >= 40px []
+PASS 844x390 help panel: text not clipped []
+PASS 844x390 help panel: no overlapping buttons []
+PASS 844x390 help open hides the HUD prompt/toast behind it
+PASS 844x390 body.help-open set
+PASS 844x390 help card is opaque
+PASS 844x390 help card scrolls if taller than its box [54.390625, 367.578125, 390, 682, 311, 'auto']
+PASS 844x390 Locations panel: something visible 1
+PASS 844x390 Locations panel: inside viewport []
+PASS 844x390 Locations panel: tap targets >= 40px []
+PASS 844x390 Locations panel: text not clipped []
+PASS 844x390 Locations panel: no overlapping buttons []
+PASS 844x390 body.locations-open set
+PASS 844x390 talk panel opened
+PASS 844x390 talk panel: something visible 2
+PASS 844x390 talk panel: inside viewport []
+PASS 844x390 talk panel: tap targets >= 40px []
+PASS 844x390 talk panel: text not clipped []
+PASS 844x390 talk panel: no overlapping buttons []
+PASS 844x390 talk: panel does not collide with HUD buttons []
+PASS 844x390 body.talk-open set
+PASS 844x390 body.card-open set with the talk panel
+PASS 844x390 landmark card opened
+PASS 844x390 landmark card: something visible 1
+PASS 844x390 landmark card: inside viewport []
+PASS 844x390 landmark card: tap targets >= 40px []
+PASS 844x390 landmark card: text not clipped []
+PASS 844x390 landmark card: no overlapping buttons []
+PASS 844x390 landmark: panel does not collide with HUD buttons []
+PASS 844x390 body.card-open set with the landmark card
+PASS 844x390 Back to town button gone as soon as it is used
+PASS 844x390 interaction prompt visible near the dry well {'text': 'E · Look at the dry well', 'hit': [], 'rect': [282, 265, 562, 313]}
+PASS 844x390 interaction prompt clear of Locations and Mute buttons {'text': 'E · Look at the dry well', 'hit': [], 'rect': [282, 265, 562, 313]}
+PASS 844x390 town map: something visible 3
+PASS 844x390 town map: inside viewport []
+PASS 844x390 town map: tap targets >= 40px []
+PASS 844x390 town map: text not clipped []
+PASS 844x390 town map: no overlapping buttons []
+PASS 844x390 town map: panel does not collide with HUD buttons []
+PASS 844x390 card-open cleared after the cards closed
+PASS 844x390 region map shown
+PASS 844x390 body.map-open set in the region map
+PASS 844x390 region map: something visible 6
+PASS 844x390 region map: inside viewport []
+PASS 844x390 region map: tap targets >= 40px []
+PASS 844x390 region map: text not clipped []
+PASS 844x390 region map: no overlapping buttons []
+PASS 844x390 zero console errors []
+ALL PASS
