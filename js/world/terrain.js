@@ -80,7 +80,7 @@ function surfaceAt(x,z){
 const r=Math.hypot(x - ORIGIN[0],z - ORIGIN[1]);
 return r<=TOWN_R ? 0:heightAt(x,z);
 }
-function strip(B,poly,width,color,{from=0,to=poly.length - 1,extraLift=0,stepEvery=1,maxR=TOWN_R,minR=0}={}){
+function strip(B,poly,width,color,{from=0,to=poly.length - 1,extraLift=0,stepEvery=1,maxR=TOWN_R,minR=0,flip=false}={}){
 let prev=null;
 for(let i=from;i<=to;i +=stepEvery){
 const p=poly[i],q=poly[Math.min(to,i + 1)],o=poly[Math.max(from,i - 1)];
@@ -91,11 +91,11 @@ const nx=-tz,nz=tx,hw=width / 2;
 const L=[p[0]+ nx*hw,p[1]+ nz*hw],R=[p[0]- nx*hw,p[1]- nz*hw];
 const y=(pt)=>surfaceAt(pt[0],pt[1])+ ribbonLift(Math.hypot(pt[0]- ORIGIN[0],pt[1]- ORIGIN[1]))+ extraLift;
 const a=B.v(L[0],y(L),L[1],color),b=B.v(R[0],y(R),R[1],color);
-if(prev){B.tri(prev[0],prev[1],a);B.tri(prev[1],b,a);}
+if(prev){if(flip){B.tri(prev[0],a,prev[1]);B.tri(prev[1],a,b);}else{B.tri(prev[0],prev[1],a);B.tri(prev[1],b,a);}}
 prev=[a,b];
 }
 }
-function ties(B,poly,every,width,len,color,maxR=TOWN_R){
+function ties(B,poly,every,width,len,color,maxR=TOWN_R,flip=false){
 let acc=0;
 for(let i=1;i<poly.length;i++){
 acc +=Math.hypot(poly[i][0]- poly[i - 1][0],poly[i][1]- poly[i - 1][1]);
@@ -108,7 +108,7 @@ const nx=-tz,nz=tx,hl=len / 2,hw=width / 2;
 const corners=[[p[0]+ nx*hl + tx*hw,p[1]+ nz*hl + tz*hw],[p[0]- nx*hl + tx*hw,p[1]- nz*hl + tz*hw],
 [p[0]- nx*hl - tx*hw,p[1]- nz*hl - tz*hw],[p[0]+ nx*hl - tx*hw,p[1]+ nz*hl - tz*hw]];
 const ids=corners.map((c)=>B.v(c[0],surfaceAt(c[0],c[1])+ ribbonLift(Math.hypot(c[0]- ORIGIN[0],c[1]- ORIGIN[1]))+ 0.02,c[1],color));
-B.tri(ids[0],ids[1],ids[2]);B.tri(ids[0],ids[2],ids[3]);
+if(flip){B.tri(ids[0],ids[2],ids[1]);B.tri(ids[0],ids[3],ids[2]);}else{B.tri(ids[0],ids[1],ids[2]);B.tri(ids[0],ids[2],ids[3]);}
 }
 }
 function offsetLine(poly,off){
@@ -130,11 +130,11 @@ for(const idx of[iN,iS]){
 if(!idx.length)continue;
 const from=Math.max(0,idx[0]- 1),to=Math.min(trackPath.length - 1,idx[idx.length - 1]+ 1);
 const sub=trackPath.slice(from,to + 1);
-strip(B,sub,3.4,rgb(TERRAIN.ballast),{stepEvery:2});
+strip(B,sub,3.2,rgb(TERRAIN.ballast),{stepEvery:2,flip:true});
 const near=sub.filter((p)=>Math.hypot(p[0]- ORIGIN[0],p[1]- ORIGIN[1])<=TOWN_R);
 if(!lowT){
-strip(B,offsetLine(near,0.72),0.14,rgb(RAIL_NIGHT),{extraLift:0.03,stepEvery:2});
-strip(B,offsetLine(near,-0.72),0.14,rgb(RAIL_NIGHT),{extraLift:0.03,stepEvery:2});
+strip(B,offsetLine(near,0.72),0.14,rgb(RAIL_NIGHT),{extraLift:0.03,stepEvery:2,flip:true});
+strip(B,offsetLine(near,-0.72),0.14,rgb(RAIL_NIGHT),{extraLift:0.03,stepEvery:2,flip:true});
 }
 ties(B,sub,detail.tieEvery,0.28,2.5,rgb(TERRAIN.tie),TOWN_R);
 }

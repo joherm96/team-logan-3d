@@ -1,6 +1,6 @@
 import{pickPlace,angleTo,CONE_DEG,KEEP_CONE_DEG,SWITCH_MARGIN}from "./places.js";
 export const TIE_M=0.5;
-export const PRIORITY=Object.freeze({place:0,talk:1,landmark:2,board:2});
+export const PRIORITY=Object.freeze({place:0,station:0,talk:1,landmark:2,board:2});
 export const TALK_RADIUS=3.5,TALK_KEEP=4.5;
 export function placeProvider(places,model){
 return{

@@ -84,7 +84,7 @@ function setLens(fov,far){
 if(!camera)return;
 if(camera.fov!==fov||camera.far!==far){camera.fov=fov;camera.far=far;camera.updateProjectionMatrix();}
 }
-const isDay=()=>!app.world||app.world.rig===undefined||app.world.rig==="day";
+const isDay=()=>!app.world||app.world.rig===undefined||app.world.rig==="day"||app.world.rig==="landing"||app.world.look==="landing";
 const tableMode=()=>!(app.world&&app.world.biome);
 const named=(n)=>(app.world&&app.world.root ? app.world.root.getObjectByName(n):null);
 let scenery=null;
@@ -170,7 +170,7 @@ out.push({id,x:r.left +((v.x + 1)/ 2)*r.width,y:r.top +((1 - v.y)/ 2)*r.height})
 return out;
 }
 let hookReg=false;
-const regHook=()=>{hookReg=true;app.hooks.register("map.markers",()=>(camera ?(camera.updateMatrixWorld(true),markerPoints(camera)):[]));};
+const regHook=()=>{hookReg=true;app.hooks.register("rig.look",()=>{const f=scene&&scene.fog;return{rig:app.world&&app.world.rig,look:app.world&&app.world.look,fog:f ?[f.near,f.far,f.color.getHexString()]:null};});app.hooks.register("rig.set",(n)=>{if(app.world&&typeof app.world.setRig==="function")app.world.setRig(n);return app.world&&app.world.look;});app.hooks.register("map.markers",()=>(camera ?(camera.updateMatrixWorld(true),markerPoints(camera)):[]));};
 let prevBefore=null;
 if(scene){
 prevBefore=scene.onBeforeRender;

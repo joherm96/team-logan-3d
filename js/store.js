@@ -10,6 +10,7 @@ mode:{key:"logan3d.mode",raw:true},
 export const SESSION_KEYS=Object.freeze({
 "music.pos":{key:"logan3d.music.pos"},
 "music.playing":{key:"logan3d.music.playing"},
+"music.ts":{key:"logan3d.music.ts"},
 session:{key:"logan3d.session"},
 });
 function memoryStorage(){

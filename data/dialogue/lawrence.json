@@ -338,6 +338,13 @@
      "set": []
     },
     {
+     "text": "Can I buy a coin from you?",
+     "to": "coin",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
      "text": "(leave)",
      "to": "end",
      "open": null,
@@ -361,7 +368,28 @@
    ],
    "replies": [
     {
-     "text": "Same.",
+     "text": "Is not reading really an advantage?",
+     "to": "read",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "Where does this road go?",
+     "to": "road",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "Can I buy a coin from you?",
+     "to": "coin",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "(leave)",
      "to": "end",
      "open": null,
      "thinker": null,

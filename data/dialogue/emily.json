@@ -285,6 +285,13 @@
      "set": []
     },
     {
+     "text": "Are you from around here?",
+     "to": "from",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
      "text": "(leave)",
      "to": "end",
      "open": null,
@@ -308,7 +315,28 @@
    ],
    "replies": [
     {
-     "text": "Anytime.",
+     "text": "Are you from around here?",
+     "to": "from",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "What are you looking for?",
+     "to": "looking",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "Is this place hard for you?",
+     "to": "hard",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "(leave)",
      "to": "end",
      "open": null,
      "thinker": null,

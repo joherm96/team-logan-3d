@@ -316,6 +316,13 @@
      "set": []
     },
     {
+     "text": "Why does everyone else do what you say?",
+     "to": "master",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
      "text": "(leave)",
      "to": "end",
      "open": null,
@@ -340,13 +347,27 @@
    "replies": [
     {
      "text": "Both, a bit.",
-     "to": "end",
+     "to": "master",
      "open": null,
      "thinker": null,
      "set": []
     },
     {
      "text": "Lonely.",
+     "to": "story",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "You seem bored.",
+     "to": "bored",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "(leave)",
      "to": "end",
      "open": null,
      "thinker": null,
@@ -369,7 +390,28 @@
    ],
    "replies": [
     {
-     "text": "Same.",
+     "text": "Why does everyone else do what you say?",
+     "to": "master",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "What are you looking for here?",
+     "to": "story",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "You seem bored.",
+     "to": "bored",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "(leave)",
      "to": "end",
      "open": null,
      "thinker": null,

@@ -16,7 +16,7 @@ export async function initWorld(app){
 const{scene,renderer}=app.three;
 const L=app.layout;
 const caps=(typeof window!=="undefined"&&window.LOGAN_CAPS)||{};
-const state={tier:TIERS[caps.startTier]? caps.startTier:"high",rig:"night",paused:false};
+const state={tier:TIERS[caps.startTier]? caps.startTier:"high",rig:"night",look:"night",paused:false};
 const t0=typeof performance!=="undefined" ? performance.now():0;
 if(renderer){
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -162,7 +162,8 @@ needShadowRender();
 }
 function setRig(name){
 state.rig=name==="day" ? "day":"night";
-light.setRig(state.rig);
+state.look=name==="landing" ? "landing":state.rig;
+light.setRig(state.look);
 const night=state.rig==="night";
 sky.setRig(state.rig);
 stars.visible=moon.visible=night;
@@ -192,6 +193,7 @@ propCounts:props.counts,
 doors,
 get tier(){return state.tier;},
 get rig(){return state.rig;},
+get look(){return state.look;},
 get buildMs(){return state.buildMs;},
 poolColor(id){const i=poolIndex.get(id);if(i===undefined)return null;const c=new THREE.Color();pools.getColorAt(i,c);return c;},
 setVisited,setRig,setTier,register,

@@ -73,12 +73,22 @@ pariah:[PARIAH.x,254],
 "fort-forlorn-hope":[FORT.x,FORT.z],
 });
 function sceneDryWell(){
-const w=group("scene-dry-well"),[x,z]=SCENE_SPOTS["dry-well"];
-wall(w,x,z - 0.7,1.7,0.32,0.7,STONE);wall(w,x,z + 0.7,1.7,0.32,0.7,STONE);
-wall(w,x - 0.7,z,0.32,1.1,0.7,STONE);wall(w,x + 0.7,z,0.32,1.1,0.7,STONE);
-thin(w,x + 1.5,z + 0.9,0.26,0.34,0x9a8a6a,0.4,0.02);
-hat(w,x + 2.05,at(x + 2.05,z + 0.55)+ 0.05,z + 0.55,HAT);
-{const bx=x - 1.5,bz=z + 0.4;w.raw(post(0.16,0.11,0.22,7,bx,at(bx,bz),bz,IRON),bx,bz);w.geos.push(mound(0.16,0.02,7,bx,at(bx,bz)+ 0.22,bz,IRON));}
+const w=group("scene-dry-well"),[x,z]=SCENE_SPOTS["dry-well"],R=0.95,H=0.72,BLK=[0x6e6a62,0x7a766c,0x64605a,0x72706a];
+const g=groundMin(footprint(x,z,2.6,2.6))- 0.05,top=g - 0.05 + H,CAP=0x908c80;
+w.geos.push(mound(1.25,0.03,10,x,g + 0.0,z,DIRT));
+for(let i=0;i<8;i++){
+const th=(i*Math.PI)/ 4,bx=x + Math.cos(th)*R,bz=z + Math.sin(th)*R,ry=-th - Math.PI / 2;
+w.add(seated(bx,bz,0.84,0.36,H,BLK[i%4],ry,g));
+w.geos.push(box(0.86,0.06,0.38,bx,top,bz,CAP,ry));
+}
+w.geos.push(flat(x - 0.5,z - 0.5,x + 0.5,z + 0.5,top - 0.2,0x0e0c0a),flat(x - 0.62,z - 0.2,x + 0.62,z + 0.2,top - 0.19,0x0e0c0a),flat(x - 0.2,z - 0.62,x + 0.2,z + 0.62,top - 0.19,0x0e0c0a));
+for(let k=0;k<4;k++)w.geos.push(box(0.26,0.014,0.04,x + R,top + 0.06,z - 0.15 + k*0.1,0x241f1a,0));
+w.geos.push(box(0.04,0.014,0.42,x + R,top + 0.07,z,0x241f1a,0));
+{const px=x + 1.75,pz=z + 1.0,gy=heightAt(px,pz);w.geos.push(mound(0.5,0.02,8,px,gy,pz,0x4a3c30),box(0.4,0.02,0.32,px,gy + 0.025,pz,0xd0c4a0,0.4));}
+hat(w,x + 2.3,at(x + 2.3,z + 0.3)+ 0.05,z + 0.3,HAT,0.3);
+{const bx=x - 1.7,bz=z + 0.5,by=at(bx,bz);w.raw(post(0.15,0.21,0.3,8,bx,by,bz,0x80808a),bx,bz);w.geos.push(mound(0.15,0.02,8,bx,by + 0.3,bz,0x80808a),box(0.3,0.025,0.04,bx + 0.4,by + 0.0,bz - 0.2,0x80808a,0.5));}
+{const rx=x - 1.0,rz=z - 1.55;w.geos.push(rock(0.3,0.2,rx,at(rx,rz),rz,0x6a665e,0.4));}
+{const rx=x + 0.9,rz=z - 1.7;w.geos.push(rock(0.2,0.14,rx,at(rx,rz),rz,0x625e58,1.2));}
 return w.done(x,z);
 }
 function sceneRailBench(){

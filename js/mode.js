@@ -12,7 +12,7 @@ RIDE:["WALK"],
 export const HANDLES=["world","controls","interact","map","sound","entry","hud"];
 export const FLY_IN_SECONDS=0.7;
 export const RIG_FADE_SECONDS=0.35;
-export const rigFor=(mode,override=null)=>(mode==="LANDING"||mode==="MAP" ? "day":override==="day" ? "day":"night");
+export const rigFor=(mode,override=null)=>(mode==="LANDING" ? "landing":mode==="MAP" ? "day":override==="day" ? "day":"night");
 function createFadeEl(doc){
 if(!doc||typeof doc.createElement!=="function"||!doc.body)return null;
 const el=doc.createElement("div");

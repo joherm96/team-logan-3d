@@ -11,6 +11,14 @@ const CSS=`
 .entry-card button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .entry-card p { margin: .8rem 0 0; font-style: italic; font-size: .92rem; color: #c9c2ae; }
 @media (max-width: 700px), (max-height: 520px) { .entry-card button { min-height: 44px; } }
+.entry-card .entry-phone, .entry-card .entry-anyway { display: none; }
+.entry-card .entry-anyway { margin: .6rem 0 0; padding: .2rem .4rem; min-height: 0; font: 400 .9rem Georgia, "Times New Roman", serif; color: #c9c2ae; background: none; text-decoration: underline; }
+.entry-card .entry-anyway:hover { background: none; color: #ffd98a; }
+@media (max-width: 700px), (pointer: coarse) and (not (any-pointer: fine)) {
+  .entry-card .entry-phone { display: block; font-style: normal; font-size: 1.05rem; color: #ffd98a; margin-top: .7rem; }
+  .entry-card .entry-anyway { display: inline-block; min-height: 44px; }
+  .entry-card .entry-main, .entry-card .entry-note { display: none; }
+}
 @media (max-height: 520px) { .entry-card { bottom: 3rem; padding: .7rem 1rem; } .entry-card p { display: none; } }
 `;
 export function cardStrings(town,muted){
@@ -19,7 +27,9 @@ const team=town&&typeof town.team==="string" ? town.team.trim():"";
 return{
 title:team||(gate&&gate.label ? String(gate.label):""),
 button:"Enter the town",
-note:muted ? "Sound off":"Sound on · click anywhere or press a key",
+phoneNotice:"Built for computers. Please visit on a laptop or desktop.",
+anyway:"Enter anyway",
+note:muted ? "Sound off":"Sound on · click anywhere or press Enter",
 };
 }
 export function initEntry(app){
@@ -47,9 +57,19 @@ parts.push(h);
 const go=doc.createElement("button");
 go.type="button";
 go.textContent=text.button;
+go.className="entry-main";
 const note=doc.createElement("p");
+note.className="entry-note";
 note.textContent=text.note;
-parts.push(go,note);
+const phone=doc.createElement("p");
+phone.className="entry-phone";
+phone.id="entry-phone-notice";
+phone.textContent=text.phoneNotice;
+const anyway=doc.createElement("button");
+anyway.type="button";
+anyway.className="entry-anyway";
+anyway.textContent=text.anyway;
+parts.push(go,note,phone,anyway);
 card.append(...parts);
 const anchor=doc.getElementById("landing");
 if(anchor&&anchor.parentNode)anchor.after(card);
@@ -58,10 +78,28 @@ const dock=doc.querySelector(".sound-dock");
 if(dock&&dock.parentNode)dock.parentNode.insertBefore(card,dock);else doc.body.appendChild(card);
 }
 let entering=false;
-go.addEventListener("click",()=>{
+const enter=()=>{
 if(entering||!app.mode||app.mode.current!=="LANDING")return;
 entering=true;
 if(!app.mode.request("FLY_IN"))entering=false;
+};
+go.addEventListener("click",enter);
+anyway.addEventListener("click",enter);
+const isPhone=()=>!!(doc.defaultView&&doc.defaultView.matchMedia&&
+doc.defaultView.matchMedia("(max-width: 700px), (pointer: coarse) and (not (any-pointer: fine))").matches);
+const CONTROLS="a, button, input, select, textarea, summary, [role=button], [contenteditable], .sound-dock, [data-skip], [data-reader], #landing";
+const onControl=(t)=>!!(t&&t.closest&&t.closest(CONTROLS));
+doc.addEventListener("click",(e)=>{
+if(!app.mode||app.mode.current!=="LANDING"||isPhone())return;
+if(onControl(e.target)&&!(card.contains(e.target)&&e.target===card))return;
+enter();
+});
+doc.addEventListener("keydown",(e)=>{
+if(!app.mode||app.mode.current!=="LANDING"||isPhone())return;
+if(e.key!=="Enter"&&e.key!==" "&&e.code!=="Space")return;
+if(e.altKey||e.ctrlKey||e.metaKey||onControl(e.target))return;
+e.preventDefault();
+enter();
 });
 const repaint=()=>{note.textContent=cardStrings(app.data&&app.data.town,muted()).note;};
 if(app.sound&&typeof app.sound.subscribe==="function")app.sound.subscribe(repaint);

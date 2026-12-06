@@ -13,6 +13,14 @@ fog:{color:PAL.fog,near:25},
 background:PAL.sky,
 points:true,
 },
+landing:{
+moon:{color:0xbfd2ff,intensity:3.6,pos:[-77,129,-133]},
+hemi:{sky:0x5a6a9a,ground:0x64424d,intensity:10},
+fog:{color:0x844d58,near:90,far:1700},
+background:PAL.sky,
+points:true,
+night:true,
+},
 day:{
 moon:{color:0xfff1dc,intensity:2.4,pos:[-40,80,50]},
 hemi:{sky:0xc9b79a,ground:0xd2ad78,intensity:1.3},
@@ -40,10 +48,11 @@ const lantern=new THREE.PointLight(PAL.litDoor,9,12,1.6);
 lantern.name="lantern";
 const door=new THREE.PointLight(PAL.litDoor,0,15,1.6);
 door.name="door-light";
-const api={moon,hemi,lantern,door,rig:"night",tier:null,doorBase:18,lanternBase:9};
+const api={moon,hemi,lantern,door,rig:"night",look:"night",tier:null,doorBase:18,lanternBase:9};
 api.setRig=(name)=>{
 const r=RIGS[name]||RIGS.night;
-api.rig=RIGS[name]? name:"night";
+api.look=RIGS[name]? name:"night";
+api.rig=r.night ? "night":api.look;
 moon.color.set(r.moon.color);
 moon.intensity=r.moon.intensity;
 moon.position.set(center[0]+ r.moon.pos[0],center[1]+ r.moon.pos[1],center[2]+ r.moon.pos[2]);
@@ -71,7 +80,7 @@ if(size>0&&(moon.shadow.mapSize.x!==size||!wasShadow)){
 moon.shadow.mapSize.set(size,size);
 if(moon.shadow.map){moon.shadow.map.dispose();moon.shadow.map=null;}
 }
-if(scene.fog&&api.rig==="night")scene.fog.far=t.far;
+if(scene.fog&&api.look==="night")scene.fog.far=t.far;
 applyPointState();
 return api;
 };

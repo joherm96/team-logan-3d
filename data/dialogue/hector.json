@@ -308,6 +308,13 @@
      "set": []
     },
     {
+     "text": "Is this town yours?",
+     "to": "town",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
      "text": "(leave)",
      "to": "end",
      "open": null,
@@ -331,7 +338,28 @@
    ],
    "replies": [
     {
-     "text": "Me too.",
+     "text": "Are you afraid of anything?",
+     "to": "afraid",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "Where are you riding?",
+     "to": "ride",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "Is this town yours?",
+     "to": "town",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "(leave)",
      "to": "end",
      "open": null,
      "thinker": null,

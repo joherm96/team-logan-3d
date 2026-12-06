@@ -17,6 +17,7 @@
   "unit": "6",
   "reading": "Black Skin, White Masks",
   "builds": [
+   "build-1",
    "build-2",
    "build-3",
    "build-4",
@@ -107,7 +108,9 @@
   "name": "Gell",
   "unit": "4",
   "reading": "Art and Agency",
-  "builds": []
+  "builds": [
+   "build-5"
+  ]
  },
  "augustine": {
   "name": "Augustine",

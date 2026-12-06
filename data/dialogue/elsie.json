@@ -338,6 +338,13 @@
      "set": []
     },
     {
+     "text": "Is that a person?",
+     "to": "person",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
      "text": "(leave)",
      "to": "end",
      "open": null,
@@ -361,7 +368,28 @@
    ],
    "replies": [
     {
-     "text": "Never.",
+     "text": "What are you doing?",
+     "to": "doing",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "Is that a person?",
+     "to": "person",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "Who are you?",
+     "to": "who",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "(leave)",
      "to": "end",
      "open": null,
      "thinker": null,

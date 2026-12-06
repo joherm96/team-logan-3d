@@ -1,5 +1,6 @@
 export const STR=Object.freeze({
 keyRead:(label)=>`E · Read ${label}`,
+keyCallTrain:"E · Call the train",
 keyOpen:"E · Open page",
 coming:"Opens when it is posted",
 comingToast:(label)=>`${label} · Opens when it is posted`,

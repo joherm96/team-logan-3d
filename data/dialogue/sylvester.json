@@ -315,6 +315,13 @@
      "set": []
     },
     {
+     "text": "You don't like company much.",
+     "to": "company",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
      "text": "(leave)",
      "to": "end",
      "open": null,
@@ -338,7 +345,28 @@
    ],
    "replies": [
     {
-     "text": "Going.",
+     "text": "What do you do down here?",
+     "to": "job",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "You don't like company much.",
+     "to": "company",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "Do the hosts hurt?",
+     "to": "hurt",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "(leave)",
      "to": "end",
      "open": null,
      "thinker": null,

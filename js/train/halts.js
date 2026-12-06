@@ -18,7 +18,14 @@ pariah:{tag:"S1E5 Contrapasso",line:"El Lazo's train, S1E5 / S1E7",body:"A freig
 endline:{tag:"S1E7 Trompe L'Oeil",line:"Ghost Nation masks, S1E7",body:"Ghost Nation masks on poles line the tracks, as seen from the train (S1E7 Trompe L'Oeil)."},
 escalante:{tag:"S2E3 Virtu e Fortuna",line:"Wyatt's trail, S2E3",body:"A stub of rail lies buried in the sand at Escalante, on the trail Wyatt's story follows (S2E3 Virtu e Fortuna)."},
 });
-export function layoutHalts(route,walkable,skip=["sweetwater"]){
+export const HALT_LANDMARK=Object.freeze({forlorn:"fort-forlorn-hope",mudas:"las-mudas",pariah:"pariah",endline:"end-of-the-line",escalante:"escalante"});
+export const yawToward=(fx,fz,tx,tz)=>Math.atan2(fx - tx,fz - tz);
+export function haltFaces(landmarks){
+const items=(landmarks&&landmarks.items)||[],out={};
+for(const[hid,lid]of Object.entries(HALT_LANDMARK)){const it=items.find((q)=>q.id===lid);if(it&&it.pos)out[hid]={x:it.pos[0],z:it.pos[1]};}
+return out;
+}
+export function layoutHalts(route,walkable,skip=["sweetwater"],faces={}){
 const out=[],t={x:0,z:0,h:0};
 route.stops.forEach((s,i)=>{
 if(skip.includes(s.id)||!route.adj[i].length)return;
@@ -34,7 +41,7 @@ if(ok){side=sd;break;}
 const cx=s.x + nx*side*PLAT.off,cz=s.z + nz*side*PLAT.off;
 out.push({
 i,id:s.id,label:s.label,x:s.x,z:s.z,h:h + Math.PI,side,walkable:ok,
-plat:{cx,cz,rot:h},stand:{x:cx,z:cz,yaw:Math.atan2(nx*side,nz*side)},
+plat:{cx,cz,rot:h},stand:{x:cx,z:cz,yaw:faces[s.id]? yawToward(cx,cz,faces[s.id].x,faces[s.id].z):Math.atan2(nx*side,nz*side)},
 sign:{x:cx + tx*5,z:cz + tz*5,rot:h,face:-side},card:HALT_CARDS[s.id]||null,
 });
 });
@@ -57,7 +64,7 @@ return tex;
 }
 export function createHalts(opts){
 const{route,heightAt,cars}=opts;
-const halts=layoutHalts(route,opts.walkable);
+const halts=layoutHalts(route,opts.walkable,undefined,opts.faces||{});
 const group=new THREE.Group();
 group.name="ride-halts";
 const parts=[];
@@ -168,10 +175,11 @@ const quad=(a,b,cc,d,hex)=>{
 c.set(hex);
 for(const v of[a,b,cc,a,cc,d]){pos.push(v[0],v[1],v[2]);col.push(c.r,c.g,c.b);}
 };
-for(const L of lines){
+for(let li=0;li<lines.length;li++){
+const L=lines[li];
 for(let i=0;i + 1<L.length;i++){
 const a=L[i],b=L[i + 1];
-if(Math.hypot(a[0]- ORIGIN[0],a[1]- ORIGIN[1])<TOWN_R&&Math.hypot(b[0]- ORIGIN[0],b[1]- ORIGIN[1])<TOWN_R)continue;
+if(li===0&&Math.hypot(a[0]- ORIGIN[0],a[1]- ORIGIN[1])<TOWN_R&&Math.hypot(b[0]- ORIGIN[0],b[1]- ORIGIN[1])<TOWN_R)continue;
 const dx=b[0]- a[0],dz=b[1]- a[1],len=Math.hypot(dx,dz)||1,nx=-dz / len,nz=dx / len;
 const ya=heightAt(a[0],a[1]),yb=heightAt(b[0],b[1]);
 const strip=(off,w,lift,hex)=>quad(

@@ -28,7 +28,7 @@ return Math.abs(b.u)<=hw&&b.v>=0&&b.v<=depth;
 }
 export function createThreshold(places,opts={}){
 const zoneTest=opts.zoneTest||segmentTouchesZone;
-const doors=places.filter((p)=>p.kind==="building").map((p)=>({p,armed:true}));
+const doors=places.filter((p)=>p.kind==="building"||p.kind==="station").map((p)=>({p,armed:true}));
 let prev=null;
 let cooldown=0;
 let pending=null;
@@ -66,7 +66,7 @@ if(vin<MIN_INWARD)continue;
 if(!zoneTest(faceCoords(d.p,last.x,last.z),faceCoords(d.p,now.x,now.z)))continue;
 d.armed=false;
 cooldown=DOOR_COOLDOWN;
-if(d.p.status==="coming"||!d.p.href)out.toast=d.p.id;else out.fire=d.p.id;
+if(d.p.kind!=="station"&&(d.p.status==="coming"||!d.p.href))out.toast=d.p.id;else out.fire=d.p.id;
 return out;
 }
 return out;

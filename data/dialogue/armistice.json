@@ -294,6 +294,13 @@
      "set": []
     },
     {
+     "text": "Where did you get that tattoo?",
+     "to": "ink",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
      "text": "(leave)",
      "to": "end",
      "open": null,
@@ -317,7 +324,28 @@
    ],
    "replies": [
     {
-     "text": "Right.",
+     "text": "Do you always do what Hector says?",
+     "to": "duty",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "Where's your horse?",
+     "to": "horse",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "Where did you get that tattoo?",
+     "to": "ink",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "(leave)",
      "to": "end",
      "open": null,
      "thinker": null,

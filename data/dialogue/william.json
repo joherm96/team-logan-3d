@@ -331,6 +331,13 @@
      "set": []
     },
     {
+     "text": "Is that a costume?",
+     "to": "hat",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
      "text": "(leave)",
      "to": "end",
      "open": null,
@@ -354,7 +361,28 @@
    ],
    "replies": [
     {
-     "text": "I know.",
+     "text": "Are you enjoying yourself?",
+     "to": "enjoy",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "Who do you want to be here?",
+     "to": "who",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "Is that a costume?",
+     "to": "hat",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "(leave)",
      "to": "end",
      "open": null,
      "thinker": null,
