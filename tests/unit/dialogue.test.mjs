@@ -67,7 +67,7 @@ test("src limits, forbidden words, status values", () => {
   const bad = /\b(exams?|ford|bernard|delos|arnold|elsie)\b/i;
   for (const [id, d] of Object.entries(chars)) {
     assert.ok(["draft", "reviewed", "approved"].includes(d.status), id);
-    assert.ok(SRC.test(d.overheadSrc) && d.overhead.split(/\s+/).length < 25, `${id} overhead`);
+    assert.ok((d.overheadSrc === "own" || SRC.test(d.overheadSrc)) && d.overhead.split(/\s+/).length < 25, `${id} overhead`);
     const texts = [d.name, d.overhead, d.farewell];
     for (const nd of Object.values(d.nodes)) {
       for (const b of nd.beats) {

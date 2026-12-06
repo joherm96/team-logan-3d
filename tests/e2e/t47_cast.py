@@ -1,7 +1,7 @@
-"""T47 the first four show characters in town (P3-07). Run: heavy python3 -P tests/e2e/t47_cast.py [outdir]
-Dolores and the Man in Black walk their routes, Maeve and Teddy stand at their anchors. Walking up shows "Talk to <Name>", E opens the panel
+"""T47 the ten show characters in town (P3-07, P3-11). Run: heavy python3 -P tests/e2e/t47_cast.py [outdir]
+Dolores and the Man in Black walk their routes, the other eight stand at their anchors. Walking up shows "Talk to <Name>", E opens the panel
 with that character's real opening line, hold stops the figure and release resumes it, the crowd adds at most 2 draw calls over ?crowd=0,
-the Low tier keeps all four, a 120 s parked soak opens no place by accident. Screenshots of each of the four at night."""
+the Low tier keeps eight (William and Logan are Medium and High only), a 120 s parked soak opens no place by accident. Screenshots of each of the ten at night."""
 import sys, os, math, json, threading, functools, http.server, socketserver
 from playwright.sync_api import sync_playwright
 
@@ -9,6 +9,8 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = sys.argv[1] if len(sys.argv) > 1 else "/tmp"
 os.makedirs(OUT, exist_ok=True)
 CAST = json.load(open(os.path.join(ROOT, "data", "cast.json")))["figures"]
+LOW = [c for c in CAST if "low" in c.get("tiers", ["low", "medium", "high"])]
+assert len(CAST) == 10 and len(LOW) == 8 and sorted(c["id"] for c in CAST) == sorted("dolores teddy mib maeve clementine hector armistice lawrence william logan".split())
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), functools.partial(Q, directory=ROOT))
@@ -32,7 +34,7 @@ def boot(p, quality="high", extra=""):
     for _ in range(60):
         if pg.evaluate("__logan.mode") == "WALK": break
         pg.evaluate("__logan.step(0.1)")
-    if extra != "&crowd=0": pg.wait_for_function("(__logan.ext('crowd.named') ? __logan.ext('crowd.named')().length : 0) === 4", timeout=60000)
+    if extra != "&crowd=0": pg.wait_for_function("(__logan.ext('crowd.named') ? __logan.ext('crowd.named')().length : 0) === %d" % (len(LOW) if quality == "low" else len(CAST)), timeout=60000)
     return b, pg, errs
 
 def steps(pg, n, dt=1/60): pg.evaluate("([n, dt]) => { for (let i = 0; i < n; i++) __logan.step(dt); }", [n, dt])
@@ -47,6 +49,7 @@ def on_route(f, c):
 def place(pg, id, d=2.2):
     """Stand d metres from the figure on the street side, looking at it."""
     f = fig(pg, id); c = next(c for c in CAST if c["id"] == id)
+    pg.evaluate("__logan.setPose({x: 0, z: 90, yaw: 0, pitch: 0})"); steps(pg, 4)  # clear the picker's hysteresis (William and Logan stand 1.2 m apart)
     if "route" in c: px, pz = f["x"], f["z"] + d
     else: s = -1 if f["x"] > 0 else 1; px, pz = f["x"] + s * d, f["z"]
     pg.evaluate("([x, z, yaw]) => __logan.setPose({x, z, yaw, pitch: 0})", [px, pz, math.atan2(-(f["x"] - px), -(f["z"] - pz))])
@@ -60,7 +63,7 @@ STATS = """async () => { __logan.step(0); for (let i = 0; i < 2; i++) await new 
 with sync_playwright() as p:
     b, pg, errs = boot(p, "high")
     check("walk starts", mode(pg) == "WALK")
-    check("all four named figures are in the crowd", sorted(f["id"] for f in named(pg)) == sorted(c["id"] for c in CAST))
+    check("all ten named figures are in the crowd", sorted(f["id"] for f in named(pg)) == sorted(c["id"] for c in CAST))
     steps(pg, 600)  # 10 s
     for c in CAST:
         f = fig(pg, c["id"])
@@ -123,9 +126,9 @@ with sync_playwright() as p:
 with sync_playwright() as p:
     b, pg, errs = boot(p, "low")
     nm = named(pg)
-    check("6. Low tier lists all four", len(nm) == 4, [f["id"] for f in nm])
+    check("6. Low tier lists exactly the eight Low talkers", sorted(f["id"] for f in nm) == sorted(c["id"] for c in LOW), [f["id"] for f in nm])
     check("6. the crowd renders in Low", pg.evaluate("__logan.stats().calls") > 0)
-    for c in CAST:
+    for c in LOW:
         place(pg, c["id"])
         check(f"6. Low: {c['id']} is talkable", pg.evaluate("__logan.state().promptKind") == "talk")
     hide_fade(pg); place(pg, "mib", 3.0); settle(pg); pg.screenshot(path=f"{OUT}/t47-low-mib.png")
@@ -137,7 +140,7 @@ with sync_playwright() as p:
         if mode(pg) != "WALK" or pg.evaluate("__logan.state().readerOpen"): opened = True; break
     check("7. 120 s parked: no place opened, mode stays WALK", not opened and mode(pg) == "WALK")
     check("7. nothing was visited", pg.evaluate("__logan.state().visited.length") == v0)
-    check("7. every figure is still on its post or route", all((on_route(fig(pg, c["id"]), c) if "route" in c else on_post(fig(pg, c["id"]), c)) for c in CAST))
+    check("7. every Low figure is still on its post or route", all((on_route(fig(pg, c["id"]), c) if "route" in c else on_post(fig(pg, c["id"]), c)) for c in LOW))
     check("no console errors (Low)", not errs, errs[:3])
     b.close()
 

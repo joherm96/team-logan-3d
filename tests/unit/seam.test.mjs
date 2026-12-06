@@ -17,9 +17,9 @@ test("seam: town.json has no invisible fences, world.limit 905 and a town box eq
   assert.equal(L.limit, 905);
 });
 
-test("seam: flag OFF (shipped): the player cannot leave the town box from any side, with the fences gone", () => {
-  assert.equal(FEATURES.radialLimit, false);
-  const area = L.playerArea();
+test("seam: flag OFF (explicit playerArea(false)): the player cannot leave the town box from any side, with the fences gone", () => {
+  assert.equal(FEATURES.radialLimit, true, "shipped ON since P3-10b");
+  const area = L.playerArea(false);
   assert.deepEqual(area, L.bounds);
   const c = createCollision(L.allColliders(), area);
   const [x0, x1] = L.bounds.x, [z0, z1] = L.bounds.z;
@@ -55,7 +55,7 @@ test("seam: clicks follow the heightfield and clamp to the player area, not the 
   assert.ok(up.t < flat.t && Math.abs(up.y - 1) < 1e-6, "a raised ground is hit sooner");
   assert.equal(intersectGround({ o: { x: 0, y: 1, z: 0 }, d: { x: 0, y: 1, z: 0 } }, () => 0), null);
   const far = rayFromPose({ x: -50, z: 90, yaw: Math.PI / 2, pitch: 0 }, 1.6, 70, 1, 0, -0.01);
-  assert.equal(pickPoint(L, far).x, L.bounds.x[0] + R, "flag off: town box");
+  assert.equal(pickPoint(L, far, L.playerArea(false)).x, L.bounds.x[0] + R, "flag off: town box");
   const on = pickPoint(L, far, L.playerArea(true));
   assert.ok(on.x < L.bounds.x[0] - 10, "flag on: past the old box " + on.x);
   assert.ok(Math.hypot(on.x - ORIGIN[0], on.z - ORIGIN[1]) <= LIMITS.player - R + 1e-6);

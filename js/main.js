@@ -92,8 +92,10 @@ async function boot() {
     camera.rotation.set(p.pitch || 0, p.yaw, 0, "YXZ");
   };
   const render = () => { applyCamera(); renderer.render(scene, camera); };
+  const chunkAt = () => { app.chunks.group.visible = app.mode.current !== "MAP"; /* the diorama map shows the plate, not the land */ const p = app.controls.pose(); app.chunks.update(p.x, p.z, app.world.tier || pick.tier, app.mode.overview() ? "overview" : "walk"); };
   app.tick = (dt) => {
     app.mode.update(dt);
+    if (app.chunks) chunkAt(); // land beyond the town (P3-10b): load/unload around the player before the feet are read
     app.controls.update(dt);
     if (app.interact && app.interact.update) app.interact.update(dt);
     app.world.update(dt);
@@ -131,6 +133,7 @@ async function boot() {
   import("./ui/nametags.js").then((m) => { app.nametags = m.initNametags(app); }).catch((err) => console.error("nametags:", err)); // P3-09a: after hooks, so app.hooks exists
   import("./ui/help.js").then((m) => { app.help = m.initHelp(app); }).catch((err) => console.error("help:", err)); // P3-03: Controls button + H card
   import("./interact/landmarks.js").then((m) => m.initLandmarks(app)).then((l) => { app.landmarks = l; }).catch((err) => console.error("landmarks:", err)); // P3-14: landmarks, card, compass, B = back to town
+  import("./world/landmarks/index.js").then((m) => { app.places = m.initPlaces(app); }).catch((err) => console.error("places:", err)); // P3-15a: Escalante, Maze hill extras, cemetery
   import("./train/index.js").then((m) => m.initTrain(app)).then((t) => { app.train = t; }).catch((err) => console.error("train:", err)); // P3-12: Sweetwater train (call, wait, leave)
   import("./dialogue/index.js").then((m) => m.initDialogue(app)).then((d) => { app.dialogue = d; }).catch((err) => console.error("dialogue:", err)); // P3-06: talk loop, after help so its row hook exists
   if (flags.obs || /[?&]perf=1/.test(location.search)) exposePerf(window, perf);
@@ -144,6 +147,20 @@ async function boot() {
   });
   render();
   performance.mark("first-frame");
+  // P3-10b: the land beyond the town loads after the first frame (lazy), 12 chunk builds per update to spread the cost.
+  import("./world/chunks.js").then((m) => {
+    const chunks = m.createChunks({ maxBuilds: 12, budgetMs: flags.test ? Infinity : 6 });
+    scene.add(chunks.group);
+    app.chunks = chunks;
+    if (app.world && typeof app.world.register === "function") app.world.register({ setRig: (n) => chunks.setRig(n) }); // day ground for LANDING / MAP
+    // test/obs hook: __logan.ext("chunks")() -> counts; ("chunks")(x, z) also gives the mesh ground height there
+    if (app.hooks) app.hooks.register("chunks", (x, z) => ({
+      loaded: chunks.stats.loaded, tris: chunks.stats.tris, built: chunks.stats.built, disposed: chunks.stats.disposed,
+      far: camera.far, tier: app.world.tier || pick.tier, ground: Number.isFinite(x) ? chunks.groundAt(x, z) : null,
+      camY: camera.position.y, colliders: chunks.colliders.size, meshes: chunks.group.children.length,
+    }));
+    chunkAt();
+  }).catch((err) => console.error("chunks:", err));
   clearTimeout(slowTimer);
   setProgress(1);
   document.documentElement.classList.add("ready");

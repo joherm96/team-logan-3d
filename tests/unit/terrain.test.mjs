@@ -13,7 +13,7 @@ function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>>
 const dO = (x, z) => Math.hypot(x - ORIGIN[0], z - ORIGIN[1]);
 
 for (const tier of ["high", "medium", "low"]) {
-  test(`5 (${tier}): surfaceAt matches a downward raycast at 300 seeded points; 0 for r < 400`, () => {
+  test(`5 (${tier}): surfaceAt: the town fan is flat 0 and the mesh stops at r 150; beyond it surfaceAt is height.js (P3-10b)`, () => {
     const T = makeTerrain(tier);
     const rnd = rng(42), rc = new THREE.Raycaster(), mesh = T.mesh;
     mesh.updateMatrixWorld();
@@ -23,11 +23,14 @@ for (const tier of ["high", "medium", "low"]) {
       rc.set(new THREE.Vector3(x, 500, z), new THREE.Vector3(0, -1, 0));
       mesh.material.side = THREE.DoubleSide;
       const hit = rc.intersectObject(mesh, false);
-      // ribbons are part of the mesh: take the lowest hit (the terrain triangle underneath)
-      assert.ok(hit.length > 0, `hit at ${x.toFixed(0)},${z.toFixed(0)}`);
-      const lowest = Math.min(...hit.map((h) => h.point.y));
-      assert.ok(Math.abs(lowest - T.surfaceAt(x, z)) < 1e-4, `r=${r.toFixed(0)} raycast ${lowest} vs ${T.surfaceAt(x, z)}`);
-      if (r < 400) assert.equal(T.surfaceAt(x, z), 0, "flat table inside 400 m"); else if (T.surfaceAt(x, z) > 1) relief++;
+      if (r < 149) {
+        assert.ok(hit.length > 0, `hit at ${x.toFixed(0)},${z.toFixed(0)}`);
+        assert.ok(Math.abs(Math.min(...hit.map((h) => h.point.y)) - T.surfaceAt(x, z)) < 1e-4);
+        assert.equal(T.surfaceAt(x, z), 0, "flat town ground");
+      } else if (r > 152) {
+        assert.equal(hit.length, 0, `no old ground beyond the town at r=${r.toFixed(0)}`); // chunks.js draws it
+        if (T.surfaceAt(x, z) > 1) relief++;
+      }
     }
     assert.ok(relief > 10, "relief exists in the far ring: " + relief);
   });
@@ -89,7 +92,7 @@ test("11: initWorld has no mesas and no 1400 m plane; terrain covers the far rin
   const ground = meshes.filter((m) => m.name === "ground");
   assert.equal(ground.length, 1);
   ground[0].geometry.computeBoundingBox();
-  assert.ok(ground[0].geometry.boundingBox.max.x - ground[0].geometry.boundingBox.min.x >= 2600, "terrain reaches r 1300");
+  assert.ok(ground[0].geometry.boundingBox.max.x - ground[0].geometry.boundingBox.min.x <= 400, "P3-10b: the old ground is the town only (chunks.js draws the land)");
   assert.ok(CAMERA_FAR >= 1400 && CAMERA_FAR > SKY_RADIUS && SKY_RADIUS === 1300);
   assert.equal(typeof w.surfaceAt, "function");
   assert.equal(w.surfaceAt(0, 0), 0);

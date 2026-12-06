@@ -40,9 +40,9 @@ function makeApp({ reduced = false } = {}) {
   return app;
 }
 
-test("DIORAMA_FAR is CAMERA_FAR from biome-data.js (1400)", () => {
+test("DIORAMA_FAR is CAMERA_FAR from biome-data.js (2600 since P3-10b)", () => {
   assert.equal(DIORAMA_FAR, CAMERA_FAR);
-  assert.equal(DIORAMA_FAR, 1400);
+  assert.equal(DIORAMA_FAR, 2600);
   assert.match(readFileSync(new URL("../../js/map/diorama.js", import.meta.url), "utf8"), /^export const DIORAMA_FAR = CAMERA_FAR;$/m);
 });
 

@@ -32,7 +32,8 @@ test("1: on the day rig the terrain near the town is no darker than the desert b
       const l = lum(col.getX(i), col.getY(i), col.getZ(i));
       if (r < 300) nearMin = Math.min(nearMin, l); else if (r < 420) far.push(l);
     }
-    const farMean = far.reduce((a, c) => a + c, 0) / far.length;
+    const d = new THREE.Color(TERRAIN.desert); // P3-10b: the old ground stops at r 150, so compare with the desert colour itself
+    const farMean = far.length ? far.reduce((a, c) => a + c, 0) / far.length : lum(d.r, d.g, d.b);
     assert.ok(nearMin >= farMean * 0.95, `${tier}: darkest near vertex ${nearMin.toFixed(4)} vs desert ${farMean.toFixed(4)}`);
     // the night look keeps its dark ground by the lanterns
     b.setRig("night");

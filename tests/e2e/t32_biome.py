@@ -142,7 +142,8 @@ def core(chk, b, site_base, OUT, TIERS):
         set_pose(40, 76, -math.pi / 2)  # street side, north of the depot, facing east
         hold(["KeyW"], 240)  # 4 s at 7 m/s: far enough to reach the x = 60 bound
         q = pose()
-        check(f"[{tier}] c. walking east past the depot's north end reaches the platform edge", 59.5 <= q["x"] <= 59.6 + 1e-3 and abs(q["z"] - 76) < 0.05, q)
+        # P3-10b: the box wall is gone (FEATURES.radialLimit on, limit r 905), so the walk goes past the old x = 60 bound
+        check(f"[{tier}] c. walking east past the depot's north end now goes beyond the old x = 60 box wall", q["x"] > 60.5 and abs(q["z"] - 76) < 0.05, q)
         set_pose(58, 77, 0)  # on the boards, facing north: walk the platform past the depot
         zs = []
         pg.keyboard.down("KeyW")
@@ -156,7 +157,7 @@ def core(chk, b, site_base, OUT, TIERS):
         set_pose(58, 60, 0)
         hold(["KeyD"], 120)
         x = pose()["x"]
-        check(f"[{tier}] c. hold D 2 s on the platform: x stops at the edge (59.4 < x <= 59.6)", 59.4 < x <= 59.6 + 1e-3, round(x, 3))
+        check(f"[{tier}] c. hold D 2 s on the platform: x is no longer held at the old box edge (P3-10b radial limit)", x > 60.5, round(x, 3))
         set_pose(58, 60, -3 * math.pi / 4)  # facing SE down the line
         s_tr, s_te = sp("track:60"), sp("trestle")
         check(f"[{tier}] c. from the platform facing SE the track south of the stop is on screen", s_tr["visible"], s_tr)
@@ -173,10 +174,12 @@ def core(chk, b, site_base, OUT, TIERS):
             set_pose(sx, sz, yaw)
             hold(["ShiftLeft", "KeyW"], 120)
             v = pose()[axis]
-            check(f"[{tier}] c. run into the {name}: held at {lim}", (v >= lim - 1e-3) if sign < 0 else (v <= lim + 1e-3), round(v, 3))
+            pq = pose(); rad = math.hypot(pq["x"], pq["z"] - 23)
+            # P3-10b: the box wall became the radial limit; the old bound no longer holds, only r <= 905 - 0.4 does
+            check(f"[{tier}] c. run into the {name}: passes the old bound {lim} and stays inside r 905", ((v < lim - 0.5) if sign < 0 else (v > lim + 0.5)) and rad <= 905 - 0.4 + 1e-3, (round(v, 3), round(rad, 1)))
         set_pose(0, 90, 0)
         hold(["KeyS"], 120)
-        check(f"[{tier}] c. gate apron: hold S, z <= 95.6", pose()["z"] <= 95.6 + 1e-3, round(pose()["z"], 3))
+        check(f"[{tier}] c. gate apron: hold S now leaves the old box (z > 96, P3-10b radial limit)", pose()["z"] > 96, round(pose()["z"], 3))
         # invisible: from 4.4 m the fence would fill rows 58-79 % of the view with posts every 2 m; each row must stay uniform
         set_pose(-55, 30, math.pi / 2)
         bb = pg.evaluate("(() => { const r = document.querySelector('canvas').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })()")

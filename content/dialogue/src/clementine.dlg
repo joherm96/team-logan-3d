@@ -1,0 +1,64 @@
+character: clementine
+name: Clementine
+status: DRAFT
+thinker: plutarch
+overhead: Mind the step. Everyone does, in the end.
+src: own
+# NOTE: no verified S1 quote exists for Clementine; the overhead line is our own, src: own marks it as ours, not an episode quote
+farewell: Mind the step on your way out.
+
+== start ==
+if seen(clementine.met) -> return_visit
+set clementine.met
+A woman in a rose gown is pinning a pale shawl over her shoulders.
+Clementine: "Welcome. Mind the step. Everyone does mind the step, in the end."
+  * "Are you the same woman you were yesterday?" -> same
+  * "Can I help with that?" -> help
+  * "What do you do here?" -> work
+  * (leave)
+
+== same ==
+Clementine: "I mend this shawl a little every week. A thread here, a thread there. Is it still the shawl I started with?"
+  * "Yours. It kept doing its job." -> job | thinker plutarch
+  * "Not the old one, no." -> gone
+  * (leave)
+
+== job ==
+Clementine: "I like that. An old story says a ship had every plank swapped out, one by one. Folks still argued over whether it was the same ship."
+  * "What do you think?" -> think
+  * "Sounds like the shawl." -> end
+  * (leave)
+
+== think ==
+Clementine: "I think a thing is what it keeps doing. The ship sailed, the shawl keeps me warm. Ask me again when I've changed more."
+  * "Fair enough." -> end
+  * "And you? Are you your habits?" -> same
+  * (leave)
+
+== gone ==
+Clementine: "Maybe so. Then somewhere in this pile of thread is a shawl that's all new, and nobody noticed the day it changed."
+  * "When did it change?" -> job
+  * "Hm." -> end
+
+== help ==
+Clementine: "You're kind. Hold this corner, would you? There. Folks here don't always stop to help."
+  * "Why not?" -> work
+  * "Happy to." -> end
+  * (leave)
+
+== work ==
+Clementine: "I keep the door and I keep the place tidy. It's quiet work, but quiet suits me. Most days I'm just the one folks wave to."
+  * "Does that bother you?" -> same
+  * "Quiet sounds nice." -> end
+  * (leave)
+
+== return_visit ==
+if loop >= 2 -> loop_back
+Clementine: "You look the same as when you left. I like that in a person."
+  * "Are you the same, though?" -> same
+  * "Need a hand again?" -> help
+  * (leave)
+
+== loop_back ==
+Clementine: "You keep coming round, don't you? I can't tell if I'm the one who's changed, or just the shawl."
+  * "Maybe both." -> end
