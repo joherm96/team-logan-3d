@@ -18,6 +18,7 @@ import { CAR_OFFSETS } from "./controller.js";
 import { trackPath } from "../world/biome-data.js";
 import { heightAt, walkable } from "../world/height.js";
 
+const SEAT_X = 0.55, SEAT_Y = 2.4; // eye position in the first coach: metres right of the centreline, above the railhead
 const CAPTIONS = { whistle: "A train whistle", brake: "Brakes squeal", bell: "A bell rings", clatter: "Wheels on the rails" };
 const MIND = "Mind the train";
 
@@ -77,10 +78,13 @@ export async function initTrain(app, env = {}) {
   const trip = { after: [], steps: null, hold: 0 };
   let arrivedT = 0, lastPoseX = 0, lastPoseZ = 0;
   const inRide = () => ride.out.phase !== "idle";
+  const walkCam = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 }; // the player's own view from the platform while the "Where to?" list is open
   const camFn = () => {
-    const sd = ride.out.seat;
-    cam.x = sd.x; cam.y = sd.y; cam.z = sd.z;
-    cam.yaw = sd.yaw + Math.PI + look.yaw; // heading h = atan2(dx, dz); the camera looks along (-sin yaw, -cos yaw)
+    if (ride.out.phase === "choosing") return walkCam;
+    // window seat: inside the first coach (car 2), right-hand window, eye 0.55 m in from the wall; base view looks out sideways
+    const c = rideCars[2], hs = Math.sin(c.h), hc = Math.cos(c.h);
+    cam.x = c.x + hc * SEAT_X; cam.z = c.z - hs * SEAT_X; cam.y = c.y + SEAT_Y;
+    cam.yaw = c.h - Math.PI / 2 + look.yaw;
     cam.pitch = look.pitch;
     return cam;
   };
@@ -89,16 +93,17 @@ export async function initTrain(app, env = {}) {
     const hl = halts.find(i);
     return hl ? hl.stand : { x: route.stops[i].x + 4.6, z: route.stops[i].z, yaw: Math.PI / 2 };
   };
-  const clampPitch = (v) => (v < -1 ? -1 : v > 1 ? 1 : v);
+  const clampPitch = (v) => (v < -0.4 ? -0.4 : v > 0.5 ? 0.5 : v); // only what the window shows: no looking through the walls
+  const clampYaw = (v) => (v < -0.8 ? -0.8 : v > 0.8 ? 0.8 : v);
   const cv = app.three && app.three.canvas;
   if (cv && cv.addEventListener) {
     cv.addEventListener("pointerdown", () => { if (inRide()) look.drag = true; });
-    win.addEventListener("pointermove", (e) => { if (look.drag && inRide()) { look.yaw -= (e.movementX || 0) * 0.004; look.pitch = clampPitch(look.pitch - (e.movementY || 0) * 0.004); } });
+    win.addEventListener("pointermove", (e) => { if (look.drag && inRide()) { look.yaw = clampYaw(look.yaw - (e.movementX || 0) * 0.004); look.pitch = clampPitch(look.pitch - (e.movementY || 0) * 0.004); } });
     win.addEventListener("pointerup", () => { look.drag = false; });
   }
   win.addEventListener("keydown", (e) => {
     if (!inRide() || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.code === "ArrowLeft") look.yaw += 0.1; else if (e.code === "ArrowRight") look.yaw -= 0.1;
+    if (e.code === "ArrowLeft") look.yaw = clampYaw(look.yaw + 0.1); else if (e.code === "ArrowRight") look.yaw = clampYaw(look.yaw - 0.1);
     else if (e.code === "ArrowUp") look.pitch = clampPitch(look.pitch + 0.08); else if (e.code === "ArrowDown") look.pitch = clampPitch(look.pitch - 0.08);
   });
 
@@ -107,6 +112,8 @@ export async function initTrain(app, env = {}) {
     if (!app.mode.request("RIDE")) return false;
     if (!ride.board(i, h)) { app.mode.request("WALK"); return false; }
     linger.on = false; look.yaw = look.pitch = 0; look.drag = false; arrivedT = 0;
+    const wp = pose();
+    if (wp) { walkCam.x = wp.x; walkCam.z = wp.z; walkCam.y = (Number.isFinite(wp.y) ? wp.y : heightAt(wp.x, wp.z)) + 1.65; walkCam.yaw = wp.yaw || 0; walkCam.pitch = wp.pitch || 0; }
     if (app.cameraRig) app.cameraRig.setOverride(camFn); // after entering RIDE: the rig clears itself when the mode is left
     const entries = ride.destinations().map((d) => ({ index: d, label: route.stops[d].label }));
     hud.showList(entries, chooseDest, cancelRide);
@@ -204,7 +211,8 @@ export async function initTrain(app, env = {}) {
     const p = inRide() ? null : ctx && ctx.pose ? ctx.pose : pose();
     halts.update(dt, p);
     if (linger.on) { linger.t += dt; linger.fade = linger.t > 5 ? Math.min(1, (linger.t - 5) / 1.5) : 0; if (linger.fade >= 1) linger.on = false; }
-    if (inRide()) { poseRideCars(); mesh.update(rideCars, 0, true); }
+    if (!inRide()) mesh.setSeated(false);
+    if (inRide()) { poseRideCars(); mesh.update(rideCars, 0, true); mesh.setSeated(ride.out.phase !== "choosing"); }
     else if (halts.visible()) mesh.update(rideCars, 0, true);
     else if (linger.on) mesh.update(rideCars, linger.fade, true);
     else { ctl.update(dt, { pose: p, mode, rail: ghost }); mesh.update(ctl.cars, ctl.fade, ctl.visible); }

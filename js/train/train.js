@@ -48,16 +48,30 @@ export function carSpecs() {
     box(2.5, 0.12, 11.9, 0, 0.98, 0, COL.trim),
     ...wheels([-4.2, -3.3, 3.3, 4.2], 0.4),
   ];
+  // The seat: the inside of the first coach (car 2), shown as car 4 only while riding (the real coach, loco and tender are hidden then).
+  // Right-hand wall has one window opening (z -1.1..1.1, y 1.9..3.0) with sill, head and jamb trim; the camera sits at x 0.55, y 2.4, z 0.
+  const seat = () => {
+    const W = COL.red, T = COL.trim, D = COL.redDark, L = 11.4;
+    return [
+      box(2.6, 0.12, L, 0, 1.0, 0, 0x2a1a14), box(2.6, 0.12, L, 0, 3.3, 0, D),
+      box(0.12, 2.3, L, -1.3, 2.15, 0, W), box(2.6, 2.3, 0.12, 0, 2.15, -L / 2, W), box(2.6, 2.3, 0.12, 0, 2.15, L / 2, W),
+      box(0.12, 0.9, L, 1.3, 1.45, 0, W), box(0.12, 0.3, L, 1.3, 3.15, 0, W), // wall below the sill and above the head
+      box(0.12, 1.1, L / 2 - 1.1, 1.3, 2.45, -(L / 2 + 1.1) / 2, W), box(0.12, 1.1, L / 2 - 1.1, 1.3, 2.45, (L / 2 + 1.1) / 2, W), // between windows
+      box(0.34, 0.1, 2.5, 1.18, 1.92, 0, T), box(0.3, 0.1, 2.5, 1.18, 3.0, 0, T), // sill, head
+      box(0.3, 1.2, 0.1, 1.18, 2.45, -1.15, T), box(0.3, 1.2, 0.1, 1.18, 2.45, 1.15, T), // jambs
+      box(0.5, 0.5, 1.0, -0.9, 1.35, -0.2, D), box(0.5, 0.7, 0.15, -0.9, 1.7, 0.3, D), // a bench
+    ];
+  };
   const glow = (len, windows) => {
     const out = [];
     for (let i = 0; i < windows; i++) { const z = -len / 2 + (len / windows) * (i + 0.5); for (const sd of [-1, 1]) out.push(box(0.06, 0.8, 0.85, sd * 1.42, 2.4, z, GLOW.window)); }
     return out;
   };
   return {
-    solid: [loco, tender, coach(COL.red), coach(COL.redDark)],
+    solid: [loco, tender, coach(COL.red), coach(COL.redDark), seat()],
     glow: [
       [box(0.55, 0.55, 0.2, 0, 2.0, 4.15, GLOW.lamp), box(1.4, 0.7, 0.1, 0, 1.8, -4.2, GLOW.fire)],
-      [], glow(CAR_LENS[2], 5), glow(CAR_LENS[3], 5),
+      [], glow(CAR_LENS[2], 5), glow(CAR_LENS[3], 5), [],
     ],
   };
 }
@@ -80,7 +94,7 @@ function build(specLists) {
   return geo;
 }
 
-const VERT_DECL = "attribute float aCar; uniform vec4 uCar[4];";
+const VERT_DECL = "attribute float aCar; uniform vec4 uCar[5]; uniform float uHide[5];";
 function shaded(base, name, uniforms) {
   const m = base.clone();
   m.onBeforeCompile = (shader) => {
@@ -88,7 +102,7 @@ function shaded(base, name, uniforms) {
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\n" + VERT_DECL)
       .replace("#include <beginnormal_vertex>", "vec4 cpN = uCar[int(aCar + 0.5)]; float csN = cos(cpN.w), snN = sin(cpN.w); vec3 objectNormal = vec3(normal.x * csN + normal.z * snN, normal.y, -normal.x * snN + normal.z * csN);")
-      .replace("#include <begin_vertex>", "vec4 cp = uCar[int(aCar + 0.5)]; float cs = cos(cp.w), sn = sin(cp.w); vec3 transformed = vec3(position.x * cs + position.z * sn + cp.x, position.y + cp.y, -position.x * sn + position.z * cs + cp.z);");
+      .replace("#include <begin_vertex>", "vec4 cp = uCar[int(aCar + 0.5)]; float cs = cos(cp.w), sn = sin(cp.w); vec3 transformed = vec3(position.x * cs + position.z * sn + cp.x, position.y + cp.y - uHide[int(aCar + 0.5)] * 600.0, -position.x * sn + position.z * cs + cp.z);");
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", "#include <common>\nuniform float uFade; uniform vec3 uFogCol;")
       .replace("#include <dithering_fragment>", "#include <dithering_fragment>\n gl_FragColor.rgb = mix(gl_FragColor.rgb, uFogCol, uFade);");
@@ -101,7 +115,7 @@ function shaded(base, name, uniforms) {
 export function createTrainMesh() {
   const specs = carSpecs();
   const solidGeo = build(specs.solid), glowGeo = build(specs.glow);
-  const uniforms = { uCar: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, -50, 0, 0)) }, uFade: { value: 0 }, uFogCol: { value: new THREE.Color(PAL.fog) } };
+  const uniforms = { uCar: { value: [0, 1, 2, 3, 4].map(() => new THREE.Vector4(0, -50, 0, 0)) }, uHide: { value: [0, 0, 0, 0, 1] }, uFade: { value: 0 }, uFogCol: { value: new THREE.Color(PAL.fog) } };
   const solidMat = shaded(toon(), "logan-train", uniforms);
   const glowMat = shaded(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), "logan-train-glow", uniforms);
   const mesh = new THREE.Mesh(solidGeo, solidMat), glowMesh = new THREE.Mesh(glowGeo, glowMat);
@@ -116,7 +130,13 @@ export function createTrainMesh() {
     update(cars, fade, visible) {
       group.visible = api.shown = !!visible;
       for (let i = 0; i < 4; i++) { const c = cars[i]; uniforms.uCar.value[i].set(c.x, c.y, c.z, c.h); }
+      uniforms.uCar.value[4].copy(uniforms.uCar.value[2]);
       uniforms.uFade.value = fade;
+    },
+    /** Seated: hide the loco, tender and the ridden coach's shell and glow, show the coach interior (car 4). Uniform writes only. */
+    setSeated(on) {
+      const h = uniforms.uHide.value, v = on ? 1 : 0;
+      h[0] = h[1] = h[2] = v; h[4] = 1 - v;
     },
     setTier(name) {
       if (name === api.tier) return false;

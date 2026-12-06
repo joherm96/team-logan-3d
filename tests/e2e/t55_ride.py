@@ -37,6 +37,22 @@ def to_walk(pg):
         pg.evaluate("__logan.step(0.1)")
     return pg.evaluate("__logan.mode") == "WALK"
 
+GLOW_JS = """async (b64) => {
+  const bm = await createImageBitmap(await (await fetch('data:image/png;base64,' + b64)).blob());
+  const c = document.createElement('canvas'); c.width = bm.width; c.height = bm.height;
+  const g = c.getContext('2d'); g.drawImage(bm, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data;
+  let n = 0, tot = 0; const cells = new Array(64).fill(0);
+  for (let y = 0; y < c.height; y += 2) for (let x = 0; x < c.width; x += 2) {
+    const i = (y * c.width + x) * 4, r = d[i], gg = d[i + 1], b = d[i + 2]; tot++;
+    if (r > 215 && gg > 150 && gg < 225 && b > 60 && b < 150 && r - b > 90) { n++; cells[Math.floor(x * 8 / c.width) + 8 * Math.floor(y * 8 / c.height)]++; }
+  }
+  return [n / tot, Math.max(...cells) / (tot / 64)];
+}"""
+def glow_frac(pg, path):
+    """Fraction of pixels in near-pure window-glow orange (0xffc46b, unlit), and the biggest 8x8-grid cell's fill."""
+    import base64
+    return pg.evaluate(GLOW_JS, base64.b64encode(open(path, "rb").read()).decode())
+
 def settle(pg):
     pg.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r())))")
     pg.wait_for_timeout(600)
@@ -74,6 +90,8 @@ with sync_playwright() as p:
     labels = [i["label"] for i in r["list"]["items"]]
     check("the list names the stops", "Pariah Halt" in labels and "End of the Line" in labels and "Escalante Halt" in labels, labels)
     settle(pg); pg.screenshot(path=os.path.join(OUT, "t55_list.png"))
+    f, c = glow_frac(pg, os.path.join(OUT, "t55_list.png"))
+    check("list shot: no window-glow slab (orange < 2.5% of the frame, no cell > 45%)", f < 0.025 and c < 0.45, (round(f, 4), round(c, 3)))
     pg.keyboard.press("Digit3"); steps(1)   # numbers 1-5: forlorn, mudas, pariah, endline, escalante
     r = rs()
     check("Digit3 picks Pariah Halt", r["phase"] == "departing" and r["dest"] == 3, (r["phase"], r["dest"]))
@@ -91,8 +109,8 @@ with sync_playwright() as p:
     for k in range(len(pts)-1):
         dx, dz = pts[k+1][0]-pts[k][0], pts[k+1][1]-pts[k][1]; n = math.hypot(dx, dz) or 1
         fx, fz = -math.sin(pts[k][2]), -math.cos(pts[k][2])
-        if (dx*fx + dz*fz) / n > 0.7: fwd_ok += 1
-    check("the camera looks the way it travels", fwd_ok >= len(pts) - 2, (fwd_ok, len(pts)))
+        if abs(dx*fx + dz*fz) / n < 0.3: fwd_ok += 1   # window seat: the view is sideways to the travel
+    check("the camera looks out of the window (sideways to the travel)", fwd_ok >= len(pts) - 2, (fwd_ok, len(pts)))
     car = r["cars"][1]
     check("the train is posed under the seat", math.hypot(car["x"] - r["x"], car["z"] - r["z"]) < 25 and math.hypot(r["cam"]["x"] - r["x"], r["cam"]["z"] - r["z"]) < 3)
     check("player walk is frozen (jump does nothing)", (pg.keyboard.press("Space"), steps(3), rs()["mode"] == "RIDE")[2])
@@ -102,6 +120,9 @@ with sync_playwright() as p:
     check("drag looks around (yaw offset)", abs(r["look"]["yaw"]) > 0.2, r["look"])
     pg.keyboard.press("ArrowLeft"); pg.keyboard.press("ArrowLeft"); steps(1); settle(pg)
     pg.screenshot(path=os.path.join(OUT, "t55_seat.png"))
+    f, c = glow_frac(pg, os.path.join(OUT, "t55_seat.png"))
+    check("seat shot: no window-glow slab (orange < 3% of the frame, no cell > 30%)", f < 0.03 and c < 0.30, (round(f, 4), round(c, 3)))
+    check("camera sits inside the coach (within 1.3 m of the car centreline)", abs((r["cam"]["x"] - r["cars"][2]["x"]) * math.cos(r["cars"][2]["h"]) - (r["cam"]["z"] - r["cars"][2]["z"]) * math.sin(r["cars"][2]["h"])) < 1.3)
     check("panel shows Next: Pariah Halt", "Next: Pariah Halt" in pg.evaluate("document.getElementById('ride-panel').textContent"), pg.evaluate("document.getElementById('ride-panel').textContent"))
     # ---- skip ----
     pg.keyboard.press("Enter"); steps(1)
