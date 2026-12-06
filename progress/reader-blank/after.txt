@@ -1,0 +1,6 @@
+PASS Enter reaches WALK
+PASS reader body shows visible text before the page arrives {'len': 17, 'h': 753.8125, 'op': 1, 'sample': 'Opening the page…'}
+PASS loaded reader body: non-empty text, opacity > 0.5, height > 200 {'len': 23584, 'h': 753.8125, 'op': 1, 'sample': 'Skip to main content\n\nAll papers\n\nBuild 1 · Individual · Due'}
+PASS loading note gone once the page is in
+PASS T64
+EXIT 0
