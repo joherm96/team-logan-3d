@@ -19,3 +19,4 @@ All touched scripts stay DRAFT. Existing links kept: Dolores, Maeve, Teddy, Man 
 | host-jonah | Arnold | voice | "Jonah wrote about a choice made under pressure." (thinker milton) | Jonah's path is Arnold; the voice that sounded like orders is the pressure on a choice (Build 5, Milton). |
 
 Checks: build_dialogue exit 0, npm test exit 0, audit_release run.
+| build-6 (team) | James Delos | change | "My team wrote that a self is never finished." (thinker hegel) | He wanted "a fixed man, a finished one"; Build 6 is "The self is never finished becoming." (added by the lead) |
