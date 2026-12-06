@@ -141,8 +141,15 @@ function sceneMazeHill() { // S1E10: Dolores digs up the maze box in the graveya
   const b = wall(w, x, z, M.boxW, M.boxD, M.boxH, WOOD, 0.3), top = b.y + M.boxH;
   w.geos.push(box(0.66, 0.02, 0.44, x, top - 0.01, z, 0x1a1612, 0.3), mound(0.17, 0.05, 10, x, top + 0.01, z, PALE), post(0.09, 0.09, 0.05, 8, x, top + 0.03, z, 0x4a4640), mound(0.09, 0.02, 8, x, top + 0.08, z, 0x4a4640)); // open box, round maze toy
   w.geos.push(box(0.8, 0.05, 0.58, x - 0.22, b.y + M.boxH, z - 0.5, WOOD, 0.3, 0, -1.2)); // lid leaning against the box
-  wall(w, x + 1.1, z - 0.35, 1.3, 0.85, 0.24, 0x4a3c30, 0.5); // the dug dirt
-  { const sx = x - 1.1, sz = z + 0.45; w.raw(post(0.04, 0.04, M.shovelH, 6, sx, at(sx, sz), sz, WOOD, 0.2), sx, sz); w.geos.push(box(0.34, 0.42, 0.04, sx - 0.2, at(sx, sz) - 0.05, sz, IRON, 0, 0.2)); } // shovel stuck in the ground
+  // S1E10 digging set: the open pit beside the box (dark floor, raised earth lip), the spoil heap and loose clods, the spade stuck in the heap
+  const PIT = [x - 0.1, z + 0.95], pc = Math.cos(0.3), ps = Math.sin(0.3), P = (u, v) => [PIT[0] + u * pc + v * ps, PIT[1] - u * ps + v * pc];
+  { const [fx, fz] = P(0, 0); thin(w, fx, fz, 1.0, 0.7, 0x0c0907, 0.3, 0.02); } // pit floor, dark
+  for (const [u, v, ww, dd] of [[0, -0.42, 1.2, 0.16], [0, 0.42, 1.2, 0.16], [-0.58, 0, 0.16, 0.7], [0.58, 0, 0.16, 0.7]]) { const [lx, lz] = P(u, v); wall(w, lx, lz, ww, dd, 0.13, 0x4a3c30, 0.3, null, 0.05); } // earth lip round the pit
+  wall(w, x + 1.2, z + 0.95, 1.3, 0.85, 0.3, 0x4a3c30, 0.5); // the spoil heap
+  for (const [u, v, r] of [[1.9, 0.2, 0.2], [1.75, 1.6, 0.17], [-0.9, 0.2, 0.15], [0.6, 1.9, 0.16], [-1.1, 0.95, 0.14]]) { const cx = x + u, cz = z + v; w.raw(mound(r, r * 0.6, 6, cx, at(cx, cz), cz, 0x4a3c30), cx, cz); } // loose clods
+  { const sx = x + 0.95, sz = z + 0.55, y = at(sx, sz) + 0.3, lean = 0.2; // spade stuck in the heap: shaft, blade shoulders and the D-grip at the top
+    w.raw(post(0.04, 0.04, M.shovelH, 6, sx, y, sz, WOOD, lean), sx, sz);
+    w.geos.push(box(0.3, 0.42, 0.04, sx, y - 0.25, sz, IRON, 0, lean), box(0.05, 0.05, 0.28, sx - Math.sin(lean) * M.shovelH, y + Math.cos(lean) * M.shovelH, sz, WOOD)); }
   { const cx = x + 0.1, cz = z + 1.7; w.raw(cross(M.crossH, cx, at(cx, cz), cz, WOOD, 0.4, 0, 0.2 * k), cx, cz); }
   return w.done(x, z);
 }
