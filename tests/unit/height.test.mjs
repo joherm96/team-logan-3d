@@ -58,5 +58,5 @@ test("height: river distance, width and fords", () => {
   assert.equal(walkable(wet[0], wet[1]), false, "midstream is not walkable");
   assert.equal(terrain.walkable, walkable);
   assert.equal(walkable(0, 23), true);
-  assert.equal(FEATURES.radialLimit, false, "the radial limit ships OFF in P3-08");
+  assert.equal(FEATURES.radialLimit, true, "the radial limit is ON from P3-10b");
 });

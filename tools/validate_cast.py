@@ -5,7 +5,7 @@ Wall and door clearances are checked by tests/unit/crowd-named.test.mjs. Run: py
 import json, math, os, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-LOOKS = {"dolores", "teddy", "mib", "maeve"}
+LOOKS = {"dolores", "teddy", "mib", "maeve", "clementine", "hector", "armistice", "lawrence", "william", "logan"}
 errs = []
 
 def load(rel):

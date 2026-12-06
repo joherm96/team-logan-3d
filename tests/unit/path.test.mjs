@@ -123,7 +123,8 @@ test("pickPoint: building footprint beats the ground behind it; hosts and ground
   // ground hit far away is clamped to the bounds
   const far = pickPoint(layout, rayFromPose({ x: -50, z: 90, yaw: Math.PI / 2, pitch: 0 }, 1.6, 70, 16 / 9, 0, -0.01));
   assert.equal(far.type, "ground");
-  near(far.x, layout.bounds.x[0] + PLAYER_RADIUS, 1e-9);
+  assert.ok(far.x < layout.bounds.x[0] - 10, "P3-10b: radial limit, past the old town box " + far.x); // was the box wall
+  assert.ok(Math.hypot(far.x - 0, far.z - 23) <= 905 - PLAYER_RADIUS + 1e-6);
   assert.equal(pickPlace(layout, rayFromPose({ x: 0, z: 84, yaw: Math.PI, pitch: 0 }, 1.6, 70, 1, 0, 0)), null);
 });
 
