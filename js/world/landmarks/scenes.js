@@ -292,7 +292,7 @@ function sceneFort() { // S2E2-3: Craddock's Confederados: gallows and courtyard
     w.geos.push(flat(fx - 0.5, fz - 0.5, fx + 0.5, fz + 0.5, y + 0.03, 0x1c1814), post(0.07, 0.08, 0.7, 5, fx - 0.2, y + 0.04, fz, DARK_WOOD, 1.2, 0.5), post(0.07, 0.08, 0.7, 5, fx + 0.15, y + 0.04, fz + 0.1, DARK_WOOD, -1.2, 2.2));
     for (const [bx, bz, yw] of [[fx - 1.6, fz + 0.2, 0.2], [fx + 0.3, fz + 1.7, 1.7]]) wall(w, bx, bz, 1.5, 0.28, 0.28, WOOD, yw); }
   for (const [bx, bz] of [[x - 5.2, z - 0.4], [x - 4.4, z + 0.4]]) { const y = at(bx, bz); // water barrels by the courtyard well
-    w.raw(post(0.3, 0.3, 0.9, 8, bx, y, bz, DARK_WOOD), bx, bz); w.geos.push(post(0.315, 0.315, 0.05, 8, bx, y + 0.18, bz, IRON), post(0.315, 0.315, 0.05, 8, bx, y + 0.65, bz, IRON), flat(bx - 0.22, bz - 0.22, bx + 0.22, bz + 0.22, y + 0.91, 0x14110e)); }
+    w.raw(post(0.3, 0.3, 0.9, 8, bx, y, bz, DARK_WOOD), bx, bz); w.geos.push(post(0.315, 0.315, 0.05, 8, bx, y + 0.18, bz, IRON), post(0.315, 0.315, 0.05, 8, bx, y + 0.65, bz, IRON), mound(0.3, 0.025, 8, bx, y + 0.9, bz, LID)); }
   { const hx = x - 8, hz = z + 8.5; // hitching rail inside the west wall, clear of the gate lane
     for (const u of [-1.2, 1.2]) w.raw(post(0.07, 0.09, 1.3, 5, hx + u, at(hx + u, hz), hz, DARK_WOOD), hx + u, hz);
     w.geos.push(box(2.6, 0.1, 0.1, hx, at(hx, hz) + 1.05, hz, WOOD));
