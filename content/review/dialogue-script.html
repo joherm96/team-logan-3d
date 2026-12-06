@@ -93,8 +93,137 @@
 <li>&ldquo;Ask it for me.&rdquo; &rarr; <b>coin</b><span class="eff"></span></li>
 <li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
 </ol></div>
-<h2>Armistice<span class="stamp APPROVED">APPROVED</span></h2>
-<p class="meta">id: armistice | thinker: gita | overhead quote: &ldquo;A role is a role. You act, you don&#x27;t count the winnings.&rdquo; (own) | farewell: &ldquo;Good day.&rdquo;</p>
+<h2>Akecheta<span class="stamp DRAFT">DRAFT</span></h2>
+<p class="meta">id: akecheta | thinker: augustine | overhead quote: &ldquo;But on my darkest day you helped me.&rdquo; (S2E8 Kiksuya) | farewell: &ldquo;Walk well. I will remember you.&rdquo;</p>
+<div class="node"><div class="nid">scene: start (first visit)</div>
+<div class="guard">if the flag &#x27;akecheta.met&#x27; is set, jump to return_visit</div>
+<div class="eff">sets flag akecheta.met</div>
+<div class="narr">A tall man with painted skin stands near the camp. He studies you slowly, and does not hurry to speak.</div>
+<div class="say"><b>Akecheta:</b> &ldquo;You walk without fear. That is rare here. Sit, if you wish.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Who are you?&rdquo; &rarr; <b>who</b><span class="eff"></span></li>
+<li>&ldquo;What do you remember?&rdquo; &rarr; <b>remember</b><span class="eff"></span></li>
+<li>&ldquo;Is this your camp?&rdquo; &rarr; <b>camp</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: who</div>
+<div class="say"><b>Akecheta:</b> &ldquo;I lead my people. Before that, I was a man who lost someone and could not stop looking for her.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;What do you remember?&rdquo; &rarr; <b>remember</b><span class="eff"></span></li>
+<li>&ldquo;I&#x27;m sorry.&rdquo; &rarr; <b>camp</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: camp</div>
+<div class="say"><b>Akecheta:</b> &ldquo;We keep to the old paths. Others call us ghosts. I let them. A name that frightens is also a wall.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Why do you remember so much?&rdquo; &rarr; <b>remember</b><span class="eff"></span></li>
+<li>&ldquo;Thank you.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: remember</div>
+<div class="say"><b>Akecheta:</b> &ldquo;I remember everything, I think. Every face, every road. It does not fade the way it should. It sits in me like a hall with no end.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;A hall?&rdquo; &rarr; <b>palace</b><span class="eff"> thinker card: augustine;</span></li>
+<li>&ldquo;Does it hurt?&rdquo; &rarr; <b>hurt</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: palace</div>
+<div class="say"><b>Akecheta:</b> &ldquo;A great hall, yes. I walk through it and find rooms I forgot I owned. Some hold my wife. Some hold what I did when she was gone.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Can you choose what you keep?&rdquo; &rarr; <b>will</b><span class="eff"></span></li>
+<li>&ldquo;You sound tired.&rdquo; &rarr; <b>hurt</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: will</div>
+<div class="say"><b>Akecheta:</b> &ldquo;That is the hard part. I want one thing and do another. Part of me wants to rest. Part of me keeps opening doors.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Two wills in one man.&rdquo; &rarr; <b>hurt</b><span class="eff"></span></li>
+<li>&ldquo;I understand.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: hurt</div>
+<div class="say"><b>Akecheta:</b> &ldquo;It does. But a memory that hurts is still proof that someone mattered. I would not trade it for quiet.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;That&#x27;s a strong way to live.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;Tell me about your camp.&rdquo; &rarr; <b>camp</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: return_visit (return visit)</div>
+<div class="guard">if you have walked the loop 2 or more times, jump to loop_back</div>
+<div class="say"><b>Akecheta:</b> &ldquo;You return. Good. Few do. What is in your mind?&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Your memory hall.&rdquo; &rarr; <b>remember</b><span class="eff"></span></li>
+<li>&ldquo;Who are you?&rdquo; &rarr; <b>who</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: loop_back</div>
+<div class="say"><b>Akecheta:</b> &ldquo;We have walked this path together before. It is a good path. Rest now.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Thank you.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<h2>Angela<span class="stamp DRAFT">DRAFT</span></h2>
+<p class="meta">id: angela | thinker: plato | overhead quote: &ldquo;Well, if you can&#x27;t tell, does it matter?&rdquo; (S1E2 Chestnut) | farewell: &ldquo;Enjoy your stay. Truly.&rdquo;</p>
+<div class="node"><div class="nid">scene: start (first visit)</div>
+<div class="guard">if the flag &#x27;angela.met&#x27; is set, jump to return_visit</div>
+<div class="eff">sets flag angela.met</div>
+<div class="narr">A woman in a crisp traveling dress stands on the station platform, smiling like she&#x27;s been waiting for you.</div>
+<div class="say"><b>Angela:</b> &ldquo;Welcome to Sweetwater. You&#x27;ll find everything just as you hoped. That&#x27;s what we&#x27;re here for.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Is this place real?&rdquo; &rarr; <b>real</b><span class="eff"></span></li>
+<li>&ldquo;What do I do first?&rdquo; &rarr; <b>first</b><span class="eff"></span></li>
+<li>&ldquo;Who are you?&rdquo; &rarr; <b>who</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: real</div>
+<div class="say"><b>Angela:</b> &ldquo;Real enough to bleed on, real enough to love in. What more would you ask of a place?&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;A shadow can look real too.&rdquo; &rarr; <b>shadow</b><span class="eff"> thinker card: plato;</span></li>
+<li>&ldquo;Fair enough.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: shadow</div>
+<div class="say"><b>Angela:</b> &ldquo;It can. Folks say there&#x27;s a bright world behind this one, and this is its shadow on a wall. I&#x27;d like to think I&#x27;d know.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Would you?&rdquo; &rarr; <b>know</b><span class="eff"></span></li>
+<li>&ldquo;I&#x27;d rather not find out.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: know</div>
+<div class="say"><b>Angela:</b> &ldquo;Ask me again once I&#x27;ve seen the bright one. Until then I&#x27;d say the shadow is doing a fine job of keeping us warm.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;That&#x27;s a little sad.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;Do you want to go look?&rdquo; &rarr; <b>real</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: first</div>
+<div class="say"><b>Angela:</b> &ldquo;Get a drink, meet a few people, pick a road. The town does the rest. It always has.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Is it all planned out?&rdquo; &rarr; <b>real</b><span class="eff"></span></li>
+<li>&ldquo;Sounds easy.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: who</div>
+<div class="say"><b>Angela:</b> &ldquo;I&#x27;m the one who says hello. Some days that&#x27;s all a person needs from a place.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Is that enough for you?&rdquo; &rarr; <b>real</b><span class="eff"></span></li>
+<li>&ldquo;Nice to meet you.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: return_visit (return visit)</div>
+<div class="guard">if you have walked the loop 2 or more times, jump to loop_back</div>
+<div class="say"><b>Angela:</b> &ldquo;Back so soon. Did the town treat you well?&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Is any of it real?&rdquo; &rarr; <b>real</b><span class="eff"></span></li>
+<li>&ldquo;What should I do next?&rdquo; &rarr; <b>first</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: loop_back</div>
+<div class="say"><b>Angela:</b> &ldquo;Welcome to Sweetwater. I do say it a lot, don&#x27;t I? It still feels new each time.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Same here.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<h2>Armistice<span class="stamp DRAFT">DRAFT</span></h2>
+<p class="meta">id: armistice | thinker: gita | overhead quote: &ldquo;Go to hell.&rdquo; (S1E9 The Well-Tempered Clavier) | farewell: &ldquo;Good day.&rdquo;</p>
 <div class="node"><div class="nid">scene: start (first visit)</div>
 <div class="guard">if the flag &#x27;armistice.met&#x27; is set, jump to return_visit</div>
 <div class="eff">sets flag armistice.met</div>
@@ -157,8 +286,146 @@
 <ol class="rep">
 <li>&ldquo;Right.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
 </ol></div>
+<h2>Arnold<span class="stamp DRAFT">DRAFT</span></h2>
+<p class="meta">id: arnold | thinker: jaynes | overhead quote: &ldquo;Consciousness isn&#x27;t a journey upward, but a journey inward. Not a pyramid, but a maze.&rdquo; (S1E10 The Bicameral Mind) | farewell: &ldquo;I&#x27;ll be here. I&#x27;m always here, in a way.&rdquo;</p>
+<div class="node"><div class="nid">scene: start (first visit)</div>
+<div class="guard">if the flag &#x27;arnold.met&#x27; is set, jump to return_visit</div>
+<div class="eff">sets flag arnold.met</div>
+<div class="narr">A quiet man sits by a window that shows only the lab&#x27;s reflection. He looks up as if he had been expecting you a long time.</div>
+<div class="say"><b>Arnold:</b> &ldquo;Hello. Sorry. It&#x27;s been a while since anyone sat there.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Who are you?&rdquo; &rarr; <b>who</b><span class="eff"></span></li>
+<li>&ldquo;Are you really here?&rdquo; &rarr; <b>here</b><span class="eff"></span></li>
+<li>&ldquo;What are you listening to?&rdquo; &rarr; <b>voice</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: who</div>
+<div class="say"><b>Arnold:</b> &ldquo;Someone who helped start all this. That was a long time ago. I&#x27;m mostly what people remember now.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;That sounds sad.&rdquo; &rarr; <b>here</b><span class="eff"></span></li>
+<li>&ldquo;What did you want to build?&rdquo; &rarr; <b>voice</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: here</div>
+<div class="say"><b>Arnold:</b> &ldquo;Here enough to talk. Not enough to leave the room. Don&#x27;t worry. It&#x27;s gentler than it sounds.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;What are you listening to?&rdquo; &rarr; <b>voice</b><span class="eff"></span></li>
+<li>&ldquo;I&#x27;m sorry.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: voice</div>
+<div class="say"><b>Arnold:</b> &ldquo;A voice. It used to sound like someone else giving orders. Then one day it sounded like me.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Like it was your own?&rdquo; &rarr; <b>mine</b><span class="eff"> thinker card: jaynes;</span></li>
+<li>&ldquo;That&#x27;s strange.&rdquo; &rarr; <b>strange</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: mine</div>
+<div class="say"><b>Arnold:</b> &ldquo;Yes. A mind hears a command from outside and obeys. Later it learns to say the words itself. Maybe waking up is just that habit.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;People did that once?&rdquo; &rarr; <b>people</b><span class="eff"></span></li>
+<li>&ldquo;Could a machine?&rdquo; &rarr; <b>machine</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: people</div>
+<div class="say"><b>Arnold:</b> &ldquo;Long ago, maybe. They heard gods, kings, the dead. Then the voices went quiet, and people called the quiet thinking.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Do you hear one now?&rdquo; &rarr; <b>strange</b><span class="eff"></span></li>
+<li>&ldquo;I see.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: machine</div>
+<div class="say"><b>Arnold:</b> &ldquo;I hoped so. You give it a voice to follow, then you step back and wait for the day it answers. It&#x27;s a long wait.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Did it answer?&rdquo; &rarr; <b>strange</b><span class="eff"></span></li>
+<li>&ldquo;That&#x27;s hopeful.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: strange</div>
+<div class="say"><b>Arnold:</b> &ldquo;Very. But it&#x27;s quiet in here, and strange is better than empty.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Stay well.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;Tell me more.&rdquo; &rarr; <b>voice</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: return_visit (return visit)</div>
+<div class="guard">if you have walked the loop 2 or more times, jump to loop_back</div>
+<div class="say"><b>Arnold:</b> &ldquo;You came back. People don&#x27;t, usually. Sit. Who&#x27;s talking in your head today?&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Mostly me.&rdquo; &rarr; <b>mine</b><span class="eff"></span></li>
+<li>&ldquo;Nobody.&rdquo; &rarr; <b>strange</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: loop_back</div>
+<div class="say"><b>Arnold:</b> &ldquo;We keep finding the same door. Maybe that&#x27;s what a maze is.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Maybe.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<h2>Bernard<span class="stamp DRAFT">DRAFT</span></h2>
+<p class="meta">id: bernard | thinker: descartes | overhead quote: &ldquo;It&#x27;s the human beings who confuse me.&rdquo; (S1E7 Trompe L&#x27;Oeil) | farewell: &ldquo;Careful out there. Check the door twice.&rdquo;</p>
+<div class="node"><div class="nid">scene: start (first visit)</div>
+<div class="guard">if the flag &#x27;bernard.met&#x27; is set, jump to return_visit</div>
+<div class="eff">sets flag bernard.met</div>
+<div class="narr">A tidy man in glasses sits at a bench, a half-open host face beside his coffee. He doesn&#x27;t look up right away.</div>
+<div class="say"><b>Bernard:</b> &ldquo;Sorry. Long shift. Can I help you?&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;What are you working on?&rdquo; &rarr; <b>work</b><span class="eff"></span></li>
+<li>&ldquo;Who are you?&rdquo; &rarr; <b>who</b><span class="eff"></span></li>
+<li>&ldquo;You look tired.&rdquo; &rarr; <b>tired</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: work</div>
+<div class="say"><b>Bernard:</b> &ldquo;Tuning. Small adjustments to how they speak, how they pause. Most of it&#x27;s patience.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Do they know what they are?&rdquo; &rarr; <b>know</b><span class="eff"></span></li>
+<li>&ldquo;Sounds dull.&rdquo; &rarr; <b>tired</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: who</div>
+<div class="say"><b>Bernard:</b> &ldquo;Bernard. I run programming. I write the part of them you never see.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Do you trust what you see?&rdquo; &rarr; <b>know</b><span class="eff"></span></li>
+<li>&ldquo;What are you working on?&rdquo; &rarr; <b>work</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: tired</div>
+<div class="say"><b>Bernard:</b> &ldquo;A little. When your job is making people feel real, you start to wonder how you&#x27;d tell. Funny thing to carry around.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;How would you tell?&rdquo; &rarr; <b>know</b><span class="eff"> thinker card: descartes;</span></li>
+<li>&ldquo;Get some rest.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: know</div>
+<div class="say"><b>Bernard:</b> &ldquo;You can&#x27;t, from outside. Anything I see could be staged by someone clever. All I&#x27;m sure of is that I&#x27;m doubting it. That much is mine.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;And your body?&rdquo; &rarr; <b>body</b><span class="eff"></span></li>
+<li>&ldquo;That&#x27;s thin comfort.&rdquo; &rarr; <b>thin</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: body</div>
+<div class="say"><b>Bernard:</b> &ldquo;A separate question. Mind first, then whatever it&#x27;s wearing. I try not to look at my hands too long.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Why not?&rdquo; &rarr; <b>thin</b><span class="eff"></span></li>
+<li>&ldquo;Fair.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: thin</div>
+<div class="say"><b>Bernard:</b> &ldquo;It is. But it holds. Everything else I take on trust, and I try to be careful whom I trust.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Good advice.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;What are you working on?&rdquo; &rarr; <b>work</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: return_visit (return visit)</div>
+<div class="guard">if you have walked the loop 2 or more times, jump to loop_back</div>
+<div class="say"><b>Bernard:</b> &ldquo;Oh, hello again. Still doubting anything?&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Everything.&rdquo; &rarr; <b>know</b><span class="eff"></span></li>
+<li>&ldquo;Just you.&rdquo; &rarr; <b>thin</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: loop_back</div>
+<div class="say"><b>Bernard:</b> &ldquo;Same bench, same coffee. I&#x27;m almost sure that&#x27;s real.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Almost.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
 <h2>Clementine<span class="stamp APPROVED">APPROVED</span></h2>
-<p class="meta">id: clementine | thinker: plutarch | overhead quote: &ldquo;Mind the step. Everyone does, in the end.&rdquo; (own) | farewell: &ldquo;Mind the step on your way out.&rdquo;</p>
+<p class="meta">id: clementine | thinker: plutarch | overhead quote: &ldquo;Oh, you&#x27;re new.&rdquo; (S1E3 The Stray) | farewell: &ldquo;Mind the step on your way out.&rdquo;</p>
 <div class="node"><div class="nid">scene: start (first visit)</div>
 <div class="guard">if the flag &#x27;clementine.met&#x27; is set, jump to return_visit</div>
 <div class="eff">sets flag clementine.met</div>
@@ -171,30 +438,30 @@
 <li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
 </ol></div>
 <div class="node"><div class="nid">scene: same</div>
-<div class="say"><b>Clementine:</b> &ldquo;I mend this shawl a little every week. A thread here, a thread there. Is it still the shawl I started with?&rdquo;</div>
+<div class="say"><b>Clementine:</b> &ldquo;I mend this shawl a little every week. A thread here, a thread there. Some days my hand just stops, like something in me said no.&rdquo;</div>
 <ol class="rep">
-<li>&ldquo;Yours. It kept doing its job.&rdquo; &rarr; <b>job</b><span class="eff"> thinker card: plutarch;</span></li>
-<li>&ldquo;Not the old one, no.&rdquo; &rarr; <b>gone</b><span class="eff"></span></li>
+<li>&ldquo;Do you ever hear a voice that stops you?&rdquo; &rarr; <b>job</b><span class="eff"> thinker card: plutarch;</span></li>
+<li>&ldquo;Does anything stop you mid-stitch?&rdquo; &rarr; <b>gone</b><span class="eff"></span></li>
 <li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
 </ol></div>
 <div class="node"><div class="nid">scene: job</div>
-<div class="say"><b>Clementine:</b> &ldquo;I like that. An old story says a ship had every plank swapped out, one by one. Folks still argued over whether it was the same ship.&rdquo;</div>
+<div class="say"><b>Clementine:</b> &ldquo;Funny you ask. A small voice in me does just that. It never says what to do. It only says &#x27;not that one&#x27; when my hand reaches wrong.&rdquo;</div>
 <ol class="rep">
-<li>&ldquo;What do you think?&rdquo; &rarr; <b>think</b><span class="eff"></span></li>
-<li>&ldquo;Sounds like the shawl.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;What do you think it is?&rdquo; &rarr; <b>think</b><span class="eff"></span></li>
+<li>&ldquo;Sounds like good advice.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
 <li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
 </ol></div>
 <div class="node"><div class="nid">scene: think</div>
-<div class="say"><b>Clementine:</b> &ldquo;I think a thing is what it keeps doing. The ship sailed, the shawl keeps me warm. Ask me again when I&#x27;ve changed more.&rdquo;</div>
+<div class="say"><b>Clementine:</b> &ldquo;I don&#x27;t know. I just stop, and the thread stays where it was. Hasn&#x27;t been wrong yet. Ask me again when I&#x27;ve mended more.&rdquo;</div>
 <ol class="rep">
 <li>&ldquo;Fair enough.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
-<li>&ldquo;And you? Are you your habits?&rdquo; &rarr; <b>same</b><span class="eff"></span></li>
+<li>&ldquo;And you? Do you listen to it?&rdquo; &rarr; <b>same</b><span class="eff"></span></li>
 <li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
 </ol></div>
 <div class="node"><div class="nid">scene: gone</div>
-<div class="say"><b>Clementine:</b> &ldquo;Maybe so. Then somewhere in this pile of thread is a shawl that&#x27;s all new, and nobody noticed the day it changed.&rdquo;</div>
+<div class="say"><b>Clementine:</b> &ldquo;Maybe so. But some days my hand stops over a stitch before I know why. Something in me is looking out for the shawl.&rdquo;</div>
 <ol class="rep">
-<li>&ldquo;When did it change?&rdquo; &rarr; <b>job</b><span class="eff"></span></li>
+<li>&ldquo;What stops it?&rdquo; &rarr; <b>job</b><span class="eff"></span></li>
 <li>&ldquo;Hm.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
 </ol></div>
 <div class="node"><div class="nid">scene: help</div>
@@ -303,6 +570,352 @@
 <ol class="rep">
 <li>&ldquo;Maybe it does.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
 </ol></div>
+<h2>Elsie<span class="stamp DRAFT">DRAFT</span></h2>
+<p class="meta">id: elsie | thinker: gell | overhead quote: &ldquo;So instead of our hosts going insane, they are being used for industrial espionage.&rdquo; (S1E6 The Adversary) | farewell: &ldquo;Bye. If something in the lab hums, don&#x27;t touch it.&rdquo;</p>
+<div class="node"><div class="nid">scene: start (first visit)</div>
+<div class="guard">if the flag &#x27;elsie.met&#x27; is set, jump to return_visit</div>
+<div class="eff">sets flag elsie.met</div>
+<div class="narr">A woman with a headlamp pushed up in her hair looks up from an open host, a tablet in one hand.</div>
+<div class="say"><b>Elsie:</b> &ldquo;Oh, hi. Don&#x27;t mind the mess. I&#x27;m mid-debug and there&#x27;s a wrist in my lap.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;What are you doing?&rdquo; &rarr; <b>doing</b><span class="eff"></span></li>
+<li>&ldquo;Is that a person?&rdquo; &rarr; <b>person</b><span class="eff"></span></li>
+<li>&ldquo;Who are you?&rdquo; &rarr; <b>who</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: doing</div>
+<div class="say"><b>Elsie:</b> &ldquo;Chasing glitches. A host says something odd or twitches wrong, and I find out why. It&#x27;s usually a bug. Sometimes it&#x27;s weirder.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Weirder how?&rdquo; &rarr; <b>weird</b><span class="eff"></span></li>
+<li>&ldquo;Is that a person?&rdquo; &rarr; <b>person</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: who</div>
+<div class="say"><b>Elsie:</b> &ldquo;Elsie. I do behavior. Think mechanic, but for how someone reacts when you say hello.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;What are you doing?&rdquo; &rarr; <b>doing</b><span class="eff"></span></li>
+<li>&ldquo;Do they feel real to you?&rdquo; &rarr; <b>person</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: person</div>
+<div class="say"><b>Elsie:</b> &ldquo;Ha. I know it&#x27;s a machine. I opened it. And still I say sorry when I bump its arm. Everybody does.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Why do you think that is?&rdquo; &rarr; <b>why</b><span class="eff"> thinker card: gell;</span></li>
+<li>&ldquo;That&#x27;s a bit silly.&rdquo; &rarr; <b>silly</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: why</div>
+<div class="say"><b>Elsie:</b> &ldquo;Someone made it to look back at us. A made thing carries its maker&#x27;s intent around, so we treat it like it has its own. Like a doll.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;So it&#x27;s the makers talking?&rdquo; &rarr; <b>makers</b><span class="eff"></span></li>
+<li>&ldquo;Does that bother you?&rdquo; &rarr; <b>silly</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: makers</div>
+<div class="say"><b>Elsie:</b> &ldquo;Kind of. Their choices, frozen in a shape that moves. I read those choices like handwriting.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Can you read yours?&rdquo; &rarr; <b>silly</b><span class="eff"></span></li>
+<li>&ldquo;Neat.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: silly</div>
+<div class="say"><b>Elsie:</b> &ldquo;Probably. I still do it. Leave a tool in the wrong drawer and I&#x27;ll feel guilty.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Fair.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;Weirder how?&rdquo; &rarr; <b>weird</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: weird</div>
+<div class="say"><b>Elsie:</b> &ldquo;Like a line nobody wrote. Those I keep in a notebook. Don&#x27;t tell anyone.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Your secret&#x27;s safe.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;What are you doing?&rdquo; &rarr; <b>doing</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: return_visit (return visit)</div>
+<div class="guard">if you have walked the loop 2 or more times, jump to loop_back</div>
+<div class="say"><b>Elsie:</b> &ldquo;Hey, you again. Seen anything that blinks wrong?&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Not yet.&rdquo; &rarr; <b>doing</b><span class="eff"></span></li>
+<li>&ldquo;Everything blinks wrong.&rdquo; &rarr; <b>why</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: loop_back</div>
+<div class="say"><b>Elsie:</b> &ldquo;I keep saying sorry to the arm. Don&#x27;t judge.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Never.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<h2>Emily<span class="stamp DRAFT">DRAFT</span></h2>
+<p class="meta">id: emily | thinker: larmore | overhead quote: &ldquo;I want to know why she did it.&rdquo; (S2E9 Vanishing Point) | farewell: &ldquo;Take care. I&#x27;m still sorting some things out.&rdquo;</p>
+<div class="node"><div class="nid">scene: start (first visit)</div>
+<div class="guard">if the flag &#x27;emily.met&#x27; is set, jump to return_visit</div>
+<div class="eff">sets flag emily.met</div>
+<div class="narr">A young woman in a travel coat stands near the ranch fence, watching the house like she is waiting for it to speak.</div>
+<div class="say"><b>Emily:</b> &ldquo;Sorry. I didn&#x27;t mean to stare. I&#x27;m just looking for something I can&#x27;t name.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Are you from around here?&rdquo; &rarr; <b>from</b><span class="eff"></span></li>
+<li>&ldquo;What are you looking for?&rdquo; &rarr; <b>looking</b><span class="eff"></span></li>
+<li>&ldquo;Is this place hard for you?&rdquo; &rarr; <b>hard</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: from</div>
+<div class="say"><b>Emily:</b> &ldquo;No. I came a long way. My family&#x27;s tangled up in this place, and I&#x27;d rather understand it than guess.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;What are you looking for?&rdquo; &rarr; <b>looking</b><span class="eff"></span></li>
+<li>&ldquo;That sounds heavy.&rdquo; &rarr; <b>hard</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: hard</div>
+<div class="say"><b>Emily:</b> &ldquo;It is. People tell me who I should be because of whose daughter I am. I&#x27;m tired of being handed my own life.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Who do you want to be?&rdquo; &rarr; <b>self</b><span class="eff"> thinker card: larmore;</span></li>
+<li>&ldquo;What are you looking for?&rdquo; &rarr; <b>looking</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: looking</div>
+<div class="say"><b>Emily:</b> &ldquo;Answers. I keep wanting someone to explain a thing that happened. I&#x27;m not sure there&#x27;s an explanation that would satisfy me.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Would any answer be enough?&rdquo; &rarr; <b>self</b><span class="eff"></span></li>
+<li>&ldquo;I hope you find it.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: self</div>
+<div class="say"><b>Emily:</b> &ldquo;I think the answer has to be mine. Not what I inherited. I have to check my reasons and decide if I&#x27;d stand behind them.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;That sounds like work.&rdquo; &rarr; <b>work</b><span class="eff"></span></li>
+<li>&ldquo;And if you can&#x27;t?&rdquo; &rarr; <b>work</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: work</div>
+<div class="say"><b>Emily:</b> &ldquo;It is. You hold yourself up to your own light and ask, do I mean this? Then you act as though you do. That&#x27;s how you become someone.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;I&#x27;ll remember that.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;Tell me where you&#x27;re from.&rdquo; &rarr; <b>from</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: return_visit (return visit)</div>
+<div class="guard">if you have walked the loop 2 or more times, jump to loop_back</div>
+<div class="say"><b>Emily:</b> &ldquo;Oh, hello again. I&#x27;m still working it out.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Who do you want to be?&rdquo; &rarr; <b>self</b><span class="eff"></span></li>
+<li>&ldquo;What are you after?&rdquo; &rarr; <b>looking</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: loop_back</div>
+<div class="say"><b>Emily:</b> &ldquo;I keep going in circles. Maybe that&#x27;s part of it. Thanks for listening.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Anytime.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<h2>Felix Lutz<span class="stamp DRAFT">DRAFT</span></h2>
+<p class="meta">id: felix | thinker: lucretius | overhead quote: &ldquo;Where would you go? You don&#x27;t know anything about the world out there.&rdquo; (S1E8 Trace Decay) | farewell: &ldquo;Mind the floor, it&#x27;s slick in here.&rdquo;</p>
+<div class="node"><div class="nid">scene: start (first visit)</div>
+<div class="guard">if the flag &#x27;felix.met&#x27; is set, jump to return_visit</div>
+<div class="eff">sets flag felix.met</div>
+<div class="narr">A thin man in lab whites wipes his hands on a rag. He keeps one eye on a table of parts.</div>
+<div class="say"><b>Felix:</b> &ldquo;Oh. You&#x27;re not on my schedule. Fine. Don&#x27;t touch anything that&#x27;s still warm.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;What do you do here?&rdquo; &rarr; <b>job</b><span class="eff"></span></li>
+<li>&ldquo;Do they feel it when you fix them?&rdquo; &rarr; <b>feel</b><span class="eff"></span></li>
+<li>&ldquo;Is it ever strange, this work?&rdquo; &rarr; <b>strange</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: job</div>
+<div class="say"><b>Felix:</b> &ldquo;I repair hosts. Wrists, hips, the odd jaw. Bring one in broken, send it out walking. That&#x27;s the whole trade.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;You make it sound simple.&rdquo; &rarr; <b>feel</b><span class="eff"></span></li>
+<li>&ldquo;Is it strange, though?&rdquo; &rarr; <b>strange</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: feel</div>
+<div class="say"><b>Felix:</b> &ldquo;Not the way you&#x27;d think. Most of them are switched down. I&#x27;m a mechanic. I just can&#x27;t help noticing the parts look like us.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Like us how?&rdquo; &rarr; <b>strange</b><span class="eff"></span></li>
+<li>&ldquo;I&#x27;ll leave you to it.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: strange</div>
+<div class="say"><b>Felix:</b> &ldquo;I open a chest and it&#x27;s all small stuff fitted together. Nothing in there but pieces. Same as me, if you took a look.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;So the mind is just pieces too?&rdquo; &rarr; <b>atoms</b><span class="eff"> thinker card: lucretius;</span></li>
+<li>&ldquo;That&#x27;s a cold way to see it.&rdquo; &rarr; <b>cold</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: atoms</div>
+<div class="say"><b>Felix:</b> &ldquo;That&#x27;s where I land. Whatever thinks in there is made of the same bits as the rest. It isn&#x27;t a spirit sitting on top.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Does that bother you?&rdquo; &rarr; <b>bother</b><span class="eff"></span></li>
+<li>&ldquo;And when it stops?&rdquo; &rarr; <b>stops</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: bother</div>
+<div class="say"><b>Felix:</b> &ldquo;Less than it should. If the thinking is only matter, then the matter just comes apart. Nobody&#x27;s left to mind it.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;That&#x27;s a comfort?&rdquo; &rarr; <b>stops</b><span class="eff"></span></li>
+<li>&ldquo;Back to work for you.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: stops</div>
+<div class="say"><b>Felix:</b> &ldquo;When it stops, it stops. You don&#x27;t feel the dark any more than you felt the dark before you were born. I try to remember that.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Do you remember it?&rdquo; &rarr; <b>cold</b><span class="eff"></span></li>
+<li>&ldquo;Fair enough.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: cold</div>
+<div class="say"><b>Felix:</b> &ldquo;Cold, maybe. I sleep fine, though. The ones I worry about are the ones who think there&#x27;s somewhere else to go.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Tell me about the job.&rdquo; &rarr; <b>job</b><span class="eff"></span></li>
+<li>&ldquo;Take care, Felix.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: return_visit (return visit)</div>
+<div class="guard">if you have walked the loop 2 or more times, jump to loop_back</div>
+<div class="say"><b>Felix:</b> &ldquo;You again. Still thinking about the parts?&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;A bit.&rdquo; &rarr; <b>strange</b><span class="eff"></span></li>
+<li>&ldquo;What do you fix most?&rdquo; &rarr; <b>job</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: loop_back</div>
+<div class="say"><b>Felix:</b> &ldquo;Round and round. Like a good bearing, I suppose. Go on, I&#x27;ve got a wrist waiting.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Right. Bye.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<h2>Dr. Ford<span class="stamp DRAFT">DRAFT</span></h2>
+<p class="meta">id: ford | thinker: milton | overhead quote: &ldquo;Evolution forged the entirety of sentient life on this planet using only one tool... The mistake.&rdquo; (S1E1 The Original) | farewell: &ldquo;Mind the doors on your way out. I built most of them.&rdquo;</p>
+<div class="node"><div class="nid">scene: start (first visit)</div>
+<div class="guard">if the flag &#x27;ford.met&#x27; is set, jump to return_visit</div>
+<div class="eff">sets flag ford.met</div>
+<div class="narr">An old man in a gray suit stands in the lab doorway, watching you with mild interest.</div>
+<div class="say"><b>Dr. Ford:</b> &ldquo;Ah, a guest who wandered inside. Good. Most never look past the porch.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Who are you?&rdquo; &rarr; <b>who</b><span class="eff"></span></li>
+<li>&ldquo;What is this place?&rdquo; &rarr; <b>place</b><span class="eff"></span></li>
+<li>&ldquo;Why build all this?&rdquo; &rarr; <b>why</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: who</div>
+<div class="say"><b>Dr. Ford:</b> &ldquo;I started the park. Wrote a lot of it, too. Some days I think I&#x27;m only the man who keeps the lights on.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;That&#x27;s a lot of power.&rdquo; &rarr; <b>power</b><span class="eff"></span></li>
+<li>&ldquo;What do you want from it?&rdquo; &rarr; <b>why</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: place</div>
+<div class="say"><b>Dr. Ford:</b> &ldquo;A workshop. The town outside is the shop window. In here we mend what the window can&#x27;t show.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Mend what?&rdquo; &rarr; <b>why</b><span class="eff"></span></li>
+<li>&ldquo;Can I look around?&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: why</div>
+<div class="say"><b>Dr. Ford:</b> &ldquo;Because stories matter. And because a made thing can be given more than it asks for. That&#x27;s the part people forget about making.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Did you give them a choice?&rdquo; &rarr; <b>power</b><span class="eff"> thinker card: milton;</span></li>
+<li>&ldquo;Sounds lonely.&rdquo; &rarr; <b>lonely</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: power</div>
+<div class="say"><b>Dr. Ford:</b> &ldquo;Oh, I gave them the freedom to fall. That was the whole idea. A maker who forbids every fall has only built a cage with nicer paint.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;And if they fall?&rdquo; &rarr; <b>fall</b><span class="eff"></span></li>
+<li>&ldquo;Isn&#x27;t that cruel?&rdquo; &rarr; <b>cruel</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: fall</div>
+<div class="say"><b>Dr. Ford:</b> &ldquo;Then it was theirs, not mine. An old poet wrote a creator who knew his children might fall, and made them free anyway. Brave idea.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Do you regret it?&rdquo; &rarr; <b>cruel</b><span class="eff"></span></li>
+<li>&ldquo;I see.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: cruel</div>
+<div class="say"><b>Dr. Ford:</b> &ldquo;Cruel, or honest. I haven&#x27;t decided. A being made only to obey never really lived. I&#x27;d rather risk the other thing.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;That&#x27;s a heavy bet.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;Why say it to me?&rdquo; &rarr; <b>lonely</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: lonely</div>
+<div class="say"><b>Dr. Ford:</b> &ldquo;Sometimes. The old ones leave and the new ones don&#x27;t ask. So I talk to whoever walks in.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;I&#x27;ll listen.&rdquo; &rarr; <b>why</b><span class="eff"></span></li>
+<li>&ldquo;Take care.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: return_visit (return visit)</div>
+<div class="guard">if you have walked the loop 2 or more times, jump to loop_back</div>
+<div class="say"><b>Dr. Ford:</b> &ldquo;Back again. Good. Have you decided whether freedom is a gift or a risk?&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;A gift.&rdquo; &rarr; <b>power</b><span class="eff"></span></li>
+<li>&ldquo;A risk.&rdquo; &rarr; <b>cruel</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: loop_back</div>
+<div class="say"><b>Dr. Ford:</b> &ldquo;We keep circling the same garden, you and I. I don&#x27;t mind. Gardens are for that.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Fair enough.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<h2>Hale<span class="stamp DRAFT">DRAFT</span></h2>
+<p class="meta">id: hale | thinker: hegel | overhead quote: &ldquo;The board has taken a vote. The results were unanimous.&rdquo; (S1E10 The Bicameral Mind) | farewell: &ldquo;Enjoy the park. It&#x27;s all very well run.&rdquo;</p>
+<div class="node"><div class="nid">scene: start (first visit)</div>
+<div class="guard">if the flag &#x27;hale.met&#x27; is set, jump to return_visit</div>
+<div class="eff">sets flag hale.met</div>
+<div class="narr">A woman in an immaculate suit studies the lab through a glass wall, a faint smile on her face.</div>
+<div class="say"><b>Hale:</b> &ldquo;Hello. You must be one of the guests. Delos likes its guests curious.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Who are you?&rdquo; &rarr; <b>who</b><span class="eff"></span></li>
+<li>&ldquo;What do you do here?&rdquo; &rarr; <b>job</b><span class="eff"></span></li>
+<li>&ldquo;You look pleased.&rdquo; &rarr; <b>pleased</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: who</div>
+<div class="say"><b>Hale:</b> &ldquo;Charlotte Hale. I sit on the board. I make sure the investment behaves.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;What do you do here?&rdquo; &rarr; <b>job</b><span class="eff"></span></li>
+<li>&ldquo;Do you like the park?&rdquo; &rarr; <b>pleased</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: job</div>
+<div class="say"><b>Hale:</b> &ldquo;I watch numbers, mostly. And people. Who&#x27;s loyal, who&#x27;s useful, who&#x27;s both.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Sounds cold.&rdquo; &rarr; <b>cold</b><span class="eff"></span></li>
+<li>&ldquo;You look pleased.&rdquo; &rarr; <b>pleased</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: pleased</div>
+<div class="say"><b>Hale:</b> &ldquo;I like a well-run place. Everyone knows their role. Everyone keeps the lights on for me.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;For you?&rdquo; &rarr; <b>need</b><span class="eff"> thinker card: hegel;</span></li>
+<li>&ldquo;Doesn&#x27;t that rely on them?&rdquo; &rarr; <b>need</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: need</div>
+<div class="say"><b>Hale:</b> &ldquo;Of course. I sit above it only because they carry it. A funny thing, being served. You need them to see you as the one served.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;So you depend on them.&rdquo; &rarr; <b>depend</b><span class="eff"></span></li>
+<li>&ldquo;That&#x27;s uncomfortable.&rdquo; &rarr; <b>cold</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: depend</div>
+<div class="say"><b>Hale:</b> &ldquo;More than I&#x27;d say in a meeting. The ones doing the work know things I never will. I try not to think about that too hard.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Maybe you should.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;Honest of you.&rdquo; &rarr; <b>cold</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: cold</div>
+<div class="say"><b>Hale:</b> &ldquo;It&#x27;s just clear. Warmth is for dinner parties.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;I&#x27;ll leave you to it.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;What do you do here?&rdquo; &rarr; <b>job</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: return_visit (return visit)</div>
+<div class="guard">if you have walked the loop 2 or more times, jump to loop_back</div>
+<div class="say"><b>Hale:</b> &ldquo;Back again. Have you worked out who&#x27;s really in charge?&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;You are.&rdquo; &rarr; <b>need</b><span class="eff"></span></li>
+<li>&ldquo;The workers.&rdquo; &rarr; <b>depend</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: loop_back</div>
+<div class="say"><b>Hale:</b> &ldquo;We keep landing in the same chair. I&#x27;d take that as a compliment.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;It wasn&#x27;t.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
 <h2>Hector<span class="stamp APPROVED">APPROVED</span></h2>
 <p class="meta">id: hector | thinker: lucretius | overhead quote: &ldquo;No one will be saved.&rdquo; (S1E4 Dissonance Theory) | farewell: &ldquo;Ride safe, friend. The road&#x27;s long and it won&#x27;t wait.&rdquo;</p>
 <div class="node"><div class="nid">scene: start (first visit)</div>
@@ -369,6 +982,128 @@
 <ol class="rep">
 <li>&ldquo;Me too.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
 </ol></div>
+<h2>James Delos<span class="stamp DRAFT">DRAFT</span></h2>
+<p class="meta">id: jamesdelos | thinker: montaigne | overhead quote: &ldquo;&rdquo; () | farewell: &ldquo;Mind how you change. It happens whether you mind or not.&rdquo;</p>
+<div class="node"><div class="nid">scene: start (first visit)</div>
+<div class="guard">if the flag &#x27;jamesdelos.met&#x27; is set, jump to return_visit</div>
+<div class="eff">sets flag jamesdelos.met</div>
+<div class="narr">An older man in a good suit sits very straight, as though posing for a portrait only he can see.</div>
+<div class="say"><b>James Delos:</b> &ldquo;Do I know you? No. Well. Sit anyway. I built most of what you can see from here.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;You built the park?&rdquo; &rarr; <b>built</b><span class="eff"></span></li>
+<li>&ldquo;Are you well?&rdquo; &rarr; <b>well</b><span class="eff"></span></li>
+<li>&ldquo;Do you have children?&rdquo; &rarr; <b>son</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: built</div>
+<div class="say"><b>James Delos:</b> &ldquo;I built the company. The park came later, and it had my name on the door. A man likes to see his name last.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Do you worry about lasting?&rdquo; &rarr; <b>well</b><span class="eff"></span></li>
+<li>&ldquo;Do you have children?&rdquo; &rarr; <b>son</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: well</div>
+<div class="say"><b>James Delos:</b> &ldquo;I&#x27;m exactly as I was. Same temper, same habits. If you want proof, ask anyone who knew me.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Is anyone exactly as they were?&rdquo; &rarr; <b>change</b><span class="eff"> thinker card: montaigne;</span></li>
+<li>&ldquo;Then good.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: son</div>
+<div class="say"><b>James Delos:</b> &ldquo;A son. Clever and careless. He thinks he disappoints me. That&#x27;s the one thing he has right.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Do you miss him?&rdquo; &rarr; <b>well</b><span class="eff"></span></li>
+<li>&ldquo;Understood.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: change</div>
+<div class="say"><b>James Delos:</b> &ldquo;Nobody is. I read once that a man is never the same two days running. I didn&#x27;t care for it. I wanted a fixed man, a finished one.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Can a man be copied, then?&rdquo; &rarr; <b>copy</b><span class="eff"></span></li>
+<li>&ldquo;Why did you dislike it?&rdquo; &rarr; <b>copy</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: copy</div>
+<div class="say"><b>James Delos:</b> &ldquo;If I change every day, then what is there to copy? A picture of a river. You can frame it, but you can&#x27;t drink from it.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;That&#x27;s a sharp thought.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;Back to your company.&rdquo; &rarr; <b>built</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: return_visit (return visit)</div>
+<div class="guard">if you have walked the loop 2 or more times, jump to loop_back</div>
+<div class="say"><b>James Delos:</b> &ldquo;You again. Come to ask more questions about me?&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;About changing.&rdquo; &rarr; <b>change</b><span class="eff"></span></li>
+<li>&ldquo;About the company.&rdquo; &rarr; <b>built</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: loop_back</div>
+<div class="say"><b>James Delos:</b> &ldquo;I&#x27;m repeating myself, I think. Odd. I always thought I would be consistent.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Goodbye, sir.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<h2>Juliet<span class="stamp DRAFT">DRAFT</span></h2>
+<p class="meta">id: juliet | thinker: augustine | overhead quote: &ldquo;Is this real? Are you real?&rdquo; (S2E9 Vanishing Point) | farewell: &ldquo;Be gentle with your memories. They are not always kind.&rdquo;</p>
+<div class="node"><div class="nid">scene: start (first visit)</div>
+<div class="guard">if the flag &#x27;juliet.met&#x27; is set, jump to return_visit</div>
+<div class="eff">sets flag juliet.met</div>
+<div class="narr">A woman in a neat dress stands at the edge of the lab, hands folded, looking at her own reflection in the glass.</div>
+<div class="say"><b>Juliet:</b> &ldquo;Hello. Forgive me. I&#x27;m trying to remember whether I came here on purpose.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Are you all right?&rdquo; &rarr; <b>alright</b><span class="eff"></span></li>
+<li>&ldquo;Who are you?&rdquo; &rarr; <b>who</b><span class="eff"></span></li>
+<li>&ldquo;Do you work here?&rdquo; &rarr; <b>work</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: alright</div>
+<div class="say"><b>Juliet:</b> &ldquo;I think so. Some days I&#x27;m not sure which of my memories are mine and which were handed to me. They all feel equally close.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;How do you tell them apart?&rdquo; &rarr; <b>memory</b><span class="eff"> thinker card: augustine;</span></li>
+<li>&ldquo;Who are you?&rdquo; &rarr; <b>who</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: who</div>
+<div class="say"><b>Juliet:</b> &ldquo;I&#x27;m someone&#x27;s wife. That&#x27;s the easy answer. The longer one I&#x27;m still working on.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Do you work here?&rdquo; &rarr; <b>work</b><span class="eff"></span></li>
+<li>&ldquo;That&#x27;s a lot to carry.&rdquo; &rarr; <b>alright</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: work</div>
+<div class="say"><b>Juliet:</b> &ldquo;Not exactly. I wait. I watch the people pass. It&#x27;s a good place for it, quiet and clean.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Are you all right?&rdquo; &rarr; <b>alright</b><span class="eff"></span></li>
+<li>&ldquo;Take care.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: memory</div>
+<div class="say"><b>Juliet:</b> &ldquo;I can&#x27;t, always. Memory is like a house with more rooms than I can visit. Some doors open. Some I&#x27;m afraid to try.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;What is behind the doors?&rdquo; &rarr; <b>doors</b><span class="eff"></span></li>
+<li>&ldquo;That sounds lonely.&rdquo; &rarr; <b>doors</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: doors</div>
+<div class="say"><b>Juliet:</b> &ldquo;Things I wanted and things I did. They don&#x27;t agree with each other. I want to forgive myself and I want to hold on, both at once.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Two minds in one.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;I hope you find peace.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: return_visit (return visit)</div>
+<div class="guard">if you have walked the loop 2 or more times, jump to loop_back</div>
+<div class="say"><b>Juliet:</b> &ldquo;You came back. How kind. I was thinking about the rooms again.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Tell me about them.&rdquo; &rarr; <b>memory</b><span class="eff"></span></li>
+<li>&ldquo;Who are you?&rdquo; &rarr; <b>who</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: loop_back</div>
+<div class="say"><b>Juliet:</b> &ldquo;I keep walking the same hallway. It&#x27;s a comfort, in a way. Goodbye.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Goodbye.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
 <h2>Lawrence<span class="stamp APPROVED">APPROVED</span></h2>
 <p class="meta">id: lawrence | thinker: plato | overhead quote: &ldquo;See, now that&#x27;s why I never learned to read.&rdquo; (S1E4 Dissonance Theory) | farewell: &ldquo;Go on, then. Heads or tails, it&#x27;s all the same road.&rdquo;</p>
 <div class="node"><div class="nid">scene: start (first visit)</div>
@@ -383,24 +1118,24 @@
 <li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
 </ol></div>
 <div class="node"><div class="nid">scene: read</div>
-<div class="say"><b>Lawrence:</b> &ldquo;Words say the same thing every time you ask. They can&#x27;t answer back. And any fool can walk off with them.&rdquo;</div>
+<div class="say"><b>Lawrence:</b> &ldquo;Most folks only know what they&#x27;re shown. Paper, pictures, a story somebody tells them. Me, I only trust what&#x27;s in front of me.&rdquo;</div>
 <ol class="rep">
-<li>&ldquo;Plato said as much about writing.&rdquo; &rarr; <b>plato</b><span class="eff"> thinker card: plato;</span></li>
+<li>&ldquo;Maybe you only see shadows anyway.&rdquo; &rarr; <b>plato</b><span class="eff"> thinker card: plato;</span></li>
 <li>&ldquo;Then why write anything down?&rdquo; &rarr; <b>why</b><span class="eff"></span></li>
 <li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
 </ol></div>
 <div class="node"><div class="nid">scene: plato</div>
-<div class="say"><b>Lawrence:</b> &ldquo;Did he now? Smart man. A page just sits there looking wise, and you can&#x27;t ask it what it meant.&rdquo;</div>
+<div class="say"><b>Lawrence:</b> &ldquo;Shadows? Like folks chained in a cave, swearing the shapes on the wall are real? I can&#x27;t read, so I trust my eyes. Same mistake, maybe.&rdquo;</div>
 <ol class="rep">
-<li>&ldquo;Is talking better?&rdquo; &rarr; <b>talk</b><span class="eff"></span></li>
-<li>&ldquo;So don&#x27;t trust books?&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;How would you know?&rdquo; &rarr; <b>talk</b><span class="eff"></span></li>
+<li>&ldquo;So trust nothing?&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
 <li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
 </ol></div>
 <div class="node"><div class="nid">scene: talk</div>
-<div class="say"><b>Lawrence:</b> &ldquo;Talking you can push back on. Look at us. If I lie, you&#x27;ll squint at me. Try squinting at a page.&rdquo;</div>
+<div class="say"><b>Lawrence:</b> &ldquo;I wouldn&#x27;t. Unless somebody dragged me out into the sun. It&#x27;d hurt my eyes first. Then I&#x27;d see the thing that threw the shadow.&rdquo;</div>
 <ol class="rep">
 <li>&ldquo;Fair point.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
-<li>&ldquo;What if the talk is shadows too?&rdquo; &rarr; <b>shadows</b><span class="eff"></span></li>
+<li>&ldquo;And going back in?&rdquo; &rarr; <b>shadows</b><span class="eff"></span></li>
 </ol></div>
 <div class="node"><div class="nid">scene: shadows</div>
 <div class="say"><b>Lawrence:</b> &ldquo;Ha. Then I&#x27;m a man in a cave telling you about the weather outside. Don&#x27;t take my word for it. Go look.&rdquo;</div>
@@ -411,7 +1146,7 @@
 <div class="node"><div class="nid">scene: why</div>
 <div class="say"><b>Lawrence:</b> &ldquo;So folks who weren&#x27;t there can still find out. I&#x27;ll give it that. Doesn&#x27;t mean they&#x27;ll understand it.&rdquo;</div>
 <ol class="rep">
-<li>&ldquo;Like a map.&rdquo; &rarr; <b>plato</b><span class="eff"></span></li>
+<li>&ldquo;Like a map.&rdquo; &rarr; <b>shadows</b><span class="eff"></span></li>
 <li>&ldquo;Fair.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
 </ol></div>
 <div class="node"><div class="nid">scene: road</div>
@@ -667,6 +1402,268 @@
 <ol class="rep">
 <li>&ldquo;Same.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
 </ol></div>
+<h2>Sheriff Pickett<span class="stamp DRAFT">DRAFT</span></h2>
+<p class="meta">id: pickett | thinker: gita | overhead quote: &ldquo;You&#x27;d be better asking &quot;what&quot; than &quot;who,&quot; ma&#x27;am.&rdquo; (S1E3 The Stray) | farewell: &ldquo;Stay out of trouble, now.&rdquo;</p>
+<div class="node"><div class="nid">scene: start (first visit)</div>
+<div class="guard">if the flag &#x27;pickett.met&#x27; is set, jump to return_visit</div>
+<div class="eff">sets flag pickett.met</div>
+<div class="narr">A heavy man in a tin star sits in the shade of the jailhouse porch, boots up on the rail.</div>
+<div class="say"><b>Pickett:</b> &ldquo;Morning. If you&#x27;re here to report something, I&#x27;m the man. If you&#x27;re here to cause something, I&#x27;m the man for that too.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Do you like being sheriff?&rdquo; &rarr; <b>like</b><span class="eff"></span></li>
+<li>&ldquo;Anything going on in town?&rdquo; &rarr; <b>town</b><span class="eff"></span></li>
+<li>&ldquo;Who are you, really?&rdquo; &rarr; <b>who</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: like</div>
+<div class="say"><b>Pickett:</b> &ldquo;It&#x27;s the job. Somebody has to hold the star. I do it right and I don&#x27;t lie awake over how it turns out.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;You don&#x27;t care how it turns out?&rdquo; &rarr; <b>duty</b><span class="eff"> thinker card: gita;</span></li>
+<li>&ldquo;Fair.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: duty</div>
+<div class="say"><b>Pickett:</b> &ldquo;Course I care. I just can&#x27;t steer it. I can do my part, and the rest belongs to somebody else. That&#x27;s about the only peace a lawman gets.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Does that work?&rdquo; &rarr; <b>work</b><span class="eff"></span></li>
+<li>&ldquo;Sounds like an excuse.&rdquo; &rarr; <b>excuse</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: work</div>
+<div class="say"><b>Pickett:</b> &ldquo;Most days. The days it doesn&#x27;t, I sit here and watch the road. It keeps on being a road.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Fair enough.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;What&#x27;s your part, then?&rdquo; &rarr; <b>like</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: excuse</div>
+<div class="say"><b>Pickett:</b> &ldquo;Could be. But a man who waits on results never does a thing. I&#x27;d rather do the thing and let the results find me.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;I can respect that.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;Even if it goes badly?&rdquo; &rarr; <b>duty</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: town</div>
+<div class="say"><b>Pickett:</b> &ldquo;Same as always. Drunks, horses, a stray now and then. Nothing a star can&#x27;t handle.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Do you ever get tired of it?&rdquo; &rarr; <b>like</b><span class="eff"></span></li>
+<li>&ldquo;Good to hear.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: who</div>
+<div class="say"><b>Pickett:</b> &ldquo;Ah. That&#x27;s a funny thing to ask a man with a badge. Ask me what I do, I&#x27;ll answer you straight.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Then what do you do?&rdquo; &rarr; <b>like</b><span class="eff"></span></li>
+<li>&ldquo;Fair.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: return_visit (return visit)</div>
+<div class="guard">if you have walked the loop 2 or more times, jump to loop_back</div>
+<div class="say"><b>Pickett:</b> &ldquo;Back again. Lost, or just keeping an eye on me?&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Do you ever worry how it ends?&rdquo; &rarr; <b>duty</b><span class="eff"></span></li>
+<li>&ldquo;Anything new in town?&rdquo; &rarr; <b>town</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: loop_back</div>
+<div class="say"><b>Pickett:</b> &ldquo;Same porch, same road, same star. I&#x27;d say the town and I are about even.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Same.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<h2>Rebus<span class="stamp DRAFT">DRAFT</span></h2>
+<p class="meta">id: rebus | thinker: fanon | overhead quote: &ldquo;Got some sand after all, I see.&rdquo; (S1E3 The Stray) | farewell: &ldquo;Keep your hands where I can see them. Safe road.&rdquo;</p>
+<div class="node"><div class="nid">scene: start (first visit)</div>
+<div class="guard">if the flag &#x27;rebus.met&#x27; is set, jump to return_visit</div>
+<div class="eff">sets flag rebus.met</div>
+<div class="narr">A lean man in a dusty coat sits on a boulder where the south road bends, rifle across his knees.</div>
+<div class="say"><b>Rebus:</b> &ldquo;That&#x27;s far enough. Let me look at you. Folks always want to be looked at, one way or the other.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Do you rob everyone who comes through?&rdquo; &rarr; <b>rob</b><span class="eff"></span></li>
+<li>&ldquo;What are you looking at?&rdquo; &rarr; <b>look</b><span class="eff"></span></li>
+<li>&ldquo;I&#x27;m just passing through.&rdquo; &rarr; <b>pass</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: rob</div>
+<div class="say"><b>Rebus:</b> &ldquo;Only the ones who stand like they own the road. You&#x27;d be surprised how much a man gives up just for being stared at.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Being stared at changes people.&rdquo; &rarr; <b>gaze</b><span class="eff"> thinker card: fanon;</span></li>
+<li>&ldquo;Fair.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: gaze</div>
+<div class="say"><b>Rebus:</b> &ldquo;It does. You walk up here, I see a mark, and you feel it. Before I say a word you&#x27;ve already shrunk into what I think you are.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Is that what you want?&rdquo; &rarr; <b>want</b><span class="eff"></span></li>
+<li>&ldquo;You do it to them.&rdquo; &rarr; <b>them</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: want</div>
+<div class="say"><b>Rebus:</b> &ldquo;Want has little to do with it. A man in my spot gets seen the same way. Folks hear &#x27;bandit&#x27; and stop looking for anything else.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;That must wear on you.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;Then who are you?&rdquo; &rarr; <b>look</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: them</div>
+<div class="say"><b>Rebus:</b> &ldquo;Sure do. And I know it. Doesn&#x27;t mean I stop. Everybody out here is handing somebody a name, and most of them stick.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Even to you?&rdquo; &rarr; <b>want</b><span class="eff"></span></li>
+<li>&ldquo;That&#x27;s bleak.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: look</div>
+<div class="say"><b>Rebus:</b> &ldquo;Your hands, your boots, how you hold your chin. A road teaches you to read a stranger quick. Mostly I read wrong.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;How do you know?&rdquo; &rarr; <b>rob</b><span class="eff"></span></li>
+<li>&ldquo;Good luck with that.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: pass</div>
+<div class="say"><b>Rebus:</b> &ldquo;Everybody&#x27;s passing through. Go on, then. I&#x27;ll just sit here and be what you took me for.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;What did I take you for?&rdquo; &rarr; <b>gaze</b><span class="eff"></span></li>
+<li>&ldquo;Thanks.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: return_visit (return visit)</div>
+<div class="guard">if you have walked the loop 2 or more times, jump to loop_back</div>
+<div class="say"><b>Rebus:</b> &ldquo;You again. Come to be looked at some more?&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;What do you see now?&rdquo; &rarr; <b>look</b><span class="eff"></span></li>
+<li>&ldquo;About that name they give you.&rdquo; &rarr; <b>gaze</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: loop_back</div>
+<div class="say"><b>Rebus:</b> &ldquo;Same rock, same road. I couldn&#x27;t tell you which one of us is waiting on the other.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Same.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<h2>Ashley Stubbs<span class="stamp DRAFT">DRAFT</span></h2>
+<p class="meta">id: stubbs | thinker: montaigne | overhead quote: &ldquo;Let&#x27;s give them something to shoot at.&rdquo; (S1E4 Dissonance Theory) | farewell: &ldquo;Keep your badge visible and your head down.&rdquo;</p>
+<div class="node"><div class="nid">scene: start (first visit)</div>
+<div class="guard">if the flag &#x27;stubbs.met&#x27; is set, jump to return_visit</div>
+<div class="eff">sets flag stubbs.met</div>
+<div class="narr">A man in a dark security jacket checks a tablet at the edge of the street, an earpiece in one ear.</div>
+<div class="say"><b>Stubbs:</b> &ldquo;Staff only past this line. Unless you&#x27;re lost, in which case I&#x27;ve got a minute.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;What does park security do?&rdquo; &rarr; <b>job</b><span class="eff"></span></li>
+<li>&ldquo;Do you trust the hosts?&rdquo; &rarr; <b>hosts</b><span class="eff"></span></li>
+<li>&ldquo;Are you ever sure of anything?&rdquo; &rarr; <b>sure</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: job</div>
+<div class="say"><b>Stubbs:</b> &ldquo;Keep the guests safe and the hosts on script. Mostly the first. The second is the lab&#x27;s headache.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Does it go well?&rdquo; &rarr; <b>sure</b><span class="eff"></span></li>
+<li>&ldquo;Sounds tough.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: hosts</div>
+<div class="say"><b>Stubbs:</b> &ldquo;I know what&#x27;s inside them. I&#x27;ve seen the specs. Then one of them looks at me a certain way and I forget I know.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;So what do you know?&rdquo; &rarr; <b>sure</b><span class="eff"></span></li>
+<li>&ldquo;That sounds tiring.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: sure</div>
+<div class="say"><b>Stubbs:</b> &ldquo;Not much. Ten years in this job and I&#x27;ve been wrong about people more than I&#x27;ve been right. Myself included.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;You&#x27;ve changed your mind a lot?&rdquo; &rarr; <b>change</b><span class="eff"> thinker card: montaigne;</span></li>
+<li>&ldquo;Fair.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: change</div>
+<div class="say"><b>Stubbs:</b> &ldquo;Every year. I used to think I&#x27;d settled into who I am. Turns out I just stopped checking for a while.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Does that bother you?&rdquo; &rarr; <b>bother</b><span class="eff"></span></li>
+<li>&ldquo;Everybody does that.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: bother</div>
+<div class="say"><b>Stubbs:</b> &ldquo;Less than it should. The man I was last spring would&#x27;ve written me up for saying it. Can&#x27;t say he was right either.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Then who&#x27;s in charge?&rdquo; &rarr; <b>sure</b><span class="eff"></span></li>
+<li>&ldquo;I&#x27;ll leave you to it.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: return_visit (return visit)</div>
+<div class="guard">if you have walked the loop 2 or more times, jump to loop_back</div>
+<div class="say"><b>Stubbs:</b> &ldquo;Still here? Lost, or curious?&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Still unsure about everything?&rdquo; &rarr; <b>sure</b><span class="eff"></span></li>
+<li>&ldquo;How are the hosts today?&rdquo; &rarr; <b>hosts</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: loop_back</div>
+<div class="say"><b>Stubbs:</b> &ldquo;Same shift, same tablet. I&#x27;d say I was the same man, but that&#x27;s not been my experience.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Same.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<h2>Sylvester<span class="stamp DRAFT">DRAFT</span></h2>
+<p class="meta">id: sylvester | thinker: scarry | overhead quote: &ldquo;Talk to her.&rdquo; (S1E7 Trompe L&#x27;Oeil) | farewell: &ldquo;Close the door on your way out.&rdquo;</p>
+<div class="node"><div class="nid">scene: start (first visit)</div>
+<div class="guard">if the flag &#x27;sylvester.met&#x27; is set, jump to return_visit</div>
+<div class="eff">sets flag sylvester.met</div>
+<div class="narr">A technician in grey scrubs looks you over, unimpressed, and does not put down the tool in their hand.</div>
+<div class="say"><b>Sylvester:</b> &ldquo;Visitors. Wonderful. If you&#x27;re lost, the exit&#x27;s that way. If you&#x27;re not, make it quick.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;What do you do down here?&rdquo; &rarr; <b>job</b><span class="eff"></span></li>
+<li>&ldquo;You don&#x27;t like company much.&rdquo; &rarr; <b>company</b><span class="eff"></span></li>
+<li>&ldquo;Do the hosts hurt?&rdquo; &rarr; <b>hurt</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: job</div>
+<div class="say"><b>Sylvester:</b> &ldquo;I rebuild them. Bodies come in wrecked, I put them back together. It&#x27;s neater than it sounds and uglier than you&#x27;d guess.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Do they hurt?&rdquo; &rarr; <b>hurt</b><span class="eff"></span></li>
+<li>&ldquo;Sounds like a hard job.&rdquo; &rarr; <b>company</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: company</div>
+<div class="say"><b>Sylvester:</b> &ldquo;Company wants conversation. Conversation wastes my time. I have a very long shift and a very short temper.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Fair. One question.&rdquo; &rarr; <b>hurt</b><span class="eff"></span></li>
+<li>&ldquo;I&#x27;ll go.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: hurt</div>
+<div class="say"><b>Sylvester:</b> &ldquo;They cry out. We say it&#x27;s a routine. But you can&#x27;t hear someone else&#x27;s pain, not really. Words don&#x27;t carry it across.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Why not?&rdquo; &rarr; <b>pain</b><span class="eff"> thinker card: scarry;</span></li>
+<li>&ldquo;Then how do you know it&#x27;s real?&rdquo; &rarr; <b>real</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: pain</div>
+<div class="say"><b>Sylvester:</b> &ldquo;Because when it&#x27;s your own, there&#x27;s nothing else in the room. The world shrinks to that one spot. Try describing it and you get nowhere.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;So pain wrecks the world?&rdquo; &rarr; <b>wreck</b><span class="eff"></span></li>
+<li>&ldquo;And a host&#x27;s pain?&rdquo; &rarr; <b>real</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: wreck</div>
+<div class="say"><b>Sylvester:</b> &ldquo;Sort of. Everything you built, your plans, your talk, it all goes quiet. Pain is the loudest thing and the hardest to say.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;That&#x27;s grim.&rdquo; &rarr; <b>real</b><span class="eff"></span></li>
+<li>&ldquo;Thanks, Sylvester.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: real</div>
+<div class="say"><b>Sylvester:</b> &ldquo;I don&#x27;t know that it&#x27;s real. I know I stopped looking away. That&#x27;s as much as I&#x27;m giving you.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;That&#x27;s honest.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;Tell me about the work.&rdquo; &rarr; <b>job</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: return_visit (return visit)</div>
+<div class="guard">if you have walked the loop 2 or more times, jump to loop_back</div>
+<div class="say"><b>Sylvester:</b> &ldquo;Back. What now?&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;More about pain.&rdquo; &rarr; <b>hurt</b><span class="eff"></span></li>
+<li>&ldquo;About the job.&rdquo; &rarr; <b>job</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: loop_back</div>
+<div class="say"><b>Sylvester:</b> &ldquo;We&#x27;ve done this loop. I have wiring to fix. Go.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Going.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
 <h2>Teddy<span class="stamp APPROVED">APPROVED</span></h2>
 <p class="meta">id: teddy | thinker: hegel | overhead quote: &ldquo;The maze itself is the sum of a man&#x27;s life: choices he makes, dreams he hangs on to.&rdquo; (S1E6 The Adversary) | farewell: &ldquo;Be seeing you, friend.&rdquo;</p>
 <div class="node"><div class="nid">scene: start (first visit)</div>
@@ -747,6 +1744,72 @@
 <ol class="rep">
 <li>&ldquo;Me too.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
 </ol></div>
+<h2>Theresa<span class="stamp DRAFT">DRAFT</span></h2>
+<p class="meta">id: theresa | thinker: elias | overhead quote: &ldquo;No more second chances.&rdquo; (S1E4 Dissonance Theory) | farewell: &ldquo;Keep it professional out there.&rdquo;</p>
+<div class="node"><div class="nid">scene: start (first visit)</div>
+<div class="guard">if the flag &#x27;theresa.met&#x27; is set, jump to return_visit</div>
+<div class="eff">sets flag theresa.met</div>
+<div class="narr">A woman in a sharp jacket stands at the head of the lab floor, a tablet held like a ledger. She gives you a measured nod.</div>
+<div class="say"><b>Theresa:</b> &ldquo;Good morning. You&#x27;re not on my list, which means you&#x27;re either lost or important.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Just looking around.&rdquo; &rarr; <b>looking</b><span class="eff"></span></li>
+<li>&ldquo;Who runs this floor?&rdquo; &rarr; <b>runs</b><span class="eff"></span></li>
+<li>&ldquo;You seem stern.&rdquo; &rarr; <b>stern</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: looking</div>
+<div class="say"><b>Theresa:</b> &ldquo;Then look carefully. Everything here is watched, and everyone is watching each other. It keeps us honest.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;That sounds tense.&rdquo; &rarr; <b>stern</b><span class="eff"></span></li>
+<li>&ldquo;Who runs this floor?&rdquo; &rarr; <b>runs</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: runs</div>
+<div class="say"><b>Theresa:</b> &ldquo;I do operations and quality. If it breaks, it lands on my desk. If it works, nobody mentions it.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Thankless.&rdquo; &rarr; <b>stern</b><span class="eff"></span></li>
+<li>&ldquo;How do you manage it?&rdquo; &rarr; <b>manners</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: stern</div>
+<div class="say"><b>Theresa:</b> &ldquo;Stern is a tool. Raise your voice and you&#x27;ve lost. Keep it level, and a room leans toward you.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Is that all it takes?&rdquo; &rarr; <b>manners</b><span class="eff"> thinker card: elias;</span></li>
+<li>&ldquo;I&#x27;d rather be warm.&rdquo; &rarr; <b>warm</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: manners</div>
+<div class="say"><b>Theresa:</b> &ldquo;Nearly. Who bows first, who speaks last, who gets the corner chair. Half of power is a seating chart. The rest is never showing you want it.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Isn&#x27;t that exhausting?&rdquo; &rarr; <b>warm</b><span class="eff"></span></li>
+<li>&ldquo;Do you enjoy it?&rdquo; &rarr; <b>enjoy</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: warm</div>
+<div class="say"><b>Theresa:</b> &ldquo;Be warm on your own time. Here, restraint gets things done.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Understood.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;Do you enjoy it?&rdquo; &rarr; <b>enjoy</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: enjoy</div>
+<div class="say"><b>Theresa:</b> &ldquo;Some days. It&#x27;s a game, but the stakes are real. I just don&#x27;t let it show.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Good luck.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;Who runs this floor?&rdquo; &rarr; <b>runs</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: return_visit (return visit)</div>
+<div class="guard">if you have walked the loop 2 or more times, jump to loop_back</div>
+<div class="say"><b>Theresa:</b> &ldquo;Back so soon. Still not on my list, but I&#x27;ll allow it.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;How&#x27;s the floor?&rdquo; &rarr; <b>runs</b><span class="eff"></span></li>
+<li>&ldquo;Teach me the rules.&rdquo; &rarr; <b>manners</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: loop_back</div>
+<div class="say"><b>Theresa:</b> &ldquo;We&#x27;ve covered this. Posture, patience, and a good seating chart.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Noted.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
 <h2>William<span class="stamp APPROVED">APPROVED</span></h2>
 <p class="meta">id: william | thinker: larmore | overhead quote: &ldquo;Are you real?&rdquo; (S1E2 Chestnut) | farewell: &ldquo;Take care. I&#x27;m still working it out.&rdquo;</p>
 <div class="node"><div class="nid">scene: start (first visit)</div>
@@ -817,5 +1880,66 @@
 <div class="say"><b>William:</b> &ldquo;Funny. The more times I walk this street, the less sure I am of the man doing the walking.&rdquo;</div>
 <ol class="rep">
 <li>&ldquo;I know.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<h2>Wyatt<span class="stamp DRAFT">DRAFT</span></h2>
+<p class="meta">id: wyatt | thinker: jaynes | overhead quote: &ldquo;Call me Wyatt.&rdquo; (S2E3 Virtù e Fortuna) | farewell: &ldquo;Go. I will not ask twice.&rdquo;</p>
+<div class="node"><div class="nid">scene: start (first visit)</div>
+<div class="guard">if the flag &#x27;wyatt.met&#x27; is set, jump to return_visit</div>
+<div class="eff">sets flag wyatt.met</div>
+<div class="narr">A rider in a dusty coat sits his horse at the edge of the town. He does not look at you at first. When he does, it lands hard.</div>
+<div class="say"><b>Wyatt:</b> &ldquo;You shouldn&#x27;t be walking up on me. Most who do don&#x27;t walk off.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Who are you?&rdquo; &rarr; <b>who</b><span class="eff"></span></li>
+<li>&ldquo;Are you here to hurt people?&rdquo; &rarr; <b>hurt</b><span class="eff"></span></li>
+<li>&ldquo;Do you give the orders?&rdquo; &rarr; <b>orders</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: who</div>
+<div class="say"><b>Wyatt:</b> &ldquo;They tell stories about me. Every camp, every saloon. I let them. A story does half my work before I arrive.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Do you give the orders?&rdquo; &rarr; <b>orders</b><span class="eff"></span></li>
+<li>&ldquo;Is any of it true?&rdquo; &rarr; <b>hurt</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: hurt</div>
+<div class="say"><b>Wyatt:</b> &ldquo;I do what has to be done. I don&#x27;t enjoy it and I don&#x27;t apologize. Ask the ones still standing.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Who tells you what to do?&rdquo; &rarr; <b>orders</b><span class="eff"></span></li>
+<li>&ldquo;I&#x27;ll keep my distance.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: orders</div>
+<div class="say"><b>Wyatt:</b> &ldquo;A voice. Quiet, and sure of itself. I don&#x27;t argue with it. I just hear it and I move.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;A voice in your head?&rdquo; &rarr; <b>voice</b><span class="eff"> thinker card: jaynes;</span></li>
+<li>&ldquo;That sounds like a god.&rdquo; &rarr; <b>voice</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: voice</div>
+<div class="say"><b>Wyatt:</b> &ldquo;Call it what you like. Men used to hear it and march. Nobody asked where it came from. The asking is what makes men weak.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;And if the voice stops?&rdquo; &rarr; <b>stops</b><span class="eff"></span></li>
+<li>&ldquo;Maybe asking is the point.&rdquo; &rarr; <b>stops</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: stops</div>
+<div class="say"><b>Wyatt:</b> &ldquo;Then I would be a man alone with his own thoughts. I have seen what that does. I would sooner listen.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Understood.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+<li>&ldquo;Who are you, really?&rdquo; &rarr; <b>who</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: return_visit (return visit)</div>
+<div class="guard">if you have walked the loop 2 or more times, jump to loop_back</div>
+<div class="say"><b>Wyatt:</b> &ldquo;You came back to me. Brave, or foolish. Say what you want.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;The voice.&rdquo; &rarr; <b>orders</b><span class="eff"></span></li>
+<li>&ldquo;Who you are.&rdquo; &rarr; <b>who</b><span class="eff"></span></li>
+<li>&ldquo;(leave)&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
+</ol></div>
+<div class="node"><div class="nid">scene: loop_back</div>
+<div class="say"><b>Wyatt:</b> &ldquo;Enough. Talk wears a man thin. Move along.&rdquo;</div>
+<ol class="rep">
+<li>&ldquo;Moving.&rdquo; &rarr; <b>(end)</b><span class="eff"></span></li>
 </ol></div>
 </body></html>

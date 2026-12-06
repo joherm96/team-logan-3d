@@ -73,13 +73,13 @@
     {
      "kind": "say",
      "who": "Lawrence",
-     "text": "Words say the same thing every time you ask. They can't answer back. And any fool can walk off with them.",
+     "text": "Most folks only know what they're shown. Paper, pictures, a story somebody tells them. Me, I only trust what's in front of me.",
      "src": null
     }
    ],
    "replies": [
     {
-     "text": "Plato said as much about writing.",
+     "text": "Maybe you only see shadows anyway.",
      "to": "plato",
      "open": null,
      "thinker": "plato",
@@ -110,20 +110,20 @@
     {
      "kind": "say",
      "who": "Lawrence",
-     "text": "Did he now? Smart man. A page just sits there looking wise, and you can't ask it what it meant.",
+     "text": "Shadows? Like folks chained in a cave, swearing the shapes on the wall are real? I can't read, so I trust my eyes. Same mistake, maybe.",
      "src": null
     }
    ],
    "replies": [
     {
-     "text": "Is talking better?",
+     "text": "How would you know?",
      "to": "talk",
      "open": null,
      "thinker": null,
      "set": []
     },
     {
-     "text": "So don't trust books?",
+     "text": "So trust nothing?",
      "to": "end",
      "open": null,
      "thinker": null,
@@ -147,7 +147,7 @@
     {
      "kind": "say",
      "who": "Lawrence",
-     "text": "Talking you can push back on. Look at us. If I lie, you'll squint at me. Try squinting at a page.",
+     "text": "I wouldn't. Unless somebody dragged me out into the sun. It'd hurt my eyes first. Then I'd see the thing that threw the shadow.",
      "src": null
     }
    ],
@@ -160,7 +160,7 @@
      "set": []
     },
     {
-     "text": "What if the talk is shadows too?",
+     "text": "And going back in?",
      "to": "shadows",
      "open": null,
      "thinker": null,
@@ -214,7 +214,7 @@
    "replies": [
     {
      "text": "Like a map.",
-     "to": "plato",
+     "to": "shadows",
      "open": null,
      "thinker": null,
      "set": []

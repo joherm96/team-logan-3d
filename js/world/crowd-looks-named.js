@@ -77,8 +77,43 @@ const BUILD = {
   ],
 };
 
+// ---- cast27 placeholder looks: plain figures in distinct colours until each character gets a real look (no hat, no loud cue) ----
+// kind: "suit" (jacket and trousers one colour), "coat" (white long coat), "plain" (shirt and trousers), "dress" (skirt).
+export const PLACEHOLDER_COLORS = Object.freeze({
+  angela: { kind: "dress", top: 0x7a3a5a, pants: 0x7a3a5a, hair: 0x2a1c1c, skin: 0xd8b090 },
+  rebus: { kind: "plain", top: 0x6a4a2a, pants: 0x3a3028, hair: 0x4a3020, skin: 0xcfa586 },
+  pickett: { kind: "plain", top: 0xa8905a, pants: 0x4a4034, hair: 0x6a5a48, skin: 0xcfa586 },
+  ford: { kind: "suit", top: 0x1a1a20, pants: 0x1a1a20, hair: 0xb8b0a8, skin: 0xd8b090 },
+  bernard: { kind: "plain", top: 0x4a5870, pants: 0x20283c, hair: 0x2a2a2a, skin: 0xa07858 },
+  arnold: { kind: "suit", top: 0x2c2c38, pants: 0x2c2c38, hair: 0x3a3028, skin: 0xcfa586 },
+  elsie: { kind: "coat", top: 0xeeeeee, pants: 0x3a3a44, hair: 0x6a3a28, skin: 0xe0bd9c },
+  theresa: { kind: "suit", top: 0x6c7078, pants: 0x6c7078, hair: 0x1c1816, skin: 0xd8b090 },
+  hale: { kind: "suit", top: 0x9a2a2a, pants: 0x3a1c1c, hair: 0x7a6a4a, skin: 0xe0bd9c },
+  stubbs: { kind: "plain", top: 0x28324a, pants: 0x1c2234, hair: 0x1c1816, skin: 0x8a6448 },
+  felix: { kind: "coat", top: 0xf4f4f4, pants: 0x585c64, hair: 0x2a2018, skin: 0xcfa586 },
+  sylvester: { kind: "coat", top: 0xe6e8ea, pants: 0x20283c, hair: 0xc0a060, skin: 0xe0bd9c },
+  akecheta: { kind: "plain", top: 0x7a4a2a, pants: 0x5a3a24, hair: 0x14100e, skin: 0xa07858 },
+  emily: { kind: "dress", top: 0x8a7aa8, pants: 0x8a7aa8, hair: 0xa07a3a, skin: 0xe0bd9c },
+  juliet: { kind: "dress", top: 0x3a6a5a, pants: 0x3a6a5a, hair: 0x3a2418, skin: 0xd8b090 },
+  jamesdelos: { kind: "suit", top: 0x3e3e48, pants: 0x3e3e48, hair: 0xd0ccc4, skin: 0xe0bd9c },
+  wyatt: { kind: "plain", top: 0x4a5a6a, pants: 0x3a3a3a, hair: 0x5a4a30, skin: 0xcfa586 },
+});
+export const PLACEHOLDER_IDS = Object.freeze(Object.keys(PLACEHOLDER_COLORS));
+const placeholder = (c) => {
+  const body = c.kind === "dress"
+    ? [...boots(), cyl(0.2, 0.38, 0.8, 0, 0.55, 0, c.top), box(0.44, 0.4, 0.28, 0, 1.2, 0, c.top)]
+    : c.kind === "coat"
+      ? [...legs(c.pants), cyl(0.24, 0.36, 0.9, 0, 0.78, 0, c.top), box(0.5, 0.5, 0.3, 0, 1.2, 0, c.top), box(0.12, 0.3, 0.02, 0, 1.3, 0.17, 0x6a7a9a)]
+      : [...legs(c.pants), box(0.5, 0.5, 0.3, 0, 1.2, 0, c.top), ...(c.kind === "suit" ? [box(0.08, 0.32, 0.02, 0, 1.28, 0.17, 0xd8d8e0)] : [])];
+  return [...body, ...arms(c.kind === "dress" ? c.skin : c.top, c.skin), ...head(c.skin), sph(0.18, 0, 1.69, -0.03, c.hair)];
+};
+
+/** True for a look this module builds (the ten named looks and the placeholders). */
+export const isNamedLook = (id) => !!BUILD[id] || !!PLACEHOLDER_COLORS[id];
+
 /** Part specs of a named look id. Fresh array each call. */
 export function namedSpec(id) {
+  if (PLACEHOLDER_COLORS[id]) return placeholder(PLACEHOLDER_COLORS[id]);
   if (!BUILD[id]) throw new RangeError(`named look "${id}" unknown`);
   return BUILD[id](NAMED_COLORS[id]);
 }

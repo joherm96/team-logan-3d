@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Validate data/cast.json (P3-07): each figure has id, name, look, anchor [x, z] and either a two-point route starting at the anchor
-(+ speed) or a facing in degrees; ids have a dialogue script; everything lies inside the town bounds and 8 m from the spawn.
+(+ speed) or a facing in degrees; optional season ("S1" or "S2") and role (short text); a figure outside the town bounds lies inside the
+open world (r 905 from the origin); everything is 8 m from the spawn. A dialogue script is optional (placeholders have none yet).
 Wall and door clearances are checked by tests/unit/crowd-named.test.mjs. Run: python3 -I tools/validate_cast.py"""
 import json, math, os, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-LOOKS = {"dolores", "teddy", "mib", "maeve", "clementine", "hector", "armistice", "lawrence", "william", "logan"}
+LOOKS = {"dolores", "teddy", "mib", "maeve", "clementine", "hector", "armistice", "lawrence", "william", "logan",
+         "angela", "rebus", "pickett", "ford", "bernard", "arnold", "elsie", "theresa", "hale", "stubbs", "felix", "sylvester", "akecheta", "emily", "juliet", "jamesdelos", "wyatt"}
+WORLD_R = 905
 errs = []
 
 def load(rel):
@@ -25,7 +28,8 @@ for f in cast.get("figures", []):
     ids.add(i)
     if not isinstance(f.get("name"), str) or not f["name"]: errs.append(f"{i}: name missing")
     if f.get("look") not in LOOKS: errs.append(f"{i}: look {f.get('look')!r} unknown")
-    if not os.path.exists(os.path.join(ROOT, "data", "dialogue", f"{i}.json")): errs.append(f"{i}: no data/dialogue/{i}.json")
+    if f.get("season", "S1") not in ("S1", "S2"): errs.append(f"{i}: season must be S1 or S2")
+    if "role" in f and not (isinstance(f["role"], str) and len(f["role"]) <= 60): errs.append(f"{i}: role must be short text")
     if not pt(f.get("anchor")): errs.append(f"{i}: anchor must be [x, z]"); continue
     pts = [f["anchor"]]
     if "route" in f:
@@ -36,7 +40,7 @@ for f in cast.get("figures", []):
         pts = r
     elif not isinstance(f.get("face"), (int, float)): errs.append(f"{i}: a standing figure needs face (degrees)")
     for x, z in pts:
-        if not (x0 + 1 <= x <= x1 - 1 and z0 + 1 <= z <= z1 - 1): errs.append(f"{i}: ({x}, {z}) outside the town bounds")
+        if not (x0 + 1 <= x <= x1 - 1 and z0 + 1 <= z <= z1 - 1) and math.hypot(x, z) > WORLD_R: errs.append(f"{i}: ({x}, {z}) outside the open world")
         if math.hypot(x - spawn[0], z - spawn[1]) < 8: errs.append(f"{i}: ({x}, {z}) within 8 m of the spawn")
 if errs:
     print("\n".join("FAIL " + e for e in errs)); sys.exit(1)

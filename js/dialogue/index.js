@@ -30,8 +30,9 @@ export async function initDialogue(app, env = {}) {
   // P3-07: the real cast (data/cast.json: look, anchor, route) stands in town; only characters with a script become talkable
   if (crowd && crowd.addNamed) {
     const cast = env.cast || (await loadData("cast", { figures: [] }, env));
-    const ids = crowd.addNamed(((cast && cast.figures) || []).filter((c) => chars[c.id]));
-    if (ids.length && app.bus) app.bus.emit("talk:available", {});
+    // every cast figure stands in the world (placeholders too); only those with a script are talkable
+    const ids = crowd.addNamed((cast && cast.figures) || [], { talk: (c) => !!chars[c.id] });
+    if (crowd.talkables().length && app.bus) app.bus.emit("talk:available", {});
   }
   const reduced = () => !!((win.LOGAN_CAPS || {}).reducedMotion || (win.matchMedia && win.matchMedia("(prefers-reduced-motion: reduce)").matches));
   const safe = (k) => { try { return win[k]; } catch (_e) { return null; } };

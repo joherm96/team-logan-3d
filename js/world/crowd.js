@@ -10,8 +10,9 @@
 // P3-07: named figures (crowd-looks-named.js, added by addNamed from data/cast.json) share the folk mesh and hull in every tier.
 import * as THREE from "three";
 import { createCrowdSim } from "./crowd-sim.js";
+import { heightAt as groundHeight } from "./height.js";
 import { folkParts } from "./crowd-looks-folk.js";
-import { namedParts, NAMED_IDS } from "./crowd-looks-named.js";
+import { namedParts, isNamedLook } from "./crowd-looks-named.js";
 import { mergeParts, bakeColor } from "./merge.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { toon } from "../style/materials.js";
@@ -20,7 +21,7 @@ import { createStateTexture, crowdMaterial, crowdHullMaterial, ARM_SWING, HIP_Y 
 
 export const TOWN_SPHERE = { center: [0, 2, 23], radius: 95 }; // one bounding sphere over the whole town: no per-figure culling
 const FIGURE_R = 3; // metres around a figure's post or route point for the bounding sphere
-const MAX_NAMED = 12; // state-texture columns held back for named figures
+export const MAX_NAMED = 32; // state-texture columns held back for named figures
 const MAX_PLAYER_SPEED = 20; // above this (a teleport / setPose) the velocity estimate is dropped
 
 /** Walls only: standable decks, troughs and crates (finite top) are not obstacles for the walkers' lanes. */
@@ -39,7 +40,7 @@ export function boundsFor(points) {
 
 /** Merge the parts of every listed figure into one geometry carrying aFig / aPart / aPivot. */
 /** Parts of a look id: a named look (dolores, mib, ...) or a folk archetype look. */
-export const partsOfLook = (look) => (NAMED_IDS.includes(look) ? namedParts(look) : folkParts(look));
+export const partsOfLook = (look) => (isNamedLook(look) ? namedParts(look) : folkParts(look));
 
 export function buildCrowdGeometry(list, points = [], partsOf = partsOfLook) {
   const parts = [];
@@ -69,7 +70,7 @@ export function createCrowd(app, layout, tier = "high") {
   const data = layout.crowd();
   const decks = layout.boardwalks();
   const caps = (typeof window !== "undefined" && window.LOGAN_CAPS) || {};
-  const heightAt = (x, z) => { for (const d of decks) if (x >= d.x0 && x <= d.x1 && z >= d.z0 && z <= d.z1) return d.y; return 0.02; };
+  const heightAt = (x, z) => { for (const d of decks) if (x >= d.x0 && x <= d.x1 && z >= d.z0 && z <= d.z1) return d.y; return groundHeight(x, z) + 0.02; }; // town: 0.02 (the ground is flat inside r 150); out in the land: the terrain
   const walls = crowdColliders(layout.crowdObstacles());
   const sim = createCrowdSim({
     graph: data.graph, figures: data.figures, obstacles: walls, doors: layout.doorLines(), bounds: layout.bounds, heightAt, seed: 1337,
@@ -126,6 +127,7 @@ export function createCrowd(app, layout, tier = "high") {
   }
 
   // ---- P3-06: talkable and held figures. hold(id) stops a figure for TALK, release(id) lets it walk on from where it stood ----
+  let namedRev = 0; // bumps when named figures are added (nametags and the map rebuild their lists)
   const talk = new Map(); // figure id -> {name, char}
   const held = new Set();
   const byId = new Map(sim.figures.map((f) => [f.id, f]));
@@ -135,34 +137,40 @@ export function createCrowd(app, layout, tier = "high") {
 
   // ---- folk as soft dynamic colliders: the player cannot walk through people ----
   const PERSON = 0.3; // m, collider radius (the player's 0.4 gives 0.7 m between centres)
-  const live = new Set();
+  const live = new Set(), want = new Set(); // want is reused every frame (no per-frame allocation)
   function syncColliders(visible) {
     const col = app && app.controls && app.controls.collision;
     if (!col || typeof col.addDynamic !== "function") return;
-    const want = new Set();
-    for (const f of visible) {
-      if (f.hidden) continue;
+    want.clear();
+    for (let i = 0; i < visible.length; i++) {
+      const f = visible[i];
+      if (f.hidden || f.far) continue; // far figures (not stepped) are not colliders either
       const id = "folk:" + f.id, shape = { kind: "circle", cx: f.x, cz: f.z, r: PERSON, top: 1.8 };
       want.add(id);
       if (live.has(id)) col.update(id, shape); else { col.addDynamic(id, shape); live.add(id); }
     }
-    for (const id of [...live]) if (!want.has(id)) { col.remove(id); live.delete(id); }
+    for (const id of live) if (!want.has(id)) { col.remove(id); live.delete(id); } // deleting from a Set while iterating it is safe
   }
-  const inTier = () => sim.figures.filter((f) => (f.kind === "folk" || f.kind === "named") && f.tiers.includes(st.tier));
+  let tierList = []; // figures present at the current tier, rebuilt by setTier
+  const inTier = () => tierList;
 
   // ---- P3-07: named (show) figures share the folk mesh and hull (no extra draw calls) and are in every tier, so setTier keeps them ----
   /** Place the cast ([{id, name, look, anchor, face, route:[[x,z],[x,z]], speed}]) and make each talkable. Returns the ids placed. */
-  function addNamed(list) {
+  const namedList = [];
+  function addNamed(list, opts = {}) {
     const ids = [];
+    const canTalk = opts.talk || (() => true); // cast27: figures without a dialogue script stand there but are not talkable
     if (!st.enabled) return ids; // ?crowd=0: no sim, no named figures
     for (const c of list || []) {
       if (!c || byId.has(c.id) || sim.figures.length >= width) continue;
       const fig = sim.addFigure({ id: c.id, kind: "named", look: c.look, name: c.name, tiers: c.tiers || ["low", "medium", "high"], react: "head", speed: c.speed || 1,
         ...(c.route ? { route: c.route } : { post: [c.anchor[0], c.anchor[1], c.face || 0, "idle"] }) });
-      byId.set(fig.id, fig);
-      talk.set(fig.id, { name: c.name || c.id, char: c.id });
+      byId.set(fig.id, fig); namedList.push(fig);
+      fig.season = c.season === "S2" ? "S2" : "S1"; fig.role = c.role || "";
+      if (canTalk(c)) talk.set(fig.id, { name: c.name || c.id, char: c.id });
       ids.push(fig.id);
     }
+    namedRev++;
     setTier(st.tier);
     writeState();
     return ids;
@@ -178,6 +186,7 @@ export function createCrowd(app, layout, tier = "high") {
     if (!hull && mesh.geometry.getAttribute("smoothN")) { hull = addHull(mesh); hull.material = hullMat; }
     if (hull) { hull.geometry = mesh.geometry; hull.visible = name !== "low"; }
     mesh.visible = list.length > 0;
+    tierList = list;
     syncColliders(inTier());
   }
 
@@ -208,6 +217,10 @@ export function createCrowd(app, layout, tier = "high") {
     },
     setTier,
     addNamed,
+    /** Revision counter of the named list (changes when addNamed adds figures). */
+    get namedRev() { return namedRev; },
+    /** The live named figures (sim objects: x, y, z, yaw, name, season, role, far). Read-only, no allocation: the same array every call. */
+    namedFigures: () => namedList,
     /** P3-06: mark a figure as someone you can talk to ({name, char} = display name and dialogue id). Returns false for an unknown id. */
     setTalkable(id, info) { if (!byId.has(id)) return false; if (info) talk.set(id, { name: String(info.name || id), char: String(info.char || id) }); else talk.delete(id); return true; },
     /** Live talkables present at this tier: [{id, name, char, x, z}] (positions follow the walking figure). */

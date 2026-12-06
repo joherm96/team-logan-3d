@@ -5,6 +5,8 @@
 // Unfound pins show "?" and do nothing. Esc leaves back to WALK where you were. Pure logic (no DOM, no three) up to initRegion(app).
 import { ORIGIN, LIMITS, RIVER, ROAD, RANCH_ROAD, BUTTES } from "../world/biome-data.js";
 import { walkable as groundWalkable } from "../world/height.js";
+import { distanceToCollider } from "../world/layout.js";
+import { peoplePins, personApproach, clusterIndex, personIconSvg, STR as PSTR } from "./people.js";
 
 export const PLATE = Object.freeze({ cx: ORIGIN[0], cz: ORIGIN[1], half: 1000 }); // metres: the square shown
 export const FADE_SECONDS = 0.35; // each way
@@ -101,7 +103,17 @@ export function initRegion(app, env = {}) {
   const found = (id) => !!(app.landmarks && app.landmarks.foundIds().includes(id)) || (app.store && app.store.found ? app.store.found().includes(id) : false);
   const stood = (id) => stoodNow.has(id) || (app.store && app.store.found ? app.store.found().includes(STOOD_KEY + id) : false);
   const haltLayout = () => (app.train && app.train.halts && app.train.halts.halts) || null;
-  const compute = () => buildPins({ items: (app.landmarks && app.landmarks.items) || [], stops: (trainData && trainData.stops) || [], found, stood, haltLayout: haltLayout() });
+  // ---- cast27: people pins (every named figure, never gated), a People toggle, and the same list in the town map panel ----
+  let peopleOn = true, wallsCache = null, listRev = -1, peopleBox = null, peopleList = null, peopleBtn = null, regionPeopleBtn = null;
+  const crowd = () => (app.world && app.world.crowd) || null;
+  const figs = () => (crowd() && crowd().namedFigures ? crowd().namedFigures() : []);
+  const clear = (x, z) => { // town walls only (terrain is checked by personApproach): 0.5 m clear of every wall, post and clutter
+    if (Math.hypot(x, z) > 110 || !app.layout || !app.layout.crowdObstacles) return true;
+    if (!wallsCache) wallsCache = app.layout.crowdObstacles().filter((c) => c.top === undefined || c.top === Infinity);
+    for (let i = 0; i < wallsCache.length; i++) if (distanceToCollider(wallsCache[i], x, z) < 0.5) return false;
+    return true;
+  };
+  const compute = () => buildPins({ items: (app.landmarks && app.landmarks.items) || [], stops: (trainData && trainData.stops) || [], found, stood, haltLayout: haltLayout() }).concat(peoplePins(figs(), { clear }));
 
   // ---- DOM ----
   const root = css(doc.createElement("div"), "position:fixed;inset:0;z-index:53;display:none;align-items:center;justify-content:center;background:#2b1d12;font-family:Georgia,'Times New Roman',serif;color:#3a2216");
@@ -109,7 +121,10 @@ export function initRegion(app, env = {}) {
   const head = css(doc.createElement("div"), "position:absolute;left:1rem;top:1rem;display:flex;gap:.8rem;align-items:center");
   const h2 = css(doc.createElement("h2"), "margin:0;font-size:.9rem;letter-spacing:.22em;text-transform:uppercase;color:#f3e6cc"); h2.textContent = STR.heading; h2.id = "region-heading"; h2.tabIndex = -1;
   const back = css(doc.createElement("button"), "font:inherit;cursor:pointer;padding:.3rem .7rem;background:#f3e6cc;color:#3a2216;border:1px solid #7a1f1a;border-radius:4px"); back.type = "button"; back.textContent = STR.back; back.id = "region-back";
-  head.append(h2, back);
+  regionPeopleBtn = css(doc.createElement("button"), "font:inherit;cursor:pointer;padding:.3rem .7rem;background:#f3e6cc;color:#3a2216;border:1px solid #2f5a44;border-radius:4px");
+  regionPeopleBtn.type = "button"; regionPeopleBtn.id = "region-people"; regionPeopleBtn.setAttribute("aria-pressed", "true"); regionPeopleBtn.textContent = PSTR.on;
+  regionPeopleBtn.addEventListener("click", () => api.setPeople(!peopleOn));
+  head.append(h2, back, regionPeopleBtn);
   const hint = css(doc.createElement("p"), "position:absolute;left:1rem;bottom:1rem;margin:0;color:#f3e6cc;font-size:.85rem;max-width:30rem"); hint.textContent = STR.hint;
   const plate = css(doc.createElement("div"), "position:relative;height:min(86vh,86vw);aspect-ratio:1;border:3px solid #7a1f1a;box-shadow:0 8px 30px #0008;background:#c9a97a");
   plate.id = "region-plate";
@@ -129,11 +144,13 @@ export function initRegion(app, env = {}) {
   function placePins() {
     pins = compute();
     const seen = new Set();
+    const fan = clusterIndex(pins.filter((q) => q.kind === "person"));
     for (const p of pins) {
       seen.add(p.id);
       let b = pinEls.get(p.id);
+      if (p.kind === "person") { placePerson(p, b, fan.get(p.id)); continue; }
       if (!b) {
-        b = css(doc.createElement("button"), "position:absolute;transform:translate(-50%,-100%);font:inherit;font-size:.78rem;cursor:pointer;white-space:nowrap;padding:.12rem .45rem;border-radius:10px;border:1.5px solid #7a1f1a");
+        b = css(doc.createElement("button"), "position:absolute;transform:translate(-50%,-100%);font:inherit;font-size:.78rem;cursor:pointer;white-space:nowrap;padding:.12rem .45rem;border-radius:10px;border:1.5px solid #7a1f1a;z-index:2");
         b.type = "button"; b.dataset.pin = p.id; b.dataset.kind = p.kind;
         const u = toPlate(p.x, p.z);
         b.style.left = (u.u * 100).toFixed(3) + "%"; b.style.top = (u.v * 100).toFixed(3) + "%";
@@ -149,6 +166,40 @@ export function initRegion(app, env = {}) {
       b.style.cursor = p.found ? "pointer" : "default";
     }
     if (!hereEl) { hereEl = css(doc.createElement("div"), "position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#d23a2a;border:3px solid #fff;pointer-events:none;box-shadow:0 0 0 3px #d23a2a88"); hereEl.id = "region-here"; hereEl.title = STR.here; plate.appendChild(hereEl); }
+  }
+  function placePerson(p, b, f) {
+    if (!b) {
+      b = css(doc.createElement("button"), "position:absolute;font:inherit;font-size:.72rem;cursor:pointer;white-space:nowrap;padding:.08rem .4rem;border-radius:10px;border:1.5px solid #2f5a44;background:#e4eadc;color:#1f3a2c;z-index:1");
+      b.type = "button"; b.dataset.pin = p.id; b.dataset.kind = "person"; b.dataset.found = "1";
+      const ic = doc.createElement("span"); ic.className = "person-icon"; ic.style.cssText = "display:inline-block;margin-right:.3em;vertical-align:-1px"; ic.innerHTML = personIconSvg;
+      const nm = doc.createElement("span"); nm.textContent = p.label;
+      b.append(ic, nm);
+      if (p.season === "S2") { const t = doc.createElement("span"); t.textContent = "S2"; t.className = "person-season"; t.style.cssText = "margin-left:.35em;padding:0 .25em;font-size:.6rem;background:#2f5a44;color:#e4eadc;border-radius:3px"; b.append(t); }
+      b.addEventListener("click", () => travelTo(p.id));
+      plate.appendChild(b); pinEls.set(p.id, b);
+    }
+    const u = toPlate(p.x, p.z), k = f ? f.k : 0, col = Math.floor(k / 4), row = k % 4; // pins that share a spot fan out in columns of four
+    b.style.left = `calc(${(u.u * 100).toFixed(3)}% + ${col * 96}px)`; b.style.top = `calc(${(u.v * 100).toFixed(3)}% + ${row * 18}px)`;
+    b.style.transform = "translate(-50%,-100%)";
+    b.setAttribute("aria-label", `${PSTR.travel} ${p.label}${p.role ? ", " + p.role : ""}`);
+    b.title = p.role ? `${p.label}: ${p.role}` : p.label;
+    b.hidden = !peopleOn; b.style.display = peopleOn ? "" : "none";
+  }
+  function buildPeopleList() { // the town map panel: a People section (toggle + one button per figure)
+    const list = figs();
+    if (!peopleList || !crowd() || crowd().namedRev === listRev) return;
+    listRev = crowd().namedRev;
+    peopleList.textContent = "";
+    for (const f of list) {
+      const li = doc.createElement("li"), b = doc.createElement("button");
+      b.type = "button"; b.dataset.person = f.id; b.className = "map-person";
+      const ic = doc.createElement("span"); ic.className = "person-icon"; ic.innerHTML = personIconSvg; ic.style.marginRight = ".4em";
+      const nm = doc.createElement("span"); nm.className = "map-name"; nm.textContent = f.name || f.id;
+      b.append(ic, nm);
+      if (f.season === "S2") { const t = doc.createElement("span"); t.className = "person-season"; t.textContent = "S2"; t.style.cssText = "margin-left:.4em;font-size:.65rem;opacity:.75"; b.append(t); }
+      b.addEventListener("click", () => travelTo("person:" + f.id));
+      li.appendChild(b); peopleList.appendChild(li);
+    }
   }
   function placeHere() {
     const c = app.controls, p = c && c.pose ? c.pose() : { x: 0, z: 0 };
@@ -167,6 +218,13 @@ export function initRegion(app, env = {}) {
     btn.addEventListener("click", () => api.open());
     const backBtn = panel.querySelector(".map-back");
     panel.insertBefore(btn, backBtn || null);
+    peopleBox = doc.createElement("div"); peopleBox.id = "map-people"; peopleBox.style.cssText = "margin:.5rem 0";
+    peopleBtn = doc.createElement("button"); peopleBtn.type = "button"; peopleBtn.id = "map-people-toggle"; peopleBtn.className = "map-toggle"; peopleBtn.setAttribute("aria-pressed", "true"); peopleBtn.setAttribute("aria-controls", "map-people-list"); peopleBtn.textContent = PSTR.on;
+    peopleBtn.addEventListener("click", () => api.setPeople(!peopleOn));
+    peopleList = doc.createElement("ul"); peopleList.id = "map-people-list"; peopleList.style.cssText = "list-style:none;margin:.3rem 0 0;padding:0;max-height:34vh;overflow:auto";
+    peopleBox.append(peopleBtn, peopleList);
+    panel.insertBefore(peopleBox, backBtn || null);
+    buildPeopleList();
   }
 
   function setModal(on) { const m = app.map && app.map.ui && app.map.ui.root; if (m) m.inert = on; }
@@ -185,8 +243,10 @@ export function initRegion(app, env = {}) {
   }
 
   function travelTo(id) {
-    const p = pins.find((q) => q.id === id);
+    let p = pins.find((q) => q.id === id);
+    if (!p && id.startsWith("person:")) p = peoplePins(figs().filter((f) => "person:" + f.id === id), { clear })[0]; // the town map list works before the region was opened
     if (!p || !p.found || travel || modeNow() !== "MAP") return false;
+    if (p.kind === "person") { const f = figs().find((q) => "person:" + q.id === id); if (f) p = { ...p, x: f.x, z: f.z, arrive: personApproach(f, { clear }) }; } // meet them where they are now
     travel = { phase: "out", t: 0, pin: p };
     bus("region:travel", { id: p.id });
     return true;
@@ -218,9 +278,19 @@ export function initRegion(app, env = {}) {
     /** The M key while in MAP: first M opens the region, the next one returns to the town map. True when handled. */
     onM() { if (travel) return true; if (isOpen) return api.close(); return api.open(); },
     travelTo,
+    /** People on/off: the pins on the region plate and the list in the town map panel. */
+    setPeople(on) {
+      peopleOn = !!on;
+      for (const b of [regionPeopleBtn, peopleBtn]) if (b) { b.setAttribute("aria-pressed", peopleOn ? "true" : "false"); b.textContent = peopleOn ? PSTR.on : PSTR.off; }
+      for (const [id, b] of pinEls) if (id.startsWith("person:")) { b.hidden = !peopleOn; b.style.display = peopleOn ? "" : "none"; }
+      if (peopleList) { peopleList.hidden = !peopleOn; }
+      return peopleOn;
+    },
+    people: () => peopleOn,
     update(dt) {
       if (!btn && !panelTried) { addButton(); panelTried = !!btn; }
       if (!rowDone) rowDone = addRow();
+      if (peopleList && modeNow() === "MAP") buildPeopleList();
       if (isOpen && modeNow() !== "MAP") show(false);
       // stood on a halt platform -> that halt is found (saved once as halt:<id>); checked 4x a second
       stoodT += dt;
