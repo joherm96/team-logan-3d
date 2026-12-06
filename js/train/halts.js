@@ -202,10 +202,11 @@ export function buildRailGeometry(lines, heightAt) {
     c.set(hex);
     for (const v of [a, b, cc, a, cc, d]) { pos.push(v[0], v[1], v[2]); col.push(c.r, c.g, c.b); }
   };
-  for (const L of lines) {
+  for (let li = 0; li < lines.length; li++) {
+    const L = lines[li];
     for (let i = 0; i + 1 < L.length; i++) {
       const a = L[i], b = L[i + 1];
-      if (Math.hypot(a[0] - ORIGIN[0], a[1] - ORIGIN[1]) < TOWN_R && Math.hypot(b[0] - ORIGIN[0], b[1] - ORIGIN[1]) < TOWN_R) continue;
+      if (li === 0 && Math.hypot(a[0] - ORIGIN[0], a[1] - ORIGIN[1]) < TOWN_R && Math.hypot(b[0] - ORIGIN[0], b[1] - ORIGIN[1]) < TOWN_R) continue;
       const dx = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dx, dz) || 1, nx = -dz / len, nz = dx / len; // sideways
       const ya = heightAt(a[0], a[1]), yb = heightAt(b[0], b[1]);
       const strip = (off, w, lift, hex) => quad(
