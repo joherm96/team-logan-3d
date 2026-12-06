@@ -201,8 +201,8 @@ export function initRegion(app, env = {}) {
       if (id.startsWith("person:")) { b.hidden = !peopleOn; b.style.display = peopleOn ? "" : "none"; }
     }
     if (!narrow) { const fan = clusterIndex(people); for (const p of people) { const b = pinEls.get(p.id); if (b) placePerson(p, b, fan.get(p.id)); } for (const b of pinEls.values()) if (b.dataset.kind !== "person") b.style.transform = "translate(-50%,-100%)"; return; }
-    const hubOf = (id, name) => { const h = pins.find((q) => q.id === id); return h ? { x: h.x, z: h.z, name } : null; };
-    lay = layoutRegionPins({ places: placePins_, people, plateW: w, pinText, hubs: [hubOf("place:mesa", "Mesa staff"), hubOf("halt:sweetwater", "Sweetwater")].filter(Boolean), proj: (p) => { const u = toPlate(p.x, p.z); return { x: u.u * w, y: u.v * w }; } });
+    const hubOf = (id, name) => { const h = pins.find((q) => q.id === id); return h ? { x: h.x, z: h.z, name: typeof name === "function" ? name(h) : name } : null; };
+    lay = layoutRegionPins({ places: placePins_, people, plateW: w, pinText, hubs: [hubOf("place:mesa", (h) => String(h.label).replace(/^the\s+/i, "") + " staff"), hubOf("halt:sweetwater", "Sweetwater")].filter(Boolean), proj: (p) => { const u = toPlate(p.x, p.z); return { x: u.u * w, y: u.v * w }; } });
     for (const it of lay.items) {
       const pos = `translate(calc(-50% + ${it.dx}px), calc(-100% + ${it.dy}px))`, left = (it.x / w * 100).toFixed(3) + "%", top = (it.y / w * 100).toFixed(3) + "%";
       if (it.type === "place") { const b = pinEls.get(it.id); if (b) { b.style.transform = pos; } continue; }
