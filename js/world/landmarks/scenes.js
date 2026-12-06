@@ -8,10 +8,10 @@ import { seated } from "./wave2.js";
 import { MAZE_HILL } from "./maze-hill.js";
 import { ESCALANTE } from "./escalante.js";
 import { CEMETERY } from "./cemetery.js";
-import { PARIAH, MUDAS, FORT, GHOST, endlineFrame } from "./wave2-data.js";
+import { PARIAH, MUDAS, MUDAS_PARTS, FORT, GHOST, endlineFrame } from "./wave2-data.js";
 
 const WOOD = 0x6a5e50, DARK_WOOD = 0x4e3e2e, CRATE = 0x5a4632, LID = 0x8a7650, STONE = 0x6e6a62, PALE = 0xb8b2a0, HAT = 0x3a2e24, BAG = 0x5a3e28, IRON = 0x58585e;
-const MASK = 0x121218, BONE = 0x8a8478, DIRT = 0x2e2620, UNION = 0x2a3c66, GRAY_FLAG = 0x9a9aa4, BARN = 0x6a3a30;
+const CLAY = 0x8a5a3c, MASK = 0x121218, BONE = 0x8a8478, DIRT = 0x2e2620, UNION = 0x2a3c66, GRAY_FLAG = 0x9a9aa4, BARN = 0x6a3a30;
 const at = (x, z) => heightAt(x, z) - 0.05;
 const TAU = Math.PI * 2;
 
@@ -171,13 +171,23 @@ function scenePariah() { // S1E5: Union soldiers at the gates (flag and cannon, 
   crates(w, x + 7.5, z + 2.5, 0.2);
   return w.done(x, z);
 }
-function sceneMudas() { // S1E4: the maze drawn in the dirt by the fountain; S1E2: the cafe table
+function sceneMudas() { // S1E4: the maze drawn in the dirt by the fountain; S1E2: the cafe table. Card dressing: a well that is used (jugs, trough) and a bench at a door
   const w = group("scene-las-mudas"), [x, z] = SCENE_SPOTS["las-mudas"];
-  mazeMarks(w, x, z, 1.5, DIRT, 0.2);
-  thin(w, x + 1.6, z + 1.0, 1.4, 0.05, 0x7a6244, 0.7, 0.04); // the stick that drew it
+  mazeMarks(w, x, z, 2.6, DIRT, 0.2, 0.11);
+  thin(w, x + 1.9, z + 1.4, 1.5, 0.06, 0x7a6244, 0.7, 0.05); // the stick that drew it
   { const tx = MUDAS.x - 3.2, tz = MUDAS.z - 3.4, top = table(w, tx, tz, 1.1, 1.1, WOOD, 0.3);
     for (const [u, v] of [[-1, 0], [1, 0.2]]) { const sx = tx + u * 0.85, sz = tz + v, sy = at(sx, sz); w.raw(post(0.2, 0.2, 0.42, 6, sx, sy, sz, DARK_WOOD), sx, sz); }
     w.geos.push(post(0.05, 0.05, 0.09, 6, tx, top, tz, 0x8a7a62, 0, 0)); } // a cup on the table
+  for (const [jx, jz, r] of [[MUDAS.x + 2.2, MUDAS.z - 1.9, 0.2], [MUDAS.x + 2.7, MUDAS.z - 1.4, 0.16]]) { // clay water jugs by the well
+    const y = at(jx, jz); w.raw(post(r * 0.6, r, r * 2.1, 8, jx, y, jz, CLAY), jx, jz); w.geos.push(mound(r * 0.6, r * 0.5, 8, jx, y + r * 2.1, jz, CLAY));
+  }
+  { const tx = MUDAS.x - 3.4, tz = MUDAS.z + 1.8; // a plank water trough
+    for (const [px, pz, W, D] of [[tx, tz - 0.2, 1.8, 0.07], [tx, tz + 0.2, 1.8, 0.07], [tx - 0.9, tz, 0.07, 0.47], [tx + 0.9, tz, 0.07, 0.47]]) wall(w, px, pz, W, D, 0.4, DARK_WOOD, 0, "max", 0.05);
+    wall(w, tx, tz, 1.7, 0.4, 0.04, 0x14161c, 0, "max", 0.05); }
+  { const h = MUDAS_PARTS.houses[0], c = Math.cos(h.yaw), sn = Math.sin(h.yaw), v = -(h.d / 2) - 0.45, px = h.x + 2.0 * c + v * sn, pz = h.z - 2.0 * sn + v * c; // a plank bench against the well-side wall
+    const y0 = groundMin(footprint(px, pz, 1.6, 0.4, h.yaw)) - 0.05;
+    for (const u of [-0.65, 0.65]) wall(w, px + u * c, pz - u * sn, 0.1, 0.34, 0.4, DARK_WOOD, h.yaw, y0, 0.05);
+    w.geos.push(box(1.7, 0.07, 0.42, px, y0 + 0.4, pz, WOOD, h.yaw)); }
   return w.done(x, z);
 }
 function sceneFort() { // S2E2-3: Craddock's Confederados: gallows and courtyard well inside the stockade, nitro crates
