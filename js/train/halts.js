@@ -175,7 +175,7 @@ box(0.7,0.38,0.42,-1.15,0.19,3.8,TRUNK,0.08);box(0.72,0.05,0.44,-1.15,0.4,3.8,TR
 cyl(0.15,0.26,-1.15,0.13,-6.5,IRON_D,8);
 return out;
 }
-const ENDLINE_DECK=0x6e5944,ENDLINE_EDGE=0xc8ae74,ENDLINE_ROOF=0x4f3e32;
+const ENDLINE_DECK=0x6e5944,ENDLINE_EDGE=0xc8ae74,ENDLINE_ROOF=0x4f3e32,ENDLINE_TIN=0x626a70;
 export function endlineDressing(hl,gy){
 const out=[],k=-hl.side,y0=gy + PLAT.top;
 const put=(g,x,y,z,hex,ry=0)=>{g.rotateY(ry);g.translate(x,y,z);g.rotateY(hl.plat.rot);g.translate(hl.plat.cx,y0,hl.plat.cz);out.push({geo:g,hex});};
@@ -185,6 +185,7 @@ box(0.14,0.03,PLAT.len - 0.4,1.38,0.015,0,ENDLINE_EDGE);
 const sz=-3.8;
 for(const[x,z]of[[-1.3,-1.2],[-0.7,-1.2],[-1.3,1.2],[-0.7,1.2]])box(0.1,2.3,0.1,x,1.15,sz + z,POST);
 box(0.06,1.7,2.5,-1.34,1.1,sz,WOOD);
+for(const dz of[-1.0,-0.5,0,0.5,1.0])box(0.04,1.7,0.07,-1.3,1.1,sz + dz,POST);
 const roof=new THREE.BoxGeometry(1.6,0.08,2.9);roof.rotateZ(k*0.12);put(roof,k*-1.0,2.4,sz,ENDLINE_ROOF);
 box(0.42,0.07,1.9,-1.0,0.45,sz,WOOD);
 for(const dz of[-0.8,0.8])box(0.36,0.4,0.07,-1.0,0.2,sz + dz,IRON_D);
@@ -194,7 +195,7 @@ box(0.24,0.32,0.24,0.78,2.62,lz,LAMP_GLOW);box(0.32,0.06,0.32,0.78,2.82,lz,IRON_
 const tz=-6.0;
 for(const[x,z]of[[-0.8,-0.35],[-0.8,0.35],[-1.3,-0.35],[-1.3,0.35]])box(0.08,1.1,0.08,x,0.55,tz + z,POST);
 box(0.7,0.06,0.7,-1.05,1.1,tz,WOOD);
-cyl(0.58,0.95,-1.05,1.6,tz,TIN,12);for(const y of[1.32,1.88])cyl(0.6,0.05,-1.05,y,tz,IRON_D,12);
+cyl(0.58,0.95,-1.05,1.6,tz,ENDLINE_TIN,12);for(const y of[1.32,1.88])cyl(0.6,0.05,-1.05,y,tz,IRON_D,12);
 cyl(0.15,0.26,-1.15,0.13,-5.25,IRON_D,8);
 const bz=-1.7;
 cyl(0.3,0.84,-1.1,0.42,bz,BARREL);
@@ -229,10 +230,21 @@ const parts=[];
 const add=(g,x,y,z,rot,hex)=>{g.rotateY(rot);g.translate(x,y,z);parts.push(bakeColor(g,hex));};
 if(opts.sweetwater)for(const{geo,hex}of sweetwaterDressing(opts.sweetwater.platform,opts.sweetwater.z))parts.push(bakeColor(geo,hex));
 const signs=[],scenes=[];
+let scenesAll=null,lowTier=false;
+const scenePer=[],LOW_HALT_R=90,LOW_HALT_HYST=30;
+function setTier(t){
+lowTier=t==="low";
+if(scenesAll)scenesAll.visible=!lowTier;
+for(const s of scenePer)s.mesh.visible=lowTier&&s.near!==false;
+}
+function cull(p){
+if(!lowTier||!p)return;
+for(const s of scenePer){const d=Math.hypot(p.x - s.x,p.z - s.z);s.near=s.mesh.visible ? d<LOW_HALT_R + LOW_HALT_HYST:d<LOW_HALT_R - LOW_HALT_HYST;s.mesh.visible=s.near;}
+}
 for(const hl of halts){
 const gy=heightAt(hl.plat.cx,hl.plat.cz);
 add(new THREE.BoxGeometry(PLAT.wid,PLAT.top,PLAT.len),hl.plat.cx,gy + PLAT.top / 2,hl.plat.cz,hl.plat.rot,hl.id==="mudas" ? MUDAS_DECK:hl.id==="pariah" ? PARIAH_DECK:hl.id==="escalante" ? ESC_DECK:hl.id==="forlorn" ? FORLORN_DECK:hl.id==="endline" ? ENDLINE_DECK:WOOD);
-if(hl.id==="endline")add(new THREE.BoxGeometry(PLAT.wid - 0.08,0.55,PLAT.len - 0.08),hl.plat.cx,gy - 0.275,hl.plat.cz,hl.plat.rot,POST);
+if(hl.id==="endline"||hl.id==="forlorn")add(new THREE.BoxGeometry(PLAT.wid - 0.08,0.55,PLAT.len - 0.08),hl.plat.cx,gy - 0.275,hl.plat.cz,hl.plat.rot,POST);
 if(hl.id==="mudas")for(const{geo,hex}of mudasDressing(hl,gy))parts.push(bakeColor(geo,hex));
 if(hl.id==="pariah")for(const{geo,hex}of pariahDressing(hl,gy))parts.push(bakeColor(geo,hex));
 if(hl.id==="escalante")for(const{geo,hex}of escalanteDressing(hl,gy))parts.push(bakeColor(geo,hex));
@@ -252,6 +264,11 @@ if(scenes.length){
 const sm=mergeChunk(scenes.flatMap((p)=>p.geos).map((geo)=>({geo,outline:false})),{name:"ride-halt-scenes",outline:false});
 sm.frustumCulled=false;
 group.add(sm);
+scenesAll=sm;
+scenes.forEach((sp,i)=>{
+const m=mergeChunk(sp.geos.map((geo)=>({geo,outline:false})),{name:"ride-halt-scene-" + i,outline:false});
+m.frustumCulled=false;m.visible=false;group.add(m);scenePer.push({mesh:m,x:sp.x,z:sp.z});
+});
 }
 if(parts.length){
 const mesh=new THREE.Mesh(mergeGeometries(parts,false),toon());
@@ -276,6 +293,7 @@ return true;
 }
 const atPlat=(p,hl,pad)=>Math.hypot(p.x - hl.plat.cx,p.z - hl.plat.cz)<=8 + pad;
 function update(dt,p){
+cull(p);
 if(sh.phase==="idle")return;
 sh.t +=dt;
 if(sh.phase==="approach"){
@@ -314,7 +332,7 @@ if(hl&&opts.onBoard)opts.onBoard(hl.i,hl.h);
 return!!hl;
 },
 };
-return{group,halts,provider,call,update,visible,take,release,drop,find,state:()=>({phase:sh.phase,stop:sh.halt&&sh.halt.id,d:sh.d})};
+return{group,halts,provider,call,update,setTier,visible,take,release,drop,find,state:()=>({phase:sh.phase,stop:sh.halt&&sh.halt.id,d:sh.d})};
 }
 export const BED_W=3.2,GAUGE=0.72,RAIL_W=0.14,TOWN_R=146,STEP=5;
 const BED=0x3a3036;

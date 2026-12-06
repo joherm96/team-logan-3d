@@ -211,7 +211,7 @@ else if(halts.visible())mesh.update(rideCars,0,true);
 else if(linger.on)mesh.update(rideCars,linger.fade,true);
 else{ctl.update(dt,{pose:p,mode,rail:ghost});mesh.update(ctl.cars,ctl.fade,ctl.visible);}
 };
-const mod={update:frame,setTier:(t)=>mesh.setTier(t),setRig:()=>{},meshes:[mesh.group,rails.mesh,halts.group],runIn:["WALK","RIDE"]};
+const mod={update:frame,setTier:(t)=>{mesh.setTier(t);halts.setTier(t);},setRig:()=>{},meshes:[mesh.group,rails.mesh,halts.group],runIn:["WALK","RIDE"]};
 if(app.world&&app.world.register)app.world.register(mod);
 const api={
 ctl,mesh,provider,stopS,ride,route,halts,hud,rails,call:()=>ctl.call(pose()),
