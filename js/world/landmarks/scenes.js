@@ -4,6 +4,8 @@
 import { ghostLife } from "./ghost-life.js";
 import { wellLife } from "./well-life.js";
 import { pariahHaltLife } from "./pariah-halt-life.js";
+import { forlornHaltLife } from "./forlorn-halt-life.js";
+import { endlineHaltLife } from "./endline-halt-life.js";
 import { heightAt } from "../height.js";
 import { box, post, cross, mound, rock, flat, piece, groundMin, footprint, gable, disc, rng } from "./parts.js";
 import { groundColorAt } from "../chunks.js";
@@ -745,7 +747,7 @@ export function buildHaltScene(hl) {
   const rot = hl.plat.rot, tx = Math.sin(rot), tz = Math.cos(rot), nx = Math.cos(rot) * hl.side, nz = -Math.sin(rot) * hl.side;
   const P = (u, v) => [hl.x + tx * u + nx * v, hl.z + tz * u + nz * v], yawAlong = rot + Math.PI / 2, w = group("scene-halt-" + hl.id);
   const into = (u, v, f) => { const [x, z] = P(u, v); f(x, z); return [x, z]; };
-  if (hl.id === "forlorn") into(6, 6.8, (x, z) => flagPole(w, x, z, GRAY_FLAG, 4, 1.4, 0.8, rot)); // gray Confederado flag on the halt post
+  if (hl.id === "forlorn") forlornHaltLife(w, P, rot, yawAlong);
   else if (hl.id === "mudas") into(-5, 7.2, (x, z) => { // cantina sign
     for (const k of [-0.8, 0.8]) { const [px, pz] = P(-5 + k, 7.2), y = at(px, pz); w.raw(post(0.06, 0.08, 2.4, 5, px, y, pz, WOOD), px, pz); }
     w.geos.push(box(1.9, 0.6, 0.06, x, at(x, z) + 1.7, z, BARN, yawAlong), box(0.4, 0.3, 0.07, x, at(x, z) + 1.85, z, 0xd8c070, yawAlong), box(0.9, 0.06, 0.07, x, at(x, z) + 1.75, z, 0xd8c070, yawAlong));
@@ -756,7 +758,10 @@ export function buildHaltScene(hl) {
     }
   });
   else if (hl.id === "pariah") pariahHaltLife(w, P, rot, yawAlong);
-  else if (hl.id === "endline") for (let i = 0; i < 5; i++) { const [x, z] = P(-8 + i * 4, -5.2); bigMask(w, x, z, yawAlong, 2.9 + (i % 2) * 0.2); } // masks on poles across the tracks from the platform
+  else if (hl.id === "endline") { // masks on poles across the tracks from the platform, plus a second rank, cairns and brush (endline-halt-life.js)
+    for (let i = 0; i < 5; i++) { const [x, z] = P(-8 + i * 4, -5.2); bigMask(w, x, z, yawAlong, 2.9 + (i % 2) * 0.2); }
+    endlineHaltLife(w, P, rot, yawAlong, bigMask);
+  }
   else if (hl.id === "escalante") { // rail stub half buried in sand
     const [sx, sz] = P(-1, -5), y = at(sx, sz);
     w.raw(mound(3, 0.7, 10, sx, y, sz, groundColorAt(sx, sz, "night"), groundColorAt(sx, sz, "day")), sx, sz + 3);
