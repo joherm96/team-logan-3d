@@ -90,3 +90,9 @@ test("mesa: the card is a draft in plain words", () => {
   assert.ok(/it's|don't|can't/.test(t) || /'/.test(t), "contractions");
   assert.ok(item.pos[1] > MESA.z + 10 && Math.abs(item.pos[0] - MESA.x) < 2, "card sits at the entrance");
 });
+
+import { FLOOR } from "../../js/world/landmarks/mesa.js";
+test("mesa interior floor is not blown out against the night", () => {
+  const lum = (h) => (0.2126 * ((h >> 16) & 255) + 0.7152 * ((h >> 8) & 255) + 0.0722 * (h & 255)) / 255;
+  for (const [zone, hex] of Object.entries(FLOOR)) assert.ok(lum(hex) * 1.12 < 0.45, `${zone} floor light tile too bright`);
+});
