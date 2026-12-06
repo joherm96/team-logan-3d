@@ -7,16 +7,18 @@
 // outside the town. BUG-4: the sim gets layout.crowdObstacles() (walls, porch posts, clutter, lamps, troughs, well, hosts, standing
 // figures; standable colliders with a finite top are dropped), and each visible folk is a soft dynamic collider for the player
 // (controls.collision.addDynamic), so the player cannot walk through people and people give way to the player.
-// C2 extension points: figure kinds other than "folk" get their own mesh from crowd-looks-named.js; `sim.figures` is shared.
+// P3-07: named figures (crowd-looks-named.js, added by addNamed from data/cast.json) share the folk mesh and hull in every tier.
 import * as THREE from "three";
 import { createCrowdSim } from "./crowd-sim.js";
 import { folkParts } from "./crowd-looks-folk.js";
+import { namedParts, NAMED_IDS } from "./crowd-looks-named.js";
 import { mergeParts } from "./merge.js";
 import { addHull } from "../style/outline.js";
 import { createStateTexture, crowdMaterial, crowdHullMaterial } from "../style/crowd-shader.js";
 
 export const TOWN_SPHERE = { center: [0, 2, 23], radius: 95 }; // one bounding sphere over the whole town: no per-figure culling
 const FIGURE_R = 3; // metres around a figure's post or route point for the bounding sphere
+const MAX_NAMED = 12; // state-texture columns held back for named figures
 const MAX_PLAYER_SPEED = 20; // above this (a teleport / setPose) the velocity estimate is dropped
 
 /** Walls only: standable decks, troughs and crates (finite top) are not obstacles for the walkers' lanes. */
@@ -34,10 +36,13 @@ export function boundsFor(points) {
 }
 
 /** Merge the parts of every listed figure into one geometry carrying aFig / aPart / aPivot. */
-export function buildCrowdGeometry(list, points = []) {
+/** Parts of a look id: a named look (dolores, mib, ...) or a folk archetype look. */
+export const partsOfLook = (look) => (NAMED_IDS.includes(look) ? namedParts(look) : folkParts(look));
+
+export function buildCrowdGeometry(list, points = [], partsOf = partsOfLook) {
   const parts = [];
   for (const { idx, look } of list) {
-    for (const p of folkParts(look)) {
+    for (const p of partsOf(look)) {
       const n = p.geo.getAttribute("position").count, fig = new Float32Array(n).fill(idx), part = new Float32Array(n).fill(p.part), piv = new Float32Array(n * 3);
       for (let i = 0; i < n; i++) piv.set(p.pivot, i * 3);
       p.geo.setAttribute("aFig", new THREE.BufferAttribute(fig, 1));
@@ -62,8 +67,8 @@ export function createCrowd(app, layout, tier = "high") {
     reducedMotion: !!caps.reducedMotion,
   });
   let hooked = false; // the hooks registry may not exist yet while the world is built: register on the first update
-  const hookUp = () => { if (!hooked && app && app.hooks && typeof app.hooks.register === "function") { hooked = true; app.hooks.register("crowdObstacles", () => layout.crowdObstacles()); } }; // read-only, for tests
-  const width = Math.max(1, sim.figures.length);
+  const hookUp = () => { if (!hooked && app && app.hooks && typeof app.hooks.register === "function") { hooked = true; app.hooks.register("crowdObstacles", () => layout.crowdObstacles()); app.hooks.register("crowd.named", () => api.named()); app.hooks.register("crowd.held", () => api.held()); } }; // read-only, for tests
+  const width = Math.max(1, sim.figures.length) + MAX_NAMED; // spare columns for named figures added later (addNamed)
   const tex = createStateTexture(width);
   const buf = tex.image.data;
   const root = new THREE.Group();
@@ -93,7 +98,7 @@ export function createCrowd(app, layout, tier = "high") {
   const byId = new Map(sim.figures.map((f) => [f.id, f]));
 
   const nodePts = data.graph.nodes.map((n) => [n.x, n.z]);
-  const extent = (list) => nodePts.concat(list.map((f) => [f.x, f.z]));
+  const extent = (list) => nodePts.concat(list.flatMap((f) => (f.route ? [[f.x, f.z], f.route.a, f.route.b] : [[f.x, f.z]])));
 
   // ---- folk as soft dynamic colliders: the player cannot walk through people ----
   const PERSON = 0.3; // m, collider radius (the player's 0.4 gives 0.7 m between centres)
@@ -110,19 +115,37 @@ export function createCrowd(app, layout, tier = "high") {
     }
     for (const id of [...live]) if (!want.has(id)) { col.remove(id); live.delete(id); }
   }
-  const inTier = () => sim.figures.filter((f) => f.kind === "folk" && f.tiers.includes(st.tier));
+  const inTier = () => sim.figures.filter((f) => (f.kind === "folk" || f.kind === "named") && f.tiers.includes(st.tier));
+
+  // ---- P3-07: named (show) figures share the folk mesh and hull (no extra draw calls) and are in every tier, so setTier keeps them ----
+  /** Place the cast ([{id, name, look, anchor, face, route:[[x,z],[x,z]], speed}]) and make each talkable. Returns the ids placed. */
+  function addNamed(list) {
+    const ids = [];
+    if (!st.enabled) return ids; // ?crowd=0: no sim, no named figures
+    for (const c of list || []) {
+      if (!c || byId.has(c.id) || sim.figures.length >= width) continue;
+      const fig = sim.addFigure({ id: c.id, kind: "named", look: c.look, name: c.name, tiers: c.tiers || ["low", "medium", "high"], react: "head", speed: c.speed || 1,
+        ...(c.route ? { route: c.route } : { post: [c.anchor[0], c.anchor[1], c.face || 0, "idle"] }) });
+      byId.set(fig.id, fig);
+      talk.set(fig.id, { name: c.name || c.id, char: c.id });
+      ids.push(fig.id);
+    }
+    setTier(st.tier);
+    writeState();
+    return ids;
+  }
 
   function setTier(name) {
     st.tier = name;
-    const list = sim.figures.filter((f) => f.kind === "folk" && f.tiers.includes(name));
+    const list = sim.figures.filter((f) => (f.kind === "folk" || f.kind === "named") && f.tiers.includes(name));
     const old = mesh.geometry;
     mesh.geometry = buildCrowdGeometry(list, extent(list)) || new THREE.BufferGeometry();
     old.dispose();
-    st.count = list.length;
+    st.count = list.filter((f) => f.kind === "folk").length; // stats().folk counts townsfolk only
     if (!hull && mesh.geometry.getAttribute("smoothN")) { hull = addHull(mesh); hull.material = hullMat; }
     if (hull) { hull.geometry = mesh.geometry; hull.visible = name !== "low"; }
-    mesh.visible = st.count > 0;
-    syncColliders(list);
+    mesh.visible = list.length > 0;
+    syncColliders(inTier());
   }
 
   writeState();
@@ -149,11 +172,13 @@ export function createCrowd(app, layout, tier = "high") {
       syncColliders(inTier());
     },
     setTier,
+    addNamed,
     /** P3-06: mark a figure as someone you can talk to ({name, char} = display name and dialogue id). Returns false for an unknown id. */
     setTalkable(id, info) { if (!byId.has(id)) return false; if (info) talk.set(id, { name: String(info.name || id), char: String(info.char || id) }); else talk.delete(id); return true; },
     /** Live talkables present at this tier: [{id, name, char, x, z}] (positions follow the walking figure). */
     talkables() {
       const out = [];
+      if (!st.enabled) return out;
       for (const [id, info] of talk) {
         const f = byId.get(id);
         if (!f || f.hidden || !f.tiers.includes(st.tier)) continue;
@@ -166,10 +191,10 @@ export function createCrowd(app, layout, tier = "high") {
       const f = byId.get(id);
       if (!f) return false;
       held.add(id);
-      f.sp = 0; f.vx = 0; f.vz = 0;
+      f.sp = 0; f.vx = 0; f.vz = 0; f.held = true;
       return true;
     },
-    release(id) { return held.delete(id); },
+    release(id) { const f = byId.get(id); if (f) f.held = false; return held.delete(id); },
     held: () => [...held],
     holdTick(dt, player) { if (held.size) api.holdUpdate(dt, player, [...held]); },
     /** TALK: held figures (ids) stop and face `player`; any mode, the sim stays paused. */
@@ -192,7 +217,10 @@ export function createCrowd(app, layout, tier = "high") {
     },
     signal: (name, detail) => sim.signal(name, detail),
     /** Figures present at the current tier (read-only hook data). */
-    state: () => sim.state().filter((_, i) => sim.figures[i].tiers.includes(st.tier)),
+    /** Townsfolk present at the current tier (the named cast is listed by named(): t33 pins this list to the folk counts). */
+    state: () => sim.state().filter((_, i) => sim.figures[i].kind === "folk" && sim.figures[i].tiers.includes(st.tier)),
+    /** The named cast present at this tier, same shape as state() (hook "crowd.named", read-only, for tests). */
+    named: () => (st.enabled ? sim.state().filter((_, i) => sim.figures[i].kind === "named" && sim.figures[i].tiers.includes(st.tier)) : []),
     stats: () => ({ tier: st.tier, folk: st.count, calls: !st.enabled || !mesh.visible ? 0 : hull && hull.visible ? 2 : 1, tris: mesh.geometry.getAttribute("position") ? mesh.geometry.getAttribute("position").count / 3 : 0 }),
   };
   return api;

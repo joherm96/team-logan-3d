@@ -49,7 +49,10 @@ with sync_playwright() as p:
     check("Shift+W 2 s covers 13 m/s +/- 10 percent (23.4..28.6 m; old 8 m/s gave 16)", 23.4 <= d <= 28.6, round(d, 2))
 
     # click on the ground 30 m ahead: camera eye 1.65, fov 70 deg, pitch 0 -> screen y below the horizon line
+    # the Man in Black walks the street centre (x = 0, z 60..16) and a click on him means "talk", not "walk": let him walk on
+    # past the 30 m mark (about 25 s) before clicking there; hosts line x = +/-1.7, so no other lane is clear
     pg.evaluate("__logan.setPose({x: 0, z: 90, yaw: 0, pitch: 0})")
+    steps(1500)
     steps(2)
     box = pg.evaluate("(() => { const r = document.querySelector('canvas').getBoundingClientRect(); return {l: r.left, t: r.top, w: r.width, h: r.height}; })()")
     fov = pg.evaluate("(() => { try { return 70; } catch (e) { return 70; } })()")
