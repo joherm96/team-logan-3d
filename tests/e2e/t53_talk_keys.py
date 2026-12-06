@@ -1,5 +1,8 @@
 """T53 keys pressed during TALK (M, H, B, Space, W) do nothing but talk; Escape leaves. Run: heavy python3 -P tests/e2e/t53_talk_keys.py [outdir]
 With TALK open, M, H, B, Space and W must not open the map, help or back-to-town, move or jump the player, or raise a console error; Escape closes TALK and E reopens it."""
+import sys, os, math, json, threading, functools, http.server, socketserver
+from playwright.sync_api import sync_playwright
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = sys.argv[1] if len(sys.argv) > 1 else "/tmp"
 os.makedirs(OUT, exist_ok=True)
