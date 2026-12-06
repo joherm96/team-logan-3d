@@ -8,7 +8,7 @@ export const PHASES = Object.freeze({ IDLE: "idle", CHOOSING: "choosing", DEPART
 export function createRide(route, { emit = () => {}, heightAt = null } = {}) {
   const cfg = { hold: 1.5, seatSide: 1.2, seatY: 1.5, ...route.cfg };
   const tmp = { x: 0, z: 0, h: 0 };
-  const out = { phase: "idle", stop: -1, dest: -1, x: 0, y: 0, z: 0, h: 0, seat: { x: 0, y: 0, z: 0, yaw: 0 }, timeLeft: 0, total: 0, legIndex: 0 };
+  const out = { phase: "idle", stop: -1, dest: -1, x: 0, y: 0, z: 0, h: 0, seat: { x: 0, y: 0, z: 0, yaw: 0 }, timeLeft: 0, total: 0, legIndex: 0, legId: -1, s: 0, rev: false };
   let steps = null, elapsed = 0, holdT = 0;
 
   function pose(x, z, h) {
@@ -17,7 +17,7 @@ export function createRide(route, { emit = () => {}, heightAt = null } = {}) {
     // window seat on the right-hand side of travel (h = heading, right = (cos h, -sin h) in x,z)
     out.seat.x = x + Math.cos(h) * cfg.seatSide; out.seat.z = z - Math.sin(h) * cfg.seatSide; out.seat.y = y + cfg.seatY; out.seat.yaw = h;
   }
-  function atStop(i) { const s = route.stops[i]; pose(s.x, s.z, out.h); }
+  function atStop(i, h = out.h) { const s = route.stops[i]; out.legId = -1; out.s = 0; out.rev = false; pose(s.x, s.z, h); }
   function place() {
     // locate the leg for `elapsed`
     let t = elapsed, i = 0;
@@ -25,7 +25,7 @@ export function createRide(route, { emit = () => {}, heightAt = null } = {}) {
     const e = steps[i], L = route.legs[e.leg];
     const f = Math.min(1, t / L.duration);
     route.sampleLeg(e.leg, f * L.length, e.rev, tmp);
-    out.legIndex = i; pose(tmp.x, tmp.z, tmp.h);
+    out.legIndex = i; out.legId = e.leg; out.s = f * L.length; out.rev = e.rev; pose(tmp.x, tmp.z, tmp.h);
     out.timeLeft = Math.max(0, out.total - elapsed);
   }
   function arrive() {
@@ -37,11 +37,11 @@ export function createRide(route, { emit = () => {}, heightAt = null } = {}) {
 
   return {
     out,
-    /** Board at stop index (or id). Returns false if not idle. */
-    board(stop) {
+    /** Board at stop index (or id); heading h (atan2(dx,dz)) of the waiting train. Returns false if not idle. */
+    board(stop, h) {
       const i = typeof stop === "string" ? route.stopIndex(stop) : stop;
       if (out.phase !== "idle" || i == null || !route.stops[i]) return false;
-      reset(); out.phase = "choosing"; out.stop = i; atStop(i);
+      reset(); out.phase = "choosing"; out.stop = i; atStop(i, Number.isFinite(h) ? h : out.h);
       emit("ride:board", { stop: i });
       return true;
     },
@@ -52,6 +52,7 @@ export function createRide(route, { emit = () => {}, heightAt = null } = {}) {
       if (out.phase !== "choosing" || d == null || d === out.stop) return false;
       const plan = route.planTrip(out.stop, d);
       if (!plan) return false;
+      route.sampleLeg(plan[0].leg, 0, plan[0].rev, tmp); atStop(out.stop, tmp.h); // the train faces the way it will go
       steps = plan; out.dest = d; elapsed = 0; holdT = 0; out.total = 0;
       for (const e of plan) out.total += route.legs[e.leg].duration;
       out.timeLeft = out.total; out.phase = "departing";

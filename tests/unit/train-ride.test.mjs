@@ -1,3 +1,7 @@
+import { snapLegs, distToLine } from "../../js/train/route.js";
+import { layoutHalts, PLAT, railLines } from "../../js/train/halts.js";
+import { walkable, riverDistance, riverWidthAt, heightAt, radiusOf } from "../../js/world/height.js";
+import { trackPath, BUTTES, NEAR_MESAS } from "../../js/world/biome-data.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -84,4 +88,85 @@ test("no NaN, timeLeft falls monotonically, deterministic, frame-size independen
 test("heightAt puts the seat above the ground", () => {
   const r = createRide(route, { heightAt: () => 2 });
   r.board(sw); assert.ok(Math.abs(r.out.y - 2.15) < 1e-9); assert.ok(r.out.seat.y > r.out.y);
+});
+
+// P3-16b: the ride lines follow the real track, every leg SEGMENT (sampled every 5 m, not just the points) is dry walkable ground,
+// and the halts have a platform a player can stand on at least 3.5 m from the rails.
+
+const legsData = JSON.parse(readFileSync(new URL("../../data/train.json", import.meta.url)));
+const legsSnapped = snapLegs(legsData, trackPath);
+const legsRoute = createRoute(legsSnapped);
+const okAt = (x, z) => walkable(x, z, 905);
+
+test("snapLegs: the four track legs are re-cut from the real line and still start and end on their stops", () => {
+  const o = { x: 0, z: 0, h: 0 };
+  for (const l of legsRoute.legs) {
+    const a = legsRoute.stops[l.a], b = legsRoute.stops[l.b];
+    legsRoute.sampleLeg(l.id, 0, false, o); assert.ok(Math.hypot(o.x - a.x, o.z - a.z) < 1e-6);
+    legsRoute.sampleLeg(l.id, l.length, false, o); assert.ok(Math.hypot(o.x - b.x, o.z - b.z) < 1e-6);
+  }
+  const onTrack = legsRoute.legs.filter((l) => l.pts.length > 6 || l.pts.every((p) => distToLine(trackPath, p[0], p[1]) < 0.01));
+  assert.ok(onTrack.length >= 4, "track legs re-cut: " + onTrack.length);
+  for (const l of legsRoute.legs.slice(0, 4)) for (const p of l.pts) assert.ok(distToLine(trackPath, p[0], p[1]) < 0.01, `leg ${l.id} off the track`);
+  assert.ok(legsRoute.legs[4].pts.some((p) => distToLine(trackPath, p[0], p[1]) > 50), "the spur keeps its own points");
+});
+
+test("every leg segment, sampled every 5 m, is walkable ground clear of the river", () => {
+  const o = { x: 0, z: 0, h: 0 };
+  for (const l of legsData.legs.map((_, i) => legsRoute.legs[i])) {
+    for (let s = 0; s <= l.length; s += 5) {
+      legsRoute.sampleLeg(l.id, s, false, o);
+      assert.ok(radiusOf(o.x, o.z) <= 880, `leg ${l.id} s=${s} radius`);
+      assert.ok(okAt(o.x, o.z), `leg ${l.id} s=${s.toFixed(0)} (${o.x.toFixed(0)},${o.z.toFixed(0)}) not walkable`);
+      assert.ok(riverDistance(o.x, o.z) > riverWidthAt(o.x, o.z) * 0.5 + 6, `leg ${l.id} s=${s.toFixed(0)} in the river`);
+    }
+  }
+});
+
+test("the spur and every halt stay clear of buttes and mesas", () => {
+  const o = { x: 0, z: 0, h: 0 };
+  for (const l of legsRoute.legs) for (let s = 0; s <= l.length; s += 5) {
+    legsRoute.sampleLeg(l.id, s, false, o);
+    for (const b of [...BUTTES, ...NEAR_MESAS]) assert.ok(Math.hypot(o.x - b.x, o.z - b.z) > b.r + 12, `leg ${l.id} s=${s} near ${b.id}`);
+  }
+});
+
+test("halts: every non-Sweetwater stop has a walkable platform and a stand spot at least 3.5 m from the centreline", () => {
+  const halts = layoutHalts(legsRoute, okAt);
+  assert.equal(halts.length, 5);
+  for (const h of halts) {
+    assert.ok(h.walkable, h.id);
+    const d = Math.hypot(h.stand.x - h.x, h.stand.z - h.z);
+    assert.ok(d >= 3.5 && Math.abs(d - PLAT.off) < 1e-6, `${h.id} ${d}`);
+    let near = Infinity;
+    for (const l of legsRoute.legs) for (let s = 0; s <= l.length; s += 2) { const o = { x: 0, z: 0, h: 0 }; legsRoute.sampleLeg(l.id, s, false, o); near = Math.min(near, Math.hypot(o.x - h.stand.x, o.z - h.stand.z)); }
+    assert.ok(near >= 3.5, `${h.id} stand is ${near.toFixed(1)} m from a rail line`);
+    assert.ok(Number.isFinite(h.stand.yaw));
+  }
+});
+
+test("rail lines cover the whole track and the spur, and sampleExt keeps going straight past a leg end", () => {
+  const lines = railLines(legsRoute, trackPath);
+  assert.ok(lines.length >= 2 && lines[0] === trackPath);
+  const spur = lines.slice(1).flat();
+  assert.ok(spur.length > 50 && spur.every((p) => distToLine(trackPath, p[0], p[1]) > 2.5));
+  const o = { x: 0, z: 0, h: 0 }, e = { x: 0, z: 0, h: 0 };
+  legsRoute.sampleLeg(2, 0, false, o);
+  legsRoute.sampleExt(2, -10, false, e);
+  assert.ok(Math.abs(Math.hypot(e.x - o.x, e.z - o.z) - 10) < 1e-9 && e.h === o.h);
+});
+
+test("legsRide.out carries the leg, arc distance and direction while riding; board takes a heading; choose turns the train", () => {
+  const legsRide = createRide(legsRoute, { heightAt });
+  assert.ok(legsRide.board(legsRoute.stopIndex("sweetwater"), 0));
+  assert.equal(legsRide.out.legId, -1);
+  assert.ok(legsRide.choose(legsRoute.stopIndex("mudas")));
+  assert.ok(Math.abs(Math.abs(legsRide.out.h) - Math.PI) < 0.5, "faces north: " + legsRide.out.h);
+  legsRide.update(2);
+  assert.equal(legsRide.out.phase, "riding");
+  legsRide.update(3);
+  assert.ok(legsRide.out.legId >= 0 && legsRide.out.s > 0 && legsRide.out.rev === true);
+  legsRide.skip();
+  assert.equal(legsRide.out.phase, "arrived");
+  assert.ok(Math.abs(legsRide.out.s - legsRoute.legs[legsRide.out.legId].length) < 1e-6);
 });

@@ -61,8 +61,8 @@ export const RANCH_ROAD = Object.freeze({
 export const TRACK = Object.freeze({
   id: "railroad", label: "Railroad", kind: "track",
   townX: 63.5, townZ: Object.freeze([-60, 130]), stopZ: 60,
-  north: Object.freeze([[90, -150], [200, -290], [420, -470], [680, -620], [900, -740]].map((p) => Object.freeze(p))),
-  south: Object.freeze([[90, 235], [190, 335], [330, 470], [560, 620], [800, 760], [930, 840]].map((p) => Object.freeze(p))),
+  north: Object.freeze([[90, -150], [200, -290], [278, -362], [420, -470], [550, -549], [680, -620], [900, -740]].map((p) => Object.freeze(p))),
+  south: Object.freeze([[75, 187], [107, 236], [154, 266], [213, 280], [310, 291], [413, 305], [520, 345], [620, 400], [700, 560], [800, 700], [930, 840]].map((p) => Object.freeze(p))),
   portals: Object.freeze({ n: Object.freeze([900, -740]), se: Object.freeze([930, 840]) }),
   sample: 5, minRadius: 100,
 });

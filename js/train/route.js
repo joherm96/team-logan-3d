@@ -29,6 +29,15 @@ export function createRoute(data) {
     return out;
   }
 
+  /** sampleLeg that continues straight past either end (s < 0 or s > length), so a consist longer than the leg keeps its shape. */
+  function sampleExt(leg, s, rev, out) {
+    const L = legs[leg], c = s < 0 ? 0 : s > L.length ? L.length : s;
+    sampleLeg(leg, c, rev, out);
+    const o = s - c;
+    if (o !== 0) { out.x += Math.sin(out.h) * o; out.z += Math.cos(out.h) * o; }
+    return out;
+  }
+
   /** Steps [{leg, from, to, rev}] from stop index a to b (fewest legs); null if unreachable; [] if a === b. */
   function planTrip(a, b) {
     if (a === b) return [];
@@ -46,5 +55,40 @@ export function createRoute(data) {
   }
 
   const reachable = (a) => stops.map((_, i) => i).filter((i) => i !== a && planTrip(a, i));
-  return { cfg, stops, legs, index, adj, sampleLeg, planTrip, reachable, stopIndex: (id) => index.get(id) };
+  return { cfg, stops, legs, index, adj, sampleLeg, sampleExt, planTrip, reachable, stopIndex: (id) => index.get(id) };
+}
+
+// ---- P3-16b: tie data/train.json to the real track (was legs.js) ----
+// snapLegs re-cuts legs whose stops and points lie on the track polyline from that polyline; other legs (the spur) keep their points.
+function project(poly, x, z) {
+  let best = { d: Infinity, i: 0, u: 0 };
+  for (let i = 0; i + 1 < poly.length; i++) {
+    const ax = poly[i][0], az = poly[i][1], ex = poly[i + 1][0] - ax, ez = poly[i + 1][1] - az;
+    const u = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1)));
+    const d = Math.hypot(x - ax - ex * u, z - az - ez * u);
+    if (d < best.d) best = { d, i, u };
+  }
+  return best;
+}
+export const distToLine = (poly, x, z) => project(poly, x, z).d;
+
+/** Returns a copy of data whose track-following legs are resampled from poly ([[x,z]], north to south). tol: metres a leg point may be off the line. */
+export function snapLegs(data, poly, tol = 12) {
+  const stop = new Map(data.stops.map((s) => [s.id, s]));
+  const legs = data.legs.map((l) => {
+    const a = stop.get(l.a), b = stop.get(l.b);
+    const pa = project(poly, a.x, a.z), pb = project(poly, b.x, b.z);
+    if (pa.d > 3 || pb.d > 3 || l.pts.some((p) => project(poly, p[0], p[1]).d > tol)) return l;
+    const ta = pa.i + pa.u, tb = pb.i + pb.u, up = ta <= tb;
+    const lo = up ? pa : pb, hi = up ? pb : pa;
+    const at = (q) => [poly[q.i][0] + (poly[q.i + 1][0] - poly[q.i][0]) * q.u, poly[q.i][1] + (poly[q.i + 1][1] - poly[q.i][1]) * q.u];
+    const pts = [at(lo)];
+    for (let i = lo.i + 1; i <= hi.i; i++) pts.push([poly[i][0], poly[i][1]]);
+    pts.push(at(hi));
+    if (!up) pts.reverse();
+    pts[0] = [a.x, a.z]; // endpoints are exactly the stops
+    pts[pts.length - 1] = [b.x, b.z];
+    return { ...l, pts };
+  });
+  return { ...data, legs };
 }
