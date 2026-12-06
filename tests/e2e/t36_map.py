@@ -128,10 +128,10 @@ def core(c, b, base, outdir):
     pg.screenshot(path=str(shot_dir / "p2-map.png"))
     c.note(f"screenshot {shot_dir / 'p2-map.png'}")
 
-    # c. M closes it, same pose
-    pg.keyboard.press("m")
+    # c. closes it, same pose (P3-19: M inside the map now opens the region view, so Esc closes; Esc is the other documented way)
+    pg.keyboard.press("Escape")
     seen = steps(pg, 9)
-    c.ok(pg.evaluate("__logan.mode") == "WALK", f"M in MAP returns to WALK within 0.9 s ({seen})")
+    c.ok(pg.evaluate("__logan.mode") == "WALK", f"Esc in MAP returns to WALK within 0.9 s ({seen})")
     p2 = pg.evaluate("__logan.pose()")
     c.ok(abs(p2["x"] - pose["x"]) <= 0.1 and abs(p2["z"] - pose["z"]) <= 0.1, f"back at the same pose ({p2})")
     c.ok(not map_info(pg)["panelVisible"], "Places panel hidden in WALK")

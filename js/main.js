@@ -135,6 +135,7 @@ async function boot() {
   import("./interact/landmarks.js").then((m) => m.initLandmarks(app)).then((l) => { app.landmarks = l; }).catch((err) => console.error("landmarks:", err)); // P3-14: landmarks, card, compass, B = back to town
   import("./world/landmarks/index.js").then((m) => { app.places = m.initPlaces(app); }).catch((err) => console.error("places:", err)); // P3-15a: Escalante, Maze hill extras, cemetery
   import("./train/index.js").then((m) => m.initTrain(app)).then((t) => { app.train = t; }).catch((err) => console.error("train:", err)); // P3-12: Sweetwater train (call, wait, leave)
+  import("./map/region.js").then((m) => { app.region = m.initRegion(app); }).catch((err) => console.error("region:", err)); // P3-19: region map (M twice) + fast travel
   import("./dialogue/index.js").then((m) => m.initDialogue(app)).then((d) => { app.dialogue = d; }).catch((err) => console.error("dialogue:", err)); // P3-06: talk loop, after help so its row hook exists
   if (flags.obs || /[?&]perf=1/.test(location.search)) exposePerf(window, perf);
   let last = performance.now();

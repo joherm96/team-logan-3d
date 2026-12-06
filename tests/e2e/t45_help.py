@@ -45,7 +45,7 @@ def settle(pg):
     pg.wait_for_timeout(600)
 
 EXPECT = {"walk": ["W", "A", "S", "D"], "turn": ["←", "→"], "look": ["Mouse"], "run": ["Shift"], "jump": ["Space"], "open": ["E"], "talk": ["E"], "train": ["E"], "ride-skip": ["Enter"],
-          "map": ["M"], "home": ["G"], "click": ["Click"], "esc": ["Esc"], "help": ["H"]}
+          "map": ["M"], "region": ["M", "M"], "home": ["G"], "click": ["Click"], "esc": ["Esc"], "help": ["H"]}
 
 with sync_playwright() as p:
     b, pg, errs = boot(p)
@@ -190,7 +190,7 @@ with sync_playwright() as p:
             step(0.1)
     ok = pg.evaluate("__logan.ext('help.addRow')({id: 'wave', keys: ['T'], action: 'Wave', note: 'test row'})")
     pg.keyboard.press("KeyH")
-    check("a row added through the help.addRow hook appears in the card", ok and pg.evaluate("!!document.querySelector('#help-card [data-row=wave]')") and len(hs()["rows"]) == 15)
+    check("a row added through the help.addRow hook appears in the card", ok and pg.evaluate("!!document.querySelector('#help-card [data-row=wave]')") and len(hs()["rows"]) == 16)
     pg.keyboard.press("Escape")
     check("no console errors", not errs, errs[:3])
     b.close()
