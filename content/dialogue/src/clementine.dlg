@@ -1,6 +1,6 @@
 character: clementine
 name: Clementine
-status: DRAFT
+status: APPROVED
 thinker: plutarch
 overhead: Oh, you're new.
 src: S1E3 The Stray
@@ -25,7 +25,7 @@ Clementine: "I mend this shawl a little every week. A thread here, a thread ther
 == job ==
 Clementine: "Funny you ask. A small voice in me does just that. It never says what to do. It only says 'not that one' when my hand reaches wrong."
   * "What do you think it is?" -> think
-  * "Sounds like the shawl." -> end
+  * "Sounds like good advice." -> end
   * (leave)
 
 == think ==

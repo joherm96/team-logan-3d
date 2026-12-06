@@ -1,6 +1,6 @@
 character: lawrence
 name: Lawrence
-status: DRAFT
+status: APPROVED
 thinker: plato
 overhead: See, now that's why I never learned to read.
 src: S1E4 Dissonance Theory
@@ -17,7 +17,7 @@ Lawrence: "You read? Good for you. Me, I never learned. Saves me being fooled by
   * (leave)
 
 == read ==
-Lawrence: "Words say the same thing every time you ask. They can't answer back. And any fool can walk off with them."
+Lawrence: "Most folks only know what they're shown. Paper, pictures, a story somebody tells them. Me, I only trust what's in front of me."
   * "Maybe you only see shadows anyway." -> plato | thinker plato
   * "Then why write anything down?" -> why
   * (leave)
