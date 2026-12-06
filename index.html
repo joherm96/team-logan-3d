@@ -47,13 +47,18 @@
     var err = e.error, msg = String(e.message || "");
     if ((err && err.name === "SyntaxError") || /SyntaxError/.test(msg)) fail("module-syntax");
   }, true);
-  var iv = setInterval(function () {
+  var iv;
+  function booted() { // booted: forget the retry and drop _b from the address bar
+    if (done) return;
+    clearInterval(iv); done = true; ss("del");
+    if (q.has("_b")) { q.delete("_b"); var s = q.toString(); try { w.history.replaceState(w.history.state, "", w.location.pathname + (s ? "?" + s : "") + w.location.hash); } catch (e) { /* ignore */ } }
+  }
+  // Clean up the moment main.js adds "ready" (a microtask), not on the next 250 ms tick: the post-ready work (lazy modules,
+  // chunk builds) can starve timers for a while, leaving ?_b= in the bar and the retry marker set.
+  try { new MutationObserver(function () { if (root.classList.contains("ready")) booted(); }).observe(root, { attributes: true, attributeFilter: ["class"] }); } catch (e) { /* the interval still does it */ }
+  iv = setInterval(function () {
     if (done) return clearInterval(iv);
-    if (root.classList.contains("ready")) { // booted: forget the retry and drop _b from the address bar
-      clearInterval(iv); done = true; ss("del");
-      if (q.has("_b")) { q.delete("_b"); var s = q.toString(); try { w.history.replaceState(w.history.state, "", w.location.pathname + (s ? "?" + s : "") + w.location.hash); } catch (e) { /* ignore */ } }
-      return;
-    }
+    if (root.classList.contains("ready")) return booted();
     if (root.classList.contains("boot-failed")) return fail("boot");
     var p = d.getElementById("progress"), cur = p ? p.style.getPropertyValue("--p") : "";
     if (cur !== seen) { seen = cur; bump(); }
