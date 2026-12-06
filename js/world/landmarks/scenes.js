@@ -1,0 +1,207 @@
+// js/world/landmarks/scenes.js (scene-props): one small low-poly set piece per landmark and per train halt, taken from a real Westworld
+// S1/S2 scene (the episode tag lives in data/landmarks.json and in HALT_CARDS in js/train/halts.js). Props only: no figures.
+// Every base sits on heightAt (seated boxes are conformed to it; posts start at heightAt - 0.05). Flat night colours, no textures.
+import { heightAt } from "../height.js";
+import { box, post, cross, mound, rock, flat, piece, groundMin, footprint } from "./parts.js";
+import { groundColorAt } from "../chunks.js";
+import { seated } from "./wave2.js";
+import { MAZE_HILL } from "./maze-hill.js";
+import { ESCALANTE } from "./escalante.js";
+import { CEMETERY } from "./cemetery.js";
+import { PARIAH, MUDAS, FORT, GHOST, endlineFrame } from "./wave2-data.js";
+
+const WOOD = 0x6a5e50, DARK_WOOD = 0x4e3e2e, CRATE = 0x5a4632, LID = 0x8a7650, STONE = 0x6e6a62, PALE = 0xb8b2a0, HAT = 0x3a2e24, BAG = 0x5a3e28, IRON = 0x58585e;
+const MASK = 0x121218, BONE = 0x8a8478, DIRT = 0x2e2620, UNION = 0x2a3c66, GRAY_FLAG = 0x9a9aa4, BARN = 0x6a3a30;
+const at = (x, z) => heightAt(x, z) - 0.05;
+const TAU = Math.PI * 2;
+
+/** A group under construction: collects geometry and the ground points the test samples. */
+function group(name) {
+  const geos = [], foot = [];
+  return {
+    geos, foot,
+    add(s) { geos.push(s.geo); foot.push(...s.foot.slice(1)); return s; },
+    raw(g, x, z) { geos.push(g); foot.push([x, z]); return g; },
+    done(x, z) { return piece(name, geos, x, z, groundMin(foot) - 0.05, foot); },
+  };
+}
+const wall = (w, x, z, W, D, h, hex, yaw = 0, y0 = null, sink = 0.1) => w.add(seated(x, z, W, D, h, hex, yaw, y0, sink));
+/** A thin flat mark lying on the ground (scratches, a photograph). */
+const thin = (w, x, z, W, D, hex, yaw = 0, h = 0.04) => w.add(seated(x, z, W, D, h, hex, yaw, "max", 0.03));
+
+/** Hat lying flat: a flat cone brim with a short crown. base = y of the surface it rests on. */
+function hat(w, x, y, z, hex = HAT, r = 0.26) {
+  w.geos.push(mound(r, 0.06, 8, x, y, z, hex), post(r * 0.5, r * 0.55, 0.12, 8, x, y + 0.03, z, hex), mound(r * 0.5, 0.03, 8, x, y + 0.15, z, hex));
+}
+/** Table on four legs; returns the y of its top. */
+function table(w, x, z, W, D, hex, yaw = 0, legH = 0.75) {
+  const pts = footprint(x, z, W - 0.16, D - 0.16, yaw).slice(1), base = Math.max(...pts.map(([a, b]) => at(a, b)));
+  for (const [a, b] of pts) w.raw(post(0.04, 0.05, base + legH - at(a, b), 5, a, at(a, b), b, hex), a, b);
+  w.geos.push(box(W, 0.06, D, x, base + legH, z, hex, yaw));
+  return base + legH + 0.06;
+}
+/** Stack of nitroglycerin crates: two side by side and one on top (plain wooden crates with a pale lid band). */
+function crates(w, x, z, yaw = 0) {
+  const c = Math.cos(yaw), s = Math.sin(yaw);
+  for (const u of [-0.34, 0.34]) {
+    const cx = x + u * c, cz = z - u * s, k = wall(w, cx, cz, 0.62, 0.62, 0.46, CRATE, yaw);
+    w.geos.push(box(0.64, 0.06, 0.64, cx, k.y + 0.4, cz, LID, yaw));
+    if (u > 0) { w.geos.push(box(0.6, 0.44, 0.6, cx, k.y + 0.46, cz, CRATE, yaw + 0.2), box(0.62, 0.05, 0.62, cx, k.y + 0.86, cz, LID, yaw + 0.2)); }
+  }
+}
+/** A maze drawn from thin strips: concentric squares each with a gap. */
+function mazeMarks(w, x, z, size, hex, yaw = 0, th = 0.06) {
+  const c = Math.cos(yaw), s = Math.sin(yaw), P = (u, v) => [x + u * c + v * s, z - u * s + v * c], h = size / 2;
+  const seg = (u0, v0, u1, v1) => { const [mx, mz] = P((u0 + u1) / 2, (v0 + v1) / 2); thin(w, mx, mz, Math.max(Math.abs(u1 - u0), th), Math.max(Math.abs(v1 - v0), th), hex, yaw, 0.03); };
+  for (const [r, gapSide] of [[h, 0], [h * 0.62, 1], [h * 0.25, 2]]) { // three squares; the gap sits on a different side of each
+    const sides = [[-r, -r, r, -r], [r, -r, r, r], [r, r, -r, r], [-r, r, -r, -r]];
+    sides.forEach(([a, b, d, e], i) => {
+      if (i !== gapSide) seg(a, b, d, e);
+      else { const mx = (a + d) / 2, mz = (b + e) / 2, q = r * 0.3; if (a === d) { seg(a, b, a, mz - q); seg(a, mz + q, a, e); } else { seg(a, b, mx - q, b); seg(mx + q, b, d, b); } }
+    });
+  }
+}
+/** Pole with a flat dark mask on top, plain: a box with one pale stripe. No head, no hair. */
+function maskPole(w, x, z, yaw) {
+  const y = at(x, z);
+  w.raw(post(0.05, 0.08, 2.5, 5, x, y, z, DARK_WOOD), x, z);
+  w.geos.push(box(0.34, 0.46, 0.05, x, y + 2.05, z, MASK, yaw), box(0.05, 0.38, 0.06, x, y + 2.09, z, BONE, yaw));
+}
+/** Well: stone block ring, dark opening, two posts, a beam and a bucket. */
+function wellSet(w, x, z, size = 1.8) {
+  const s = wall(w, x, z, size, size, 0.8, STONE), top = s.y + 0.8;
+  w.geos.push(flat(x - size * 0.3, z - size * 0.3, x + size * 0.3, z + size * 0.3, top + 0.01, 0x14110e),
+    post(0.07, 0.09, 1.7, 5, x - size / 2 + 0.1, top, z, WOOD), post(0.07, 0.09, 1.7, 5, x + size / 2 - 0.1, top, z, WOOD), box(size, 0.12, 0.12, x, top + 1.7, z, WOOD),
+    box(0.22, 0.2, 0.22, x + 0.2, top + 0.9, z + 0.05, IRON));
+}
+const flagPole = (w, x, z, hex, h = 3.4, fw = 1.1, fh = 0.7, yaw = 0) => {
+  const y = at(x, z); w.raw(post(0.04, 0.07, h, 5, x, y, z, WOOD), x, z);
+  w.geos.push(box(fw, fh, 0.03, x + (fw / 2) * Math.cos(yaw), y + h - fh - 0.1, z - (fw / 2) * Math.sin(yaw), hex, yaw));
+};
+
+// ---- landmarks ----
+export const SCENE_SPOTS = Object.freeze({
+  "dry-well": [-40, -40], "rail-bench": [45, -40],
+  "maze-hill": [MAZE_HILL.pedestal[0] - 2, MAZE_HILL.pedestal[1] + 7],
+  cemetery: [CEMETERY.x + 0.5, CEMETERY.z - 1.4],
+  pariah: [PARIAH.x, 254],
+  "las-mudas": [MUDAS.x + 3.4, MUDAS.z + 0.5],
+  "fort-forlorn-hope": [FORT.x, FORT.z],
+});
+
+function sceneDryWell() { // S1E1: Peter Abernathy finds the photograph in the dirt
+  const w = group("scene-dry-well"), [x, z] = SCENE_SPOTS["dry-well"];
+  wall(w, x, z - 0.7, 1.7, 0.32, 0.7, STONE); wall(w, x, z + 0.7, 1.7, 0.32, 0.7, STONE);
+  wall(w, x - 0.7, z, 0.32, 1.1, 0.7, STONE); wall(w, x + 0.7, z, 0.32, 1.1, 0.7, STONE);
+  thin(w, x + 1.5, z + 0.9, 0.26, 0.34, 0x9a8a6a, 0.4, 0.02); // the photograph, face down (its pale back showing)
+  hat(w, x + 2.05, at(x + 2.05, z + 0.55) + 0.05, z + 0.55, HAT);
+  { const bx = x - 1.5, bz = z + 0.4; w.raw(post(0.16, 0.11, 0.22, 7, bx, at(bx, bz), bz, IRON), bx, bz); w.geos.push(mound(0.16, 0.02, 7, bx, at(bx, bz) + 0.22, bz, IRON)); } // the bucket, upside down
+  return w.done(x, z);
+}
+function sceneRailBench() { // S1E1: Teddy steps off the train: a bag and a hat on the bench
+  const w = group("scene-rail-bench"), [x, z] = SCENE_SPOTS["rail-bench"], g = groundMin(footprint(x, z, 1.7, 0.5)) - 0.05;
+  wall(w, x - 0.7, z, 0.08, 0.42, 0.45, WOOD, 0, g + 0.05); wall(w, x + 0.7, z, 0.08, 0.42, 0.45, WOOD, 0, g + 0.05);
+  const top = g + 0.05 + 0.45;
+  w.geos.push(box(1.7, 0.06, 0.46, x, top, z, WOOD), box(1.7, 0.4, 0.05, x, top + 0.06, z - 0.22, WOOD, 0, 0, -0.12));
+  w.geos.push(box(0.52, 0.3, 0.26, x - 0.35, top + 0.06, z + 0.02, BAG, 0.15), box(0.54, 0.05, 0.08, x - 0.35, top + 0.2, z + 0.02, DARK_WOOD, 0.15)); // travel bag, strap across it
+  hat(w, x + 0.4, top + 0.06, z, 0x8a7a62);
+  return w.done(x, z);
+}
+function sceneEscalante() { // S1E10: Dolores meets Arnold beneath the white church: a small door at the foot of the sunk steeple
+  const w = group("scene-escalante"), [sx, sz] = ESCALANTE.steeple, x = sx, z = sz + 1.56, y = at(x, z);
+  w.raw(box(1.1, 1.8, 0.1, x, y, z, 0x2a2018), x - 0.5, z); w.foot.push([x + 0.5, z]);
+  w.geos.push(box(1.4, 0.14, 0.14, x, y + 1.8, z + 0.02, 0xcfc8b8), box(0.14, 1.8, 0.14, x - 0.62, y, z + 0.02, 0xcfc8b8), box(0.14, 1.8, 0.14, x + 0.62, y, z + 0.02, 0xcfc8b8), box(0.09, 0.09, 0.09, x + 0.32, y + 0.9, z + 0.08, 0xb8a050));
+  return w.done(x, z);
+}
+function sceneMazeHill() { // S1E10: Dolores digs up the maze box in the graveyard
+  const w = group("scene-maze-hill"), [x, z] = SCENE_SPOTS["maze-hill"];
+  const b = wall(w, x, z, 0.7, 0.5, 0.26, WOOD, 0.3), top = b.y + 0.26;
+  w.geos.push(box(0.58, 0.02, 0.38, x, top - 0.01, z, 0x1a1612, 0.3), mound(0.15, 0.04, 10, x, top + 0.01, z, PALE), post(0.075, 0.075, 0.04, 8, x, top + 0.03, z, 0x4a4640), mound(0.075, 0.015, 8, x, top + 0.07, z, 0x4a4640)); // open box, round maze toy
+  w.geos.push(box(0.7, 0.04, 0.5, x - 0.2, b.y + 0.26, z - 0.45, WOOD, 0.3, 0, -1.2)); // lid leaning against the box
+  wall(w, x + 1.0, z - 0.3, 1.1, 0.7, 0.18, 0x4a3c30, 0.5); // the dug dirt
+  { const sx = x - 1.0, sz = z + 0.4; w.raw(post(0.025, 0.025, 1.2, 5, sx, at(sx, sz), sz, WOOD, 0.2), sx, sz); w.geos.push(box(0.2, 0.26, 0.025, sx - 0.12, at(sx, sz) - 0.05, sz, IRON, 0, 0.2)); } // shovel stuck in the ground
+  { const cx = x + 0.1, cz = z + 1.5; w.raw(cross(0.9, cx, at(cx, cz), cz, WOOD, 0.4), cx, cz); }
+  return w.done(x, z);
+}
+function sceneCemetery() { // S1E5: the field of crosses over Pariah, a coffin with the maze on its lid
+  const w = group("scene-cemetery"), [x, z] = SCENE_SPOTS.cemetery;
+  const c = wall(w, x, z, 1.9, 0.7, 0.55, DARK_WOOD, 0.1), top = c.y + 0.55;
+  w.geos.push(box(1.95, 0.05, 0.75, x, top, z, WOOD, 0.1));
+  for (const [u, v] of [[-0.55, -0.15], [0.55, -0.15], [-0.55, 0.15], [0.55, 0.15], [0, 0]]) w.geos.push(box(0.5, 0.012, 0.06, x + u * Math.cos(0.1), top + 0.05, z - u * Math.sin(0.1) + v * 0.5, PALE, 0.1)); // maze strips on the lid
+  w.geos.push(box(0.06, 0.012, 0.3, x - 0.15, top + 0.05, z, PALE, 0.1), box(0.06, 0.012, 0.3, x + 0.2, top + 0.05, z, PALE, 0.1));
+  for (let i = 0; i < 6; i++) { const cx = CEMETERY.x + CEMETERY.half + 3 + (i % 3) * 2.4, cz = CEMETERY.z - 3 + Math.floor(i / 3) * 2.8; w.raw(cross(0.8 + (i % 3) * 0.12, cx, at(cx, cz), cz, 0xd2cec2, 0.2 * (i % 2 ? 1 : -1)), cx, cz); } // more crosses outside the fence, east, toward Pariah
+  return w.done(x, z);
+}
+function scenePariah() { // S1E5: Union soldiers at the gates (flag and cannon, no soldiers) and the nitroglycerin crates
+  const w = group("scene-pariah"), x = PARIAH.x, z = 254;
+  flagPole(w, x - 7.5, z - 1, UNION, 4.2, 1.5, 0.9);
+  { const cx = x - 7, cz = z + 2.5, y0 = groundMin(footprint(cx, cz, 1.2, 1)) - 0.05;
+    wall(w, cx, cz - 0.55, 0.9, 0.1, 0.9, DARK_WOOD, 0, y0); wall(w, cx, cz + 0.55, 0.9, 0.1, 0.9, DARK_WOOD, 0, y0);
+    w.geos.push(box(1.1, 0.3, 0.9, cx, y0 + 0.3, cz, WOOD), post(0.1, 0.14, 1.4, 8, cx - 0.1, y0 + 0.65, cz, IRON, -1.4)); }
+  crates(w, x + 7.5, z + 2.5, 0.2);
+  return w.done(x, z);
+}
+function sceneMudas() { // S1E4: the maze drawn in the dirt by the fountain; S1E2: the cafe table
+  const w = group("scene-las-mudas"), [x, z] = SCENE_SPOTS["las-mudas"];
+  mazeMarks(w, x, z, 1.5, DIRT, 0.2);
+  thin(w, x + 1.6, z + 1.0, 1.4, 0.05, 0x7a6244, 0.7, 0.04); // the stick that drew it
+  { const tx = MUDAS.x - 3.2, tz = MUDAS.z - 3.4, top = table(w, tx, tz, 1.1, 1.1, WOOD, 0.3);
+    for (const [u, v] of [[-1, 0], [1, 0.2]]) { const sx = tx + u * 0.85, sz = tz + v, sy = at(sx, sz); w.raw(post(0.2, 0.2, 0.42, 6, sx, sy, sz, DARK_WOOD), sx, sz); }
+    w.geos.push(post(0.05, 0.05, 0.09, 6, tx, top, tz, 0x8a7a62, 0, 0)); } // a cup on the table
+  return w.done(x, z);
+}
+function sceneFort() { // S2E2-3: Craddock's Confederados: gallows and courtyard well inside the stockade, nitro crates
+  const w = group("scene-fort-forlorn-hope"), { x, z } = FORT;
+  { const gx = x - 5, gz = z - 5, s = wall(w, gx, gz, 3.2, 2.2, 0.7, WOOD), top = s.y + 0.7;
+    wall(w, gx + 2.1, gz, 0.9, 0.7, 0.35, WOOD);
+    for (const u of [-1.3, 1.3]) w.geos.push(post(0.1, 0.12, 3.2, 5, gx + u, top, gz - 0.6, DARK_WOOD));
+    w.geos.push(box(2.9, 0.16, 0.16, gx, top + 3.2, gz - 0.6, DARK_WOOD), post(0.02, 0.02, 1.0, 4, gx, top + 2.2, gz - 0.6, 0xb09a70), box(0.1, 0.1, 0.1, gx, top + 2.1, gz - 0.6, 0xb09a70)); } // rope with a plain knot
+  wellSet(w, x - 3, z + 3, 1.7);
+  crates(w, x + 6, z + 5, 0.1);
+  return w.done(x, z);
+}
+function sceneEndline() { // S1E7: Ghost Nation masks on poles along the tracks, seen from the train
+  const w = group("scene-end-of-the-line"), F = endlineFrame(), yaw = Math.atan2(-F.tz, F.tx);
+  for (let i = 0; i < 5; i++) { const [px, pz] = F.at(-16 + i * 5.5, F.stubV + 2.6); maskPole(w, px, pz, yaw); }
+  const [cx, cz] = F.at(-5, F.stubV + 2.6);
+  return w.done(cx, cz);
+}
+function sceneGhost() { // S2E8: Akecheta draws the maze on a stone
+  const w = group("scene-ghost-nation"), x = GHOST.plaque.x + 2.2, z = GHOST.plaque.z + 0.6;
+  const s = wall(w, x, z, 1.5, 1.1, 0.35, STONE, 0.3);
+  w.geos.push(...[[-0.35, -0.25, 0.7, 0.05], [-0.35, 0.25, 0.7, 0.05], [-0.35, -0.25, 0.05, 0.55], [0.35, -0.15, 0.05, 0.4], [0, 0, 0.3, 0.05]].map(([u, v, ww, dd]) => box(ww, 0.012, dd, x + u * 0.96 + v * 0.29, s.y + 0.36, z - u * 0.29 + v * 0.96, PALE, 0.3)));
+  return w.done(x, z);
+}
+
+export const SCENES = Object.freeze([["dry-well", sceneDryWell], ["rail-bench", sceneRailBench], ["escalante", sceneEscalante], ["maze-hill", sceneMazeHill], ["cemetery", sceneCemetery],
+  ["pariah", scenePariah], ["las-mudas", sceneMudas], ["fort-forlorn-hope", sceneFort], ["end-of-the-line", sceneEndline], ["ghost-nation", sceneGhost]]);
+export const SCENE_BUDGET = 420;
+export const buildScenes = () => SCENES.map(([id, build]) => ({ id, piece: build() }));
+
+// ---- halts: props placed from the stop's own frame (u along the line, v toward the platform) ----
+export function buildHaltScene(hl) {
+  const rot = hl.plat.rot, tx = Math.sin(rot), tz = Math.cos(rot), nx = Math.cos(rot) * hl.side, nz = -Math.sin(rot) * hl.side;
+  const P = (u, v) => [hl.x + tx * u + nx * v, hl.z + tz * u + nz * v], yawAlong = rot + Math.PI / 2, w = group("scene-halt-" + hl.id);
+  const into = (u, v, f) => { const [x, z] = P(u, v); f(x, z); return [x, z]; };
+  if (hl.id === "forlorn") into(6, 6.8, (x, z) => flagPole(w, x, z, GRAY_FLAG, 4, 1.4, 0.8, rot)); // gray Confederado flag on the halt post
+  else if (hl.id === "mudas") into(-5, 7.2, (x, z) => { // cantina sign
+    for (const k of [-0.8, 0.8]) { const [px, pz] = P(-5 + k, 7.2), y = at(px, pz); w.raw(post(0.06, 0.08, 2.4, 5, px, y, pz, WOOD), px, pz); }
+    w.geos.push(box(1.9, 0.6, 0.06, x, at(x, z) + 1.7, z, BARN, yawAlong), box(0.4, 0.3, 0.07, x, at(x, z) + 1.85, z, 0xd8c070, yawAlong), box(0.9, 0.06, 0.07, x, at(x, z) + 1.75, z, 0xd8c070, yawAlong));
+  });
+  else if (hl.id === "pariah") { // freight car stub with nitro crates, and a poker table
+    const [cx, cz] = P(-1, 9.5), s = wall(w, cx, cz, 6.4, 2.4, 2.3, BARN, yawAlong);
+    w.geos.push(box(6.6, 0.14, 2.6, cx, s.y + 2.3, cz, 0x3a2a24, yawAlong), box(0.12, 1.6, 0.06, cx, s.y + 0.3, cz - 0.0, 0x24180f, yawAlong)); // roof, door slot
+    const [kx, kz] = P(3.4, 8.3); crates(w, kx, kz, yawAlong);
+    const [tx2, tz2] = P(-6, 8); const top = table(w, tx2, tz2, 1.3, 1.3, 0x2f5a3a, rot);
+    w.geos.push(box(0.14, 0.01, 0.2, tx2 - 0.2, top + 0.005, tz2, 0xe8e0c8, rot + 0.3), box(0.14, 0.01, 0.2, tx2 + 0.1, top + 0.005, tz2 + 0.15, 0xe8e0c8, rot - 0.2));
+  }
+  else if (hl.id === "endline") for (let i = 0; i < 5; i++) { const [x, z] = P(-8 + i * 4, -5.2); maskPole(w, x, z, yawAlong); } // masks on poles across the tracks from the platform
+  else if (hl.id === "escalante") { // rail stub half buried in sand
+    const [sx, sz] = P(-1, -5), y = at(sx, sz);
+    w.raw(mound(3, 0.7, 10, sx, y, sz, groundColorAt(sx, sz, "night"), groundColorAt(sx, sz, "day")), sx, sz + 3);
+    for (let i = 0; i < 4; i++) { const [px, pz] = P(2.4 + i * 1.3, -5); wall(w, px, pz, 0.3, 1.5, 0.12, DARK_WOOD, yawAlong, "max", 0.03); }
+    for (const k of [-0.5, 0.5]) { const [rx, rz] = P(4.6, -5 + k); wall(w, rx, rz, 4.4, 0.1, 0.2, IRON, yawAlong, "max", 0.03); }
+  }
+  const [cx, cz] = P(0, 6);
+  return w.geos.length ? w.done(cx, cz) : null;
+}

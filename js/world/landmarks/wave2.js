@@ -12,7 +12,7 @@ const SK = 1.2, at = (x, z) => heightAt(x, z) - 0.05;
 const yawOf = (dx, dz) => Math.atan2(-dz, dx); // box local +x turned to point along (dx, dz)
 
 /** A wall box seated on the ground by conform(): returns {geo, foot}. */
-function seated(x, z, w, d, h, hex, yaw = 0, y0 = null, sink = 0.1) {
+export function seated(x, z, w, d, h, hex, yaw = 0, y0 = null, sink = 0.1) {
   const foot = footprint(x, z, w, d, yaw), y = (y0 === null ? groundMin(foot) : y0 === "max" ? Math.max(...foot.map(([fx, fz]) => heightAt(fx, fz))) : y0) - 0.05; // "max": top clears the highest corner (thin pieces on a slope)
   return { geo: conform(box(w, h + SK, d, x, y - SK, z, hex, yaw), sink), foot, y };
 }
