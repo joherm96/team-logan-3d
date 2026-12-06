@@ -175,12 +175,44 @@ def check_illusion(root, rep):
     rep.add("illusion", not bad, "; ".join(bad[:8]) or "town data, JS strings and landing page clear (K22 allow-list)")
 
 
+EPISODE_SRC = re.compile(r"^S[12]E\d+")
+
+
+def strip_approved_overhead(rel, text):
+    """data/dialogue/*.json: remove "overhead" values whose "overheadSrc" starts with an episode code (owner-approved verified
+    show quotes); every other text, and every other field of those files, is still scanned."""
+    if not re.fullmatch(r"data/dialogue/[^/]+\.json", rel):
+        return text
+    try:
+        doc = json.loads(text)
+    except ValueError:
+        return text
+    if not isinstance(doc, dict) or not isinstance(doc.get("overhead"), str):
+        return text
+    if not (isinstance(doc.get("overheadSrc"), str) and EPISODE_SRC.match(doc["overheadSrc"])):
+        return text
+    doc["overhead"] = ""
+    return json.dumps(doc, ensure_ascii=False)
+
+
+def self_test():
+    quote = "Consciousness isn't a journey upward, but a journey inward."
+    ok = json.dumps({"overhead": quote, "overheadSrc": "S1E10 The Bicameral Mind"})
+    assert quote not in strip_approved_overhead("data/dialogue/arnold.json", ok)
+    for rel, doc in (("data/dialogue/a.json", {"overhead": quote}), ("data/dialogue/a.json", {"overhead": quote, "overheadSrc": "a blog"}),
+                     ("data/other.json", {"overhead": quote, "overheadSrc": "S1E10"})):
+        assert quote in strip_approved_overhead(rel, json.dumps(doc)), (rel, doc)
+    both = json.dumps({"overhead": quote, "overheadSrc": "S2E1", "lines": [quote]})
+    assert quote in strip_approved_overhead("data/dialogue/a.json", both)  # the same text in any other field still counts
+    print("audit_release self-test: ok")
+
+
 def check_dialogue(root, rep, files):
     bad = []
     for rel in files:
         if Path(rel).suffix.lower() not in TEXT_EXT or rel.startswith("vendor/"):
             continue
-        t = read(root, rel)
+        t = strip_approved_overhead(rel, read(root, rel))
         for p in DIALOGUE:
             m = p.search(t)
             if m:
@@ -299,7 +331,11 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="release content audit")
     ap.add_argument("--root", default=str(ROOT), help="tree to audit (repo checkout or release staging)")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--self-test", action="store_true", help="run the dialogue-exemption rule self-test and exit")
     a = ap.parse_args(argv)
+    if a.self_test:
+        self_test()
+        return 0
     rep = audit(Path(a.root).resolve())
     if a.json:
         print(json.dumps([{"check": c, "ok": ok, "detail": d} for c, ok, d in rep.rows], indent=1))

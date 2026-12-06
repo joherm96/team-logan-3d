@@ -2,7 +2,7 @@
 // Vertices are figure-local and carry aFig (figure index), aPart (0 body, 1 head+hat, 2/3 legs, 4/5 arms) and aPivot (the joint).
 // `crowdState` is an RGBA32F DataTexture, one column per figure, 4 rows (the CPU rewrites it once per frame):
 //   row 0: x, y, z, yaw          row 1: gait phase, leg amplitude, head yaw, body bend (pitch, + forward)
-//   row 2: arm amplitude, visible (0 collapses the figure), lean (roll), right-arm raise (hat tip)     row 3: arm sync (0 arms swing opposite, as in a walk; 1 together, as in sweeping)
+//   row 2: arm amplitude, visible (0 collapses the figure), lean (roll), right-arm raise (hat tip)     row 3: arm sync (0 arms swing opposite, as in a walk; 1 together, as in sweeping), y: broom held (1 shows part 6)
 // deformPoint() is the JS twin of the GLSL below (tests check them against each other and the pivots).
 import * as THREE from "three";
 import { toon, PAL } from "./materials.js";
@@ -29,7 +29,7 @@ export function deformPoint(p, part, pivot, row) {
   let q = [p[0] - pivot[0], p[1] - pivot[1], p[2] - pivot[2]];
   if (part === 2) q = rx(q, -row.legAmp * LEG_SWING * sw);
   else if (part === 3) q = rx(q, row.legAmp * LEG_SWING * sw);
-  else if (part === 4) q = rx(q, row.armAmp * ARM_SWING * sw);
+  else if (part === 4 || part === 6) q = rx(q, row.armAmp * ARM_SWING * sw);
   else if (part === 5) q = rx(q, -row.armAmp * ARM_SWING * sw * (1 - 2 * (row.armSync || 0)) - row.raise * HAT_RAISE);
   else if (part === 1) q = ry(q, row.headYaw);
   let w = [q[0] + pivot[0], q[1] + pivot[1], q[2] + pivot[2]];
@@ -37,7 +37,8 @@ export function deformPoint(p, part, pivot, row) {
   w = rz(w, row.lean);
   w[1] += BOB * row.legAmp * Math.abs(sw);
   w = ry(w, row.yaw);
-  return [w[0] * row.visible + row.x, w[1] * row.visible + row.y, w[2] * row.visible + row.z];
+  const vis = row.visible * (part === 6 ? (row.broom ? 1 : 0) : 1); // part 6: a sweeper's broom, shown only while held
+  return [w[0] * vis + row.x, w[1] * vis + row.y, w[2] * vis + row.z];
 }
 
 export const CROWD_GLSL = /* glsl */ `
@@ -50,15 +51,15 @@ void crowdPose(inout vec3 p,inout vec3 n){
   vec4 r0=texelFetch(crowdState,ivec2(f,0),0),r1=texelFetch(crowdState,ivec2(f,1),0),r2=texelFetch(crowdState,ivec2(f,2),0),r3=texelFetch(crowdState,ivec2(f,3),0);
   float sw=sin(r1.x),a=0.0;
   if(pt==2)a=-r1.y*${LEG_SWING}*sw;else if(pt==3)a=r1.y*${LEG_SWING}*sw;
-  else if(pt==4)a=r2.x*${ARM_SWING}*sw;else if(pt==5)a=-r2.x*${ARM_SWING}*sw*(1.0-2.0*r3.x)-r2.w*${HAT_RAISE};
+  else if(pt==4||pt==6)a=r2.x*${ARM_SWING}*sw;else if(pt==5)a=-r2.x*${ARM_SWING}*sw*(1.0-2.0*r3.x)-r2.w*${HAT_RAISE};
   vec3 q=p-aPivot;
-  if(pt>=2&&pt<=5){q=cRx(q,a);n=cRx(n,a);}else if(pt==1){q=cRy(q,r1.z);n=cRy(n,r1.z);}
+  if(pt>=2&&pt<=6){q=cRx(q,a);n=cRx(n,a);}else if(pt==1){q=cRy(q,r1.z);n=cRy(n,r1.z);}
   p=q+aPivot;
   if(pt<2||pt>3){vec3 h=vec3(0.0,${HIP_Y},0.0);p-=h;p=cRx(p,r1.w);n=cRx(n,r1.w);p+=h;}
   p=cRz(p,r2.z);n=cRz(n,r2.z);
   p.y+=${BOB}*r1.y*abs(sw);
   p=cRy(p,r0.w);n=cRy(n,r0.w);
-  p=p*r2.y+r0.xyz;
+  p=p*r2.y*(pt==6?r3.y:1.0)+r0.xyz;
 }`;
 /** Vertex-colour toon material posed by crowdPose (a clone of the shared one, so only crowd meshes are touched). */
 export function crowdMaterial(stateTex) {

@@ -15,9 +15,8 @@ import { folkParts } from "./crowd-looks-folk.js";
 import { namedParts, isNamedLook } from "./crowd-looks-named.js";
 import { mergeParts, bakeColor } from "./merge.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { toon } from "../style/materials.js";
 import { addHull } from "../style/outline.js";
-import { createStateTexture, crowdMaterial, crowdHullMaterial, ARM_SWING, HIP_Y } from "../style/crowd-shader.js";
+import { createStateTexture, crowdMaterial, crowdHullMaterial } from "../style/crowd-shader.js";
 
 export const TOWN_SPHERE = { center: [0, 2, 23], radius: 95 }; // one bounding sphere over the whole town: no per-figure culling
 const FIGURE_R = 3; // metres around a figure's post or route point for the bounding sphere
@@ -44,8 +43,10 @@ export const partsOfLook = (look) => (isNamedLook(look) ? namedParts(look) : fol
 
 export function buildCrowdGeometry(list, points = [], partsOf = partsOfLook) {
   const parts = [];
-  for (const { idx, look } of list) {
-    for (const p of partsOf(look)) {
+  for (const { idx, look, broom } of list) {
+    const ps = partsOf(look);
+    if (broom) ps.push({ geo: broomGeometry(), part: BROOM_PART, pivot: BROOM_PIVOT }); // sweepers: a broom in the shared mesh, shown by the state texture (no extra draw call)
+    for (const p of ps) {
       const n = p.geo.getAttribute("position").count, fig = new Float32Array(n).fill(idx), part = new Float32Array(n).fill(p.part), piv = new Float32Array(n * 3);
       for (let i = 0; i < n; i++) piv.set(p.pivot, i * 3);
       p.geo.setAttribute("aFig", new THREE.BufferAttribute(fig, 1));
@@ -59,10 +60,11 @@ export function buildCrowdGeometry(list, points = [], partsOf = partsOfLook) {
   return geo;
 }
 
-const MAX_BROOMS = 16;
+export const BROOM_PART = 6, BROOM_PIVOT = [0, 1.4, 0]; // posed with the arms: shoulder height
 /** A broom in figure-local space, held in the right hand (x 0.32): ash handle from the floor to 1.4 m, a straw head at the foot, binding above it. */
 export function broomGeometry() {
-  const parts = [[new THREE.BoxGeometry(0.035, 1.4, 0.035).translate(0.32, 0.7, 0.06), 0x8a6a40], [new THREE.CylinderGeometry(0.05, 0.14, 0.3, 6).translate(0.32, 0.15, 0.06), 0xd8b860], [new THREE.BoxGeometry(0.075, 0.04, 0.075).translate(0.32, 0.32, 0.06), 0x4a3020]];
+  // 20 triangles (the crowd mesh is drawn twice with its hull on Medium/High, and the Medium crowd budget is tight): open-ended 4-sided handle, open-ended 6-sided straw head with the binding as its darker top band
+  const parts = [[new THREE.CylinderGeometry(0.02, 0.02, 1.4, 4, 1, true).translate(0.32, 0.7, 0.06), 0x8a6a40], [new THREE.CylinderGeometry(0.05, 0.14, 0.3, 6, 1, true).translate(0.32, 0.15, 0.06), 0xd8b860]];
   return mergeGeometries(parts.map(([g, c]) => bakeColor(g, c)));
 }
 
@@ -89,26 +91,14 @@ export function createCrowd(app, layout, tier = "high") {
   mesh.castShadow = false; mesh.receiveShadow = true;
   mesh.userData.noOutline = true; mesh.raycast = () => {};
   root.add(mesh);
-  // brooms: one instanced mesh; instance i follows the i-th sweeping figure (hidden when nobody sweeps)
-  const broomMesh = new THREE.InstancedMesh(broomGeometry(), toon(), MAX_BROOMS);
-  broomMesh.name = "crowd:brooms"; broomMesh.count = 0; broomMesh.frustumCulled = false; broomMesh.castShadow = false; broomMesh.userData.noOutline = true; broomMesh.raycast = () => {};
-  root.add(broomMesh);
+  // brooms: baked into the shared folk mesh for figures posted to sweep (aPart 6), shown while f.broom (state row 3, y). broomMesh only records what is drawn.
+  const broomMesh = { name: "crowd:brooms", count: 0, visible: false };
+  const sweepers = new Set((data.figures || []).filter((f) => f.post && f.post[3] === "sweep").map((f) => f.id));
   let broomIds = [];
-  const mT = new THREE.Matrix4(), mA = new THREE.Matrix4(), mB = new THREE.Matrix4(), mC = new THREE.Matrix4();
-  function writeBrooms() { // the broom is rigid with the arms: the same shoulder swing, hip bend, lean and yaw as the shader gives the arm
+  function writeBrooms() {
     broomIds = [];
-    for (const f of sim.figures) {
-      if (broomIds.length >= MAX_BROOMS) break;
-      if (!f.broom || f.hidden || !(f.kind === "folk" || f.kind === "named") || !f.tiers.includes(st.tier)) continue;
-      const a = f.armAmp * ARM_SWING * Math.sin(f.phase);
-      mT.makeTranslation(f.x, f.y, f.z).multiply(mA.makeRotationY(f.yaw)).multiply(mA.makeRotationZ(f.lean));
-      mT.multiply(mB.makeTranslation(0, HIP_Y, 0)).multiply(mA.makeRotationX(f.bend)).multiply(mB.makeTranslation(0, -HIP_Y, 0));
-      mT.multiply(mB.makeTranslation(0, 1.4, 0)).multiply(mC.makeRotationX(a)).multiply(mB.makeTranslation(0, -1.4, 0));
-      broomMesh.setMatrixAt(broomIds.length, mT);
-      broomIds.push(f.id);
-    }
+    for (const f of sim.figures) if (f.broom && !f.hidden && sweepers.has(f.id) && f.tiers.includes(st.tier)) broomIds.push(f.id);
     broomMesh.count = broomIds.length;
-    broomMesh.instanceMatrix.needsUpdate = true;
     broomMesh.visible = broomIds.length > 0;
   }
   const st = { tier, enabled: true, count: 0, px: null, pz: null, vx: 0, vz: 0 };
@@ -120,7 +110,7 @@ export function createCrowd(app, layout, tier = "high") {
       buf[o(0)] = f.x; buf[o(0) + 1] = f.y; buf[o(0) + 2] = f.z; buf[o(0) + 3] = f.yaw;
       buf[o(1)] = f.phase; buf[o(1) + 1] = f.legAmp; buf[o(1) + 2] = f.headYaw; buf[o(1) + 3] = f.bend;
       buf[o(2)] = f.armAmp; buf[o(2) + 1] = f.hidden ? 0 : 1; buf[o(2) + 2] = f.lean; buf[o(2) + 3] = f.raise;
-      buf[o(3)] = f.armSync;
+      buf[o(3)] = f.armSync; buf[o(3) + 1] = f.broom && sweepers.has(f.id) ? 1 : 0;
     }
     tex.needsUpdate = true;
     writeBrooms();
@@ -180,7 +170,7 @@ export function createCrowd(app, layout, tier = "high") {
     st.tier = name;
     const list = sim.figures.filter((f) => (f.kind === "folk" || f.kind === "named") && f.tiers.includes(name));
     const old = mesh.geometry;
-    mesh.geometry = buildCrowdGeometry(list, extent(list)) || new THREE.BufferGeometry();
+    mesh.geometry = buildCrowdGeometry(list.map((f) => ({ idx: f.idx, look: f.look, broom: sweepers.has(f.id) })), extent(list)) || new THREE.BufferGeometry();
     old.dispose();
     st.count = list.filter((f) => f.kind === "folk").length; // stats().folk counts townsfolk only
     if (!hull && mesh.geometry.getAttribute("smoothN")) { hull = addHull(mesh); hull.material = hullMat; }
