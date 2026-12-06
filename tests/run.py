@@ -54,6 +54,7 @@ SOURCE = {
     "T46": ([sys.executable, "-P", "tests/e2e/t46_dialogue.py", tempfile.gettempdir()], "tests/e2e/t46_dialogue.py"),
     "T47": ([sys.executable, "-P", "tests/e2e/t47_cast.py", tempfile.gettempdir()], "tests/e2e/t47_cast.py"),
     "T50": ([sys.executable, "-P", "tests/e2e/t50_landmarks.py", tempfile.gettempdir()], "tests/e2e/t50_landmarks.py"),
+    "T51": ([sys.executable, "-P", "tests/e2e/t51_train.py", tempfile.gettempdir()], "tests/e2e/t51_train.py"),
     "T33": ([sys.executable, "-P", "tests/e2e/t33_crowd.py", os.path.join(tempfile.gettempdir(), "logan-t33"), "low,medium,high"], "tests/e2e/t33_crowd.py"),
     "src:audit_release": ([sys.executable, "-I", "tests/audit_release.py"], "tests/audit_release.py"),
 }
