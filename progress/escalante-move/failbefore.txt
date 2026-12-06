@@ -1,0 +1,48 @@
+✖ the church landmark stands 25-45 m from the Escalante halt (0.874292ms)
+✔ one source of truth: landmark card, trail spot, steeple, cast anchor and ambient flock all agree (0.667125ms)
+✖ the whole Escalante site is near the halt, on walkable ground, clear of the track and the platform (8.267917ms)
+✔ nothing else sits inside the church: no solid, other landmark or halt furniture within the site (6.132333ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 2
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 155.652625
+
+✖ failing tests:
+
+test at tests/unit/escalante-near-halt.test.mjs:32:1
+✖ the church landmark stands 25-45 m from the Escalante halt (0.874292ms)
+  AssertionError [ERR_ASSERTION]: church is 778 m from the halt
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/escalante-move/tests/unit/escalante-near-halt.test.mjs:34:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/unit/escalante-near-halt.test.mjs:46:1
+✖ the whole Escalante site is near the halt, on walkable ground, clear of the track and the platform (8.267917ms)
+  AssertionError [ERR_ASSERTION]: front-0 strays from the halt
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/escalante-move/tests/unit/escalante-near-halt.test.mjs:49:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
