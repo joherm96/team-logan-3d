@@ -4,7 +4,7 @@ review page content/review/dialogue-script.html.   --check FILE...  lints only (
 
 .dlg grammar (one file per character; '#' starts a comment):
   header:   character: id | name: Full Name | status: DRAFT|REVIEWED|APPROVED | thinker: id
-            overhead: <line, <25 words> | src: S1E1 Title (or 'own' = our line, no episode) | farewell: <line>
+            overhead: <line, <25 words> | src: S1E1 Title or S2E3 Title (or 'own' = our line; overhead: none + src: none = no quote, name and role only) | farewell: <line>
   node:     == id ==            (nodes 'start' and optional 'return_visit' are special)
   guards:   if seen(flag) -> node | if !seen(flag) -> node | if visited(build-3) -> node
             if talked(id) -> node | if loop >= 2 -> node        (top to bottom, on entry)
@@ -27,11 +27,11 @@ import check_build_links as cbl  # noqa: E402
 
 STATUSES = ("DRAFT", "REVIEWED", "APPROVED")
 MAX_LINE, MAX_REPLIES, MAX_SRC_WORDS = 140, 4, 24
-FORBIDDEN = r"exams?|ford|bernard|delos|arnold|elsie"
+FORBIDDEN = r"exams?"  # Dec 5: Ford, Bernard, Delos, Arnold, Elsie are now cast (27 class-team namesakes), so their names are allowed
 PROFANE = r"fuck\w*|shit\w*|bitch\w*|bastard|asshole|damn\w*|cunt|dick|piss\w*"
 GRAPHIC = r"gore|gory|entrails|disembowel\w*|dismember\w*|mutilat\w*|decapitat\w*|beheaded|torture\w*|bloodbath|brutal\w*"
 BAD_WORDS = re.compile(r"\b(%s|%s|%s)\b" % (FORBIDDEN, PROFANE, GRAPHIC), re.I)
-SRC_RE = re.compile(r"^S1E(10|[1-9])\b")
+SRC_RE = re.compile(r"^S[12]E(10|[1-9])\b")
 ID_RE = re.compile(r"^[a-z0-9_]+$")
 GUARD_RE = re.compile(r"^if\s+(!)?(seen|visited|talked)\(([\w.\-]+)\)\s*->\s*(\w+)$|^if\s+loop\s*>=\s*(\d+)\s*->\s*(\w+)$")
 REPLY_RE = re.compile(r'^\*\s*(?:"(.+?)"|\((leave)\))\s*(?:->\s*(\w+))?\s*((?:\|.*)?)$')
@@ -138,7 +138,9 @@ def lint(d, fname, thinkers, town_ids, cast_ids):
     e = []
     add = lambda msg: e.append("%s: %s" % (fname, msg))
     cid = d["id"] or ""
-    for k in ("id", "name", "status", "thinker", "overhead", "overheadSrc", "farewell"):
+    if d["overhead"] == "none" and d["overheadSrc"] == "none":  # no verified show line: nametag shows name + role only
+        d["overhead"], d["overheadSrc"] = "", ""
+    for k in ("id", "name", "status", "thinker", "farewell") + (("overhead", "overheadSrc") if d["overhead"] != "" else ()):
         if not d[k]:
             add("missing header field '%s'" % ("character" if k == "id" else "src" if k == "overheadSrc" else k))
     if d["status"] and d["status"] not in STATUSES:
@@ -152,7 +154,7 @@ def lint(d, fname, thinkers, town_ids, cast_ids):
     if d["overhead"] and words(d["overhead"]) > MAX_SRC_WORDS:
         add("overhead quote is %d words (limit %d)" % (words(d["overhead"]), MAX_SRC_WORDS))
     if d["overheadSrc"] and d["overheadSrc"] != "own" and not SRC_RE.match(d["overheadSrc"]):
-        add("src '%s' must start with an episode S1E1..S1E10" % d["overheadSrc"])
+        add("src '%s' must start with an episode S1E1..S2E10" % d["overheadSrc"])
     nodes = d["nodes"]
     if "start" not in nodes:
         add("no 'start' node")
