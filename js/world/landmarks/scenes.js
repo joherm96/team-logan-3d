@@ -415,6 +415,11 @@ export function buildHaltScene(hl) {
   else if (hl.id === "mudas") into(-5, 7.2, (x, z) => { // cantina sign
     for (const k of [-0.8, 0.8]) { const [px, pz] = P(-5 + k, 7.2), y = at(px, pz); w.raw(post(0.06, 0.08, 2.4, 5, px, y, pz, WOOD), px, pz); }
     w.geos.push(box(1.9, 0.6, 0.06, x, at(x, z) + 1.7, z, BARN, yawAlong), box(0.4, 0.3, 0.07, x, at(x, z) + 1.85, z, 0xd8c070, yawAlong), box(0.9, 0.06, 0.07, x, at(x, z) + 1.75, z, 0xd8c070, yawAlong));
+    // Dark plank seams on both faces; merged with the sign into the existing halt mesh.
+    for (const side of [-1, 1]) for (const dy of [0.2, 0.4]) {
+      const v = side * 0.036;
+      w.geos.push(box(1.86, 0.018, 0.012, x + Math.sin(yawAlong) * v, at(x, z) + 1.7 + dy, z + Math.cos(yawAlong) * v, DARK_WOOD, yawAlong));
+    }
   });
   else if (hl.id === "pariah") { // freight car stub with nitro crates, and a poker table
     const [cx, cz] = P(-1, 9.5), s = wall(w, cx, cz, 6.4, 2.4, 2.3, BARN, yawAlong);

@@ -1,0 +1,19 @@
+high: 169 chunks, 247296 tris, 4.37 ms/chunk
+medium: 121 chunks, 60160 tris, 1.63 ms/chunk
+low: 81 chunks, 15488 tris, 0.62 ms/chunk
+✔ chunks: groundAt matches a downward ray on the built mesh at 300 seeded points (1e-4) (2257.119291ms)
+✔ chunks: groundAt tracks heightAt closely at ring 0 and is flat in the town (665.601916ms)
+✔ chunks: ring-0 edge vertices match their neighbours, skirts cover LOD steps (1806.71875ms)
+✔ chunks: chunk and triangle counts per tier within budget, build under 6 ms per chunk (987.560625ms)
+✔ chunks: unload frees geometry; counts stay flat over 3 laps of the 905 m limit (9636.691583ms)
+✔ chunks: tier change swaps radius; chunk colliders are added and removed with the chunk (767.874875ms)
+✔ chunks: 32 m spatial hash equals the linear list over 1000 random moves (24.827583ms)
+✔ chunks: overview view keeps a small coarse set (T11: idle landing pages must stay cheap), walk restores the full tier (969.602ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17263.810666

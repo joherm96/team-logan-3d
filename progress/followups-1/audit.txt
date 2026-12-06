@@ -1,0 +1,8 @@
+PASS illusion: town data, JS strings and landing page clear (K22 allow-list)
+PASS dialogue: no show dialogue
+PASS media: only show asset is assets/audio/main-title.mp3
+PASS external: no external assets
+PASS secrets: no keys, tokens or private keys
+PASS attribution: no AI attribution lines
+PASS size: own JS gzip 209,429 B <= 215,000; runtime set 7,384,112 B
+audit_release: ok (7/7)
