@@ -6,6 +6,7 @@ import { buildMazeHill } from "./maze-hill.js";
 import { buildCemetery } from "./cemetery.js";
 import { buildPariah, buildMudas, buildFort, buildEndline, buildGhost, buildWatcherFigure } from "./wave2.js";
 import { GHOST } from "./wave2-data.js";
+import { buildScenes } from "./scenes.js";
 
 export const PLACES = Object.freeze([["escalante", buildEscalante], ["maze-hill-extras", buildMazeHill], ["cemetery", buildCemetery]]);
 
@@ -61,6 +62,15 @@ export function initPlaces(app) {
   if (app.hooks && app.hooks.register) app.hooks.register("places2.state", (o = {}) => { // test hook: tris per wave-2 place, watcher yaws
     if (typeof o.visible === "boolean") for (const p of w2.places) if (!o.name || p.name === o.name) { p.hide = !o.visible; p.mesh.visible = o.visible; } // o.name: toggle one place
     return { places: w2.places.map((p) => ({ name: p.name, tris: p.mesh.geometry.getAttribute("position").count / 3, visible: p.mesh.visible })), watchers: w2.watchers.map((m) => ({ x: m.position.x, z: m.position.z, yaw: m.rotation.y })) };
+  });
+  const sc = buildScenes().map(({ id, piece }) => ({ id, piece, mesh: mergeChunk(piece.geos.map((geo) => ({ geo, outline: false })), { name: `place-scene-${id}`, outline: false }), hide: false })); // scene-props: one small set piece per landmark
+  if (app.world && app.world.register) app.world.register({ meshes: sc.map((s) => s.mesh), runIn: ["WALK"], update: (dt, ctx) => {
+    if (!ctx || !ctx.pose) return;
+    for (const s of sc) { const dx = s.piece.x - ctx.pose.x, dz = s.piece.z - ctx.pose.z; s.mesh.visible = !s.hide && dx * dx + dz * dz < SHOW_R * SHOW_R; }
+  } });
+  if (app.hooks && app.hooks.register) app.hooks.register("scenes.state", (o = {}) => {
+    if (typeof o.visible === "boolean") for (const s of sc) if (!o.id || s.id === o.id) { s.hide = !o.visible; s.mesh.visible = o.visible; }
+    return sc.map((s) => ({ id: s.id, tris: s.mesh.geometry.getAttribute("position").count / 3, visible: s.mesh.visible }));
   });
   return places;
 }

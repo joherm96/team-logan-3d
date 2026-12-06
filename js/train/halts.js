@@ -4,16 +4,27 @@
 // canvas-texture sign board) and the E provider: "Call the train" -> the train rolls in (7 s) -> "Board" -> onBoard(stopIndex, heading).
 import * as THREE from "three";
 import { toon } from "../style/materials.js";
-import { bakeColor } from "../world/merge.js";
+import { bakeColor, mergeChunk } from "../world/merge.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { CAR_OFFSETS } from "./controller.js";
 import { RAIL_NIGHT } from "../style/materials.js";
 import { ORIGIN } from "../world/biome-data.js";
 import { distToLine } from "./route.js";
+import { buildHaltScene } from "../world/landmarks/scenes.js";
 
 export const PLAT = Object.freeze({ len: 14, wid: 3, off: 4.6, top: 0.3 });
 export const APPROACH_FROM = 140, APPROACH_T = 7, LEAVE_FAR = 180, WAIT_MAX = 60, WAIT_AWAY = 60;
 const WOOD = 0x5a4030, POST = 0x2a1e16;
+
+/** Scene-props: the real Westworld S1/S2 scene each halt recalls (tag = episode, line = what the sign's second line says, body = the card). Sweetwater has no new props. */
+export const HALT_CARDS = Object.freeze({
+  forlorn: { tag: "S2E2 Reunion", line: "Confederados, S2E2", body: "A gray Confederado flag hangs from the halt post. Major Craddock's Confederados hold the fort up the line (S2E2 Reunion)." },
+  mudas: { tag: "S1E2 Chestnut", line: "Lawrence's cantina, S1E2 / S1E4", body: "Lawrence's cantina sign points the way to Las Mudas, where the Man in Black drags him home (S1E2 Chestnut) and his daughter draws the maze in the dirt (S1E4 Dissonance Theory)." },
+  sweetwater: { tag: "S1E1 The Original", line: "Teddy and William arrive, S1E1 / S1E2", body: "Teddy steps off the train here (S1E1 The Original), and William and Logan arrive on the same platform (S1E2 Chestnut)." },
+  pariah: { tag: "S1E5 Contrapasso", line: "El Lazo's train, S1E5 / S1E7", body: "A freight car with nitroglycerin crates stands for El Lazo's train (S1E5 Contrapasso). On a train like it William plays poker with Lawrence (S1E7 Trompe L'Oeil)." },
+  endline: { tag: "S1E7 Trompe L'Oeil", line: "Ghost Nation masks, S1E7", body: "Ghost Nation masks on poles line the tracks, as seen from the train (S1E7 Trompe L'Oeil)." },
+  escalante: { tag: "S2E3 Virtu e Fortuna", line: "Wyatt's trail, S2E3", body: "A stub of rail lies buried in the sand at Escalante, on the trail Wyatt's story follows (S2E3 Virtu e Fortuna)." },
+});
 
 export function layoutHalts(route, walkable, skip = ["sweetwater"]) {
   const out = [], t = { x: 0, z: 0, h: 0 };
@@ -32,22 +43,23 @@ export function layoutHalts(route, walkable, skip = ["sweetwater"]) {
     out.push({
       i, id: s.id, label: s.label, x: s.x, z: s.z, h: h + Math.PI, side, walkable: ok,
       plat: { cx, cz, rot: h }, stand: { x: cx, z: cz, yaw: Math.atan2(nx * side, nz * side) }, // yaw: forward (-sin, -cos) points at the track (-side * n)
-      sign: { x: cx + tx * 5, z: cz + tz * 5, rot: h, face: -side },
+      sign: { x: cx + tx * 5, z: cz + tz * 5, rot: h, face: -side }, card: HALT_CARDS[s.id] || null,
     });
   });
   return out;
 }
 
-function signTexture(label) {
+function signTexture(label, line) {
   const cv = document.createElement("canvas");
-  cv.width = 512; cv.height = 128;
+  cv.width = 512; cv.height = line ? 176 : 128;
   const g = cv.getContext("2d");
-  g.fillStyle = "#2a1e16"; g.fillRect(0, 0, 512, 128);
-  g.strokeStyle = "#ffc062"; g.lineWidth = 6; g.strokeRect(6, 6, 500, 116);
+  g.fillStyle = "#2a1e16"; g.fillRect(0, 0, 512, cv.height);
+  g.strokeStyle = "#ffc062"; g.lineWidth = 6; g.strokeRect(6, 6, 500, cv.height - 12);
   g.fillStyle = "#ffc062"; g.textAlign = "center"; g.textBaseline = "middle";
   let px = 54; g.font = `bold ${px}px Georgia, serif`;
   while (g.measureText(label).width > 470 && px > 20) { px -= 2; g.font = `bold ${px}px Georgia, serif`; }
   g.fillText(label, 256, 66);
+  if (line) { let q = 28; g.font = `${q}px Georgia, serif`; while (g.measureText(line).width > 470 && q > 14) { q -= 2; g.font = `${q}px Georgia, serif`; } g.fillText(line, 256, 136); }
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
@@ -61,18 +73,24 @@ export function createHalts(opts) {
   group.name = "ride-halts";
   const parts = [];
   const add = (g, x, y, z, rot, hex) => { g.rotateY(rot); g.translate(x, y, z); parts.push(bakeColor(g, hex)); };
-  const signs = [];
+  const signs = [], scenes = [];
   for (const hl of halts) {
     const gy = heightAt(hl.plat.cx, hl.plat.cz);
     add(new THREE.BoxGeometry(PLAT.wid, PLAT.top, PLAT.len), hl.plat.cx, gy + PLAT.top / 2, hl.plat.cz, hl.plat.rot, WOOD);
     const sy = heightAt(hl.sign.x, hl.sign.z);
     const sx = Math.cos(hl.sign.rot) * hl.sign.face, sz = -Math.sin(hl.sign.rot) * hl.sign.face; // toward the track
     for (const k of [-0.9, 0.9]) add(new THREE.BoxGeometry(0.12, 2.6, 0.12), hl.sign.x + Math.sin(hl.sign.rot) * k, sy + 1.3, hl.sign.z + Math.cos(hl.sign.rot) * k, 0, POST);
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.55), new THREE.MeshBasicMaterial({ map: signTexture(hl.label), toneMapped: false }));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(2.2, hl.card ? 0.75 : 0.55), new THREE.MeshBasicMaterial({ map: signTexture(hl.label, hl.card && hl.card.line), toneMapped: false }));
     m.position.set(hl.sign.x + sx * 0.1, sy + 2.3, hl.sign.z + sz * 0.1);
     m.rotation.y = Math.atan2(sx, sz);
     m.name = "halt-sign-" + hl.id;
     group.add(m); signs.push(m);
+    const sp = buildHaltScene(hl); if (sp) { scenes.push(sp); hl.scene = sp.name; }
+  }
+  if (scenes.length) {
+    const sm = mergeChunk(scenes.flatMap((p) => p.geos).map((geo) => ({ geo, outline: false })), { name: "ride-halt-scenes", outline: false });
+    sm.frustumCulled = false;
+    group.add(sm);
   }
   if (parts.length) {
     const mesh = new THREE.Mesh(mergeGeometries(parts, false), toon());
@@ -133,7 +151,7 @@ export function createHalts(opts) {
       }
       return null;
     },
-    model(ref) { const action = ref.verb === "board" ? "E · Board" : "E · Call the train"; return { id: ref.id, kind: "board", coming: false, key: "E", action, label: ref.hl.label, sub: null, text: action }; },
+    model(ref) { const action = ref.verb === "board" ? "E · Board" : "E · Call the train"; return { id: ref.id, kind: "board", coming: false, key: "E", action, label: ref.hl.label, sub: ref.hl.card ? ref.hl.card.tag : null, text: action }; },
     activate(ref) {
       if (ref.verb === "call") return call(ref.hl.i);
       const hl = take();
