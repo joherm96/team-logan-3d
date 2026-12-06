@@ -333,17 +333,18 @@ export function initNametags(app, env = {}) {
         e.px = e.fs;
         measure(e);
       }
-      const x = Math.round(e.sx);
+      const x0 = Math.round(e.sx);
       const sy = Math.round(e.sy);
       // a quoted card takes priority by distance: it keeps its quote only if the whole card fits without touching a nearer card;
       // otherwise this card shows its name only (the quote state is kept, so nothing rotates). Name-only cards stack upward.
       let q = e.qOn;
       if (q) {
         const qy = Math.max(sy, e.hQ + 6); // keep a tall card on screen when the head is near the top edge
-        for (let k = 0; k < n && q; k++) if (overlaps(placed[k], x - e.wQ / 2, qy - e.hQ, x + e.wQ / 2, qy)) q = false;
+        for (let k = 0; k < n && q; k++) if (overlaps(placed[k], x0 - e.wQ / 2, qy - e.hQ, x0 + e.wQ / 2, qy)) q = false;
       }
       showQuote(e, q);
       const w = q ? e.wQ : e.wN, hgt = q ? e.hQ : e.hN;
+      const half = w / 2, x = w >= view.w ? view.w / 2 : Math.min(Math.max(x0, half), view.w - half); // keep the whole card inside the viewport
       let y = q ? Math.max(sy, hgt + 6) : sy;
       if (e.cast) { // a cast tag that would touch a nearer tag is dropped, not nudged
         let hit = false;
