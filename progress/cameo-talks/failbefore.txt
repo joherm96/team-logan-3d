@@ -1,0 +1,150 @@
+Prompt regression before change:
+✖ facing a person beats an overlapping press landmark, including a retained landmark (1.359041ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 85.386625
+
+✖ failing tests:
+
+test at tests/unit/cameo-prompt.test.mjs:7:1
+✖ facing a person beats an overlapping press landmark, including a retained landmark (1.359041ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'landmark' !== 'talk'
+  
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/cameo-talks/tests/unit/cameo-prompt.test.mjs:15:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'landmark',
+    expected: 'talk',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+Unit regression on git archive main:
+✖ facing a person beats an overlapping press landmark, including a retained landmark (2.554209ms)
+✖ facing a nearer landmark keeps its card reachable with a person in the view cone (0.680541ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 205.036708
+
+✖ failing tests:
+
+test at tests/unit/cameo-prompt.test.mjs:7:1
+✖ facing a person beats an overlapping press landmark, including a retained landmark (2.554209ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'landmark' !== 'talk'
+  
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/_runs/cameo-talks-1206/main/tests/unit/cameo-prompt.test.mjs:15:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'landmark',
+    expected: 'talk',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/unit/cameo-prompt.test.mjs:22:1
+✖ facing a nearer landmark keeps its card reachable with a person in the view cone (0.680541ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'landmark' !== 'talk'
+  
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/_runs/cameo-talks-1206/main/tests/unit/cameo-prompt.test.mjs:31:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'landmark',
+    expected: 'talk',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+Unit regression on main:
+✖ facing a person beats an overlapping press landmark, including a retained landmark (2.554209ms)
+✖ facing a nearer landmark keeps its card reachable with a person in the view cone (0.680541ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 205.036708
+
+✖ failing tests:
+
+test at tests/unit/cameo-prompt.test.mjs:7:1
+✖ facing a person beats an overlapping press landmark, including a retained landmark (2.554209ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'landmark' !== 'talk'
+  
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/_runs/cameo-talks-1206/main/tests/unit/cameo-prompt.test.mjs:15:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'landmark',
+    expected: 'talk',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/unit/cameo-prompt.test.mjs:22:1
+✖ facing a nearer landmark keeps its card reachable with a person in the view cone (0.680541ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'landmark' !== 'talk'
+  
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/_runs/cameo-talks-1206/main/tests/unit/cameo-prompt.test.mjs:31:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'landmark',
+    expected: 'talk',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+T72 against git archive main bb945def304e4e73eeb83de7f14b2b11c37ed3dd:
+[heavy] queued (position 3 of 3); lock held by pid 31078 (/Users/jonahherman/Projects/logan-3d-wt/arrival-fixes: python3 -P tests/e2e/t71_arrivals.py /Users/jonahherman/Projects/)
+[heavy] queued (position 3 of 3); lock held by pid 31078 (/Users/jonahherman/Projects/logan-3d-wt/arrival-fixes: python3 -P tests/e2e/t71_arrivals.py /Users/jonahherman/Projects/)
+FAIL peterabernathy: prompt=landmark, mode=WALK, name=''
+FAIL lawrencesdaughter: prompt=landmark, mode=WALK, name=''
+FAIL slimmiller: prompt=landmark, mode=WALK, name=''
+FAIL majorcraddock: prompt=landmark, mode=WALK, name=''
+FAIL ellazo: prompt=None, mode=WALK, name=''
+Page errors: []
+FAILS: ['peterabernathy', 'lawrencesdaughter', 'slimmiller', 'majorcraddock', 'ellazo']
