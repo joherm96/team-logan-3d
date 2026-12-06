@@ -18,6 +18,9 @@ const CSS = `
 .hud-prompt[data-coming] .hud-action { color: #e8e4d8; font-weight: 400; }
 .hud-count { position: absolute; left: 1rem; bottom: 1rem; font-size: .95rem; padding: .3rem .6rem; background: rgba(11,16,32,.7); border-radius: 4px; }
 .hud-count[hidden] { display: none; }
+.hud-back { position: absolute; left: 1rem; bottom: 3.4rem; pointer-events: auto; cursor: pointer; padding: .3rem .7rem; font: inherit; color: #ffd98a; background: rgba(11,16,32,.8); border: 1px solid rgba(255,217,138,.6); border-radius: 4px; }
+.hud-back[hidden] { display: none; }
+.hud-back:hover { background: rgba(255,217,138,.2); }
 .hud-toast { position: absolute; left: 50%; top: 4.2rem; transform: translateX(-50%); max-width: min(92vw, 30rem); padding: .45rem .9rem; text-align: center;
   background: rgba(11,16,32,.88); border: 1px solid rgba(255,217,138,.6); border-radius: 6px; }
 .hud-toast[hidden] { display: none; }
@@ -32,7 +35,7 @@ export function initHud(app, env = {}) {
   if (!doc) { // node (contract tests): state only
     return {
       setPrompt(m) { promptModel = m || null; }, get prompt() { return promptModel; },
-      setProgress(loop, k, m) { progress = { loop, k, m }; }, toast() {}, onMode() {},
+      setProgress(loop, k, m) { progress = { loop, k, m }; }, toast() {}, onMode() {}, setFar() {},
     };
   }
   if (!doc.getElementById(STYLE_ID)) {
@@ -58,7 +61,15 @@ export function initHud(app, env = {}) {
   toastEl.className = "hud-toast";
   toastEl.setAttribute("role", "status");
   toastEl.hidden = true;
-  root.append(card, count, toastEl);
+  const back = doc.createElement("button");
+  back.type = "button";
+  back.id = "hud-back";
+  back.className = "hud-back";
+  back.textContent = "Back to town";
+  back.setAttribute("aria-keyshortcuts", "B");
+  back.hidden = true;
+  back.addEventListener("click", () => { if (app.bus && app.bus.emit) app.bus.emit("town:back", {}); });
+  root.append(card, count, toastEl, back);
   doc.body.appendChild(root);
 
   function setPrompt(model) {
@@ -92,6 +103,8 @@ export function initHud(app, env = {}) {
     card.hidden = false;
   }
 
+  /** P3-14: the "Back to town" button shows only far from town (landmarks.js decides). */
+  const setFar = (on) => { back.hidden = !on; };
   const devFp = () => /[?&]view=fp(&|$)/.test((win && win.location && win.location.search) || "");
   // the counter and prompt belong to the town; the landing card keeps the screen to itself
   const inLanding = (mode) => mode === "LANDING" && !devFp();
@@ -124,7 +137,7 @@ export function initHud(app, env = {}) {
 
   return {
     el: root,
-    setPrompt, setProgress, toast,
+    setPrompt, setProgress, toast, setFar,
     get prompt() { return promptModel; },
     get progress() { return progress; },
     onMode(next) {
