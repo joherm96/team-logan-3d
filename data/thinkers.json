@@ -46,5 +46,41 @@
   "builds": [
    "build-5"
   ]
+ },
+ "plutarch": {
+  "name": "Plutarch",
+  "unit": "III",
+  "reading": "Life of Theseus",
+  "builds": []
+ },
+ "lucretius": {
+  "name": "Lucretius",
+  "unit": "IV",
+  "reading": "On the Nature of Things",
+  "builds": []
+ },
+ "gita": {
+  "name": "Bhagavad Gita",
+  "unit": "II",
+  "reading": "Bhagavad Gita",
+  "builds": []
+ },
+ "plato": {
+  "name": "Plato",
+  "unit": "I",
+  "reading": "Phaedrus",
+  "builds": []
+ },
+ "larmore": {
+  "name": "Larmore",
+  "unit": "III",
+  "reading": "The Practices of the Self",
+  "builds": []
+ },
+ "elias": {
+  "name": "Elias",
+  "unit": "IV",
+  "reading": "The Civilizing Process",
+  "builds": []
  }
 }

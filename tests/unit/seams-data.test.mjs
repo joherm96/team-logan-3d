@@ -26,11 +26,11 @@ test("loadData returns the fallback on HTTP errors, network errors and bad JSON;
 
 test("data/cast.json lists the approved first-wave cast and layout.cast() returns [] until setCast", () => {
   const cast = JSON.parse(readFileSync(new URL("../../data/cast.json", import.meta.url), "utf8"));
-  assert.deepEqual(cast.figures.map((f) => f.id), ["dolores", "teddy", "mib", "maeve"]);
+  assert.deepEqual(cast.figures.map((f) => f.id), ["dolores", "teddy", "mib", "maeve", "clementine", "hector", "armistice", "lawrence", "william", "logan"]);
   const L = createLayout(town);
   assert.deepEqual(L.cast(), []);
   L.setCast(cast);
-  assert.deepEqual(L.cast().map((f) => f.id), ["dolores", "teddy", "mib", "maeve"]);
+  assert.deepEqual(L.cast().map((f) => f.id), ["dolores", "teddy", "mib", "maeve", "clementine", "hector", "armistice", "lawrence", "william", "logan"]);
 });
 
 test("layout.setCast stores fresh copies, accepts an array or {figures}, and rejects missing or duplicate ids", () => {
