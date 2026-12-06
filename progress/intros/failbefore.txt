@@ -1,0 +1,26 @@
+file:///Users/jonahherman/Projects/logan-3d-wt/intros/tests/unit/member-intros.test.mjs:4
+import { introFor } from "../../js/interact/reader.js";
+         ^^^^^^^^
+SyntaxError: The requested module '../../js/interact/reader.js' does not provide an export named 'introFor'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:335:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:439:5)
+    at async node:internal/modules/esm/loader:646:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v26.4.0
+✖ tests/unit/member-intros.test.mjs (31.504083ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35.019958
+
+✖ failing tests:
+
+test at tests/unit/member-intros.test.mjs:1:1
+✖ tests/unit/member-intros.test.mjs (31.504083ms)
+  'test failed'
+exit 1

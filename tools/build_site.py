@@ -298,9 +298,8 @@ def render_member(ctx, mem):
         head.append('<dl class="facts">' + "".join(cells) + "</dl>")
     if mem.get("intro"):
         head.append(tt("p", mem["intro"], src, "intro path-intro"))
-    else:
-        head.append(ctx.todo(S("todo_member_intro" if mem.get("intro_old") else "todo_member_intro_blank", name=mem["name"]),
-                             f"archive/members/{st}.html"))
+    else:   # nothing visible on the page; the team still sees it in ctx.todos and the TODO report
+        ctx.todos.append(f"archive/members/{st}.html: " + S("todo_member_intro" if mem.get("intro_old") else "todo_member_intro_blank", name=mem["name"]))
     body = [f'<section class="page-head path-head band-1"><div class="wrap">{"".join(head)}</div></section>']
     items = []
     for n in ALL_BUILDS:
@@ -546,6 +545,11 @@ def build(root=ROOT, release=False):
         if not dst.exists() or dst.read_bytes() != f.read_bytes():
             shutil.copyfile(f, dst)
     # pipeline data (WP3): town.json fields, manifest, approved-only quotes; invalid quotes fail the build
+    intros = {x["stem"]: x["intro"] for x in m.members if x.get("intro")}   # host card in town reads this (js/interact/reader.js)
+    ip = root / "archive" / "members-intros.json"
+    itxt = json.dumps(intros, ensure_ascii=False, indent=1) + "\n"
+    if not ip.exists() or ip.read_text(encoding="utf-8") != itxt:
+        ip.write_text(itxt, encoding="utf-8")
     ctx.pipeline = {"town": pipeline_fields.write_town(m, root), "manifest": pipeline_fields.write_manifest(m, root)}
     errs, ctx.pipeline["quotes"] = pipeline_quotes.write_data(root)
     if errs:
