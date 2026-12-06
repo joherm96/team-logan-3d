@@ -1,7 +1,7 @@
 {
   "version": 1,
   "farR": 150,
-  "note": "Places in the land beyond town. pos = [x, z] metres; trigger = enter | press | look; verb = sit | pull | listen | look; actions = card | mark | dialogue | event | travel | board. Entries with test:true load only with ?test=1.",
+  "note": "Places in the land beyond town. pos = [x, z] metres; trigger = enter | press | look; verb = sit | pull | listen | look; actions = card | mark | dialogue | event | travel | board. Entries with test:true load only in test mode.",
   "items": [
     {
       "id": "dry-well", "test": true, "label": "the dry well", "pos": [-40, -40],
