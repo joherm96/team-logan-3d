@@ -1,0 +1,54 @@
+{
+ "info": {
+  "n": 136,
+  "names": [
+   "ground:Mesh:true",
+   "chunk:se:Mesh:true",
+   "chunk:se:hull:Mesh:true",
+   "chunk:sw:Mesh:true",
+   "chunk:sw:hull:Mesh:true",
+   "chunk:ne:Mesh:true",
+   "chunk:ne:hull:Mesh:true",
+   "chunk:nw:Mesh:true",
+   "chunk:nw:hull:Mesh:true",
+   "chunk:hosts:Mesh:true",
+   "chunk:hosts:hull:Mesh:true",
+   "chunk:props:Mesh:true",
+   "place-scene-rail-bench:Mesh:true",
+   "ride-rails:Mesh:true",
+   "terrain-chunks:Group:true",
+   "chunk 0,0:Mesh:true",
+   "chunk -1,-1:Mesh:true",
+   "chunk 0,-1:Mesh:true",
+   "chunk 1,-1:Mesh:true",
+   "chunk -1,0:Mesh:true"
+  ],
+  "ch": {
+   "loaded": 121,
+   "tris": 46464,
+   "built": 121,
+   "disposed": 0,
+   "far": 2600,
+   "tier": "high",
+   "ground": null,
+   "camY": 113.56226717243493,
+   "colliders": 99,
+   "meshes": 121
+  },
+  "mode": "LANDING",
+  "fog": 900,
+  "cam": [
+   18.12116088272304,
+   113.56226717243493,
+   279.8490998797087
+  ],
+  "far": 2600
+ },
+ "num": {
+  "samples": 451,
+  "withGround": 451,
+  "noGround": 0,
+  "railBelowMesh": 11,
+  "worstM": 0.4520748733203579
+ }
+}
