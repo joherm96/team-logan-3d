@@ -6,7 +6,7 @@ import { createBus } from "../../js/bus.js";
 const mem = (init = {}) => { const m = new Map(Object.entries(init)); return { m, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) }; };
 
 test("store keys follow conv. 18", () => {
-  assert.deepEqual(Object.values(LOCAL_KEYS).map((k) => k.key).sort(), ["logan3d.controls", "logan3d.loop", "logan3d.mode", "logan3d.music", "logan3d.quality", "logan3d.visited"]);
+  assert.deepEqual(Object.values(LOCAL_KEYS).map((k) => k.key).sort(), ["logan3d.controls", "logan3d.found", "logan3d.loop", "logan3d.mode", "logan3d.music", "logan3d.quality", "logan3d.visited"]);
 });
 
 test("corrupt JSON never throws; fallback returned", () => {
