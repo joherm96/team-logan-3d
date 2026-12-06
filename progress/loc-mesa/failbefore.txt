@@ -1,0 +1,166 @@
+✔ the lab has staff in the cast (0.382917ms)
+✖ approach to ford is outside every Mesa rect (0.4 m), at any facing (0.705667ms)
+✖ approach to bernard is outside every Mesa rect (0.4 m), at any facing (0.562167ms)
+✖ approach to arnold is outside every Mesa rect (0.4 m), at any facing (0.141541ms)
+✖ approach to elsie is outside every Mesa rect (0.4 m), at any facing (0.088208ms)
+✖ approach to theresa is outside every Mesa rect (0.4 m), at any facing (0.154792ms)
+✖ approach to hale is outside every Mesa rect (0.4 m), at any facing (0.308292ms)
+✖ approach to stubbs is outside every Mesa rect (0.4 m), at any facing (0.077292ms)
+✔ approach to felix is outside every Mesa rect (0.4 m), at any facing (0.65275ms)
+✖ approach to sylvester is outside every Mesa rect (0.4 m), at any facing (0.409458ms)
+✔ approach to jamesdelos is outside every Mesa rect (0.4 m), at any facing (0.538333ms)
+✔ approach to juliet is outside every Mesa rect (0.4 m), at any facing (0.506083ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 4
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 50.419917
+
+✖ failing tests:
+
+test at tests/unit/mesa-approach.test.mjs:15:3
+✖ approach to ford is outside every Mesa rect (0.4 m), at any facing (0.705667ms)
+  AssertionError [ERR_ASSERTION]: ford yaw 0: (-239.5,-188.0) inside solid:mesa-office-desk
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/loc-mesa/tests/unit/mesa-approach.test.mjs:19:43)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/unit/mesa-approach.test.mjs:15:3
+✖ approach to bernard is outside every Mesa rect (0.4 m), at any facing (0.562167ms)
+  AssertionError [ERR_ASSERTION]: bernard yaw 150: (-219.3,-188.7) inside solid:mesa-tablet-table
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/loc-mesa/tests/unit/mesa-approach.test.mjs:19:43)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/unit/mesa-approach.test.mjs:15:3
+✖ approach to arnold is outside every Mesa rect (0.4 m), at any facing (0.141541ms)
+  AssertionError [ERR_ASSERTION]: arnold yaw 45: (-240.5,-184.7) inside solid:mesa-office-s1
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/loc-mesa/tests/unit/mesa-approach.test.mjs:19:43)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/unit/mesa-approach.test.mjs:15:3
+✖ approach to elsie is outside every Mesa rect (0.4 m), at any facing (0.088208ms)
+  AssertionError [ERR_ASSERTION]: elsie yaw 0: (-220.8,-187.5) inside solid:mesa-tablet-table
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/loc-mesa/tests/unit/mesa-approach.test.mjs:19:43)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/unit/mesa-approach.test.mjs:15:3
+✖ approach to theresa is outside every Mesa rect (0.4 m), at any facing (0.154792ms)
+  AssertionError [ERR_ASSERTION]: theresa yaw 60: (-217.4,-178.3) inside solid:mesa-console
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/loc-mesa/tests/unit/mesa-approach.test.mjs:19:43)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/unit/mesa-approach.test.mjs:15:3
+✖ approach to hale is outside every Mesa rect (0.4 m), at any facing (0.308292ms)
+  AssertionError [ERR_ASSERTION]: hale yaw 60: (-217.4,-175.9) inside solid:mesa-console
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/loc-mesa/tests/unit/mesa-approach.test.mjs:19:43)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/unit/mesa-approach.test.mjs:15:3
+✖ approach to stubbs is outside every Mesa rect (0.4 m), at any facing (0.077292ms)
+  AssertionError [ERR_ASSERTION]: stubbs yaw 0: (-220.0,-172.0) inside solid:mesa-south-e
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/loc-mesa/tests/unit/mesa-approach.test.mjs:19:43)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/unit/mesa-approach.test.mjs:15:3
+✖ approach to sylvester is outside every Mesa rect (0.4 m), at any facing (0.409458ms)
+  AssertionError [ERR_ASSERTION]: sylvester yaw 225: (-237.4,-178.8) inside solid:mesa-bench-1
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/loc-mesa/tests/unit/mesa-approach.test.mjs:19:43)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
