@@ -145,9 +145,9 @@ export function buildBiome({ tier = "high" } = {}) {
   }
 
   // ---- paths for R4 ----
-  const mkPath = (poly, step, yLift) => {
+  const mkPath = (poly, step, yLift, lifted = true) => {
     const points = new Float32Array(poly.length * 3);
-    poly.forEach((p, i) => { points[i * 3] = p[0]; points[i * 3 + 1] = surfaceAt(p[0], p[1]) + ribbonLift(Math.hypot(p[0] - ORIGIN[0], p[1] - ORIGIN[1])) + yLift; points[i * 3 + 2] = p[1]; });
+    poly.forEach((p, i) => { points[i * 3] = p[0]; points[i * 3 + 1] = surfaceAt(p[0], p[1]) + (lifted ? ribbonLift(Math.hypot(p[0] - ORIGIN[0], p[1] - ORIGIN[1])) : 0) + yLift; points[i * 3 + 2] = p[1]; });
     const length = polylineLength(poly);
     const sample = (s) => {
       const f = Math.max(0, Math.min(poly.length - 1, s / step)), i = Math.min(poly.length - 2, Math.floor(f)), u = f - i;
@@ -157,7 +157,7 @@ export function buildBiome({ tier = "high" } = {}) {
     };
     return { points, length, sample, step };
   };
-  const track = mkPath(trackPath, TRACK.sample, 0.15);
+  const track = mkPath(trackPath, TRACK.sample, 0.15, false); // train poses: the same ground the rail mesh uses (heightAt beyond r 150), +0.15, no ribbon lift
   const zAt = (s) => track.sample(s).z;
   let stopS = 0; // arc length where the train's nose stops: z = 60
   for (let s = 0; s <= track.length; s += TRACK.sample) if (zAt(s) >= TRACK.stopZ) { stopS = s; break; }
