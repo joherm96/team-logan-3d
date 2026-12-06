@@ -1,0 +1,177 @@
+Baseline: HEAD source files. HEAD is current main, which already contains fixes from 1f06440; 1f06440^ predates those fixes.
+Command: node --import ./tests/contract/register.mjs --test tests/unit/review0510.test.mjs
+✔ review0510: Mesa arrivals clear walls and furniture by the player radius (3.025834ms)
+✖ review0510: Locations forwards an extra clearance test to person arrivals (0.907583ms)
+✔ review0510: Locations meets a walker at its live position and yaw (16.554875ms)
+✔ review0510: wide trail queries match a brute-force oracle on both sides (23.967958ms)
+✔ review0510: broom storage is reused and public snapshots are independent (84.870958ms)
+✔ review0510: no-sweeper crowds skip the broom scan (18.779666ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 351.779416
+
+✖ failing tests:
+
+test at tests/unit/review0510.test.mjs:23:1
+✖ review0510: Locations forwards an extra clearance test to person arrivals (0.907583ms)
+  AssertionError [ERR_ASSERTION]: arrival must respect the caller's obstacles
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/fix-review0510/tests/unit/review0510.test.mjs:26:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+Exit status: 1
+
+Baseline: 1f06440^ source files. HEAD is current main, which already contains fixes from 1f06440; 1f06440^ predates those fixes.
+Command: node --import ./tests/contract/register.mjs --test tests/unit/review0510.test.mjs
+✖ review0510: Mesa arrivals clear walls and furniture by the player radius (1.297ms)
+✖ review0510: Locations forwards an extra clearance test to person arrivals (0.268458ms)
+✖ review0510: Locations meets a walker at its live position and yaw (6.197084ms)
+✖ review0510: wide trail queries match a brute-force oracle on both sides (0.513084ms)
+✖ review0510: broom storage is reused and public snapshots are independent (35.268125ms)
+✖ review0510: no-sweeper crowds skip the broom scan (23.274083ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 0
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 255.67175
+
+✖ failing tests:
+
+test at tests/unit/review0510.test.mjs:15:1
+✖ review0510: Mesa arrivals clear walls and furniture by the player radius (1.297ms)
+  AssertionError [ERR_ASSERTION]: ford intersects solid:mesa-office-desk
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/fix-review0510/tests/unit/review0510.test.mjs:19:41)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/unit/review0510.test.mjs:23:1
+✖ review0510: Locations forwards an extra clearance test to person arrivals (0.268458ms)
+  AssertionError [ERR_ASSERTION]: arrival must respect the caller's obstacles
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/fix-review0510/tests/unit/review0510.test.mjs:26:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/unit/review0510.test.mjs:41:1
+✖ review0510: Locations meets a walker at its live position and yaw (6.197084ms)
+  AssertionError [ERR_ASSERTION]: Expected "actual" not to be strictly deep-equal to:
+  
+  {
+    pitch: 0,
+    x: 1.8369701987210297e-16,
+    yaw: 6.123233995736766e-17,
+    z: 123
+  }
+  
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/fix-review0510/tests/unit/review0510.test.mjs:55:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { x: 1.8369701987210297e-16, z: 123, yaw: 6.123233995736766e-17, pitch: 0 },
+    expected: { x: 1.8369701987210297e-16, z: 123, yaw: 6.123233995736766e-17, pitch: 0 },
+    operator: 'notDeepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/unit/review0510.test.mjs:64:1
+✖ review0510: wide trail queries match a brute-force oracle on both sides (0.513084ms)
+  AssertionError [ERR_ASSERTION]: wide trail missed at -50,-50
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/fix-review0510/tests/unit/review0510.test.mjs:72:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/unit/review0510.test.mjs:78:1
+✖ review0510: broom storage is reused and public snapshots are independent (35.268125ms)
+  AssertionError [ERR_ASSERTION]: storage identity must be inspectable
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/fix-review0510/tests/unit/review0510.test.mjs:80:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/unit/review0510.test.mjs:92:1
+✖ review0510: no-sweeper crowds skip the broom scan (23.274083ms)
+  AssertionError [ERR_ASSERTION]: only the state texture loop reads broom flags
+  
+  34 !== 17
+  
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/fix-review0510/tests/unit/review0510.test.mjs:100:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 34,
+    expected: 17,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+Exit status: 1
