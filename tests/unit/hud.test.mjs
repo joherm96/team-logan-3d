@@ -48,25 +48,23 @@ test("prompt slot: host shows its name and 'E · Open page'; coming place shows 
   assert.ok("coming" in card.dataset);
 });
 
-test("counter: 'Loop n · k of m places visited' from data, repainted on logan:visited / logan:loop", () => {
-  const progress = { loop: 2, visited: 3, total: 8 };
+test("Locations button replaces the loop counter: no Loop text, opens app.locations on click", () => {
   const doc = makeDoc(), win = makeWin();
-  const app = { mode: { current: "WALK" }, interact: { progress: () => progress }, bus: { on() {} } };
+  let opened = 0;
+  const app = { mode: { current: "WALK" }, interact: { progress: () => ({ loop: 2, visited: 3, total: 8 }) }, bus: { on() {} }, locations: { open: () => { opened++; } } };
   initHud(app, { doc, win });
-  assert.equal(text(doc, "hud-count"), "Loop 2 · 3 of 8 places visited");
-  progress.visited = 4;
-  win.dispatchEvent(new Event("logan:visited"));
-  assert.equal(text(doc, "hud-count"), "Loop 2 · 4 of 8 places visited");
-  progress.loop = 3;
-  win.dispatchEvent(new Event("logan:loop"));
-  assert.equal(text(doc, "hud-count"), "Loop 3 · 4 of 8 places visited");
+  const b = doc.getElementById("locations-btn");
+  assert.equal(b.hidden, false);
+  assert.ok(!/loop/i.test(b.innerHTML || b.textContent || ""));
+  b.dispatch("click");
+  assert.equal(opened, 1);
 });
 
-test("counter and prompt hide on the landing card and the prompt clears when leaving WALK", () => {
+test("Locations button and prompt hide on the landing card and the prompt clears when leaving WALK", () => {
   const { doc, hud } = mk("LANDING");
-  assert.equal(doc.getElementById("hud-count").hidden, true);
+  assert.equal(doc.getElementById("locations-btn").hidden, true);
   hud.onMode("WALK");
-  assert.equal(doc.getElementById("hud-count").hidden, false);
+  assert.equal(doc.getElementById("locations-btn").hidden, false);
   hud.setPrompt(model("build-3"));
   hud.onMode("READER");
   assert.equal(doc.getElementById("hud-prompt").hidden, true);

@@ -23,6 +23,7 @@ export const HELP_ROWS = Object.freeze([
   { id: "jump", keys: ["Space"], action: "Jump" },
   { id: "open", keys: ["E"], action: "Open a building", note: "Talking to characters comes later" },
   { id: "map", keys: ["M"], action: "Map" },
+  { id: "locations", keys: ["F"], action: "Locations menu" },
   { id: "home", keys: ["G"], action: "Back to the town entrance" },
   { id: "click", keys: ["Click"], action: "Walk to a spot or pick a place", note: "Two-finger scroll walks and turns" },
   { id: "esc", keys: ["Esc"], action: "Close or step back" },
@@ -43,7 +44,7 @@ const CSS = `
 #help-card:focus-visible { outline: 2px solid #ffd98a; outline-offset: 2px; }
 #help-card h2 { margin: 0 0 .45rem; font: inherit; font-size: 1.05rem; letter-spacing: .08em; text-transform: uppercase; color: #ffd98a; }
 #help-card ul { list-style: none; margin: 0; padding: 0; }
-#help-card li { display: flex; gap: .7rem; align-items: baseline; padding: .28rem 0; border-top: 1px solid rgba(255,192,98,.18); }
+#help-card li { display: flex; gap: .7rem; align-items: baseline; padding: .22rem 0; border-top: 1px solid rgba(255,192,98,.18); }
 #help-card li:first-child { border-top: 0; }
 #help-card .help-keys { flex: 0 0 6.2rem; display: flex; flex-wrap: wrap; gap: .2rem; }
 #help-card kbd { display: inline-block; min-width: 1.5em; padding: 0 .35em; text-align: center; font: inherit; font-size: .9em; color: #ffd98a;

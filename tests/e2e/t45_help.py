@@ -45,7 +45,7 @@ def settle(pg):
     pg.wait_for_timeout(600)
 
 EXPECT = {"walk": ["W", "A", "S", "D"], "turn": ["←", "→"], "look": ["Mouse"], "run": ["Shift"], "jump": ["Space"], "open": ["E"], "talk": ["E"], "train": ["E"], "ride-skip": ["Enter"],
-          "map": ["M"], "region": ["M", "M"], "home": ["G"], "click": ["Click"], "esc": ["Esc"], "help": ["H"]}
+          "map": ["M"], "locations": ["F"], "region": ["M", "M"], "home": ["G"], "click": ["Click"], "esc": ["Esc"], "help": ["H"]}
 
 with sync_playwright() as p:
     b, pg, errs = boot(p)
@@ -74,9 +74,9 @@ with sync_playwright() as p:
     check("WALK: button visible", vis("#help-btn"))
     bb = box("#help-btn")
     check("button is in the top-right corner", bb["r"] >= 1280 - 40 and bb["y"] <= 40 and bb["x"] > 1280 / 2, bb)
-    others = {s: box(s) for s in ["#hud-count", "#skip", ".sound-dock"] if vis(s)}
+    others = {s: box(s) for s in ["#locations-btn", "#skip", ".sound-dock"] if vis(s)}
     check("no overlap with the HUD count, Skip link or Mute", all(not hit(bb, o) for o in others.values()), list(others))
-    check("the visible HUD items were found", "#hud-count" in others and ".sound-dock" in others, list(others))
+    check("the visible HUD items were found", "#locations-btn" in others and ".sound-dock" in others, list(others))
     check("mounted in the layers table (help, z 46)", pg.evaluate("(() => { const e = document.getElementById('help'); return e.dataset.layer + ':' + e.style.zIndex; })()") == "help:46")
     check("card font is Spectral NT / Georgia", "Spectral NT" in pg.evaluate("getComputedStyle(document.getElementById('help-card')).fontFamily"))
     check("never open by itself: closed, aria-expanded false", not hs()["open"] and expanded() == "false" and not vis("#help-card"))
@@ -190,7 +190,7 @@ with sync_playwright() as p:
             step(0.1)
     ok = pg.evaluate("__logan.ext('help.addRow')({id: 'wave', keys: ['T'], action: 'Wave', note: 'test row'})")
     pg.keyboard.press("KeyH")
-    check("a row added through the help.addRow hook appears in the card", ok and pg.evaluate("!!document.querySelector('#help-card [data-row=wave]')") and len(hs()["rows"]) == 16)
+    check("a row added through the help.addRow hook appears in the card", ok and pg.evaluate("!!document.querySelector('#help-card [data-row=wave]')") and len(hs()["rows"]) == 17)
     pg.keyboard.press("Escape")
     check("no console errors", not errs, errs[:3])
     b.close()
