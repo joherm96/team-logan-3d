@@ -201,6 +201,44 @@ export function escalanteDressing(hl, gy) {
   return out;
 }
 
+const FORLORN_DECK = 0x6b5642, FORLORN_EDGE = 0xcab072, FORLORN_ROOF = 0x564234;
+/**
+ * Fort Forlorn Hope halt dressing (keyed by the halt id "forlorn"): [{geo, hex}] in world space on the halt's platform layout hl.
+ * Outpost supply stop: a small open shelter with a bench under it, a lamp post at the track edge, a water barrel on a timber cradle,
+ * a supply crate stack, a mail sack, an iron-bound supply chest, a bucket, and a pale edge strip. Kept to the two edges so the 3 m deck
+ * stays walkable and nothing stands on the spawn spot or at the sign (+5 m); about 400 triangles.
+ */
+export function forlornDressing(hl, gy) {
+  const out = [], k = -hl.side, y0 = gy + PLAT.top; // k: local +x points at the track when k = +1
+  const put = (g, x, y, z, hex, ry = 0) => { g.rotateY(ry); g.translate(x, y, z); g.rotateY(hl.plat.rot); g.translate(hl.plat.cx, y0, hl.plat.cz); out.push({ geo: g, hex }); };
+  const box = (w, h, d, x, y, z, hex, ry = 0) => put(new THREE.BoxGeometry(w, h, d), k * x, y, z, hex, ry);
+  const cyl = (r, h, x, y, z, hex, seg = 10) => put(new THREE.CylinderGeometry(r, r, h, seg), k * x, y, z, hex);
+  box(0.14, 0.03, PLAT.len - 0.4, 1.38, 0.015, 0, FORLORN_EDGE); // pale strip along the track edge
+  // small open shelter with a bench under it
+  const sz = -4.0;
+  for (const [x, z] of [[-1.3, -1.2], [-0.7, -1.2], [-1.3, 1.2], [-0.7, 1.2]]) box(0.1, 2.3, 0.1, x, 1.15, sz + z, POST);
+  box(0.06, 1.7, 2.5, -1.34, 1.1, sz, WOOD);
+  const roof = new THREE.BoxGeometry(1.6, 0.08, 2.9); roof.rotateZ(k * 0.12); put(roof, k * -1.0, 2.4, sz, FORLORN_ROOF);
+  box(0.42, 0.07, 1.9, -1.0, 0.45, sz, WOOD);
+  for (const dz of [-0.8, 0.8]) box(0.36, 0.4, 0.07, -1.0, 0.2, sz + dz, IRON_D);
+  // lamp post at the track edge
+  const lz = 2.3;
+  box(0.2, 0.3, 0.2, 1.2, 0.15, lz, IRON_D); box(0.09, 2.8, 0.09, 1.2, 1.4, lz, IRON_D); box(0.5, 0.06, 0.06, 1.0, 2.8, lz, IRON_D);
+  box(0.24, 0.32, 0.24, 0.78, 2.62, lz, LAMP_GLOW); box(0.32, 0.06, 0.32, 0.78, 2.82, lz, IRON_D);
+  // water barrel on a low timber cradle at the far end
+  const wz = -6.0;
+  box(0.5, 0.16, 0.6, -1.1, 0.08, wz, WOOD);
+  cyl(0.32, 0.82, -1.1, 0.57, wz, BARREL);
+  for (const y of [0.32, 0.78]) cyl(0.34, 0.05, -1.1, y, wz, IRON_D);
+  // supply crates, mail sack, supply chest, and bucket along the back edge
+  const cz = 2.2;
+  box(0.6, 0.5, 0.6, -1.15, 0.25, cz, CRATE, 0.1); box(0.5, 0.42, 0.5, -1.12, 0.71, cz, CRATE_D, -0.18); box(0.46, 0.4, 0.5, -1.1, 0.2, cz + 0.65, CRATE_D, 0.06);
+  box(0.5, 0.3, 0.34, -1.18, 0.15, -1.7, SACK, 0.25); box(0.3, 0.14, 0.26, -1.18, 0.37, -1.7, SACK, -0.2);
+  box(0.7, 0.38, 0.42, -1.15, 0.19, 3.8, TRUNK, 0.08); box(0.72, 0.05, 0.44, -1.15, 0.4, 3.8, TRUNK_B, 0.08);
+  cyl(0.15, 0.26, -1.15, 0.13, -6.5, IRON_D, 8);
+  return out;
+}
+
 function signTexture(label, line) {
   const cv = document.createElement("canvas");
   cv.width = 512; cv.height = line ? 176 : 128;
@@ -229,10 +267,11 @@ export function createHalts(opts) {
   const signs = [], scenes = [];
   for (const hl of halts) {
     const gy = heightAt(hl.plat.cx, hl.plat.cz);
-    add(new THREE.BoxGeometry(PLAT.wid, PLAT.top, PLAT.len), hl.plat.cx, gy + PLAT.top / 2, hl.plat.cz, hl.plat.rot, hl.id === "mudas" ? MUDAS_DECK : hl.id === "pariah" ? PARIAH_DECK : hl.id === "escalante" ? ESC_DECK : WOOD);
+    add(new THREE.BoxGeometry(PLAT.wid, PLAT.top, PLAT.len), hl.plat.cx, gy + PLAT.top / 2, hl.plat.cz, hl.plat.rot, hl.id === "mudas" ? MUDAS_DECK : hl.id === "pariah" ? PARIAH_DECK : hl.id === "escalante" ? ESC_DECK : hl.id === "forlorn" ? FORLORN_DECK : WOOD);
     if (hl.id === "mudas") for (const { geo, hex } of mudasDressing(hl, gy)) parts.push(bakeColor(geo, hex));
     if (hl.id === "pariah") for (const { geo, hex } of pariahDressing(hl, gy)) parts.push(bakeColor(geo, hex));
     if (hl.id === "escalante") for (const { geo, hex } of escalanteDressing(hl, gy)) parts.push(bakeColor(geo, hex));
+    if (hl.id === "forlorn") for (const { geo, hex } of forlornDressing(hl, gy)) parts.push(bakeColor(geo, hex));
     const sy = heightAt(hl.sign.x, hl.sign.z);
     const sx = Math.cos(hl.sign.rot) * hl.sign.face, sz = -Math.sin(hl.sign.rot) * hl.sign.face; // toward the track
     for (const k of [-0.9, 0.9]) add(new THREE.BoxGeometry(0.12, 2.6, 0.12), hl.sign.x + Math.sin(hl.sign.rot) * k, sy + 1.3, hl.sign.z + Math.cos(hl.sign.rot) * k, 0, POST);
