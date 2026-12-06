@@ -271,6 +271,13 @@
      "set": []
     },
     {
+     "text": "Two of my team read Scarry on that.",
+     "to": "end",
+     "open": "build-5",
+     "thinker": "scarry",
+     "set": []
+    },
+    {
      "text": "(leave)",
      "to": "end",
      "open": null,

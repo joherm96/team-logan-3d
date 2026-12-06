@@ -55,6 +55,7 @@ Dr. Ford: "Cruel, or honest. I haven't decided. A being made only to obey never 
 Dr. Ford: "Sometimes. The old ones leave and the new ones don't ask. So I talk to whoever walks in."
   * "I'll listen." -> why
   * "Take care." -> end
+  * "Ian wrote about choices a person does not make." -> end | open host-ian | thinker hegel
 
 == return_visit ==
 if loop >= 2 -> loop_back

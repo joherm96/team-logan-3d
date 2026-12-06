@@ -49,6 +49,7 @@ Sylvester: "Sort of. Everything you built, your plans, your talk, it all goes qu
 Sylvester: "I don't know that it's real. I know I stopped looking away. That's as much as I'm giving you."
   * "That's honest." -> end
   * "Tell me about the work." -> job
+  * "Two of my team read Scarry on that." -> end | open build-5 | thinker scarry
   * (leave)
 
 == return_visit ==

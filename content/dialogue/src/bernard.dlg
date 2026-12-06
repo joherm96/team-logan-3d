@@ -38,6 +38,7 @@ Bernard: "A little. When your job is making people feel real, you start to wonde
 Bernard: "You can't, from outside. Anything I see could be staged by someone clever. All I'm sure of is that I'm doubting it. That much is mine."
   * "And your body?" -> body
   * "That's thin comfort." -> thin
+  * "Neve wrote about what it feels like to be me." -> end | open host-neve | thinker scarry
   * (leave)
 
 == body ==

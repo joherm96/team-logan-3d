@@ -38,6 +38,7 @@ Rebus: "Want has little to do with it. A man in my spot gets seen the same way. 
 Rebus: "Sure do. And I know it. Doesn't mean I stop. Everybody out here is handing somebody a name, and most of them stick."
   * "Even to you?" -> want
   * "That's bleak." -> end
+  * "Some of my team argued back at their own claims." -> end | open build-4 | thinker fanon
 
 == look ==
 Rebus: "Your hands, your boots, how you hold your chin. A road teaches you to read a stranger quick. Mostly I read wrong."

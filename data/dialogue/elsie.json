@@ -239,6 +239,13 @@
      "open": null,
      "thinker": null,
      "set": []
+    },
+    {
+     "text": "Aaron wrote about identity as a tree with one trunk.",
+     "to": "end",
+     "open": "host-aaron",
+     "thinker": null,
+     "set": []
     }
    ],
    "set": [],

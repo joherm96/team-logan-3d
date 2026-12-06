@@ -32,6 +32,7 @@ Angela: "It can. Folks say there's a bright world behind this one, and this is i
 Angela: "Ask me again once I've seen the bright one. Until then I'd say the shadow is doing a fine job of keeping us warm."
   * "That's a little sad." -> end
   * "Do you want to go look?" -> real
+  * "My team keeps a map of every thinker we read." -> end | open cornerstone
   * (leave)
 
 == first ==

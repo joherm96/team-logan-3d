@@ -39,6 +39,7 @@ Wyatt: "A voice. Quiet, and sure of itself. I don't argue with it. I just hear i
 Wyatt: "Call it what you like. Men used to hear it and march. Nobody asked where it came from. The asking is what makes men weak."
   * "And if the voice stops?" -> stops
   * "Maybe asking is the point." -> stops
+  * "My team wrote about that voice together." -> end | open build-2 | thinker jaynes
   * (leave)
 
 == stops ==

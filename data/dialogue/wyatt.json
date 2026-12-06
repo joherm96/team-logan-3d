@@ -204,6 +204,13 @@
      "set": []
     },
     {
+     "text": "My team wrote about that voice together.",
+     "to": "end",
+     "open": "build-2",
+     "thinker": "jaynes",
+     "set": []
+    },
+    {
      "text": "(leave)",
      "to": "end",
      "open": null,

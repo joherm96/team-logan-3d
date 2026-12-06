@@ -167,6 +167,13 @@
      "set": []
     },
     {
+     "text": "Jonah wrote about a choice made under pressure.",
+     "to": "end",
+     "open": "host-jonah",
+     "thinker": "milton",
+     "set": []
+    },
+    {
      "text": "(leave)",
      "to": "end",
      "open": null,
