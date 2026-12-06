@@ -165,6 +165,42 @@ export function pariahDressing(hl, gy) {
   return out;
 }
 
+const ESC_DECK = 0x66533e, ESC_EDGE = 0xb09a6c, ESC_SAND = 0x8c6a48;
+/**
+ * Escalante halt dressing (keyed by the halt id "escalante"): [{geo, hex}] in world space on the halt's platform layout hl.
+ * Sand-blown desert halt: a bench on the back edge facing the rails, a lamp post at the track edge, two water barrels with a lid plank, a crate
+ * stack, a mail sack, a half-buried crate, a sand drift over the far end and a pale edge strip. Kept to the two edges so the 3 m deck stays
+ * walkable and nothing stands on the spawn spot or at the sign (+5 m); a few hundred triangles.
+ */
+export function escalanteDressing(hl, gy) {
+  const out = [], k = -hl.side, y0 = gy + PLAT.top; // k: local +x points at the track when k = +1
+  const put = (g, x, y, z, hex, ry = 0) => { g.rotateY(ry); g.translate(x, y, z); g.rotateY(hl.plat.rot); g.translate(hl.plat.cx, y0, hl.plat.cz); out.push({ geo: g, hex }); };
+  const box = (w, h, d, x, y, z, hex, ry = 0) => put(new THREE.BoxGeometry(w, h, d), k * x, y, z, hex, ry);
+  const cyl = (r, h, x, y, z, hex, seg = 10) => put(new THREE.CylinderGeometry(r, r, h, seg), k * x, y, z, hex);
+  box(0.14, 0.03, PLAT.len - 0.4, 1.38, 0.015, 0, ESC_EDGE); // pale strip along the track edge
+  // bench against the back edge, facing the rails
+  const bz = -3.3;
+  box(0.42, 0.08, 1.9, -1.0, 0.46, bz, WOOD); box(0.06, 0.55, 1.9, -1.2, 0.78, bz, WOOD);
+  for (const dz of [-0.8, 0.8]) box(0.36, 0.42, 0.07, -1.0, 0.21, bz + dz, IRON_D);
+  // lamp post at the track edge
+  const lz = 2.9;
+  box(0.2, 0.3, 0.2, 1.2, 0.15, lz, IRON_D); box(0.09, 2.8, 0.09, 1.2, 1.4, lz, IRON_D); box(0.5, 0.06, 0.06, 1.0, 2.8, lz, IRON_D);
+  box(0.24, 0.32, 0.24, 0.78, 2.62, lz, LAMP_GLOW); box(0.32, 0.06, 0.32, 0.78, 2.82, lz, IRON_D);
+  // two water barrels at the back edge, far end, with a plank across the tops
+  const wz = -6.0;
+  cyl(0.3, 0.8, -1.1, 0.4, wz - 0.35, BARREL); cyl(0.3, 0.8, -1.1, 0.4, wz + 0.35, BARREL);
+  for (const [z, y] of [[wz - 0.35, 0.25], [wz - 0.35, 0.6], [wz + 0.35, 0.25], [wz + 0.35, 0.6]]) cyl(0.32, 0.05, -1.1, y, z, IRON_D);
+  box(0.3, 0.05, 1.3, -1.1, 0.83, wz, WOOD);
+  // crate stack and a mail sack on the back edge, a crate half buried in the drift
+  const cz = 2.7;
+  box(0.6, 0.5, 0.6, -1.15, 0.25, cz, CRATE, 0.12); box(0.5, 0.42, 0.5, -1.12, 0.71, cz, CRATE_D, -0.2);
+  box(0.5, 0.3, 0.34, -1.2, 0.15, -1.9, SACK, 0.3); box(0.3, 0.14, 0.26, -1.2, 0.37, -1.9, SACK, -0.2);
+  box(0.5, 0.4, 0.5, -1.1, 0.2, 4.6, CRATE_D, 0.5);
+  // sand drift over the far end of the deck, back edge
+  box(1.0, 0.24, 2.0, -0.9, 0.12, 5.9, ESC_SAND, 0.1);
+  return out;
+}
+
 function signTexture(label, line) {
   const cv = document.createElement("canvas");
   cv.width = 512; cv.height = line ? 176 : 128;
@@ -193,9 +229,10 @@ export function createHalts(opts) {
   const signs = [], scenes = [];
   for (const hl of halts) {
     const gy = heightAt(hl.plat.cx, hl.plat.cz);
-    add(new THREE.BoxGeometry(PLAT.wid, PLAT.top, PLAT.len), hl.plat.cx, gy + PLAT.top / 2, hl.plat.cz, hl.plat.rot, hl.id === "mudas" ? MUDAS_DECK : hl.id === "pariah" ? PARIAH_DECK : WOOD);
+    add(new THREE.BoxGeometry(PLAT.wid, PLAT.top, PLAT.len), hl.plat.cx, gy + PLAT.top / 2, hl.plat.cz, hl.plat.rot, hl.id === "mudas" ? MUDAS_DECK : hl.id === "pariah" ? PARIAH_DECK : hl.id === "escalante" ? ESC_DECK : WOOD);
     if (hl.id === "mudas") for (const { geo, hex } of mudasDressing(hl, gy)) parts.push(bakeColor(geo, hex));
     if (hl.id === "pariah") for (const { geo, hex } of pariahDressing(hl, gy)) parts.push(bakeColor(geo, hex));
+    if (hl.id === "escalante") for (const { geo, hex } of escalanteDressing(hl, gy)) parts.push(bakeColor(geo, hex));
     const sy = heightAt(hl.sign.x, hl.sign.z);
     const sx = Math.cos(hl.sign.rot) * hl.sign.face, sz = -Math.sin(hl.sign.rot) * hl.sign.face; // toward the track
     for (const k of [-0.9, 0.9]) add(new THREE.BoxGeometry(0.12, 2.6, 0.12), hl.sign.x + Math.sin(hl.sign.rot) * k, sy + 1.3, hl.sign.z + Math.cos(hl.sign.rot) * k, 0, POST);
