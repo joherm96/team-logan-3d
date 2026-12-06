@@ -1,7 +1,7 @@
 """T46 the playable talk loop (P3-06). Run: heavy python3 -P tests/e2e/t46_dialogue.py [outdir]
 A fixture talkable (a real crowd figure bound to Dolores through the test hook dialogue.fixture): the prompt reads "Talk to ...", E opens
 the panel in TALK and the crowd stands still, key 2 changes the node, a Build reply opens the reader and closing it returns to WALK, a
-second talk greets again and survives a reload, Esc shows the farewell and the figure walks on, Tab stays in the panel, reduced motion
+second talk greets again, a reload starts fresh, Esc shows the farewell and the figure walks on, Tab stays in the panel, reduced motion
 shows instant text. Screenshots at 1280x800: prompt and panel."""
 import sys, os, math, threading, functools, http.server, socketserver
 from playwright.sync_api import sync_playwright
@@ -135,7 +135,7 @@ with sync_playwright() as p:
     wid = t.walker()
     pg.evaluate("([id]) => __logan.ext('dialogue.fixture')(id, 'dolores')", [wid])
     check("6. after a reload the talk opens", talk_to(t, wid))
-    check("6. a reload keeps the return greeting", t.node() in ("return_visit", "thanks", "loop_back") and t.ds()["panel"]["text"] != start_text, t.node())
+    check("6. a reload starts fresh: the first-visit greeting again (Dec 6 rule)", t.node() not in ("return_visit", "thanks", "loop_back") and t.ds()["panel"]["text"] == start_text, t.node())
 
     # ---- 7. Esc: farewell, then WALK; the figure moves again ----
     pg.keyboard.press("Escape"); t.steps(2)
