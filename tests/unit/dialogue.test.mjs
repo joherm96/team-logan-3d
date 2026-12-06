@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { createTalk, registerTalkHooks } from "../../js/dialogue/runtime.js";
-import { createStore, TALK_KEY } from "../../js/dialogue/store.js";
+import { createStore, TALK_KEY, SESSION_KEY } from "../../js/dialogue/store.js";
 
 const root = path.resolve(import.meta.dirname, "../..");
 const J = (p) => JSON.parse(fs.readFileSync(path.join(root, p), "utf8"));
@@ -94,37 +94,53 @@ test("200 random walks per sample character all finish", () => {
   }
 });
 
-test("flags survive a reload with fake storage; return greeting switches on 2nd visit", () => {
+test("flags persist within one page load; a reload (new store) is a fresh visit and nothing is written to storage", () => {
   const ls = fake(), ss = fake();
-  let talk = createTalk({ store: createStore(ls, ss), chars });
+  const store = createStore(ls, ss);
+  let talk = createTalk({ store, chars });
   let v = talk.begin("_sample_a");
   assert.equal(v.node, "start");
   v = talk.choose(1); // -> loop (sets askedLoop)
   assert.equal(v.node, "loop");
   talk.leave();
-  assert.ok(ls.m.has(TALK_KEY));
-  talk = createTalk({ store: createStore(ls, fake()), chars }); // "reload": new engine, same localStorage
-  const store2 = createStore(ls, fake());
-  assert.deepEqual(store2.get("_sample_a").flags.sort(), ["_sample_a.askedLoop", "_sample_a.first"]);
+  assert.equal(ls.m.size, 0, "no localStorage write");
+  assert.equal(ss.m.size, 0, "no sessionStorage write");
+  // same page: return line
+  talk = createTalk({ store, chars });
+  assert.deepEqual(store.get("_sample_a").flags.sort(), ["_sample_a.askedLoop", "_sample_a.first"]);
   v = talk.begin("_sample_a");
   assert.equal(v.node, "return_visit");
   assert.match(v.beats.find((b) => b.kind === "say").text, /Back again/);
   talk.leave();
+  // reload: new store over the same storages starts empty
+  const store2 = createStore(ls, ss);
+  assert.equal(store2.get("_sample_a").n, 0);
+  assert.equal(createTalk({ store: store2, chars }).begin("_sample_a").node, "start");
   // guards read the world: visited(build-3) redirects the return visit
-  talk = createTalk({ store: createStore(ls, fake()), chars, world: { visited: (b) => b === "build-3" } });
+  talk = createTalk({ store, chars, world: { visited: (b) => b === "build-3" } });
   assert.equal(talk.begin("_sample_a").node, "thanks");
 });
 
-test("talked() guard and corrupt storage", () => {
-  const ls = fake();
-  const talk = createTalk({ store: createStore(ls, fake()), chars });
+test("old talk values left by earlier versions are removed at startup", () => {
+  const ls = fake(), ss = fake();
+  ls.setItem(TALK_KEY, JSON.stringify({ _sample_a: { n: 3, flags: ["x"], last: "start", t: 1 } }));
+  ss.setItem(SESSION_KEY, JSON.stringify({ greeted: ["_sample_a"] }));
+  ls.setItem("logan3d.quality", "low");
+  const store = createStore(ls, ss);
+  assert.equal(ls.getItem(TALK_KEY), null);
+  assert.equal(ss.getItem(SESSION_KEY), null);
+  assert.equal(ls.getItem("logan3d.quality"), "low", "settings are kept");
+  assert.equal(store.get("_sample_a").n, 0);
+  assert.equal(store.greeted("_sample_a"), false);
+  assert.doesNotThrow(() => createStore({ removeItem() { throw new Error("blocked"); } }, null));
+});
+
+test("talked() guard", () => {
+  const talk = createTalk({ store: createStore(fake(), fake()), chars });
   talk.begin("_sample_b"); talk.leave();
   talk.begin("_sample_a");
-  let v = talk.choose(2);
+  const v = talk.choose(2);
   assert.equal(v.node, "recog_b");
-  ls.setItem(TALK_KEY, "{not json");
-  assert.equal(createStore(ls, fake()).get("_sample_a").n, 0);
-  assert.equal(ls.getItem(TALK_KEY), null);
 });
 
 test("hooks register talk.state and talk.reset", () => {
