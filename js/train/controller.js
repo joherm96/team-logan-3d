@@ -81,7 +81,7 @@ export function createTrainController(opts) {
     spawnDist: 0, spawnS: 0, lastCall: null, checkT: 0, lineDist: Infinity, calls: 0,
   };
   const cars = CAR_IDS.map(() => ({ x: 0, y: 0, z: 0, h: 0 }));
-  const boxes = CAR_IDS.map((id, i) => ({ id: `train-${id}`, cx: 0, cz: 0, rot: 0, hw: HALF_W + INFLATE, hd: CAR_LENS[i] / 2 + INFLATE }));
+  const boxes = CAR_IDS.map((id, i) => ({ id: `train-${id}`, cx: 0, cz: 0, rot: 0, hw: HALF_W + INFLATE, hd: CAR_LENS[i] / 2 + INFLATE, shape: { kind: "rect", cx: 0, cz: 0, rot: 0, hw: HALF_W + INFLATE, hd: CAR_LENS[i] / 2 + INFLATE } }));
   let boxesOn = false;
   const cue = (name, extra) => emit("ambient:cue", { cue: name, x: cars[0].x, z: cars[0].z, ...extra });
 
@@ -94,7 +94,7 @@ export function createTrainController(opts) {
       b.cx = c.x; b.cz = c.z; b.rot = c.h;
     }
     if (collide) {
-      for (const b of boxes) { const shape = { kind: "rect", cx: b.cx, cz: b.cz, rot: b.rot, hw: b.hw, hd: b.hd }; if (boxesOn) collide.update(b.id, shape); else collide.addDynamic(b.id, shape); }
+      for (let i = 0; i < boxes.length; i++) { const b = boxes[i], sh = b.shape; sh.cx = b.cx; sh.cz = b.cz; sh.rot = b.rot; if (boxesOn) collide.update(b.id, sh); else collide.addDynamic(b.id, sh); }
       boxesOn = true;
     }
   }
