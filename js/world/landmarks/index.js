@@ -4,8 +4,35 @@ import { mergeChunk } from "../merge.js";
 import { buildEscalante } from "./escalante.js";
 import { buildMazeHill } from "./maze-hill.js";
 import { buildCemetery } from "./cemetery.js";
+import { buildPariah, buildMudas, buildFort, buildEndline, buildGhost, buildWatcherFigure } from "./wave2.js";
+import { GHOST } from "./wave2-data.js";
 
 export const PLACES = Object.freeze([["escalante", buildEscalante], ["maze-hill-extras", buildMazeHill], ["cemetery", buildCemetery]]);
+
+export const PLACES2 = Object.freeze([["pariah", buildPariah], ["las-mudas", buildMudas], ["fort-forlorn-hope", buildFort], ["end-of-the-line", buildEndline], ["ghost-nation-plaque", buildGhost]]);
+
+/** P3-17: the second wave. Merged meshes like wave 1, plus three dark watchers (one shared figure mesh each) that turn toward the player within 30 m. */
+export function buildPlaces2() {
+  const places = PLACES2.map(([name, build]) => {
+    const pieces = build(), mesh = mergeChunk(pieces.flatMap((p) => p.geos.map((geo) => ({ geo, outline: false }))), { name: `place-${name}`, outline: false });
+    return { name, pieces, mesh, cx: pieces.reduce((n, q) => n + q.x, 0) / pieces.length, cz: pieces.reduce((n, q) => n + q.z, 0) / pieces.length, hide: false };
+  });
+  const fig = mergeChunk(buildWatcherFigure().map((geo) => ({ geo, outline: false })), { name: "ghost-watcher", outline: false, castShadow: false });
+  const watchers = GHOST.watchers.map((w) => { const m = fig.clone(); m.position.set(w.x, w.y - 0.05, w.z); m.rotation.y = w.yaw; return m; });
+  return { places, watchers };
+}
+const TAU = Math.PI * 2, SHOW_R = 300; // wave-2 meshes draw only within 300 m (they are small; the far fog hides them anyway) so far views keep their draw-call budget
+/** Turn each watcher toward (px, pz) at `rate` rad/s when within `range` m. No allocation. */
+export function turnWatchers(watchers, px, pz, dt, range = GHOST.turnRange, rate = GHOST.turnRate) {
+  for (let i = 0; i < watchers.length; i++) {
+    const m = watchers[i], dx = px - m.position.x, dz = pz - m.position.z;
+    if (dx * dx + dz * dz > range * range) continue;
+    let d = Math.atan2(dx, dz) - m.rotation.y;
+    d -= TAU * Math.round(d / TAU);
+    const s = rate * dt;
+    m.rotation.y += d > s ? s : d < -s ? -s : d;
+  }
+}
 
 export function buildPlaces() {
   return PLACES.map(([name, build]) => {
@@ -22,6 +49,18 @@ export function initPlaces(app) {
   if (app.hooks && app.hooks.register) app.hooks.register("places.state", (o = {}) => { // test hook: tris per place, and show/hide them to count draw calls
     if (typeof o.visible === "boolean") for (const p of places) p.mesh.visible = o.visible;
     return places.map((p) => ({ name: p.name, tris: p.mesh.geometry.getAttribute("position").count / 3, visible: p.mesh.visible }));
+  });
+  const w2 = buildPlaces2();
+  if (app.world && app.world.register) app.world.register({ meshes: [...w2.places.map((p) => p.mesh), ...w2.watchers], runIn: ["WALK"], update: (dt, ctx) => {
+    if (!ctx || !ctx.pose) return;
+    const px = ctx.pose.x, pz = ctx.pose.z;
+    for (let i = 0; i < w2.places.length; i++) { const q = w2.places[i], dx = q.cx - px, dz = q.cz - pz; q.mesh.visible = !q.hide && dx * dx + dz * dz < SHOW_R * SHOW_R; }
+    for (let i = 0; i < w2.watchers.length; i++) { const m = w2.watchers[i], dx = m.position.x - px, dz = m.position.z - pz; m.visible = dx * dx + dz * dz < SHOW_R * SHOW_R; }
+    turnWatchers(w2.watchers, px, pz, dt);
+  } });
+  if (app.hooks && app.hooks.register) app.hooks.register("places2.state", (o = {}) => { // test hook: tris per wave-2 place, watcher yaws
+    if (typeof o.visible === "boolean") for (const p of w2.places) if (!o.name || p.name === o.name) { p.hide = !o.visible; p.mesh.visible = o.visible; } // o.name: toggle one place
+    return { places: w2.places.map((p) => ({ name: p.name, tris: p.mesh.geometry.getAttribute("position").count / 3, visible: p.mesh.visible })), watchers: w2.watchers.map((m) => ({ x: m.position.x, z: m.position.z, yaw: m.rotation.y })) };
   });
   return places;
 }

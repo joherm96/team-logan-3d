@@ -7,6 +7,7 @@
 import { BUTTES, NEAR_MESAS, LANDMARKS, CROSSINGS, trackPath } from "./biome-data.js";
 import { heightAt } from "./height.js";
 import { rng } from "./biome-kit.js";
+import { wave2Colliders } from "./landmarks/wave2-data.js";
 
 const TALL = 30; // m above the rock/roof top: finite, but far above any jump
 const BUTTE_INSET = 0.84; // butte(): ring radius is r * (0.86..1.14) at ground level, so 0.84 r always touches rock
@@ -48,6 +49,11 @@ function build() {
   const X = CROSSINGS.trestle, [dx, dz] = nearestDir(trackPath, X.x, X.z), m = Math.round(X.len / 5);
   for (let i = -m / 2; i <= m / 2; i++) for (const side of [-1.9, 1.9]) {
     out.push(post("solid:trestle:" + i + ":" + side, X.x + dx * i * 5 - dz * side, X.z + dz * i * 5 + dx * side, 0.4, 5));
+  }
+  for (const c of wave2Colliders()) { // P3-17: Pariah, Las Mudas, Fort Forlorn Hope, the overlook, the Ghost Nation watchers and plaque
+    if (c.kind === "rect") out.push(rect(c.id, c.x, c.z, c.w, c.d, c.yaw, c.h));
+    else if (c.kind === "circle") out.push(circle(c.id, c.x, c.z, c.r, c.h));
+    else out.push({ id: c.id, kind: "capsule", ax: c.x0, az: c.z0, bx: c.x1, bz: c.z1, r: c.r, top: heightAt((c.x0 + c.x1) / 2, (c.z0 + c.z1) / 2) + c.h + TALL });
   }
   return out;
 }

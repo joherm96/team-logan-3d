@@ -32,6 +32,36 @@
       "trigger": "press", "verb": "look", "radius": 9, "discover": 35, "draft": true,
       "actions": [{ "type": "card" }],
       "card": { "title": "The graveyard", "draft": true, "body": "Plain white crosses with no names, and a fence that's got a gap where the gate should be. Out here the days come around again, so each marker feels less like an ending and more like a place you pass twice. What we remember of the ones who are gone is what keeps going round." }
+    },
+    {
+      "id": "pariah", "label": "the arch at Pariah", "pos": [430, 254],
+      "trigger": "press", "verb": "look", "radius": 8, "discover": 40, "draft": true,
+      "actions": [{ "type": "card" }],
+      "card": { "title": "Pariah", "draft": true, "body": "A string of flags hangs from a wooden arch over a short street, with a plain shelter waiting at the end of it. Nobody's here, but the bunting is still up. It looks like a welcome that outlasted the people it was for." }
+    },
+    {
+      "id": "las-mudas", "label": "the village of Las Mudas", "pos": [330, -297],
+      "trigger": "press", "verb": "look", "radius": 9, "discover": 40, "draft": true,
+      "actions": [{ "type": "card" }],
+      "card": { "title": "Las Mudas", "draft": true, "body": "Five low adobe houses sit in a ring around a well, and the dust between them hasn't been swept in a long while. It's a small village, the kind you pass on the way to somewhere else. The well is the only thing here that looks like it's been used." }
+    },
+    {
+      "id": "fort-forlorn-hope", "label": "the stockade", "pos": [610, -484],
+      "trigger": "press", "verb": "look", "radius": 9, "discover": 40, "draft": true,
+      "actions": [{ "type": "card" }],
+      "card": { "title": "Fort Forlorn Hope", "draft": true, "body": "A plain wooden stockade stands on open ground with its gate left open and a grey pennant hanging limp. Inside there's one long low barracks and a lot of quiet. It's a wall built to keep watch over a place that doesn't seem to need watching." }
+    },
+    {
+      "id": "end-of-the-line", "label": "the lookout rail", "pos": [606, 516],
+      "trigger": "press", "verb": "look", "radius": 8, "discover": 40, "draft": true,
+      "actions": [{ "type": "card" }],
+      "card": { "title": "End of the Line", "draft": true, "body": "The line runs on into the rock. No one here will say where it goes." }
+    },
+    {
+      "id": "ghost-nation", "label": "the plaque at the camp", "pos": [-565.7, -311.4],
+      "trigger": "press", "verb": "look", "radius": 7, "discover": 40, "draft": true,
+      "actions": [{ "type": "card" }],
+      "card": { "title": "The Ghost Nation camp", "draft": true, "body": "This camp comes from the show's story, so the figures here are only dark shapes. They stand at the edge of the light and turn to watch whoever walks up. Nothing here speaks, and nothing here needs to." }
     }
   ]
 }
