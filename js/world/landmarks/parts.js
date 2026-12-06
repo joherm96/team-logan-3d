@@ -13,7 +13,7 @@ function place(g, x, y, z, ry = 0, rz = 0, rx = 0) {
   g.applyMatrix4(_m.compose(_p, _q, _s));
   return g;
 }
-function fromTris(list, orient = false) { // list of [a, b, c] vertex triples (counter-clockwise seen from outside)
+export function fromTris(list, orient = false) { // list of [a, b, c] vertex triples (counter-clockwise seen from outside)
   if (orient) { // convex shapes: flip any triangle whose normal points toward the centre
     const c = [0, 1, 2].map((k) => list.reduce((n, t) => n + t[0][k] + t[1][k] + t[2][k], 0) / (list.length * 3));
     list = list.map(([a, b, d]) => {
@@ -30,7 +30,7 @@ function fromTris(list, orient = false) { // list of [a, b, c] vertex triples (c
   g.computeVertexNormals();
   return g;
 }
-const quad = (a, b, c, d) => [[a, b, c], [a, c, d]];
+export const quad = (a, b, c, d) => [[a, b, c], [a, c, d]];
 
 /** Box centred on x,z with its BOTTOM at y; the bottom face is dropped (10 tris). */
 export function box(w, h, d, x, y, z, hex, ry = 0, rz = 0, rx = 0) {

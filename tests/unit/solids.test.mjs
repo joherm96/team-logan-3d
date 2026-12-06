@@ -42,7 +42,7 @@ const seen = new Uint8Array(W * W);
   }
 })();
 const reached = (i, j) => i >= 0 && j >= 0 && i < W && j < W && seen[i * W + j] === 1;
-const reachNear = (x, z, r) => {
+export const reachNear = (x, z, r) => {
   const [i, j] = at(x, z), k = Math.ceil(r / CELL) + 1;
   for (let a = -k; a <= k; a++) for (let b = -k; b <= k; b++) if (reached(i + a, j + b) && Math.hypot(cx(i + a) - x, cz(j + b) - z) <= r) return true;
   return false;

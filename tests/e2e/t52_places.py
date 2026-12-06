@@ -70,13 +70,14 @@ with sync_playwright() as p:
     ids = [i["id"] for i in st()["items"]] if isinstance(st()["items"][0], dict) else st()["items"]
     check("the three real places load", all(pid in ids for pid, *_ in PLACES), ids)
     pl = pg.evaluate("__logan.ext('places.state')()")
-    check("three place meshes registered", sorted(x["name"] for x in pl) == ["cemetery", "escalante", "maze-hill-extras"], pl)
+    check("four place meshes registered", sorted(x["name"] for x in pl) == ["cemetery", "escalante", "maze-hill-extras", "mesa"], pl)
     for pid, (sx, sz), yaw, (fx, fz), fyaw in PLACES:
         e = next(i for i in data["items"] if i["id"] == pid)
         # draw calls: shown vs hidden, camera at the standing point
         setpose(sx, sz, yaw); steps(60)  # let the chunks around the new spot finish streaming, or they add draw calls between the two counts
-        pg.evaluate("__logan.ext('places.state')({visible:false})"); c0 = calls()
-        pg.evaluate("__logan.ext('places.state')({visible:true})"); c1 = calls()
+        nm = "maze-hill-extras" if pid == "maze-hill" else pid  # toggle only this place: the Mesa (far north-east) can be in view from Escalante
+        pg.evaluate("(n) => __logan.ext('places.state')({visible:false, only:n})", nm); c0 = calls()
+        pg.evaluate("(n) => __logan.ext('places.state')({visible:true, only:n})", nm); c1 = calls()
         check(f"{pid}: draw calls rise by at most 2 ({c0} -> {c1})", 0 <= c1 - c0 <= 2)
         # night screenshot from a little way back, then step up to the place
         setpose(fx, fz, fyaw, -0.25); steps(5); settle(pg)
