@@ -1,6 +1,6 @@
 character: lawrence
 name: Lawrence
-status: APPROVED
+status: DRAFT
 thinker: plato
 overhead: See, now that's why I never learned to read.
 src: S1E4 Dissonance Theory
@@ -18,20 +18,20 @@ Lawrence: "You read? Good for you. Me, I never learned. Saves me being fooled by
 
 == read ==
 Lawrence: "Words say the same thing every time you ask. They can't answer back. And any fool can walk off with them."
-  * "Plato said as much about writing." -> plato | thinker plato
+  * "Maybe you only see shadows anyway." -> plato | thinker plato
   * "Then why write anything down?" -> why
   * (leave)
 
 == plato ==
-Lawrence: "Did he now? Smart man. A page just sits there looking wise, and you can't ask it what it meant."
-  * "Is talking better?" -> talk
-  * "So don't trust books?" -> end
+Lawrence: "Shadows? Like folks chained in a cave, swearing the shapes on the wall are real? I can't read, so I trust my eyes. Same mistake, maybe."
+  * "How would you know?" -> talk
+  * "So trust nothing?" -> end
   * (leave)
 
 == talk ==
-Lawrence: "Talking you can push back on. Look at us. If I lie, you'll squint at me. Try squinting at a page."
+Lawrence: "I wouldn't. Unless somebody dragged me out into the sun. It'd hurt my eyes first. Then I'd see the thing that threw the shadow."
   * "Fair point." -> end
-  * "What if the talk is shadows too?" -> shadows
+  * "And going back in?" -> shadows
 
 == shadows ==
 Lawrence: "Ha. Then I'm a man in a cave telling you about the weather outside. Don't take my word for it. Go look."
@@ -40,7 +40,7 @@ Lawrence: "Ha. Then I'm a man in a cave telling you about the weather outside. D
 
 == why ==
 Lawrence: "So folks who weren't there can still find out. I'll give it that. Doesn't mean they'll understand it."
-  * "Like a map." -> plato
+  * "Like a map." -> shadows
   * "Fair." -> end
 
 == road ==

@@ -1,10 +1,9 @@
 character: armistice
 name: Armistice
-status: APPROVED
+status: DRAFT
 thinker: gita
-overhead: A role is a role. You act, you don't count the winnings.
-src: own
-# NOTE: no verified S1 quote exists for Armistice (the one on record is profane and excluded); the overhead line is our own, src: own marks it as ours, not an episode quote
+overhead: Go to hell.
+src: S1E9 The Well-Tempered Clavier
 farewell: Good day.
 
 == start ==
