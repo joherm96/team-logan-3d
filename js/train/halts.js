@@ -12,6 +12,7 @@ import { ORIGIN } from "../world/biome-data.js";
 import { distToLine } from "./route.js";
 import { STR } from "../interact/strings.js";
 import { buildHaltScene } from "../world/landmarks/scenes.js";
+import { sweetwaterHaltLife } from "../world/landmarks/sweetwater-halt-life.js";
 
 export const PLAT = Object.freeze({ len: 14, wid: 3, off: 4.6, top: 0.3 });
 export const APPROACH_FROM = 140, APPROACH_T = 7, LEAVE_FAR = 180, WAIT_MAX = 60, WAIT_AWAY = 60;
@@ -306,6 +307,7 @@ export function createHalts(opts) {
   const parts = [];
   const add = (g, x, y, z, rot, hex) => { g.rotateY(rot); g.translate(x, y, z); parts.push(bakeColor(g, hex)); };
   if (opts.sweetwater) for (const { geo, hex } of sweetwaterDressing(opts.sweetwater.platform, opts.sweetwater.z)) parts.push(bakeColor(geo, hex));
+  if (opts.sweetwater) for (const g of sweetwaterHaltLife()) parts.push(g); // round 2: east-of-rails station dressing (+0 draw calls)
   const signs = [], scenes = [];
   let scenesAll = null, lowTier = false;
   const scenePer = [], LOW_HALT_R = 90, LOW_HALT_HYST = 30; // low: a halt's dressing draws within 90 m (30 m hysteresis)
