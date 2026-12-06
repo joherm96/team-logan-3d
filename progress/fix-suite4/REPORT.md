@@ -1,0 +1,6 @@
+# fix-suite4
+
+- T37 (dark disc): not a dark town. The overview/landing grid (12 segments, 128 m chunks, vertex spacing ~10.7 m) asked for a trail soft edge of 12 m, so trails (tan 0xa88a68 at 0.8 strength) smeared into blotches that lightened whole far tiles; the outer sample points sat on those blotches (0.168 vs 0.064 desert). Fix: js/world/chunks.js `trailFade(edge)` scales trail strength to 1 at soft edge <= 5 m and 0 at >= 8 m, so coarse far/overview grids paint no smear. Unit test: tests/unit/trails.test.mjs (trailFade). Result: ratios 1.00 / 1.04.
+- T42 (ian announcement): in nametags update(), a host out of range (outside the town box and past HOST_RANGE) hit `continue` before the quote could switch off. Ian's quote stayed on after the player left, so on return no new on-transition happened and no announcement fired (and a later toggle announced a different quote). Fix: js/ui/nametags.js turns the quote off in the out-of-range branch. Unit test: tests/unit/nametags.test.mjs "fix-suite4: leaving beyond HOST_RANGE ..." (fails before, passes after).
+- T45 (help): passes alone and in the 3-test run; the 317 s timeout was machine load. Likewise one T37 run timed out under load (Page.wait_for_function 120 s) and passed on re-run alone.
+- npm test: 680 pass, 0 fail.

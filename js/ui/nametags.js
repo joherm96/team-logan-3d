@@ -307,7 +307,7 @@ export function initNametags(app, env = {}) {
       if (e.fig) { e.x = e.fig.x; e.z = e.fig.z; e.gy = e.fig.y; }
       if (e.fig && e.fig.kind === "folk" && (e.fig.hidden || !e.fig.tiers.includes(crowdOf().tier))) { e.occluded = true; e.onScreen = false; e.want = false; continue; } // a show folk absent at this tier // a cast figure walks and may stand on high ground
       e.dist = Math.hypot(e.x - cam.x, e.z - cam.z);
-      if ((e.cast ? e.dist > CAST_RANGE : !inTown && e.dist > HOST_RANGE) || (e.fig && e.dist > CAST_RANGE)) { e.occluded = true; e.onScreen = false; e.want = false; continue; } // out of range: no test, no projection
+      if ((e.cast ? e.dist > CAST_RANGE : !inTown && e.dist > HOST_RANGE) || (e.fig && e.dist > CAST_RANGE)) { e.occluded = true; e.onScreen = false; e.want = false; if (e.qOn) setQuoteOn(e, false); continue; } // out of range: no test, no projection; a quote that was on goes off, so the next approach picks and announces afresh
       if (retest) e.occluded = occluded(rects, cam.x, cam.z, e.x, e.z);
       projectPoint(cam, e.x, NAME_Y + e.gy, e.z, view, proj);
       e.onScreen = proj.inView;

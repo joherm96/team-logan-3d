@@ -66,3 +66,12 @@ test("trails: lookup does not allocate meaningfully", () => {
   for (let i = 0; i < 300000; i++) s += trailWeightAt(p[0] + (i % 7) * 0.3, p[1]);
   assert.ok(process.memoryUsage().heapUsed - before < 2e7 && s > 0);
 });
+
+test("fix-suite4: coarse-grid trail smears fade out (full at edge <= 5 m, gone at >= 8 m)", async () => {
+  const { trailFade } = await import("../../js/world/chunks.js");
+  assert.equal(trailFade(2.5), 1);
+  assert.equal(trailFade(5), 1);
+  assert.ok(trailFade(6.5) > 0 && trailFade(6.5) < 1);
+  assert.equal(trailFade(8), 0);
+  assert.equal(trailFade(12), 0, "overview grid (edge 12) paints no trail smear");
+});

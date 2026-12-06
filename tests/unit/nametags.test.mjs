@@ -460,3 +460,16 @@ test("tags are hidden while a card or panel is open (body class), and return aft
     assert.ok(nt.state().labels.some((x) => x.shown), cls + " closed");
   }
 });
+
+test("fix-suite4: leaving beyond HOST_RANGE outside town turns the quote off, so the next approach announces again", () => {
+  const { nt, pose, doc } = harness("WALK", near("host-ian", 40), DATA);
+  const live = doc.getElementById("nametags-live");
+  Object.assign(pose, near("host-ian", 8)); tick(nt);
+  assert.ok(live.textContent.startsWith("Ian Schwartz. Quote:"), "first approach announced");
+  Object.assign(pose, { x: 0, z: 200, yaw: 0, pitch: 0 }); tick(nt); // outside the town box and past HOST_RANGE
+  assert.equal(lab(nt, "host-ian").quoteShown, false, "quote is off while far outside town");
+  tick(nt, 210); // more than the 60 s per-host gap
+  live.textContent = "";
+  Object.assign(pose, near("host-ian", 8)); tick(nt);
+  assert.ok(live.textContent.startsWith("Ian Schwartz. Quote:"), "announced again on the next approach");
+});
