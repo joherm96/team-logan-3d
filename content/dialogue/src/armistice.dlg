@@ -10,10 +10,10 @@ farewell: Good day.
 == start ==
 if seen(armistice.met) -> return_visit
 set armistice.met
-A woman with pale hair and a dark red stripe down one arm sits her horse and looks at you for a moment.
+A woman with pale hair and a dark red stripe down one arm stands at Hector's shoulder and looks at you for a moment.
 Armistice: "Hector says be polite. So: good day."
   * "Do you always do what Hector says?" -> duty
-  * "Nice horse." -> horse
+  * "Where's your horse?" -> horse
   * "Where did you get that tattoo?" -> ink
   * (leave)
 
@@ -40,7 +40,7 @@ Armistice: "So would I, some days. But somebody picked mine before I got here. I
   * "Is it, though?" -> end
 
 == horse ==
-Armistice: "She's patient. Better company than most. Don't stand behind her."
+Armistice: "Tied up out back. She's patient. Better company than most. Don't stand behind her."
   * "Noted." -> end
   * "Do you do everything in order?" -> duty
 

@@ -9,8 +9,8 @@ farewell: Ride safe, friend. The road's long and it won't wait.
 == start ==
 if seen(hector.met) -> return_visit
 set hector.met
-A rider in a wide-brim hat leans on his saddle horn and grins down at you.
-Hector: "Morning, friend. Don't mind the horses. They always want the road."
+A man in a wide-brim hat leans on a hitching post and grins at you.
+Hector: "Morning, friend. The horses are tied out back. They always want the road."
   * "Are you afraid of anything?" -> afraid
   * "Where are you riding?" -> ride
   * "Is this town yours?" -> town
@@ -45,7 +45,7 @@ Hector: "Wherever there's dust and a story. Mostly dust. I never plan past the n
   * (leave)
 
 == town ==
-Hector: "Mine? I take what's loose. Not today, though. Today I'm a polite man on a horse."
+Hector: "Mine? I take what's loose. Not today, though. Today I'm a polite man on foot."
   * "And tomorrow?" -> afraid
   * "Good." -> end
   * (leave)

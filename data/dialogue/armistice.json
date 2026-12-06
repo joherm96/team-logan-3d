@@ -22,7 +22,7 @@
    "beats": [
     {
      "kind": "narr",
-     "text": "A woman with pale hair and a dark red stripe down one arm sits her horse and looks at you for a moment."
+     "text": "A woman with pale hair and a dark red stripe down one arm stands at Hector's shoulder and looks at you for a moment."
     },
     {
      "kind": "say",
@@ -40,7 +40,7 @@
      "set": []
     },
     {
-     "text": "Nice horse.",
+     "text": "Where's your horse?",
      "to": "horse",
      "open": null,
      "thinker": null,
@@ -207,7 +207,7 @@
     {
      "kind": "say",
      "who": "Armistice",
-     "text": "She's patient. Better company than most. Don't stand behind her.",
+     "text": "Tied up out back. She's patient. Better company than most. Don't stand behind her.",
      "src": null
     }
    ],

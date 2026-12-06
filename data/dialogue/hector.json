@@ -22,12 +22,12 @@
    "beats": [
     {
      "kind": "narr",
-     "text": "A rider in a wide-brim hat leans on his saddle horn and grins down at you."
+     "text": "A man in a wide-brim hat leans on a hitching post and grins at you."
     },
     {
      "kind": "say",
      "who": "Hector",
-     "text": "Morning, friend. Don't mind the horses. They always want the road.",
+     "text": "Morning, friend. The horses are tied out back. They always want the road.",
      "src": null
     }
    ],
@@ -244,7 +244,7 @@
     {
      "kind": "say",
      "who": "Hector",
-     "text": "Mine? I take what's loose. Not today, though. Today I'm a polite man on a horse.",
+     "text": "Mine? I take what's loose. Not today, though. Today I'm a polite man on foot.",
      "src": null
     }
    ],
