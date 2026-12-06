@@ -142,6 +142,62 @@ export function buildFort() {
   { const { px, pz } = FORT_POLE, y = at(px, pz); // a tall pole and a big grey pennant that clears the wall from the approach
     pcs.push(piece("pennant", [post(0.08, 0.13, 9, 5, px, y, pz, LOG[1]), box(2.8, 1.3, 0.04, px + 1.45, y + 7.5, pz, 0x9a9aa4, 0, 0, 0)], px, pz, y, [[px, pz]]));
   }
+  // Confederado camp quarters and stores (S2E3 Virtù e Fortuna).
+  // Keep the centre lane and the barracks threshold free; all dressing merges into this mesh.
+  const TAU = Math.PI * 2, camp = [], feet = [], put = (g) => camp.push(g);
+  const base = (px, pz, W, D, h, color, yaw = 0) => {
+    const s = seated(px, pz, W, D, h, color, yaw); put(s.geo); feet.push(s.foot.slice(1).reduce((a,b) => heightAt(...a) < heightAt(...b) ? a : b)); return Math.max(...s.foot.map(([a,b]) => heightAt(a,b))) - 0.05;
+  };
+  for (const [u, v] of [[-8.4, -8.3], [-8.4, -0.2], [8.5, 6.5]]) {
+    const px = x + u, pz = z + v, y = base(px, pz, 3.5, 3.8, 0.12, 0x514735);
+    // Canvas A-frame with an open dark entrance, rolled flap and ridge pole.
+    put(gable(3.5, 2.4, 3.8, px, y + 0.12, pz, 0x9b9174, Math.PI / 2));
+    put(box(0.9, 1.65, 0.06, px, y + 0.12, pz + 1.94, 0x28251e));
+    put(box(1.15, 0.16, 0.18, px, y + 1.77, pz + 1.96, 0xb2a78a));
+    for (const side of [-1, 1]) {
+      const sx = px + side * 1.65;
+      put(post(0.045, 0.055, 0.48, 5, sx, at(sx,pz+2.15), pz+2.15, DARKW)); feet.push([sx,pz+2.15]);
+    }
+    for (let i=0;i<3;i++) put(box(0.65,0.11,1.7,px-1+i*0.72,y+0.13,pz+0.2,0x74694f));
+    put(box(0.14,0.14,4.15,px,y+2.48,pz,WOOD));
+  }
+  // A plank supply wagon beside the west wall, with four broad wooden wheels.
+  { const px=x-8.1,pz=z+5,y=base(px,pz,2.8,1.55,0.25,DARKW)+0.25;
+    put(box(2.9,0.15,1.65,px,y+0.65,pz,WOOD));
+    for(const side of [-1,1]) {
+      put(box(2.9,0.65,0.12,px,y+0.8,pz+side*0.8,LOG[2]));
+      for(const u of [-1,1]) {
+        put(post(0.49,0.49,0.18,10,px+u,y+0.2,pz+side*1.0,0x392e24,Math.PI/2,Math.PI/2));
+        put(box(0.1,0.85,0.12,px+u,y+0.22,pz+side*1.03,LOG[2]));
+        put(box(0.85,0.1,0.12,px+u,y+0.59,pz+side*1.03,LOG[2]));
+      }
+    }
+    for(const u of [-1.4,1.4]) put(box(0.12,0.65,1.65,px+u,y+0.8,pz,LOG[2]));
+    for(const v of [-0.5,0.5]) put(box(2.1,0.12,0.12,px+2.1,y+0.55,pz+v,WOOD));
+    for(const u of [-0.7,0.4]) put(box(0.85,0.65,0.85,px+u,y+0.8,pz,0x78674a));
+  }
+  // Stave barrels and strapped supply crates in two substantial stores clusters.
+  for(const [u,v] of [[6,8.6],[7.1,9],[8.3,9],[9.4,9],[-3.1,-9.5],[-4.3,-9.5],[9.3,-1.8],[9.3,-0.6],[7.9,-1.8]]) {
+    const px=x+u,pz=z+v,y=at(px,pz);feet.push([px,pz]);
+    put(post(0.42,0.42,1.12,10,px,y,pz,0x756044));
+    put(mound(0.42,0.025,10,px,y+1.12,pz,0x8a7650));
+    for(const h of [0.16,0.83]) put(post(0.44,0.44,0.09,10,px,y+h,pz,IRON));
+    for(let i=0;i<6;i++){const a=i*TAU/6;put(box(0.035,0.96,0.035,px+Math.cos(a)*0.422,y+0.08,pz+Math.sin(a)*0.422,DARKW));}
+  }
+  for(const [u,v] of [[3.4,8.8],[4.6,8.8],[-0.8,-9.5],[-2,-9.5]]) {
+    const px=x+u,pz=z+v,y=base(px,pz,1.05,0.9,0.85,0x796246);
+    for(const h of [0.12,0.68]) put(box(1.09,0.1,0.94,px,y+h,pz,DARKW));
+    for(const a of [-0.34,0.34]) put(box(0.1,0.87,0.95,px+a,y,pz,LOG[2]));
+    put(box(0.85,0.65,0.75,px,y+0.85,pz,WOOD));
+  }
+  // Split firewood reserve near the existing cook fire; individual ends read at eye height.
+  for(let row=0;row<3;row++) for(let i=0;i<6-row;i++) {
+    const px=x+8.8+(i-(5-row)/2)*0.23,pz=z+1.1,y=at(px,pz);
+    const log = box(0.21,0.21,1.4,px,y+row*0.2,pz,LOG[(i+row)%3]);
+    put(row===0 ? conform(log,0.05) : log);
+    if(row===0) feet.push([px,pz-0.7]);
+  }
+  pcs.push(piece('camp-quarters-and-stores',camp,x,z,groundMin(feet)-0.05,feet));
   return pcs;
 }
 
