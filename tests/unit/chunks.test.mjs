@@ -153,10 +153,10 @@ test("chunks: overview view keeps a small coarse set (T11: idle landing pages mu
   const ch = createChunks();
   const { chunkRadius, lod } = CHUNK_TIERS.high;
   ch.update(0, 23, "high", "overview");
-  const ov = ch.stats.tris, side = 7;
+  const ov = ch.stats.tris, side = 11;
   assert.equal(ch.stats.loaded, side * side);
-  assert.ok([...ch.chunks.values()].every((c) => c.n <= 16), "every overview chunk is coarse");
-  assert.ok(ov < 40000, "overview triangles " + ov + " (the full high set is ~247000)");
+  assert.ok([...ch.chunks.values()].every((c) => c.n <= 12), "every overview chunk is coarse");
+  assert.ok(ov < 60000, "overview triangles " + ov + " (the full high set is ~247000)");
   ch.update(0, 23, "high", "walk");
   assert.equal(ch.stats.loaded, (2 * chunkRadius + 1) ** 2);
   assert.ok([...ch.chunks.values()].some((c) => c.n === lod[0]), "walk re-LODs ring 0 to full");

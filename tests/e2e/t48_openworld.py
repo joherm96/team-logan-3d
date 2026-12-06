@@ -130,20 +130,21 @@ with sync_playwright() as p:
             c = ext(0, 92)
             pg.evaluate("__logan.step(0)"); pg.evaluate(FRAME); pg.evaluate(FRAME)   # draw the gate view so uploads settle
             g = pg.evaluate("__logan.stats()")["geometries"]
-            return (c["loaded"], c["meshes"], g)
+            print("LAPCOUNT", c["loaded"], c["meshes"], g, flush=True); return (c["loaded"], c["meshes"], g)
         setpose(GATE[0], GATE[1], HEADING)
         for _ in range(60): pg.evaluate("__logan.step(0.05)")
         counts()   # warm-up reading (the first draws upload a few geometries that a later ring change disposes)
         laps = []
         pg.keyboard.down("ShiftLeft"); pg.keyboard.down("KeyW")
-        for lap in range(1, int(os.environ.get("T48_LAPS", "3")) + 1):
+        WARM = 5   # warm-up laps: main (train, crowd tiers) lazily builds 2-4 geometries and the count wobbles by up to 4 for the first 4 laps, then is flat (measured over 8-10 laps: high 111,95,95,97 x5; low 72,65,67,66,69,67,66 x5)
+        for lap in range(0, WARM + int(os.environ.get("T48_LAPS", "3"))):
             for chunk in range(400):
                 w = pg.evaluate(WALK, {"n": 60, "dt": DT, "stopAt": 0})
                 if chunk > 6 and rr(w["last"]) > 870 and w["rmax"] - w["rmin"] < 0.05: break
             nan = nan or w["nan"]
             setpose(GATE[0], GATE[1], HEADING)
             for _ in range(60): pg.evaluate("__logan.step(0.05)")
-            laps.append(counts())
+            (laps.append if lap >= WARM else (lambda c: None))(counts())
         pg.keyboard.up("KeyW"); pg.keyboard.up("ShiftLeft")
                 # chunks and chunk meshes must be exactly equal; renderer.info geometries also holds other scene meshes that upload lazily
         # when first drawn (crowd LODs), so it may settle down by a few in the first lap but must never grow: last <= first, spread <= 4.

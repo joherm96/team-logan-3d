@@ -14,7 +14,7 @@ export const CHUNK_SIZE = 128;
 export const SKIRT = 2;
 export const RING_EDGES = Object.freeze([1, 3]); // ring 0: d<=1, ring 1: d<=3, ring 2: rest
 export const ringOf = (d) => (d <= RING_EDGES[0] ? 0 : d <= RING_EDGES[1] ? 1 : 2);
-export const OVERVIEW_RADIUS = 3, OVERVIEW_SEGMENTS = 16; // update(..., "overview"): 49 chunks of at most 640 triangles
+export const OVERVIEW_RADIUS = 5, OVERVIEW_SEGMENTS = 12; // update(..., "overview"): 121 chunks of at most 288 triangles (reaches r ~700 so the horizon is land, not sky)
 export const chunkIndex = (v, axis) => Math.floor((v - ORIGIN[axis]) / CHUNK_SIZE);
 const key = (cx, cz) => cx + "," + cz;
 
