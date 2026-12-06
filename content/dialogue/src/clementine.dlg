@@ -3,8 +3,8 @@ name: Clementine
 status: DRAFT
 thinker: plutarch
 overhead: Mind the step. Everyone does, in the end.
-src: S1E1 The Original
-# NOTE: no verified S1 quote exists for Clementine; the overhead line is our own, src is only a format placeholder
+src: own
+# NOTE: no verified S1 quote exists for Clementine; the overhead line is our own, src: own marks it as ours, not an episode quote
 farewell: Mind the step on your way out.
 
 == start ==

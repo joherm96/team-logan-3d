@@ -3,8 +3,8 @@ name: Armistice
 status: DRAFT
 thinker: gita
 overhead: A role is a role. You act, you don't count the winnings.
-src: S1E1 The Original
-# NOTE: no verified S1 quote exists for Armistice (the one on record is profane and excluded); the overhead line is our own, src is only a format placeholder
+src: own
+# NOTE: no verified S1 quote exists for Armistice (the one on record is profane and excluded); the overhead line is our own, src: own marks it as ours, not an episode quote
 farewell: Good day.
 
 == start ==
