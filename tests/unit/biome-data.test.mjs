@@ -6,11 +6,11 @@ const O = D.ORIGIN;
 const dO = (x, z) => Math.hypot(x - O[0], z - O[1]);
 
 test("1: every landmark lies in its declared ring and the whole biome stays inside r 1250", () => {
-  for (const l of [D.LANDMARKS.ranch.house, D.LANDMARKS.ranch.barn, D.LANDMARKS.ranch.windmill, D.LANDMARKS.ranch.corral, D.LANDMARKS.mazeHill, D.CROSSINGS.trestle, D.CROSSINGS.bridge, ...D.NEAR_MESAS]) {
+  for (const l of [D.LANDMARKS.ranch.house, D.LANDMARKS.ranch.barn, D.LANDMARKS.ranch.windmill, D.LANDMARKS.ranch.corral, D.LANDMARKS.mazeHill, D.CROSSINGS.bridge, ...D.NEAR_MESAS]) {
     const d = dO(l.x, l.z);
     assert.ok(d >= D.RINGS.town && d <= D.RINGS.near, `${l.id} near ring: ${d.toFixed(0)}`);
   }
-  for (const l of [D.LANDMARKS.camp, ...D.LANDMARKS.cabins, ...D.BUTTES]) {
+  for (const l of [D.LANDMARKS.camp, D.CROSSINGS.trestle, ...D.LANDMARKS.cabins, ...D.BUTTES] /* P3-16b: the rerouted line crosses the river out past r 400 */) {
     const d = dO(l.x, l.z);
     assert.ok(d >= D.RINGS.near && d <= D.RINGS.far, `${l.id} far ring: ${d.toFixed(0)}`);
   }

@@ -37,15 +37,19 @@ test("setTier only acts on a tier change", () => {
   assert.equal(m.tierChanges, 1);
 });
 
-test("every vertex belongs to one of four cars; the meshes are not frustum culled", () => {
+test("every vertex belongs to one of the four cars or the seat interior (car 4); the meshes are not frustum culled", () => {
   const m = createTrainMesh();
   for (const g of [m.mesh.geometry, m.glowMesh.geometry]) {
     const a = g.getAttribute("aCar");
     assert.equal(a.count, g.getAttribute("position").count);
-    for (let i = 0; i < a.count; i++) assert.ok(a.getX(i) >= 0 && a.getX(i) <= 3);
+    for (let i = 0; i < a.count; i++) assert.ok(a.getX(i) >= 0 && a.getX(i) <= 4);
   }
   assert.equal(m.mesh.frustumCulled, false);
-  assert.equal(carSpecs().solid.length, 4);
+  assert.equal(carSpecs().solid.length, 5);
+  m.setSeated(true);
+  assert.deepEqual(m.uniforms.uHide.value, [1, 1, 1, 0, 0]);
+  m.setSeated(false);
+  assert.deepEqual(m.uniforms.uHide.value, [0, 0, 0, 0, 1]);
 });
 
 test("update moves the car uniforms and the fade", () => {
