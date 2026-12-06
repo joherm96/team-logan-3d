@@ -132,7 +132,7 @@ test("frozen in MAP and READER: no time passes, and it resumes from the same fra
 });
 
 test("far pass: starts when the player is 150 m from the line, is cancelled by a call, fades when the player comes within 40 m", () => {
-  const farPlayer = { x: 400, z: 300 }; // well away from the line near the town
+  const farPlayer = { x: -300, z: 300 }; // well away from the line near the town
   const { ctl } = make();
   assert.ok(ctl.lineDistance(farPlayer.x, farPlayer.z) >= 150, String(ctl.lineDistance(farPlayer.x, farPlayer.z)));
   run(ctl, farPlayer, 230);
