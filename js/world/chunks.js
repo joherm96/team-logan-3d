@@ -32,8 +32,11 @@ function groundRgb(r, out, o) {
 // Worn dirt trails (P3-13b): a dusty tone blended in by trailWeightAt, soft at the edge. Night keeps the same dim factor as the desert.
 const TRAIL_DAY = new THREE.Color(0xa88a68), TRAIL_NIGHT = new THREE.Color(0xa88a68).multiplyScalar(0.68);
 const TRAIL_STRENGTH = 0.8;
+/** Coarse far/overview grids smear a 2 m trail into blotches that lighten whole tiles (the landing view read as patchy ground):
+ *  full strength up to soft edge 5 m, fading to nothing by 8 m (vertex spacing ~6.7 m). */
+export const trailFade = (edge) => Math.min(1, Math.max(0, (8 - edge) / 3));
 function paintTrail(x, z, out, o, night, edge = 2.5) {
-  const w = trailWeightAt(x, z, edge) * TRAIL_STRENGTH;
+  const w = trailWeightAt(x, z, edge) * TRAIL_STRENGTH * trailFade(edge);
   if (w <= 0) return;
   const c = night ? TRAIL_NIGHT : TRAIL_DAY;
   out[o] += (c.r - out[o]) * w; out[o + 1] += (c.g - out[o + 1]) * w; out[o + 2] += (c.b - out[o + 2]) * w;
