@@ -1,0 +1,38 @@
+✔ one pin per place and per train halt, ids never clash (Escalante is both) (1.565208ms)
+✔ found rule: places by the found store, halts by standing on the platform or a found place of the same id, Sweetwater always (2.579ms)
+✔ unfound pins read '?', found pins read their name (0.709584ms)
+✔ every arrival pose is on walkable ground inside the player limit, and faces its place or the track (2.789791ms)
+✖ halt arrival stands on the platform, >= 3.5 m from the rails, facing the track (6.313167ms)
+✔ the plate maps the land square: centre in the middle, north up (0.198209ms)
+✔ approach falls back around obstacles (blocked town side) (0.22625ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 291.0865
+
+✖ failing tests:
+
+test at tests/unit/region.test.mjs:63:1
+✖ halt arrival stands on the platform, >= 3.5 m from the rails, facing the track (6.313167ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(Math.sin(a.yaw) > 0.4)
+  
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/loc-sweetwater-halt/tests/unit/region.test.mjs:73:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
