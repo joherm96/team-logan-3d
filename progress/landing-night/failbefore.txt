@@ -1,0 +1,70 @@
+[heavy] queued (position 2 of 2); lock held by pid 1630 (/Users/jonahherman/Projects/logan-3d-wt/tracks-fix: python3 -P progress/tracks-fix/shoot.py ../_runs/tracks-fix-after)
+[heavy] queued (position 2 of 2); lock held by pid 1630 (/Users/jonahherman/Projects/logan-3d-wt/tracks-fix: python3 -P progress/tracks-fix/shoot.py ../_runs/tracks-fix-after)
+PASS [low] first mode is LANDING
+FAIL [low] LANDING uses the night rig with the landing fog None
+ground [120, 56, 40] ui [[432, 568, 848, 728], [0, 796, 1280, 800], [1184, 752, 1264, 784], [-9999, 0, -9998, 1], [193, 23, 345, 55]]
+PASS [low] butte F1 is on screen, clear of the UI (435, 63)
+PASS [low] butte F1 differs from the plain ground colour 141
+PASS [low] butte F2 is on screen, clear of the UI (719, 34)
+PASS [low] butte F2 differs from the plain ground colour 133
+PASS [low] butte F3 is on screen, clear of the UI (973, 75)
+PASS [low] butte F3 differs from the plain ground colour 131
+PASS [low] spire F4 is on screen, clear of the UI (212, 90)
+PASS [low] spire F4 differs from the plain ground colour 172
+PASS [low] low mesa N1 is on screen, clear of the UI (465, 220)
+PASS [low] low mesa N1 differs from the plain ground colour 171
+PASS [low] low mesa N2 is on screen, clear of the UI (775, 214)
+PASS [low] low mesa N2 differs from the plain ground colour 101
+PASS [low] river is on screen, clear of the UI (79, 317)
+PASS [low] river differs from the plain ground colour 171
+PASS [low] track far north is on screen, clear of the UI (930, 245)
+PASS [low] track far north differs from the plain ground colour 171
+PASS [low] the frame is not mostly plain ground (top 70%) 0.385
+FAIL [low] WALK restores the normal night fog None
+PASS [low] no page errors []
+PASS [medium] first mode is LANDING
+FAIL [medium] LANDING uses the night rig with the landing fog None
+ground [120, 56, 40] ui [[432, 568, 848, 728], [0, 796, 1280, 800], [1184, 752, 1264, 784], [-9999, 0, -9998, 1], [193, 23, 345, 55]]
+PASS [medium] butte F1 is on screen, clear of the UI (435, 63)
+PASS [medium] butte F1 differs from the plain ground colour 160
+PASS [medium] butte F2 is on screen, clear of the UI (719, 34)
+PASS [medium] butte F2 differs from the plain ground colour 133
+PASS [medium] butte F3 is on screen, clear of the UI (973, 75)
+PASS [medium] butte F3 differs from the plain ground colour 131
+PASS [medium] spire F4 is on screen, clear of the UI (212, 90)
+PASS [medium] spire F4 differs from the plain ground colour 172
+PASS [medium] low mesa N1 is on screen, clear of the UI (465, 220)
+PASS [medium] low mesa N1 differs from the plain ground colour 171
+PASS [medium] low mesa N2 is on screen, clear of the UI (775, 214)
+PASS [medium] low mesa N2 differs from the plain ground colour 101
+PASS [medium] river is on screen, clear of the UI (79, 317)
+PASS [medium] river differs from the plain ground colour 171
+PASS [medium] track far north is on screen, clear of the UI (930, 245)
+PASS [medium] track far north differs from the plain ground colour 171
+PASS [medium] the frame is not mostly plain ground (top 70%) 0.384
+FAIL [medium] WALK restores the normal night fog None
+PASS [medium] no page errors []
+PASS [high] first mode is LANDING
+FAIL [high] LANDING uses the night rig with the landing fog None
+ground [120, 56, 40] ui [[432, 568, 848, 728], [0, 796, 1280, 800], [1184, 752, 1264, 784], [-9999, 0, -9998, 1], [193, 23, 345, 55]]
+PASS [high] butte F1 is on screen, clear of the UI (435, 63)
+PASS [high] butte F1 differs from the plain ground colour 160
+PASS [high] butte F2 is on screen, clear of the UI (719, 34)
+PASS [high] butte F2 differs from the plain ground colour 133
+PASS [high] butte F3 is on screen, clear of the UI (973, 75)
+PASS [high] butte F3 differs from the plain ground colour 131
+PASS [high] spire F4 is on screen, clear of the UI (212, 90)
+PASS [high] spire F4 differs from the plain ground colour 172
+PASS [high] low mesa N1 is on screen, clear of the UI (465, 220)
+PASS [high] low mesa N1 differs from the plain ground colour 171
+PASS [high] low mesa N2 is on screen, clear of the UI (775, 214)
+PASS [high] low mesa N2 differs from the plain ground colour 101
+PASS [high] river is on screen, clear of the UI (79, 317)
+PASS [high] river differs from the plain ground colour 171
+PASS [high] track far north is on screen, clear of the UI (930, 245)
+PASS [high] track far north differs from the plain ground colour 171
+PASS [high] the frame is not mostly plain ground (top 70%) 0.383
+FAIL [high] WALK restores the normal night fog None
+PASS [high] no page errors []
+FAILS: ['[low] LANDING uses the night rig with the landing fog', '[low] WALK restores the normal night fog', '[medium] LANDING uses the night rig with the landing fog', '[medium] WALK restores the normal night fog', '[high] LANDING uses the night rig with the landing fog', '[high] WALK restores the normal night fog']
+EXIT 1

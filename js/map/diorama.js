@@ -109,7 +109,7 @@ export function initMap(app, env = {}) {
     if (!camera) return;
     if (camera.fov !== fov || camera.far !== far) { camera.fov = fov; camera.far = far; camera.updateProjectionMatrix(); }
   }
-  const isDay = () => !app.world || app.world.rig === undefined || app.world.rig === "day";
+  const isDay = () => !app.world || app.world.rig === undefined || app.world.rig === "day" || app.world.rig === "landing" || app.world.look === "landing"; // the landing look is night-rigged, but the overview (table fallback, header) still counts as the diorama
   const tableMode = () => !(app.world && app.world.biome); // the biome's near ring replaces the table when it exists
   const named = (n) => (app.world && app.world.root ? app.world.root.getObjectByName(n) : null);
   let scenery = null; // world parts hidden on the table: [obj, wasVisible]
@@ -199,7 +199,7 @@ export function initMap(app, env = {}) {
     return out;
   }
   let hookReg = false; // app.hooks may not exist yet when initMap runs: register on the first camera tick
-  const regHook = () => { hookReg = true; app.hooks.register("map.markers", () => (camera ? (camera.updateMatrixWorld(true), markerPoints(camera)) : [])); };
+  const regHook = () => { hookReg = true; app.hooks.register("rig.look", () => { const f = scene && scene.fog; return { rig: app.world && app.world.rig, look: app.world && app.world.look, fog: f ? [f.near, f.far, f.color.getHexString()] : null }; }); app.hooks.register("map.markers", () => (camera ? (camera.updateMatrixWorld(true), markerPoints(camera)) : [])); };
   let prevBefore = null;
   if (scene) {
     prevBefore = scene.onBeforeRender;
