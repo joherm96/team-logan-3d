@@ -1,0 +1,12 @@
+✖ declutter: 15 cast candidates (stacked) show at most 6 tags, nearest first, no overlap (0.872666ms)
+✖ declutter: 15 cast candidates (spread) show at most 6 tags, nearest first, no overlap (0.253666ms)
+✖ declutter: 4 tags on a narrow viewport; far cast tags are smaller and flagged far (3.224417ms)
+ℹ pass 29
+ℹ fail 3
+✖ failing tests:
+✖ declutter: 15 cast candidates (stacked) show at most 6 tags, nearest first, no overlap (0.872666ms)
+  AssertionError [ERR_ASSERTION]: shown 20
+✖ declutter: 15 cast candidates (spread) show at most 6 tags, nearest first, no overlap (0.253666ms)
+  AssertionError [ERR_ASSERTION]: shown 18
+✖ declutter: 4 tags on a narrow viewport; far cast tags are smaller and flagged far (3.224417ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:

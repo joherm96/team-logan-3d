@@ -356,3 +356,48 @@ test("a tag whose figure is beyond the fog far distance is hidden; inside it, sh
   nt.update(0.3, { mode: "WALK" });
   assert.ok(nt.state().labels.some((l) => l.dist > 450 && l.shown), "visible inside the fog distance");
 });
+
+// ---- declutter (tag-declutter): cap, nearest first, no overlap, far tags smaller --------------------------------------
+function crowdOf15(spread) {
+  const figs = [];
+  for (let i = 0; i < 15; i++) figs.push({ id: "cast-" + i, name: "Cast Person " + i, x: spread ? -9 + i * 1.3 : (i % 3) * 0.3, y: 0, z: 24 + i * 1.5, kind: "cast" });
+  return { namedRev: 1, tier: "high", namedFigures: () => figs, taggedFolk: () => [] };
+}
+const rectsOverlap = (a, b) => a.rx - a.rw / 2 < b.rx + b.rw / 2 && a.rx + a.rw / 2 > b.rx - b.rw / 2 && a.ry - a.rh < b.ry && a.ry > b.ry - b.rh;
+
+for (const spread of [false, true]) {
+  test(`declutter: 15 cast candidates (${spread ? "spread" : "stacked"}) show at most 6 tags, nearest first, no overlap`, () => {
+    const { nt, app } = harness("WALK", { x: 0, z: 20, yaw: Math.PI, pitch: 0 });
+    app.world = { crowd: crowdOf15(spread) };
+    nt.update(0.3, { mode: "WALK" });
+    const labels = nt.state().labels;
+    const cast = labels.filter((l) => l.cast);
+    assert.equal(cast.length, 15);
+    const shown = labels.filter((l) => l.shown);
+    assert.ok(shown.length >= 1 && shown.length <= 6, "shown " + shown.length);
+    const shownCast = cast.filter((l) => l.shown);
+    assert.ok(shownCast.length >= 1, "some cast tag shows");
+    const hiddenNearer = cast.filter((l) => !l.shown && l.onScreen && shownCast.some((s) => l.dist < s.dist));
+    assert.ok(spread ? hiddenNearer.length === 0 : true, "nearest first: no nearer cast tag hidden behind a farther shown one");
+    for (let i = 0; i < shown.length; i++) for (let j = i + 1; j < shown.length; j++) assert.equal(rectsOverlap(shown[i], shown[j]), false, shown[i].id + " vs " + shown[j].id);
+  });
+}
+
+test("declutter: 4 tags on a narrow viewport; far cast tags are smaller and flagged far", () => {
+  const { nt, app } = harness("WALK", { x: 0, z: 20, yaw: Math.PI, pitch: 0 });
+  app.world = { crowd: crowdOf15(true) };
+  nt.update(0.3, { mode: "WALK" });
+  const wide = nt.state().labels.filter((l) => l.shown).length;
+  assert.ok(wide <= 6);
+  const cast = nt.state().labels.filter((l) => l.cast && l.shown);
+  const closeOne = cast.find((l) => l.dist <= 18), farOne = cast.find((l) => l.dist > 18);
+  if (closeOne && farOne) { assert.equal(closeOne.far, false); assert.equal(farOne.far, true); assert.ok(farOne.fontPx < fontPx(farOne.dist)); }
+  // narrow: a fresh harness with a 600 px wide window
+  const doc = makeDoc();
+  const oc = doc.createElement; doc.createElement = (t) => { const n = oc(t); n.style = {}; return n; };
+  const app2 = { layout, mode: { current: "WALK" }, controls: { pose: () => ({ x: 0, z: 20, yaw: Math.PI, pitch: 0 }), cameraY: () => 1.6 }, three: { camera: { fov: 70, aspect: 0.75 } },
+    ui: { mount: (n, el) => doc.body.appendChild(el) }, hooks: { register() {} }, bus: { on() {} }, interact: { state: () => ({ prompt: null }) }, world: { crowd: crowdOf15(true) } };
+  const nt2 = initNametags(app2, { doc, win: { innerWidth: 600, innerHeight: 800 }, quotes: {}, rand: seeded(7) });
+  nt2.update(0.3, { mode: "WALK" });
+  assert.ok(nt2.state().labels.filter((l) => l.shown).length <= 4);
+});
