@@ -14,6 +14,7 @@ srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), functools.partial(Q, dir
 port = srv.server_address[1]
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 fails = []
+DRY_WELL_TITLE = next(i["card"]["title"] for i in json.load(open(os.path.join(ROOT, "data", "landmarks.json")))["items"] if i["id"] == "dry-well")  # the card title now carries the episode
 LM_IDS = [i["id"] for i in json.load(open(os.path.join(ROOT, "data", "landmarks.json")))["items"]]  # every id in the data file, in order (places get added over time)
 def check(name, ok, extra=""):
     print(("PASS " if ok else "FAIL ") + name + (" " + str(extra) if extra != "" else ""), flush=True)
@@ -67,7 +68,7 @@ with sync_playwright() as p:
     settle(pg); pg.screenshot(path=f"{OUT}/t50-prompt-1280x800.png")
     pg.keyboard.press("KeyE"); steps(2)
     check("E opens the card", st()["card"]["open"] and st()["card"]["id"] == "dry-well" and vis("#lm-card"), st()["card"])
-    check("the card has the title and the Spectral font", pg.evaluate("document.querySelector('#lm-card h2').textContent") == "The dry well" and "Spectral NT" in pg.evaluate("getComputedStyle(document.getElementById('lm-card')).fontFamily"))
+    check("the card has the title and the Spectral font", pg.evaluate("document.querySelector('#lm-card h2').textContent") == DRY_WELL_TITLE and "Spectral NT" in pg.evaluate("getComputedStyle(document.getElementById('lm-card')).fontFamily"))
     check("logan3d.found holds the landmark", found() == ["dry-well"], found())
     settle(pg); pg.screenshot(path=f"{OUT}/t50-card-1280x800.png")
     pg.keyboard.press("Escape"); steps(1)
