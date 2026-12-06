@@ -1,6 +1,6 @@
 import{heightAt}from "../height.js";
-import{box,mound,post,rng,groundMin,footprint,piece}from "./parts.js";
-export const CEMETERY=Object.freeze({id:"cemetery",x:-70,z:-120,half:7,budget:781});
+import{box,mound,post,rng,groundMin,footprint,piece,rock}from "./parts.js";
+export const CEMETERY=Object.freeze({id:"cemetery",x:-70,z:-120,half:7,budget:3109});
 const WHITE=0xd2cec2,STONE=0x6c6c68,CAP=0x86847c,FENCE=0x6a5e50,DEAD=0x3e362e,DIRT=0x3a3028;
 export function solidCross(h,x,y,z,hex,ry=0,rz=0,t=0.1){
 const by=h*0.68 - t / 2,arm=h*0.3,ox=-by*Math.sin(rz),oy=by*Math.cos(rz),c=Math.cos(ry),s=Math.sin(ry);
@@ -42,5 +42,27 @@ ps.forEach(([x,z])=>{const y=at(x,z);geos.push(box(0.28,1.9,0.28,x,y,z,FENCE),bo
 pcs.push(piece("gate-posts",geos,cx,gz,groundMin(ps)- 0.05,ps));}
 {const x=cx + 4.8,z=cz - 4.6,y=at(x,z);
 pcs.push(piece("dead-tree",[post(0.1,0.24,3.6,5,x,y,z,DEAD),post(0.04,0.08,1.8,4,x,y + 2.3,z,DEAD,-0.9,0.3),post(0.04,0.08,1.5,4,x,y + 2.7,z,DEAD,0.8,-0.4)],x,z,y,[[x,z]]));}
+const rows=[[-17,-16,6],[1,-17,6],[-18,-11,6],[3,-11,6],
+[-19,-5,6],[10,2,6],[-18,6,6]];
+rows.forEach(([u,v,n],row)=>{
+for(let i=0;i<n;i++){
+const x=cx + u + i*2.35 + R()*0.35,z=cz + v + R()*0.6,y=at(x,z);
+const h=0.95 + R()*0.5,turn=R()*0.36 - 0.18,lean=R()*0.16 - 0.08;
+const mz=z + 1.0,my=at(x,mz),earth=mound(0.62,0.19,12,x,my,mz,0x655747);
+earth.translate(-x,-my,-mz);earth.scale(0.8,1,1.5);earth.translate(x,my,mz);
+pcs.push(piece(`outer-plot-${row}-${i}`,[
+...solidCross(h,x,y,z,i%3 ? WHITE:0xb6b0a1,turn,lean),earth,
+box(0.045,h*0.3,0.085,x,y,z,FENCE,turn,lean),
+rock(0.13,0.12,x - 0.42,at(x - 0.42,mz),mz,STONE,turn),
+rock(0.11,0.09,x + 0.42,at(x + 0.42,mz + 0.4),mz + 0.4,CAP,-turn)
+],x,z,y,[[x,z]]));
+}
+});
+for(const side of[-1,1]){
+const x=cx + side*4.2,z=cz + H,y=at(x,z);
+pcs.push(piece(`south-rail-${side}`,[0.38,0.9].map((h)=>
+box(5.6,0.12,0.1,x,y + h,z,FENCE)),x,z,y,[[x,z]]));
+pcs[pcs.length - 1].geos.push(box(0.14,0.5,0.14,x,y,z,FENCE));
+}
 return pcs;
 }

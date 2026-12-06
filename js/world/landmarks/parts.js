@@ -63,6 +63,11 @@ const g=new THREE.CylinderGeometry(rt,rb,h,seg,1,true).toNonIndexed();
 g.translate(0,h / 2,0);
 return bakeColor(place(g,x,y,z,ry,rz),hex);
 }
+export function disc(r,t,seg,x,y,z,hex,ry=0){
+const g=new THREE.CylinderGeometry(r,r,t,seg,1,false).toNonIndexed();
+g.rotateZ(Math.PI / 2);
+return bakeColor(place(g,x,y + r,z,ry),hex);
+}
 export function mound(r,h,seg,x,y,z,hex,dayHex=null){
 const g=new THREE.ConeGeometry(r,h,seg,1,true).toNonIndexed();
 g.translate(0,h / 2,0);

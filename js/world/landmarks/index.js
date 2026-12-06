@@ -26,6 +26,8 @@ const watchers=GHOST.watchers.map((w)=>{const m=fig.clone();m.position.set(w.x,w
 return{places,watchers};
 }
 const TAU=Math.PI*2,SHOW_R=300;
+const LOW_DETAIL_R=90,LOW_SCENE_R=60;
+const LOW_DETAIL_PLACES=new Set(["cemetery","escalante","maze-hill-extras"]);
 export function turnWatchers(watchers,px,pz,dt,range=GHOST.turnRange,rate=GHOST.turnRate){
 for(let i=0;i<watchers.length;i++){
 const m=watchers[i],dx=px - m.position.x,dz=pz - m.position.z;
@@ -45,10 +47,14 @@ return{name,pieces,mesh,cx:(bb.min.x + bb.max.x)/ 2,cz:(bb.min.z + bb.max.z)/ 2,
 });
 }
 export function initPlaces(app){
+let low=false;
 const places=buildPlaces();
-if(app.world&&app.world.register)app.world.register({meshes:places.flatMap((p)=>(p.glow ?[p.mesh,p.glow]:[p.mesh])),runIn:["WALK"],update:(dt,c)=>{
+if(app.world&&app.world.register)app.world.register({meshes:places.flatMap((p)=>(p.glow ?[p.mesh,p.glow]:[p.mesh])),runIn:["WALK"],setTier:(tier)=>{
+if(low&&tier!=="low")for(const p of places)if(LOW_DETAIL_PLACES.has(p.name))p.mesh.visible=true;
+low=tier==="low";
+},update:(dt,c)=>{
 const q=c&&c.pose;if(!q)return;
-for(const p of places){const r=RANGE[p.name];if(!r)continue;const d=Math.hypot(q.x - p.cx,q.z - p.cz),on=p.mesh.visible ? d<r + 30:d<r - 30;if(on!==p.mesh.visible){p.mesh.visible=on;if(p.glow)p.glow.visible=on;}}
+for(const p of places){const r=low&&LOW_DETAIL_PLACES.has(p.name)? LOW_DETAIL_R:RANGE[p.name];if(!r)continue;const d=Math.hypot(q.x - p.cx,q.z - p.cz),on=p.mesh.visible ? d<r + 30:d<r - 30;if(on!==p.mesh.visible){p.mesh.visible=on;if(p.glow)p.glow.visible=on;}}
 },setRig:(n)=>{
 for(const p of places){const g=p.mesh.geometry,a=g.getAttribute(n==="day" ? "colorDay":"colorNight");if(a)g.setAttribute("color",a);}
 }});
@@ -71,7 +77,8 @@ return{places:w2.places.map((p)=>({name:p.name,tris:p.mesh.geometry.getAttribute
 const sc=buildScenes().map(({id,piece})=>({id,piece,mesh:mergeChunk(piece.geos.map((geo)=>({geo,outline:false})),{name:`place-scene-${id}`,outline:false}),hide:false}));
 if(app.world&&app.world.register)app.world.register({meshes:sc.map((s)=>s.mesh),runIn:["WALK"],update:(dt,ctx)=>{
 if(!ctx||!ctx.pose)return;
-for(const s of sc){const dx=s.piece.x - ctx.pose.x,dz=s.piece.z - ctx.pose.z;s.mesh.visible=!s.hide&&dx*dx + dz*dz<SHOW_R*SHOW_R;}
+const r=low ? LOW_SCENE_R:SHOW_R;
+for(const s of sc){const dx=s.piece.x - ctx.pose.x,dz=s.piece.z - ctx.pose.z;s.mesh.visible=!s.hide&&dx*dx + dz*dz<r*r;}
 }});
 if(app.hooks&&app.hooks.register)app.hooks.register("scenes.state",(o={})=>{
 if(typeof o.visible==="boolean")for(const s of sc)if(!o.id||s.id===o.id){s.hide=!o.visible;s.mesh.visible=o.visible;}
