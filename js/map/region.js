@@ -218,12 +218,14 @@ export function initRegion(app, env = {}) {
       plate.appendChild(c); clusterEls.set(it.id, c);
     }
   }
-  function closePopup() { if (popup) { popup.remove(); popup = null; } if (hint.dataset.sheetHid) { hint.style.display = ""; delete hint.dataset.sheetHid; } }
+  function closePopup() { if (popup) { popup.remove(); popup = null; } root.style.alignItems = "center"; plate.style.marginTop = ""; if (hint.dataset.sheetHid) { hint.style.display = ""; delete hint.dataset.sheetHid; } }
   /** A small list inside the map plate: one button per person, tap to travel. */
   function openPopup(it, anchor) {
     const same = popup && popup.dataset.for === it.id; closePopup(); if (same) return;
     const sheet = !!lay; // narrow plate: a bottom sheet under the plate (never over its pins); wide plate: the in-plate list as before
     if (sheet) {
+      const hb = head.getBoundingClientRect(); // pull the plate up under the header buttons so the sheet gets the dead band back
+      if (hb.height > 0 && plate.getBoundingClientRect().top - hb.bottom > 12) { root.style.alignItems = "flex-start"; plate.style.marginTop = Math.round(hb.bottom + 8) + "px"; }
       const pr = plate.getBoundingClientRect(), vh = (doc.documentElement && doc.documentElement.clientHeight) || 800, top = Math.min(Math.round(pr.bottom) + 6, vh - 230);
       popup = css(doc.createElement("div"), "position:fixed;left:3%;right:3%;top:" + top + "px;bottom:4rem;overflow:auto;z-index:60;background:#f3e6cc;border:2px solid #2f5a44;border-radius:8px;padding:.25rem;box-shadow:0 -4px 14px #0007");
     } else popup = css(doc.createElement("div"), "position:absolute;left:6%;right:6%;bottom:4%;max-height:46%;overflow:auto;z-index:5;background:#f3e6cc;border:2px solid #2f5a44;border-radius:8px;padding:.3rem;box-shadow:0 4px 14px #0007");
@@ -245,6 +247,12 @@ export function initRegion(app, env = {}) {
       if (first) {
         const rowH = first.getBoundingClientRect().height + 3, gt = grid.getBoundingClientRect().top - popup.getBoundingClientRect().top, avail = popup.getBoundingClientRect().height - gt - 2, rows = Math.max(1, Math.floor((avail + 3) / rowH));
         const full = popup.getBoundingClientRect().height; popup.style.bottom = "auto"; popup.style.boxSizing = "border-box"; popup.style.paddingBottom = "0"; popup.style.height = Math.min(full, Math.ceil(gt + rows * rowH - 3 + 2)) + "px";
+        if (grid.scrollHeight > 0 && popup.scrollHeight > popup.clientHeight + 2) { // overflow: a bottom fade plus a "+N more" line
+          const cue = css(doc.createElement("div"), "position:sticky;bottom:0;height:34px;margin-top:-34px;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;background:linear-gradient(to bottom,#f3e6cc00,#f3e6cc 85%);font-size:.75rem;color:#1f3a2c;padding-bottom:2px");
+          cue.dataset.more = "1"; popup.appendChild(cue);
+          const upd = () => { const pb = popup.getBoundingClientRect().bottom, n = [...grid.children].filter((e) => e.getBoundingClientRect().bottom > pb + 1).length; cue.textContent = n ? `+${n} more, scroll` : ""; cue.style.visibility = n ? "visible" : "hidden"; };
+          popup.addEventListener("scroll", upd); upd();
+        }
       }
     }
   }
