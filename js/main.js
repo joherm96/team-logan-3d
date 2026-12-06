@@ -92,8 +92,10 @@ async function boot() {
     camera.rotation.set(p.pitch || 0, p.yaw, 0, "YXZ");
   };
   const render = () => { applyCamera(); renderer.render(scene, camera); };
+  const chunkAt = () => { app.chunks.group.visible = app.mode.current !== "MAP"; /* the diorama map shows the plate, not the land */ const p = app.controls.pose(); app.chunks.update(p.x, p.z, app.world.tier || pick.tier, app.mode.overview() ? "overview" : "walk"); };
   app.tick = (dt) => {
     app.mode.update(dt);
+    if (app.chunks) chunkAt(); // land beyond the town (P3-10b): load/unload around the player before the feet are read
     app.controls.update(dt);
     if (app.interact && app.interact.update) app.interact.update(dt);
     app.world.update(dt);
@@ -144,6 +146,20 @@ async function boot() {
   });
   render();
   performance.mark("first-frame");
+  // P3-10b: the land beyond the town loads after the first frame (lazy), 12 chunk builds per update to spread the cost.
+  import("./world/chunks.js").then((m) => {
+    const chunks = m.createChunks({ maxBuilds: 12, budgetMs: flags.test ? Infinity : 6 });
+    scene.add(chunks.group);
+    app.chunks = chunks;
+    if (app.world && typeof app.world.register === "function") app.world.register({ setRig: (n) => chunks.setRig(n) }); // day ground for LANDING / MAP
+    // test/obs hook: __logan.ext("chunks")() -> counts; ("chunks")(x, z) also gives the mesh ground height there
+    if (app.hooks) app.hooks.register("chunks", (x, z) => ({
+      loaded: chunks.stats.loaded, tris: chunks.stats.tris, built: chunks.stats.built, disposed: chunks.stats.disposed,
+      far: camera.far, tier: app.world.tier || pick.tier, ground: Number.isFinite(x) ? chunks.groundAt(x, z) : null,
+      camY: camera.position.y, colliders: chunks.colliders.size, meshes: chunks.group.children.length,
+    }));
+    chunkAt();
+  }).catch((err) => console.error("chunks:", err));
   clearTimeout(slowTimer);
   setProgress(1);
   document.documentElement.classList.add("ready");
