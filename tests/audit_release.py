@@ -23,13 +23,16 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import release  # noqa: E402  (minify_js: size is measured on minified own JS)
+
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = ["index.html", ".nojekyll", "version.json", "js", "data", "archive", "vendor", "assets"]
 SKIP_DIRS = {".git", "node_modules", "__pycache__", "out"}
 TEXT_EXT = {".html", ".js", ".mjs", ".json", ".css", ".md", ".py", ".txt", ".svg", ".yml", ".yaml", ".toml", ".sh",
             ".cfg", ".ini", ".env", ""}
 
-OWN_JS_GZIP_MAX = 280_000  # temporary until minify (P3-20); was 260_000; K20 (raised Dec 5 by the lead to cover the rest of phase 3: ride, region map, solids, trails, ambient; was 230_000, before that 205_000; P3-20 should minify the release build and bring this back down): own JS <= 205 KB per-file gzip; phase 3 adds dialogue, train, landmarks, open world
+OWN_JS_GZIP_MAX = 205_000  # P3-20: measured on the minified release output (186,005 B) + ~10% headroom; unminified source is 274,068 B so audit the built dir, not the checkout; was 280_000 temporary, 260_000; K20 (raised Dec 5 by the lead to cover the rest of phase 3: ride, region map, solids, trails, ambient; was 230_000, before that 205_000; P3-20 should minify the release build and bring this back down): own JS <= 205 KB per-file gzip; phase 3 adds dialogue, train, landmarks, open world
 FILE_MAX = 50 * 1024 * 1024  # GitHub warning limit (plan 09 dependency 07)
 RUNTIME_MAX = 25 * 1024 * 1024  # plan 09: keep the total under about 25 MB
 
@@ -293,7 +296,12 @@ def own_js_gzip(root):
     total, per = 0, {}
     for rel in walk(root, ["js"]):
         if rel.endswith(".js"):
-            n = len(gzip.compress((Path(root) / rel).read_bytes(), compresslevel=9, mtime=0))
+            raw = (Path(root) / rel).read_text(encoding="utf-8")
+            try:  # the release minifies own JS (idempotent), so a checkout and a built dir measure the same
+                raw = release.minify_js(raw)
+            except ValueError:
+                pass
+            n = len(gzip.compress(raw.encode("utf-8"), compresslevel=9, mtime=0))
             per[rel] = n
             total += n
     return total, per

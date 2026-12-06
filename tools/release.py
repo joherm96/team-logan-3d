@@ -316,6 +316,169 @@ def copy_into(src, dst, names):
     return copied
 
 
+# ---- own-JS minifier (P3-20): comments and whitespace only, no renaming ---------------------------------------------
+_REGEX_AFTER_KW = {"return", "typeof", "instanceof", "in", "of", "new", "delete", "void", "throw", "case", "do", "else",
+                   "yield", "await"}
+_TIGHT = set("{}()[];,:=<>!&|*%^~")  # whitespace beside these is never needed (never touches + - / . ?)
+
+
+def minify_js(src):
+    """Strip comments and extra whitespace from ES-module source. Strings, template literals (with nested ${}), regex
+    literals and line breaks (ASI) are preserved; identifiers are never renamed. Raises ValueError on an unterminated
+    literal so the build fails instead of shipping broken code."""
+    out, i, n = [], 0, len(src)
+    stack = []        # brace depth markers for template ${ } nesting: each entry = open-brace count inside that ${
+    last = ""         # last significant token kind/text: "" start, "id:<word>", "num", "punct:<c>", "str"
+    pending_ws = False
+    pending_nl = False
+
+    def emit(tok, kind):
+        nonlocal pending_ws, pending_nl, last
+        if out:
+            if pending_nl:
+                out.append("\n")
+            elif pending_ws:
+                a, b = out[-1][-1], tok[0]
+                if not (a in _TIGHT or b in _TIGHT):
+                    out.append(" ")
+        out.append(tok)
+        pending_ws = pending_nl = False
+        last = kind
+
+    def regex_allowed():
+        if last in ("", "str"):
+            return last == ""
+        if last.startswith("id:"):
+            return last[3:] in _REGEX_AFTER_KW
+        if last == "num":
+            return False
+        return last[6:] not in (")", "]")
+
+    def template(i):
+        """Scan template text from i (after the backtick or a closing }); -> (text, new_i, hit_expr)."""
+        j = i
+        while j < n:
+            c = src[j]
+            if c == "\\":
+                j += 2
+            elif c == "`":
+                return src[i:j + 1], j + 1, False
+            elif c == "$" and src[j + 1:j + 2] == "{":
+                return src[i:j + 2], j + 2, True
+            else:
+                j += 1
+        raise ValueError("unterminated template literal")
+
+    while i < n:
+        c = src[i]
+        if c in " \t\r\f\v\u00a0\ufeff":
+            pending_ws = True
+            i += 1
+        elif c == "\n":
+            pending_nl = bool(out)
+            i += 1
+        elif c == "/" and src[i + 1:i + 2] == "/":
+            j = src.find("\n", i)
+            i = n if j < 0 else j
+            pending_ws = True
+        elif c == "/" and src[i + 1:i + 2] == "*":
+            j = src.find("*/", i + 2)
+            if j < 0:
+                raise ValueError("unterminated block comment")
+            if "\n" in src[i:j]:
+                pending_nl = bool(out)
+            pending_ws = True
+            i = j + 2
+        elif c in "\"'":
+            j = i + 1
+            while j < n and src[j] != c:
+                if src[j] == "\\":
+                    j += 2
+                    continue
+                if src[j] == "\n":
+                    raise ValueError("newline in string literal")
+                j += 1
+            if j >= n:
+                raise ValueError("unterminated string")
+            emit(src[i:j + 1], "str")
+            i = j + 1
+        elif c == "`":
+            text, i, expr = template(i + 1)
+            emit("`" + text, "str")
+            if expr:
+                stack.append(0)
+                last = "punct:{"
+        elif c == "/" and regex_allowed():
+            j, in_class = i + 1, False
+            while j < n:
+                d = src[j]
+                if d == "\\":
+                    j += 1
+                elif d == "\n":
+                    raise ValueError("newline in regex literal")
+                elif d == "[":
+                    in_class = True
+                elif d == "]":
+                    in_class = False
+                elif d == "/" and not in_class:
+                    break
+                j += 1
+            if j >= n:
+                raise ValueError("unterminated regex")
+            j += 1
+            while j < n and (src[j].isalnum() or src[j] in "_$"):
+                j += 1
+            emit(src[i:j], "str")
+            i = j
+        elif c.isalpha() or c in "_$\\" or ord(c) > 127:
+            j = i + 1
+            while j < n and (src[j].isalnum() or src[j] in "_$\\" or ord(src[j]) > 127):
+                j += 1
+            emit(src[i:j], "id:" + src[i:j])
+            i = j
+        elif c.isdigit() or (c == "." and src[i + 1:i + 2].isdigit()):
+            j = i + 1
+            while j < n and (src[j].isalnum() or src[j] in "_." or (src[j] in "+-" and src[j - 1] in "eE" and not src[i:j].lower().startswith(("0x", "0b", "0o")))):
+                j += 1
+            emit(src[i:j], "num")
+            i = j
+        else:
+            if c == "{" and stack:
+                stack[-1] += 1
+            elif c == "}" and stack:
+                if stack[-1] == 0:
+                    stack.pop()
+                    text, i, expr = template(i + 1)
+                    emit("}" + text, "str")
+                    if expr:
+                        stack.append(0)
+                        last = "punct:{"
+                    continue
+                stack[-1] -= 1
+            # keep + + / - - / ++ + apart: operators are emitted one char at a time, so a pending space between two of
+            # them is preserved by emit() (+ - are not in _TIGHT); two adjacent chars with no space merge naturally.
+            emit(c, "punct:" + c)
+            i += 1
+    if stack:
+        raise ValueError("unterminated template expression")
+    return "".join(out) + "\n"
+
+
+def minify_tree(root):
+    """Minify every own .js/.mjs under root/js in place (the output tree only). -> (files, bytes_before, bytes_after)."""
+    n = before = after = 0
+    for p in sorted((Path(root) / "js").rglob("*")):
+        if p.suffix in (".js", ".mjs") and p.is_file():
+            raw = p.read_text(encoding="utf-8")
+            try:
+                m = minify_js(raw)
+            except ValueError as e:
+                raise ReleaseError(f"minify {p}: {e}")
+            p.write_text(m, encoding="utf-8")
+            n, before, after = n + 1, before + len(raw.encode()), after + len(m.encode())
+    return n, before, after
+
+
 def build_stage(src, stage, target=None, pre=None):
     """-> (deleted_old_root_entries, stub_pages)."""
     deleted = []
