@@ -77,7 +77,7 @@ export function initHud(app, env = {}) {
   back.textContent = "Back to town";
   back.setAttribute("aria-keyshortcuts", "B");
   back.hidden = true;
-  back.addEventListener("click", () => { if (app.bus && app.bus.emit) app.bus.emit("town:back", {}); });
+  back.addEventListener("click", () => { back.hidden = true; if (app.bus && app.bus.emit) app.bus.emit("town:back", {}); });
   root.append(card, count, toastEl, back);
   doc.body.appendChild(root);
 
@@ -129,6 +129,7 @@ export function initHud(app, env = {}) {
 
   function toast(text, ms = 2600) {
     if (!text) return;
+    if (/^Back at the gate/.test(String(text))) back.hidden = true; // the walk home just finished: the button goes with it
     toastEl.textContent = String(text);
     toastEl.hidden = false;
     if (timer && win) win.clearTimeout(timer);
