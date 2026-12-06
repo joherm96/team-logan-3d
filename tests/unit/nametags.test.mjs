@@ -343,3 +343,16 @@ test("overlap: a farther quoted card gives way to a nearer one (name only, quote
   assert.equal(lab(nt, "host-neve").quote, q);
   assert.ok(s.filter((l) => l.quoteShown).length >= 1);
 });
+
+test("a tag whose figure is beyond the fog far distance is hidden; inside it, shown", () => {
+  const { nt, app } = harness("WALK", { x: 0, z: 566, yaw: 0, pitch: 0 });
+  app.three.scene = { fog: { far: 320 } };
+  nt.update(0.3, { mode: "WALK" });
+  const far = nt.state().labels.filter((l) => l.dist > 320);
+  assert.ok(far.length >= 1 && far.every((l) => l.dist > 450), "hosts are about 500 m away");
+  for (const l of far) assert.equal(l.shown, false, l.id + " is fogged out at " + Math.round(l.dist) + " m");
+  nt.update(0.3, { mode: "WALK" });
+  app.three.scene.fog.far = 900; // day rig: fog far 900 shows them again
+  nt.update(0.3, { mode: "WALK" });
+  assert.ok(nt.state().labels.some((l) => l.dist > 450 && l.shown), "visible inside the fog distance");
+});

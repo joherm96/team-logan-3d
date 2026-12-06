@@ -1,5 +1,5 @@
 // js/ui/nametags.js (P3-09a): always-on NAME labels over the six teammate hosts, so the player can find them.
-// Visible at ANY distance in town, but only in line of sight: a 2D segment (camera -> host) tested against the building
+// Visible at any distance inside the fog far distance (read from app.three.scene.fog; farther figures are hidden by fog), but only in line of sight: a 2D segment (camera -> host) tested against the building
 // footprints (layout.colliders(), rect shapes) a few times a second. WALK only: hidden on the landing, in MAP, READER, TALK, RIDE.
 // One DOM card per host, in one layer ("overhead", z 45, app.ui.mount), pointer-events none, aria-hidden.
 // P3-09b: the same card carries an approved QUOTE under the name (name, then quote, then a small source line "Build 3" / "Journal").
@@ -239,6 +239,8 @@ export function initNametags(app, env = {}) {
     cam.x = pose.x; cam.z = pose.z; cam.yaw = pose.yaw || 0; cam.pitch = pose.pitch || 0;
     cam.y = app.controls && typeof app.controls.cameraY === "function" ? app.controls.cameraY() : 1.6;
     if (c3) { cam.fov = c3.fov || 70; cam.aspect = c3.aspect || cam.aspect; }
+    const fog = app.three && app.three.scene && app.three.scene.fog;
+    const sight = fog && Number.isFinite(fog.far) ? fog.far : Infinity; // a figure beyond the fog far distance (tier-dependent) is not in sight
     acc += dt || 0;
     const retest = acc >= OCCLUSION_EVERY;
     if (retest) acc = 0;
@@ -252,11 +254,11 @@ export function initNametags(app, env = {}) {
       e.onScreen = proj.inView;
       e.sx = proj.x; e.sy = proj.y;
       e.fs = Math.round(fontPx(e.dist) * 2) / 2;
-      const visible = !e.occluded && e.id !== promptId;
+      const visible = e.dist <= sight && !e.occluded && e.id !== promptId;
       const near = e.quotes.length > 0 && quoteNear(e.dist, e.qOn) && (e.qOn || visible);
       if (near !== e.qOn) setQuoteOn(e, near);
       else if (e.pending && e.qOn && visible) announce(e, sourceLabel(e.quote));
-      e.want = e.onScreen && !e.occluded && e.id !== promptId; // the prompted host already shows its name in the prompt card
+      e.want = e.onScreen && e.dist <= sight && !e.occluded && e.id !== promptId; // the prompted host already shows its name in the prompt card
     }
     // nearest first; a farther label that would overlap a nearer one is nudged up (declutter)
     byDist.sort(byDistance);
