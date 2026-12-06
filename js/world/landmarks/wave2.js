@@ -337,6 +337,18 @@ export function buildFort() {
     put(row===0 ? conform(log,0.05) : log);
     if(row===0) feet.push([px,pz-0.7]);
   }
+  // Light: the cook fire gets an ember bed, layered flames and drifting sparks; lit lanterns and two lit windows warm the yard (bright vertex colours, same mesh).
+  { const fx = x + 3.5, fz = z + 2.5, fy = at(fx, fz);
+    put(box(0.62, 0.1, 0.62, fx, fy + 0.04, fz, 0xff5a1a, 0.4));
+    for (const [r, h, dx, dz, c] of [[0.3, 0.75, 0, 0, 0xff7a20], [0.2, 1.05, 0.08, -0.05, 0xffc040], [0.11, 0.7, -0.04, 0.06, 0xfff4a8]]) put(mound(r, h, 6, fx + dx, fy + 0.14, fz + dz, c));
+    for (const [dx, dy, dz] of [[0.2, 1.3, 0.1], [-0.15, 1.6, -0.2], [0.05, 1.9, 0.15]]) put(box(0.05, 0.05, 0.05, fx + dx, fy + dy, fz + dz, 0xffb040, dy));
+    const FL = 0x5a4a38, lit = (lx, ly, lz) => { put(box(0.22, 0.06, 0.22, lx, ly - 0.02, lz, DARKW)); put(box(0.15, 0.24, 0.15, lx, ly - 0.26, lz, 0xffd870)); put(box(0.2, 0.04, 0.2, lx, ly - 0.3, lz, DARKW)); };
+    const by = at(x + 6, z - 3.96); // barracks front (door and two windows) and its lit panes
+    for (const u of [-1.0, 1.0]) { put(box(0.06, 0.4, 0.06, x + 6 + u, by + 2.15, z - 3.9, FL)); put(box(0.06, 0.06, 0.3, x + 6 + u, by + 2.38, z - 3.78, FL)); lit(x + 6 + u, by + 2.38, z - 3.7); }
+    for (const u of [-2.4, 2.4]) put(box(0.6, 0.46, 0.04, x + 6 + u, by + 1.2, z - 3.92, 0xffc860));
+    for (const gx of [x - G, x + G]) { const gy = at(gx, z + H); put(box(0.06, 0.06, 0.4, gx, gy + 3.1, z + H - 0.35, FL)); lit(gx, gy + 3.1, z + H - 0.55); } // gate posts, inner face
+    for (const [px, pz] of [[x - 8.4 + 1.9, z - 8.3 + 2.1], [x - 8.4 + 1.9, z - 0.2 + 2.1]]) { const ty = at(px, pz); put(post(0.04, 0.05, 1.9, 5, px, ty, pz, DARKW)); lit(px, ty + 1.9, pz); feet.push([px, pz]); } // tent poles
+  }
   pcs.push(piece('camp-quarters-and-stores',camp,x,z,groundMin(feet)-0.05,feet));
   return pcs;
 }
