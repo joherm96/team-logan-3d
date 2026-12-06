@@ -39,10 +39,23 @@ export function createCollision(colliders, area, opts = {}) {
   const list = colliders.map((c) => ({ c, b: boundsOf(c), id: c.id }));
   // P3-10b: opts.register() -> chunks.js collider register (or null). Its near() colliders join the scan; the own list stays.
   const regOf = typeof opts.register === "function" ? opts.register : () => null;
+  const entryOf = new WeakMap(); // register collider -> its {c, b, id} entry, built once
+  const scratch = [], regScratch = [];
   const cand = (x, z, r) => {
     const reg = regOf();
     if (!reg || !reg.size) return list;
-    return list.concat(reg.near(x, z, r).map((c) => ({ c, b: boundsOf(c), id: c.id })));
+    let hits;
+    if (typeof reg.nearInto === "function") hits = reg.nearInto(x, z, r, regScratch);
+    else hits = reg.near(x, z, r);
+    scratch.length = 0;
+    for (let i = 0; i < list.length; i++) scratch.push(list[i]);
+    for (let i = 0; i < hits.length; i++) {
+      const c = hits[i];
+      let e = entryOf.get(c);
+      if (!e) entryOf.set(c, (e = { c, b: boundsOf(c), id: c.id }));
+      scratch.push(e);
+    }
+    return scratch;
   };
   const dyn = new Map(); // id -> entry (also in `list`)
   const [x0, x1] = box ? box.x : [-Infinity, Infinity];

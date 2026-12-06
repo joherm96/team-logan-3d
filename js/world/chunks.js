@@ -132,6 +132,8 @@ export function createColliderRegister(cell = 32) {
     return out;
   };
   const hit = (e, x, z, r) => Math.hypot(x - e.b.x, z - e.b.z) <= e.b.r + r + 0.05;
+  const seenScratch = new Set(), hitScratch = [];
+  const bySeq = (p, q) => p.seq - q.seq;
   const reg = {
     add(id, c) {
       if (entries.has(id)) reg.remove(id);
@@ -155,6 +157,19 @@ export function createColliderRegister(cell = 32) {
         if (a) for (const e of a) if (!seen.has(e)) { seen.add(e); if (hit(e, x, z, r)) out.push(e); }
       }
       return out.sort((p, q) => p.seq - q.seq).map((e) => e.c);
+    },
+    /** Like near() but fills the caller's `out` (cleared first, no per-call arrays) and returns it. */
+    nearInto(x, z, r, out) {
+      seenScratch.clear(); hitScratch.length = 0; out.length = 0;
+      const reach = r + 0.05;
+      const x0 = Math.floor((x - reach) / cell), x1 = Math.floor((x + reach) / cell), z0 = Math.floor((z - reach) / cell), z1 = Math.floor((z + reach) / cell);
+      for (let i = x0; i <= x1; i++) for (let j = z0; j <= z1; j++) {
+        const a = grid.get(i + "," + j);
+        if (a) for (const e of a) if (!seenScratch.has(e)) { seenScratch.add(e); if (hit(e, x, z, r)) hitScratch.push(e); }
+      }
+      if (hitScratch.length > 1) hitScratch.sort(bySeq);
+      for (let i = 0; i < hitScratch.length; i++) out.push(hitScratch[i].c);
+      return out;
     },
     nearLinear(x, z, r = 0) {
       return [...entries.values()].filter((e) => hit(e, x, z, r)).sort((p, q) => p.seq - q.seq).map((e) => e.c);
