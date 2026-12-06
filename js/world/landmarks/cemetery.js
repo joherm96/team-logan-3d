@@ -9,7 +9,8 @@ const WHITE = 0xd2cec2, STONE = 0x7a7a76, FENCE = 0x6a5e50, DEAD = 0x3e362e;
 export function buildCemetery() {
   const pcs = [], R = rng(77), { x: cx, z: cz, half: H } = CEMETERY;
   const at = (x, z) => heightAt(x, z) - 0.05;
-  const posts = [[-H, -H], [-H / 2, -H], [0, -H], [H / 2, -H], [H, -H], [H, 0], [H, H], [H / 2, H], [-H / 2, H], [-H, H], [-H, 0], [-H, -H / 2]]; // gate gap on the south side at x 0
+  // Posts sit at the corners and quarter points only: a post at the middle of the north, east or west side is the one spot a visitor standing 1 m outside the fence in front of the yard has dead centre, where it filled the view as a lantern-lit peach block (tour finding). Gate gap on the south side at x 0.
+  const posts = [[-H, -H], [-H / 2, -H], [H / 2, -H], [H, -H], [H, -H / 2], [H, H / 2], [H, H], [H / 2, H], [-H / 2, H], [-H, H], [-H, H / 2], [-H, -H / 2]];
   const geos = [], foot = [];
   posts.forEach(([u, v]) => { const x = cx + u, z = cz + v, y = at(x, z); foot.push([x, z]); geos.push(box(0.22, 1.3, 0.22, x, y, z, FENCE)); });
   [[0, -H, 2 * H, 0.1], [H, 0, 0.1, 2 * H], [-H, 0, 0.1, 2 * H]].forEach(([u, v, w, d]) => { // rails along the north, east and west sides, hung on the posts

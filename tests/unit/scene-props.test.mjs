@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { heightAt } from "../../js/world/height.js";
-import { buildScenes, SCENE_BUDGET, buildHaltScene } from "../../js/world/landmarks/scenes.js";
+import { buildScenes, SCENE_BUDGET, buildHaltScene, MAZE_SCENE } from "../../js/world/landmarks/scenes.js";
 import { HALT_CARDS, layoutHalts } from "../../js/train/halts.js";
 import { createRoute } from "../../js/train/route.js";
 import { tris } from "../../js/world/landmarks/parts.js";
@@ -55,4 +55,24 @@ test("each of the 5 halts besides Sweetwater has a scene prop group on the groun
 
 test("scenes carry no figures or gore: only props", () => {
   for (const { piece } of buildScenes()) assert.ok(!/figure|head|body|corpse/i.test(piece.name));
+});
+
+test("maze-hill scene props read at the 8 m tour standoff: box 0.8 m wide, shovel and cross tall", () => {
+  const p = buildScenes().find((s) => s.id === "maze-hill").piece, bb = (g) => { g.computeBoundingBox(); return g.boundingBox; };
+  assert.ok(MAZE_SCENE.boxW >= 0.7, "box width constant");
+  const box0 = bb(p.geos[0]);
+  assert.ok(box0.max.x - box0.min.x >= 0.9 && box0.max.y - box0.min.y >= 0.28, "box geometry is wider than 0.9 m on its rotated footprint and 0.28 m tall");
+  const top = Math.max(...p.geos.map((g) => bb(g).max.y)), bottom = Math.min(...p.geos.map((g) => bb(g).min.y));
+  assert.ok(top - bottom >= 1.7, `props stand at least 1.7 m tall, got ${(top - bottom).toFixed(2)}`);
+});
+
+test("cemetery set has no emissive/glow piece and no fence post at the middle of the north, east or west side (tour: peach block at 8 m)", async () => {
+  const { buildCemetery, CEMETERY } = await import("../../js/world/landmarks/cemetery.js");
+  const pcs = buildCemetery();
+  assert.ok(pcs.every((p) => !p.glow && !p.emissive), "no glow piece");
+  const fence = pcs.find((p) => p.name === "fence"), { x, z, half } = CEMETERY;
+  for (const [mx, mz] of [[x, z - half], [x + half, z], [x - half, z]]) {
+    const near = fence.foot.filter(([fx, fz]) => Math.hypot(fx - mx, fz - mz) < 1.5);
+    assert.equal(near.length, 0, `fence post near the side midpoint ${mx},${mz}`);
+  }
 });
