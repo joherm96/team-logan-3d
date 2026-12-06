@@ -27,6 +27,10 @@ export const QUOTE_SHOW = 12; // m: the quote appears at or inside this distance
 export const QUOTE_HIDE = 14; // m: ... and disappears only beyond this one (hysteresis)
 export const ANNOUNCE_GAP = 60; // s: minimum time between two announcements for the same host
 export const ANNOUNCE_GAP_ANY = 4; // s: and between any two announcements
+export const MAX_TAGS = 6; // most tags on screen at once (desktop)
+export const MAX_TAGS_NARROW = 4; // ... when the viewport is narrower than NARROW_PX
+export const NARROW_PX = 700;
+export const FAR_TAG = 18; // m: cast tags beyond this render smaller and dimmer
 const TAIL = 0.6; // m: the test stops this far short of the host, so a host standing against a wall is not hidden by it
 const MIN_DEPTH = 0.3;
 
@@ -40,6 +44,7 @@ const CSS = `
   background: rgba(20,14,10,.78); border: 1px solid rgba(255,192,98,.4); border-radius: 4px; text-shadow: 0 1px 2px #000;
   opacity: 0; will-change: transform; pointer-events: none; transition: opacity ${FADE_SECONDS}s linear; }
 .nt-card[data-shown="1"] { opacity: 1; }
+.nt-card[data-far="1"] { filter: brightness(.62); }
 .nt-card[data-quote="1"] { max-width: none; }
 .nt-quote { display: block; box-sizing: border-box; width: 260px; max-width: 70vw; margin: .2em auto 0; padding-top: .25em; border-top: 1px solid rgba(255,192,98,.25);
   font-style: italic; font-size: 15px; line-height: 1.3; letter-spacing: .01em; white-space: normal; }
@@ -291,7 +296,8 @@ export function initNametags(app, env = {}) {
       projectPoint(cam, e.x, NAME_Y + e.gy, e.z, view, proj);
       e.onScreen = proj.inView;
       e.sx = proj.x; e.sy = proj.y;
-      e.fs = Math.round(fontPx(e.dist) * 2) / 2;
+      e.far = e.cast && e.dist > FAR_TAG;
+      e.fs = Math.round((e.far ? Math.max(11, fontPx(e.dist) * 0.85) : fontPx(e.dist)) * 2) / 2;
       const visible = e.dist <= sight && !e.occluded && e.id !== promptId;
       const near = e.quotes.length > 0 && quoteNear(e.dist, e.qOn) && (e.qOn || visible);
       if (near !== e.qOn) setQuoteOn(e, near);
@@ -301,9 +307,10 @@ export function initNametags(app, env = {}) {
     // nearest first; a farther label that would overlap a nearer one is nudged up (declutter)
     byDist.sort(byDistance);
     let n = 0;
+    const cap = view.w < NARROW_PX ? MAX_TAGS_NARROW : MAX_TAGS;
     for (let i = 0; i < byDist.length; i++) {
       const e = byDist[i];
-      if (!e.want) { hide(e); continue; }
+      if (!e.want || n >= cap) { hide(e); continue; }
       if (e.w === 0 || e.fs !== e.px) { // measure only when the font size changed
         if (e.el && e.el.style) e.el.style.fontSize = e.fs + "px";
         e.px = e.fs;
@@ -321,6 +328,11 @@ export function initNametags(app, env = {}) {
       showQuote(e, q);
       const w = q ? e.wQ : e.wN, hgt = q ? e.hQ : e.hN;
       let y = q ? Math.max(sy, hgt + 6) : sy;
+      if (e.cast) { // a cast tag that would touch a nearer tag is dropped, not nudged
+        let hit = false;
+        for (let k = 0; k < n && !hit; k++) if (overlaps(placed[k], x - w / 2, y - hgt, x + w / 2, y)) hit = true;
+        if (hit) { hide(e); continue; }
+      }
       for (let pass = 0; pass < n && !q; pass++) {
         let moved = false;
         for (let k = 0; k < n; k++) if (overlaps(placed[k], x - w / 2, y - hgt, x + w / 2, y)) { y = placed[k].y0 - 2; moved = true; }
@@ -332,6 +344,8 @@ export function initNametags(app, env = {}) {
         e.tx = x; e.ty = y;
         e.el.style.transform = "translate(" + x + "px," + y + "px) translate(-50%,-100%)";
       }
+      const farV = e.far ? "1" : "0";
+      if (e.el && e.el.dataset && e.el.dataset.far !== farV) e.el.dataset.far = farV;
       if (!e.shown) { e.shown = true; if (e.el) e.el.dataset.shown = "1"; }
     }
   }
@@ -410,7 +424,7 @@ export function initNametags(app, env = {}) {
     /** For tests and later quote wiring. */
     state: () => ({
       walking,
-      labels: entries.map((e) => ({ id: e.id, name: e.name, season: e.season, cast: e.cast, quote: e.quote ? e.quote.text : null, quoteOn: e.qOn, quoteShown: !!(e.qOn && e.qDisp && e.shown), shown: e.shown, occluded: e.occluded, onScreen: e.onScreen, x: e.sx, y: e.sy, fontPx: e.fs, dist: e.dist })),
+      labels: entries.map((e) => ({ id: e.id, name: e.name, season: e.season, cast: e.cast, quote: e.quote ? e.quote.text : null, quoteOn: e.qOn, quoteShown: !!(e.qOn && e.qDisp && e.shown), shown: e.shown, occluded: e.occluded, onScreen: e.onScreen, x: e.sx, y: e.sy, rx: e.tx, ry: e.ty, rw: e.qDisp ? e.wQ : e.wN, rh: e.qDisp ? e.hQ : e.hN, far: !!e.far, fontPx: e.fs, dist: e.dist })),
     }),
     /** Measures n calls of update() on the current pose: {ms: total, perCall: ms}. For the perf check (t42), not used by the game. */
     bench(n = 600) {
