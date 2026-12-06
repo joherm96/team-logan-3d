@@ -53,8 +53,12 @@ if loop >= 2 -> loop_back
 Armistice: "Told you. Hector says be polite."
   * "Still doing the job?" -> duty
   * "How's the horse?" -> horse
+  * "Where did you get that tattoo?" -> ink
   * (leave)
 
 == loop_back ==
 Armistice: "Same road again. Doesn't matter. The work's the same either way."
-  * "Right." -> end
+  * "Do you always do what Hector says?" -> duty
+  * "Where's your horse?" -> horse
+  * "Where did you get that tattoo?" -> ink
+  * (leave)

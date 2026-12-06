@@ -55,8 +55,12 @@ if loop >= 2 -> loop_back
 Hale: "Back again. Have you worked out who's really in charge?"
   * "You are." -> need
   * "The workers." -> depend
+  * "Who are you?" -> who
   * (leave)
 
 == loop_back ==
 Hale: "We keep landing in the same chair. I'd take that as a compliment."
-  * "It wasn't." -> end
+  * "Who are you?" -> who
+  * "What do you do here?" -> job
+  * "You look pleased." -> pleased
+  * (leave)

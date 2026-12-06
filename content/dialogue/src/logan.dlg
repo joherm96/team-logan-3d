@@ -55,8 +55,12 @@ if loop >= 2 -> loop_back
 Logan: "Still sober? Disappointing."
   * "Do manners matter?" -> manners
   * "How's William?" -> friend
+  * "Why are you so rude?" -> rude
   * (leave)
 
 == loop_back ==
 Logan: "Logan, huh? Great name. Terrible team."
-  * "Ha." -> end
+  * "Do manners matter here?" -> manners
+  * "Why are you so rude?" -> rude
+  * "Is William your friend?" -> friend
+  * (leave)

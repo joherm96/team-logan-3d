@@ -339,6 +339,13 @@
      "set": []
     },
     {
+     "text": "What is it you do all day?",
+     "to": "days",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
      "text": "(leave)",
      "to": "end",
      "open": null,
@@ -363,13 +370,27 @@
    "replies": [
     {
      "text": "A little like you.",
-     "to": "end",
+     "to": "days",
      "open": null,
      "thinker": null,
      "set": []
     },
     {
      "text": "Someone else, maybe.",
+     "to": "choice",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "Just passing through.",
+     "to": "passing",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "(leave)",
      "to": "end",
      "open": null,
      "thinker": null,
@@ -392,7 +413,28 @@
    ],
    "replies": [
     {
-     "text": "Maybe it does.",
+     "text": "What is it you do all day?",
+     "to": "days",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "Do you ever get to choose what comes next?",
+     "to": "choice",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "What lies past the ridge?",
+     "to": "passing",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "(leave)",
      "to": "end",
      "open": null,
      "thinker": null,

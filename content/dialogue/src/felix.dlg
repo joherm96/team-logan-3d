@@ -62,8 +62,12 @@ if loop >= 2 -> loop_back
 Felix: "You again. Still thinking about the parts?"
   * "A bit." -> strange
   * "What do you fix most?" -> job
+  * "Do they feel it when you fix them?" -> feel
   * (leave)
 
 == loop_back ==
 Felix: "Round and round. Like a good bearing, I suppose. Go on, I've got a wrist waiting."
-  * "Right. Bye." -> end
+  * "What do you do here?" -> job
+  * "Do they feel it when you fix them?" -> feel
+  * "Is it ever strange, this work?" -> strange
+  * (leave)

@@ -62,13 +62,19 @@ if loop >= 2 -> loop_back
 Teddy: "You're back. I was just thinking about that maze again."
   * "Tell me about the maze." -> maze
   * "Do you work, or serve?" -> work
+  * "Tell me about a choice you made." -> choice
   * (leave)
 
 == thanks ==
 Teddy: "You went and read about it. Did it feel more like a plan, or a trap?"
-  * "Both, a little." -> end
-  * "A plan." -> end
+  * "Both, a little." -> work
+  * "A plan." -> choice
+  * "What is your plan?" -> plan
+  * (leave)
 
 == loop_back ==
 Teddy: "Same road, same hat. I keep wondering who decided that."
-  * "Me too." -> end
+  * "Do you work for anyone?" -> work
+  * "Tell me about a choice you made." -> choice
+  * "What is your plan?" -> plan
+  * (leave)

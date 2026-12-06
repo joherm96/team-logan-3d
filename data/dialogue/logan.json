@@ -308,6 +308,13 @@
      "set": []
     },
     {
+     "text": "Why are you so rude?",
+     "to": "rude",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
      "text": "(leave)",
      "to": "end",
      "open": null,
@@ -331,7 +338,28 @@
    ],
    "replies": [
     {
-     "text": "Ha.",
+     "text": "Do manners matter here?",
+     "to": "manners",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "Why are you so rude?",
+     "to": "rude",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "Is William your friend?",
+     "to": "friend",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "(leave)",
      "to": "end",
      "open": null,
      "thinker": null,

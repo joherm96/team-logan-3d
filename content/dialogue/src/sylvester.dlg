@@ -56,8 +56,12 @@ if loop >= 2 -> loop_back
 Sylvester: "Back. What now?"
   * "More about pain." -> hurt
   * "About the job." -> job
+  * "You don't like company much." -> company
   * (leave)
 
 == loop_back ==
 Sylvester: "We've done this loop. I have wiring to fix. Go."
-  * "Going." -> end
+  * "What do you do down here?" -> job
+  * "You don't like company much." -> company
+  * "Do the hosts hurt?" -> hurt
+  * (leave)

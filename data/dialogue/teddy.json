@@ -346,6 +346,13 @@
      "set": []
     },
     {
+     "text": "Tell me about a choice you made.",
+     "to": "choice",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
      "text": "(leave)",
      "to": "end",
      "open": null,
@@ -370,13 +377,27 @@
    "replies": [
     {
      "text": "Both, a little.",
-     "to": "end",
+     "to": "work",
      "open": null,
      "thinker": null,
      "set": []
     },
     {
      "text": "A plan.",
+     "to": "choice",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "What is your plan?",
+     "to": "plan",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "(leave)",
      "to": "end",
      "open": null,
      "thinker": null,
@@ -399,7 +420,28 @@
    ],
    "replies": [
     {
-     "text": "Me too.",
+     "text": "Do you work for anyone?",
+     "to": "work",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "Tell me about a choice you made.",
+     "to": "choice",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "What is your plan?",
+     "to": "plan",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "(leave)",
      "to": "end",
      "open": null,
      "thinker": null,

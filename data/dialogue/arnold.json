@@ -338,6 +338,13 @@
      "set": []
     },
     {
+     "text": "Who are you?",
+     "to": "who",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
      "text": "(leave)",
      "to": "end",
      "open": null,
@@ -361,7 +368,28 @@
    ],
    "replies": [
     {
-     "text": "Maybe.",
+     "text": "Who are you?",
+     "to": "who",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "Are you really here?",
+     "to": "here",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "What are you listening to?",
+     "to": "voice",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "(leave)",
      "to": "end",
      "open": null,
      "thinker": null,

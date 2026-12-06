@@ -60,8 +60,12 @@ if loop >= 2 -> loop_back
 Lawrence: "Heads again. Told you."
   * "About reading again." -> read
   * "Where's the road go?" -> road
+  * "Can I buy a coin from you?" -> coin
   * (leave)
 
 == loop_back ==
 Lawrence: "Same crate, same coin. I'm the one thing around here that stays put."
-  * "Same." -> end
+  * "Is not reading really an advantage?" -> read
+  * "Where does this road go?" -> road
+  * "Can I buy a coin from you?" -> coin
+  * (leave)

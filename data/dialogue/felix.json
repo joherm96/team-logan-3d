@@ -352,6 +352,13 @@
      "set": []
     },
     {
+     "text": "Do they feel it when you fix them?",
+     "to": "feel",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
      "text": "(leave)",
      "to": "end",
      "open": null,
@@ -375,7 +382,28 @@
    ],
    "replies": [
     {
-     "text": "Right. Bye.",
+     "text": "What do you do here?",
+     "to": "job",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "Do they feel it when you fix them?",
+     "to": "feel",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "Is it ever strange, this work?",
+     "to": "strange",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "(leave)",
      "to": "end",
      "open": null,
      "thinker": null,

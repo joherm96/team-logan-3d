@@ -315,6 +315,13 @@
      "set": []
     },
     {
+     "text": "Do you rob everyone who comes through?",
+     "to": "rob",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
      "text": "(leave)",
      "to": "end",
      "open": null,
@@ -338,7 +345,28 @@
    ],
    "replies": [
     {
-     "text": "Same.",
+     "text": "Do you rob everyone who comes through?",
+     "to": "rob",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "What are you looking at?",
+     "to": "look",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "Where do I go from here?",
+     "to": "pass",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "(leave)",
      "to": "end",
      "open": null,
      "thinker": null,

@@ -51,8 +51,12 @@ if loop >= 2 -> loop_back
 James Delos: "You again. Come to ask more questions about me?"
   * "About changing." -> change
   * "About the company." -> built
+  * "Are you well?" -> well
   * (leave)
 
 == loop_back ==
 James Delos: "I'm repeating myself, I think. Odd. I always thought I would be consistent."
-  * "Goodbye, sir." -> end
+  * "You built the park?" -> built
+  * "Are you well?" -> well
+  * "Do you have children?" -> son
+  * (leave)

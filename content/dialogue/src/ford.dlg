@@ -61,8 +61,12 @@ if loop >= 2 -> loop_back
 Dr. Ford: "Back again. Good. Have you decided whether freedom is a gift or a risk?"
   * "A gift." -> power
   * "A risk." -> cruel
+  * "Who are you?" -> who
   * (leave)
 
 == loop_back ==
 Dr. Ford: "We keep circling the same garden, you and I. I don't mind. Gardens are for that."
-  * "Fair enough." -> end
+  * "Who are you?" -> who
+  * "What is this place?" -> place
+  * "Why build all this?" -> why
+  * (leave)

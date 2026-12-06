@@ -345,6 +345,13 @@
      "set": []
     },
     {
+     "text": "Who are you?",
+     "to": "who",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
      "text": "(leave)",
      "to": "end",
      "open": null,
@@ -368,7 +375,28 @@
    ],
    "replies": [
     {
-     "text": "Fair enough.",
+     "text": "Who are you?",
+     "to": "who",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "What is this place?",
+     "to": "place",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "Why build all this?",
+     "to": "why",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "(leave)",
      "to": "end",
      "open": null,
      "thinker": null,

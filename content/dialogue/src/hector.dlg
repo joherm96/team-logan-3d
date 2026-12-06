@@ -55,8 +55,12 @@ if loop >= 2 -> loop_back
 Hector: "Back again. Has the fear got any easier?"
   * "A little." -> afraid
   * "Where to now?" -> ride
+  * "Is this town yours?" -> town
   * (leave)
 
 == loop_back ==
 Hector: "Same dust, same road. I'd say that frightens me more than the other thing."
-  * "Me too." -> end
+  * "Are you afraid of anything?" -> afraid
+  * "Where are you riding?" -> ride
+  * "Is this town yours?" -> town
+  * (leave)

@@ -315,6 +315,13 @@
      "set": []
     },
     {
+     "text": "What do you do here?",
+     "to": "work",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
      "text": "(leave)",
      "to": "end",
      "open": null,
@@ -338,7 +345,28 @@
    ],
    "replies": [
     {
-     "text": "Maybe both.",
+     "text": "Are you the same woman you were yesterday?",
+     "to": "same",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "Can I help with that?",
+     "to": "help",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "What do you do here?",
+     "to": "work",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "(leave)",
      "to": "end",
      "open": null,
      "thinker": null,

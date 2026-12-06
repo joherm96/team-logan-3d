@@ -61,13 +61,19 @@ if loop >= 2 -> loop_back
 Dolores: "Well, hello again. The hens are no more interesting than before, I'm afraid."
   * "Do you still wonder about the ridge?" -> pick
   * "Do you choose any of this?" -> choice
+  * "What is it you do all day?" -> days
   * (leave)
 
 == thanks ==
 Dolores: "You read something on a servant and her work. Did it sound like me, or like someone else?"
-  * "A little like you." -> end
-  * "Someone else, maybe." -> end
+  * "A little like you." -> days
+  * "Someone else, maybe." -> choice
+  * "Just passing through." -> passing
+  * (leave)
 
 == loop_back ==
 Dolores: "You keep coming round, same as I do. Maybe that tells us both something."
-  * "Maybe it does." -> end
+  * "What is it you do all day?" -> days
+  * "Do you ever get to choose what comes next?" -> choice
+  * "What lies past the ridge?" -> passing
+  * (leave)

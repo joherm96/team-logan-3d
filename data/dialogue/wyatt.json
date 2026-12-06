@@ -285,6 +285,13 @@
      "set": []
     },
     {
+     "text": "Are you here to hurt people?",
+     "to": "hurt",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
      "text": "(leave)",
      "to": "end",
      "open": null,
@@ -308,7 +315,28 @@
    ],
    "replies": [
     {
-     "text": "Moving.",
+     "text": "Who are you?",
+     "to": "who",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "Are you here to hurt people?",
+     "to": "hurt",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "Do you give the orders?",
+     "to": "orders",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "(leave)",
      "to": "end",
      "open": null,
      "thinker": null,

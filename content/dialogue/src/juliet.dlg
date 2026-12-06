@@ -51,8 +51,12 @@ if loop >= 2 -> loop_back
 Juliet: "You came back. How kind. I was thinking about the rooms again."
   * "Tell me about them." -> memory
   * "Who are you?" -> who
+  * "Are you all right?" -> alright
   * (leave)
 
 == loop_back ==
 Juliet: "I keep walking the same hallway. It's a comfort, in a way. Goodbye."
-  * "Goodbye." -> end
+  * "Are you all right?" -> alright
+  * "Who are you?" -> who
+  * "Do you work here?" -> work
+  * (leave)

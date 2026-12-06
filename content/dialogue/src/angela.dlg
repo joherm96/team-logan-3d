@@ -51,8 +51,12 @@ if loop >= 2 -> loop_back
 Angela: "Back so soon. Did the town treat you well?"
   * "Is any of it real?" -> real
   * "What should I do next?" -> first
+  * "Who are you?" -> who
   * (leave)
 
 == loop_back ==
 Angela: "Welcome to Sweetwater. I do say it a lot, don't I? It still feels new each time."
-  * "Same here." -> end
+  * "Is this place real?" -> real
+  * "What do I do first?" -> first
+  * "Who are you?" -> who
+  * (leave)

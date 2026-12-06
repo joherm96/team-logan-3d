@@ -60,8 +60,12 @@ if loop >= 2 -> loop_back
 Elsie: "Hey, you again. Seen anything that blinks wrong?"
   * "Not yet." -> doing
   * "Everything blinks wrong." -> why
+  * "Is that a person?" -> person
   * (leave)
 
 == loop_back ==
 Elsie: "I keep saying sorry to the arm. Don't judge."
-  * "Never." -> end
+  * "What are you doing?" -> doing
+  * "Is that a person?" -> person
+  * "Who are you?" -> who
+  * (leave)

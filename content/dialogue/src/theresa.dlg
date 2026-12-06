@@ -55,8 +55,12 @@ if loop >= 2 -> loop_back
 Theresa: "Back so soon. Still not on my list, but I'll allow it."
   * "How's the floor?" -> runs
   * "Teach me the rules." -> manners
+  * "Can I look around the floor?" -> looking
   * (leave)
 
 == loop_back ==
 Theresa: "We've covered this. Posture, patience, and a good seating chart."
-  * "Noted." -> end
+  * "Can I look around the floor?" -> looking
+  * "Who runs this floor?" -> runs
+  * "You seem stern." -> stern
+  * (leave)
