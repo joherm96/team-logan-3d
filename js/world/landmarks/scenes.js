@@ -3,7 +3,7 @@
 // Every base sits on heightAt (seated boxes are conformed to it; posts start at heightAt - 0.05). Flat night colours, no textures.
 import { ghostLife } from "./ghost-life.js";
 import { heightAt } from "../height.js";
-import { box, post, cross, mound, rock, flat, piece, groundMin, footprint, gable } from "./parts.js";
+import { box, post, cross, mound, rock, flat, piece, groundMin, footprint, gable, rng } from "./parts.js";
 import { groundColorAt } from "../chunks.js";
 import { seated } from "./wave2.js";
 import { MAZE_HILL } from "./maze-hill.js";
@@ -195,7 +195,41 @@ function sceneMazeHill() { // S1E10: Dolores digs up the maze box in the graveya
     w.raw(post(0.04, 0.04, M.shovelH, 6, sx, y, sz, WOOD, lean), sx, sz);
     w.geos.push(box(0.3, 0.42, 0.04, sx, y - 0.25, sz, IRON, 0, lean), box(0.05, 0.05, 0.28, sx - Math.sin(lean) * M.shovelH, y + Math.cos(lean) * M.shovelH, sz, WOOD)); }
   { const cx = x + 0.1, cz = z + 1.7; w.raw(cross(M.crossH, cx, at(cx, cz), cz, WOOD, 0.4, 0, 0.2 * k), cx, cz); }
+  mazeLife(w, x, z);
   return w.done(x, z);
+}
+/** Round 2 more-life dressing for the dig site (merged into the same scene mesh). S1E10: the dig itself (lantern by the box, pick, bucket, sack, rope, coiled rope),
+ *  a horse tethered to a stake beside it (owner request; the horse is generic, not shown at the grave), boot prints from the dig up the slope to the toy table and on up the hill, dry grass and sage on the bare slope. */
+function mazeLife(w, x, z) {
+  const R = rng(77), [tx, tz] = MAZE_HILL.pedestal, PRINT = 0x33241b, GRASS = [0x5a5a38, 0x6a6440, 0x4c5030], SAGE = 0x58573a;
+  const print = (px, pz, yaw) => w.geos.push(seated(px, pz, 0.11, 0.25, 0.05, PRINT, yaw, "max", 0.03).geo); // sunk boot print, no footing point (flat, walkable)
+  // 1. boot prints, alternating feet: dig -> toy table, then from the table on up the slope toward the top
+  for (const [x0, z0, x1, z1, n] of [[x - 0.9, z - 1.3, tx - 0.3, tz + 1.2, 11], [tx + 1.2, tz - 0.3, tx + 17, tz - 3.5, 22]]) {
+    const L = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / L, uz = (z1 - z0) / L, yaw = Math.atan2(ux, uz);
+    for (let i = 0; i < n; i++) { const t = (i + R() * 0.2) / n, side = i % 2 ? 0.13 : -0.13; print(x0 + (x1 - x0) * t - uz * side, z0 + (z1 - z0) * t + ux * side, yaw + (R() - 0.5) * 0.2); }
+  }
+  // 2. lanterns (lit, vertex colour only): one on the ground by the box, one on a post at the pit
+  lantern(w, x + 0.75, at(x + 0.75, z - 0.65), z - 0.65);
+  { const px = x - 1.6, pz = z + 1.3; w.raw(post(0.04, 0.05, 1.5, 5, px, at(px, pz), pz, DARK_WOOD), px, pz); w.geos.push(box(0.5, 0.04, 0.04, px + 0.2, at(px, pz) + 1.5, pz, DARK_WOOD)); lantern(w, px + 0.4, at(px, pz) + 1.12, pz); }
+  // 3. tools and gear from the dig
+  { const bx = x + 2.1, bz = z - 0.3; w.raw(post(0.17, 0.14, 0.3, 8, bx, at(bx, bz), bz, IRON), bx, bz); w.geos.push(box(0.04, 0.3, 0.04, bx + 0.17, at(bx, bz) + 0.15, bz, IRON, 0, 0.9)); } // bucket with its bail
+  { const pxx = x + 1.7, pzz = z + 1.6, y = at(pxx, pzz); w.raw(post(0.03, 0.035, 1.3, 5, pxx, y + 0.05, pzz, WOOD, 1.1), pxx, pzz); w.geos.push(box(0.5, 0.06, 0.06, pxx - 0.5, y + 0.55, pzz, IRON, 0, -0.55)); } // pick laid against the spoil
+  { const sx = x + 2.8, sz = z + 0.9; w.raw(mound(0.38, 0.34, 8, sx, at(sx, sz), sz, BAG), sx, sz); w.geos.push(box(0.2, 0.06, 0.2, sx, at(sx, sz) + 0.3, sz, DARK_WOOD)); } // sack tied at the neck
+  for (const [u, v] of [[-2.4, 0.2], [-2.7, 0.55]]) w.raw(post(0.22 - 0.03 * (u + 2.7), 0.24, 0.14, 8, x + u, at(x + u, z + v), z + v, 0x6a5a40), x + u, z + v); // coiled rope
+  // 4. a horse tethered to a stake on the flat west of the dig, saddle blanket on, rope to the halter
+  { const hx = x - 5.2, hz = z + 2.4, sx = hx + 1.5, sz = hz - 1.2; horse(w, hx, hz, 2.6, 0x3e2c20, 0x7a3a30);
+    w.raw(post(0.05, 0.06, 0.9, 5, sx, at(sx, sz), sz, DARK_WOOD), sx, sz); w.geos.push(box(1.3, 0.025, 0.025, sx - 0.55, at(sx, sz) + 0.82, sz + 0.6, 0x6a5a40, -0.46));
+    for (const [u, v] of [[-0.2, 0.5], [0.3, 0.9]]) w.geos.push(box(0.5, 0.18, 0.2, hx + u, at(hx, hz) + 1.18, hz + v - 0.4, BAG, 0.4)); } // saddlebags
+  // 5. dry grass and sage scattered over the bare ground, kept off the dig, the table and the path between them
+  const nearPath = (px, pz) => { const ax = x - tx, az = z - tz, t = Math.max(0, Math.min(1, ((px - tx) * ax + (pz - tz) * az) / (ax * ax + az * az))); return Math.hypot(px - tx - ax * t, pz - tz - az * t) < 1.6; };
+  for (let i = 0, n = 0; i < 400 && n < 55; i++) {
+    const px = x - 14 + R() * 38, pz = z - 12 + R() * 22;
+    if (Math.hypot(px - x, pz - z) < 3.6 || Math.hypot(px - tx, pz - tz) < 2.2 || nearPath(px, pz) || Math.hypot(px - (tx - 7), pz - tz) < 5 || Math.hypot(px - (x - 5.2), pz - (z + 2.4)) < 2.2 || heightAt(px, pz) - heightAt(x, z) > 7) continue;
+    n++; const y = at(px, pz), c = GRASS[n % 3];
+    if (n % 7 === 0) { w.geos.push(mound(0.55 + R() * 0.2, 0.5, 7, px, y, pz, SAGE), mound(0.35, 0.34, 6, px + 0.4, y, pz + 0.2, SAGE)); continue; } // sage
+    for (let k = 0; k < 4; k++) w.geos.push(box(0.05, 0.35 + R() * 0.25, 0.05, px + (R() - 0.5) * 0.4, y, pz + (R() - 0.5) * 0.4, c, R() * 3, (R() - 0.5) * 0.5));
+    if (n % 5 === 0) w.geos.push(rock(0.22 + R() * 0.15, 0.3, px + 0.5, y, pz - 0.3, 0x6a665c, R() * 3));
+  }
 }
 function sceneCemetery() { // S1E5: the field of crosses over Pariah, a coffin with the maze on its lid
   const w = group("scene-cemetery"), [x, z] = SCENE_SPOTS.cemetery;
@@ -506,7 +540,7 @@ function sceneGhost() { // S2E8: Akecheta's maze stone, drying rack, cooking tri
 export const SCENES = Object.freeze([["dry-well", sceneDryWell], ["rail-bench", sceneRailBench], ["escalante", sceneEscalante], ["maze-hill", sceneMazeHill], ["cemetery", sceneCemetery],
   ["pariah", scenePariah], ["las-mudas", sceneMudas], ["fort-forlorn-hope", sceneFort], ["end-of-the-line", sceneEndline], ["ghost-nation", sceneGhost]]);
 export const SCENE_BUDGET = 420;
-export const SCENE_CAPS = Object.freeze({ pariah: 3890, "ghost-nation": 2937 }); // per-place cap (tris) where the more-life pass added dressing; others use SCENE_BUDGET * 3
+export const SCENE_CAPS = Object.freeze({ pariah: 3890, "ghost-nation": 2937, "maze-hill": 3600 }); // per-place cap (tris) where the more-life pass added dressing; others use SCENE_BUDGET * 3
 export const buildScenes = () => SCENES.map(([id, build]) => ({ id, piece: build() }));
 
 // ---- halts: props placed from the stop's own frame (u along the line, v toward the platform) ----
