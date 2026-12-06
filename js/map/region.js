@@ -183,7 +183,7 @@ c.addEventListener("click",(ev)=>{ev.stopPropagation();openPopup(it,c);});
 plate.appendChild(c);clusterEls.set(it.id,c);
 }
 }
-function closePopup(){if(popup){popup.remove();popup=null;}}
+function closePopup(){if(popup){popup.remove();popup=null;}if(hint.dataset.sheetHid){hint.style.display="";delete hint.dataset.sheetHid;}}
 function openPopup(it,anchor){
 const same=popup&&popup.dataset.for===it.id;closePopup();if(same)return;
 const sheet=!!lay;
@@ -203,6 +203,14 @@ grid.appendChild(b);
 }
 if(sheet)popup.appendChild(grid);
 (sheet ? root:plate).appendChild(popup);
+if(sheet){
+hint.dataset.sheetHid="1";hint.style.display="none";
+const first=grid.firstElementChild;
+if(first){
+const rowH=first.getBoundingClientRect().height + 3,gt=grid.getBoundingClientRect().top - popup.getBoundingClientRect().top,avail=popup.getBoundingClientRect().height - gt - 2,rows=Math.max(1,Math.floor((avail + 3)/ rowH));
+const full=popup.getBoundingClientRect().height;popup.style.bottom="auto";popup.style.boxSizing="border-box";popup.style.paddingBottom="0";popup.style.height=Math.min(full,Math.ceil(gt + rows*rowH - 3 + 2))+ "px";
+}
+}
 }
 function clampPins(){
 const W=(doc.documentElement&&doc.documentElement.clientWidth)||0;

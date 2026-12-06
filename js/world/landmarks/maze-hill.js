@@ -2,17 +2,28 @@ import{heightAt}from "../height.js";
 import{box,rock,flat,rng,footprint,groundMin,piece,conform}from "./parts.js";
 import{LANDMARKS}from "../biome-data.js";
 const H=LANDMARKS.mazeHill;
-export const MAZE_HILL=Object.freeze({id:"maze-hill",x:H.x,z:H.z,r:H.r,pedestal:[H.x - H.r - 3.5,H.z + 3],budget:260});
-const STONE=0x7e7a72,DARK=0x4a4640,PALE=0xb8b2a0;
+export const MAZE_HILL=Object.freeze({id:"maze-hill",x:H.x,z:H.z,r:H.r,pedestal:[H.x - H.r - 3.5,H.z + 3],budget:520});
+const STONE=0x7e7a72,DARK=0x4a4640,WOOD=0x5c4630,SAND=0xa8946a,FLOOR=0x2c231a;
 export function buildMazeHill(){
 const pcs=[],R=rng(31),[px,pz]=MAZE_HILL.pedestal;
 {
-const foot=footprint(px,pz,0.7,0.7),y=groundMin(foot)- 0.05,top=y + 1.0 + 0.1,s=0.18;
-const strips=[[-s,-s,s,-s + 0.04],[-s,s - 0.04,s,s],[-s,-s,-s + 0.04,s - 0.1],[s - 0.04,-s + 0.1,s,s],[-0.1,-0.1,0.1,-0.06],[-0.1,0.06,0.1,0.1]];
+const W=1.4,foot=footprint(px,pz,W,W),y=groundMin(foot)- 0.05,topY=y + 0.5,t=0.07,wh=0.13;
+const walls=[];
+const add=(x0,z0,x1,z1)=>walls.push(box(x1 - x0,wh,z1 - z0,px +(x0 + x1)/ 2,topY,pz +(z0 + z1)/ 2,SAND));
+for(const[h,gap]of[[0.6,2],[0.45,0],[0.3,3],[0.15,1]]){
+const sides=[[-h,-h,h,-h + t],[h - t,-h,h,h],[-h,h - t,h,h],[-h,-h,-h + t,h]];
+sides.forEach(([x0,z0,x1,z1],i)=>{
+if(i!==gap)return add(x0,z0,x1,z1);
+const g=0.14;
+if(i%2===0){add(x0,z0,-g,z1);add(g,z0,x1,z1);}else{add(x0,z0,x1,-g);add(x0,g,x1,z1);}
+});
+}
+add(-0.04,-0.04,0.04,0.04);
 pcs.push(piece("pedestal",[
-conform(box(0.7,0.9 + 0.3,0.7,px,y - 0.3,pz,STONE)),
-box(0.5,0.1,0.5,px,y + 0.9,pz,DARK),
-...strips.map(([x0,z0,x1,z1])=>flat(px + x0,pz + z0,px + x1,pz + z1,top + 0.01,PALE)),
+conform(box(W,0.35 + 0.3,W,px,y - 0.3,pz,WOOD)),
+box(W - 0.1,0.15,W - 0.1,px,y + 0.35,pz,DARK),
+flat(px - 0.66,pz - 0.66,px + 0.66,pz + 0.66,topY + 0.005,FLOOR),
+...walls,
 ],px,pz,y,foot));
 }
 for(let i=0;i<8;i++){
