@@ -10,6 +10,7 @@ const CSS = `
 #compass { position: fixed; left: 50%; top: .7rem; transform: translateX(-50%); width: min(24rem, 60vw); height: 1.7rem; pointer-events: none; overflow: hidden;
   background: rgba(20,14,10,.7); border: 1px solid rgba(255,192,98,.4); border-radius: 4px; font: 500 14px/1.7rem "Spectral NT", Georgia, serif; color: #f3e6c8; text-shadow: 0 1px 2px #000; }
 #compass[hidden] { display: none; }
+@media (max-width: 700px), (max-height: 520px) { #compass { top: 3.6rem; } }
 #compass .cp-mid { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(255,217,138,.5); }
 #compass .cp-mark { position: absolute; top: 0; transform: translateX(-50%); }
 #compass .cp-card { color: #e0c68e; }

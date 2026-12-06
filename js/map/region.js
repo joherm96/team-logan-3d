@@ -117,6 +117,9 @@ export function initRegion(app, env = {}) {
 
   // ---- DOM ----
   const root = css(doc.createElement("div"), "position:fixed;inset:0;z-index:53;display:none;align-items:center;justify-content:center;background:#2b1d12;font-family:Georgia,'Times New Roman',serif;color:#3a2216");
+  const mst = doc.createElement("style");
+  mst.textContent = "@media (max-width: 700px), (max-height: 520px) { #region-head button { min-height: 40px; } #region [data-pin]::after { content: ''; position: absolute; inset: -10px -4px; } #region-head { flex-wrap: wrap; right: 1rem; top: 3.6rem !important; } #region-head h2 { flex: 1 0 100%; } #region-hint { right: 1rem; } } @media (max-height: 520px) and (min-width: 701px) { #region-head { flex-direction: column; align-items: flex-start; width: calc(50vw - 43vh - 1.5rem); right: auto; top: 3.6rem !important; } #region-hint { max-width: calc(50vw - 43vh - 1.5rem); } }";
+  doc.head.appendChild(mst);
   root.id = "region"; root.hidden = true; root.setAttribute("role", "dialog"); root.setAttribute("aria-label", STR.heading);
   const head = css(doc.createElement("div"), "position:absolute;left:1rem;top:1rem;display:flex;gap:.8rem;align-items:center");
   const h2 = css(doc.createElement("h2"), "margin:0;font-size:.9rem;letter-spacing:.22em;text-transform:uppercase;color:#f3e6cc"); h2.textContent = STR.heading; h2.id = "region-heading"; h2.tabIndex = -1;
@@ -124,8 +127,8 @@ export function initRegion(app, env = {}) {
   regionPeopleBtn = css(doc.createElement("button"), "font:inherit;cursor:pointer;padding:.3rem .7rem;background:#f3e6cc;color:#3a2216;border:1px solid #2f5a44;border-radius:4px");
   regionPeopleBtn.type = "button"; regionPeopleBtn.id = "region-people"; regionPeopleBtn.setAttribute("aria-pressed", "true"); regionPeopleBtn.textContent = PSTR.on;
   regionPeopleBtn.addEventListener("click", () => api.setPeople(!peopleOn));
-  head.append(h2, back, regionPeopleBtn);
-  const hint = css(doc.createElement("p"), "position:absolute;left:1rem;bottom:1rem;margin:0;color:#f3e6cc;font-size:.85rem;max-width:30rem"); hint.textContent = STR.hint;
+  head.id = "region-head"; head.append(h2, back, regionPeopleBtn);
+  const hint = css(doc.createElement("p"), "position:absolute;left:1rem;bottom:1rem;margin:0;color:#f3e6cc;font-size:.85rem;max-width:30rem"); hint.textContent = STR.hint; hint.id = "region-hint";
   const plate = css(doc.createElement("div"), "position:relative;height:min(86vh,86vw);aspect-ratio:1;border:3px solid #7a1f1a;box-shadow:0 8px 30px #0008;background:#c9a97a");
   plate.id = "region-plate";
   const cv = css(doc.createElement("canvas"), "position:absolute;inset:0;width:100%;height:100%");
@@ -166,6 +169,18 @@ export function initRegion(app, env = {}) {
       b.style.cursor = p.found ? "pointer" : "default";
     }
     if (!hereEl) { hereEl = css(doc.createElement("div"), "position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#d23a2a;border:3px solid #fff;pointer-events:none;box-shadow:0 0 0 3px #d23a2a88"); hereEl.id = "region-here"; hereEl.title = STR.here; plate.appendChild(hereEl); }
+  }
+  /** On a phone the plate is narrower than the screen's pin labels reach: slide any pin that would cross the screen edge back inside (margin only, so desktop is untouched). */
+  function clampPins() {
+    const W = (doc.documentElement && doc.documentElement.clientWidth) || 0;
+    if (!W || W > 700 || root.hidden) return;
+    for (const b of pinEls.values()) {
+      if (b.style.display === "none") continue;
+      b.style.marginLeft = "";
+      const r = b.getBoundingClientRect(); if (!r.width) continue;
+      const over = r.right > W - 4 ? W - 4 - r.right : r.left < 4 ? 4 - r.left : 0;
+      if (over) b.style.marginLeft = over.toFixed(1) + "px";
+    }
   }
   function placePerson(p, b, f) {
     if (!b) {
@@ -237,7 +252,7 @@ export function initRegion(app, env = {}) {
 
   function show(on) {
     isOpen = on;
-    root.hidden = !on; root.style.display = on ? "flex" : "none";
+    root.hidden = !on; root.style.display = on ? "flex" : "none"; doc.body.classList.toggle("map-open", !!on);
     setModal(on);
     if (on) { pushEsc(); h2.focus({ preventScroll: true }); } else popEsc();
   }
@@ -268,7 +283,7 @@ export function initRegion(app, env = {}) {
     open() {
       if (modeNow() !== "MAP" || isOpen || travel) return false;
       if (app.map && app.map.ui) app.map.ui.closeCard(false);
-      build(); placePins(); placeHere(); show(true);
+      build(); placePins(); placeHere(); show(true); clampPins();
       return true;
     },
     /** Back to the town map (M or the button). */

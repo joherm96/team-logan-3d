@@ -14,6 +14,7 @@ const CSS = `
 #lm-card kbd { display: inline-block; min-width: 1.5em; padding: 0 .35em; text-align: center; font: inherit; color: #ffd98a; border: 1px solid rgba(255,217,138,.7); border-radius: 4px; background: rgba(255,217,138,.12); }
 #lm-card button { font: inherit; cursor: pointer; padding: .15rem .6rem; color: #ffd98a; background: rgba(20,14,10,.78); border: 1px solid rgba(255,192,98,.4); border-radius: 4px; }
 #lm-card button:hover { background: rgba(255,192,98,.2); }
+@media (max-width: 700px), (max-height: 520px) { #lm-card button { min-height: 40px; } #lm-card { max-height: calc(100vh - 5.5rem); top: 4.5rem; max-height: calc(100dvh - 5.5rem); } }
 @media (prefers-reduced-motion: no-preference) { #lm-card { animation: lm-in .12s ease-out; } }
 @keyframes lm-in { from { opacity: 0; } to { opacity: 1; } }
 `;
@@ -54,13 +55,14 @@ export function createCard({ doc, ui, input } = {}) {
       body.textContent = "";
       for (const para of String(c.body || "").split(/\n\s*\n/)) if (para.trim()) { const p = doc.createElement("p"); p.textContent = para.trim(); body.appendChild(p); }
       el.hidden = false;
+      if (doc.body && doc.body.classList && doc.querySelector) { const q = (s) => !!doc.querySelector(s); doc.body.classList.toggle("card-open", q("#lm-card:not([hidden]), #dialogue:not([hidden]), #help-card:not([hidden])")); doc.body.classList.toggle("talk-open", q("#dialogue:not([hidden])")); doc.body.classList.toggle("help-open", q("#help-card:not([hidden])")); }
     }
     if (input && input.pushEsc) removeEsc = input.pushEsc(() => { close(); return true; });
     return true;
   }
   function close() {
     if (removeEsc) { removeEsc(); removeEsc = null; }
-    if (el) el.hidden = true;
+    if (el) { el.hidden = true; if (doc.body && doc.body.classList && doc.querySelector) { const q = (s) => !!doc.querySelector(s); doc.body.classList.toggle("card-open", q("#lm-card:not([hidden]), #dialogue:not([hidden]), #help-card:not([hidden])")); doc.body.classList.toggle("talk-open", q("#dialogue:not([hidden])")); doc.body.classList.toggle("help-open", q("#help-card:not([hidden])")); } }
     const was = !!cur;
     cur = null;
     return was;

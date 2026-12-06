@@ -94,6 +94,7 @@ const CSS = `
 #locations .loc-tick { color: #9fd49a; font-size: .8rem; }
 #locations .loc-none { padding: .8rem .5rem; color: #e8e4d8; }
 @media (max-width: 600px) { #locations { padding: .5rem; } }
+@media (max-width: 700px), (max-height: 520px) { #locations .loc-x { min-height: 40px; } #locations .loc-row { min-height: 40px; align-items: center; } #locations input { min-height: 40px; } }
 `;
 
 export function initLocations(app, env = {}) {
@@ -190,7 +191,7 @@ export function initLocations(app, env = {}) {
     if (app.controls && app.controls.input && app.controls.input.clear) app.controls.input.clear();
     dataReady.then(() => { rebuild(); if (isOpen) render(); });
     if (!loaded) rebuild();
-    isOpen = true; root.hidden = false; query = ""; input.value = ""; sel = 0; render();
+    isOpen = true; root.hidden = false; doc.body.classList.add("locations-open"); query = ""; input.value = ""; sel = 0; render();
     const inp = app.controls && app.controls.input;
     if (inp && inp.pushEsc && !removeEsc) removeEsc = inp.pushEsc(() => { if (!isOpen) return false; close(); return true; });
     input.focus({ preventScroll: true });
@@ -199,7 +200,7 @@ export function initLocations(app, env = {}) {
   }
   function close() {
     if (!isOpen) return false;
-    isOpen = false; root.hidden = true;
+    isOpen = false; root.hidden = true; doc.body.classList.remove("locations-open");
     if (removeEsc) { removeEsc(); removeEsc = null; }
     if (doc.activeElement && root.contains(doc.activeElement)) doc.activeElement.blur();
     if (app.bus && app.bus.emit) app.bus.emit("locations:close", {});

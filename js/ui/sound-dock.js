@@ -12,6 +12,8 @@ const CSS = `
 .sound-dock i { width: .55rem; height: .55rem; border-radius: 50%; border: 1px solid currentColor; box-sizing: border-box; }
 .sound-dock [data-state="playing"] i { background: currentColor; }
 .sound-dock [data-state="muted"] i { background: transparent; opacity: .5; }
+@media (max-width: 700px), (max-height: 520px) { .sound-dock button { min-height: 40px; box-sizing: border-box; }
+  body:has(#locations:not([hidden])) .sound-dock, body:has(#dialogue:not([hidden])) .sound-dock { display: none; } }
 @media (prefers-reduced-motion: no-preference) { .sound-dock [data-state="waiting"] i { animation: sound-dock-wait 1.6s ease-in-out infinite; } }
 @keyframes sound-dock-wait { 50% { opacity: .25; } }
 `;

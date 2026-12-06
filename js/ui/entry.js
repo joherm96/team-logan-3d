@@ -16,6 +16,7 @@ const CSS = `
 .entry-card button:hover { background: #ffe6b0; }
 .entry-card button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .entry-card p { margin: .8rem 0 0; font-style: italic; font-size: .92rem; color: #c9c2ae; }
+@media (max-width: 700px), (max-height: 520px) { .entry-card button { min-height: 44px; } }
 @media (max-height: 520px) { .entry-card { bottom: 3rem; padding: .7rem 1rem; } .entry-card p { display: none; } }
 `;
 
