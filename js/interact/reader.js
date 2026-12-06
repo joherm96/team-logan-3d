@@ -24,8 +24,6 @@ const CSS = `
 .reader-link:hover, .reader-link:focus-visible { background: #ffd98a; color: #0b1020; }
 .reader-close:hover { background: #ffe6b0; }
 .reader-close:focus-visible, .reader-link:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-.reader-intro { margin: 0; padding: .6rem 1rem .8rem; color: #e8e4d8; background: #0b1020; font-size: 1rem; line-height: 1.5; max-width: 60rem; flex: none; }
-.reader-intro[hidden] { display: none; }
 .reader-body { position: relative; flex: 1; display: flex; min-height: 0; background: #efe3c8; }
 .reader iframe { flex: 1; width: 100%; border: 0; background: #efe3c8; }
 .reader-loading { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center;
@@ -58,22 +56,12 @@ export function pageHref(href) {
   return rest.slice(0, j) + (parts.length ? "?" + parts.join("&") : "") + hash;
 }
 
-/** The short intro for a host place (archive/members-intros.json, written by tools/build_site.py): "" when the member has none. */
-export function introFor(place, intros) {
-  if (!place || place.kind !== "host" || !intros) return "";
-  const stem = String(place.id).replace(/^host-/, ""); // place records from layout.js carry no `members`; the id is host-<stem>
-  return typeof intros[stem] === "string" ? intros[stem] : "";
-}
-
 export function createReader({ app, registry, visited, win, doc, toast }) {
   void toast;
   let open = null; // {id, el, iframe, ...} while the reader is up
   let pendingBack = 0; // history.back() calls we made and have not seen a popstate for yet
 
   const hasDom = !!(doc && win);
-  let introsP = null; // one fetch, on the first host reader
-  const loadIntros = () => introsP || (introsP = (win && typeof win.fetch === "function"
-    ? win.fetch("archive/members-intros.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({})) : Promise.resolve({})));
   if (hasDom && !doc.getElementById(STYLE_ID)) {
     const st = doc.createElement("style");
     st.id = STYLE_ID;
@@ -152,10 +140,6 @@ export function createReader({ app, registry, visited, win, doc, toast }) {
     esc.textContent = STR.esc;
     closeBtn.appendChild(esc);
     bar.append(h, link, closeBtn);
-    const intro = doc.createElement("p");
-    intro.className = "reader-intro";
-    intro.hidden = true;
-    if (place.kind === "host") loadIntros().then((d) => { const t = introFor(place, d); if (t) { intro.textContent = t; intro.hidden = false; } });
     const iframe = doc.createElement("iframe");
     iframe.setAttribute("title", title);
     iframe.setAttribute("src", embedHref(place.href));
@@ -171,7 +155,7 @@ export function createReader({ app, registry, visited, win, doc, toast }) {
     loading.setAttribute("role", "status");
     loading.textContent = LOADING_TEXT;
     body.append(iframe, loading);
-    el.append(start, bar, intro, body, end);
+    el.append(start, bar, body, end);
     return { el, start, end, closeBtn, iframe, link, loading };
   }
 

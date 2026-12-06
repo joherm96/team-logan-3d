@@ -18,10 +18,10 @@ test("clementine: quote, episode tag and the note", () => {
   assert.equal(s.note, "Lines with an episode tag are quoted from the show. Everything else is written for this site in Clementine’s voice.");
 });
 
-test("wyatt: overhead is credited to Dolores, as Wyatt", () => {
+test("wyatt: overhead is credited to Wyatt", () => {
   const { s, d } = open("wyatt");
-  assert.equal(d.overheadBy, "Dolores, as Wyatt");
-  assert.equal(s.quoteSrc, "Dolores, as Wyatt · S2E3 Virtù e Fortuna");
+  assert.equal(d.overheadBy, "Wyatt");
+  assert.equal(s.quoteSrc, "Wyatt · S2E3 Virtù e Fortuna");
   assert.match(s.quote, /Call me Wyatt\./);
 });
 
