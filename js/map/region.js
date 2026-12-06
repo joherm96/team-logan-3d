@@ -132,7 +132,7 @@ export function initRegion(app, env = {}) {
   // ---- DOM ----
   const root = css(doc.createElement("div"), "position:fixed;inset:0;z-index:53;display:none;align-items:center;justify-content:center;background:#2b1d12;font-family:Georgia,'Times New Roman',serif;color:#3a2216");
   const mst = doc.createElement("style");
-  mst.textContent = "@media (max-width: 700px), (max-height: 520px) { #region-head button { min-height: 40px; } #region [data-pin]::after { content: ''; position: absolute; inset: -10px -4px; } #region-head { flex-wrap: wrap; right: 1rem; top: 3.6rem !important; } #region-head h2 { flex: 1 0 100%; } #region-hint { right: 7.5rem; } } @media (max-height: 520px) and (min-width: 701px) { #region-head { flex-direction: column; align-items: flex-start; width: calc(50vw - 43vh - 1.5rem); right: auto; top: 3.6rem !important; } #region-hint { max-width: calc(50vw - 43vh - 1.5rem); } }";
+  mst.textContent = "@media (max-width: 700px), (max-height: 520px) { #region-head button { min-height: 40px; } #region [data-pin]::after { content: ''; position: absolute; inset: -10px -4px; } #region [data-cluster]::after { content: ''; position: absolute; inset: -10px 0; } #region-head { flex-wrap: wrap; right: 1rem; top: 3.6rem !important; } #region-head h2 { flex: 1 0 100%; } #region-hint { right: 7.5rem; } } @media (max-height: 520px) and (min-width: 701px) { #region-head { flex-direction: column; align-items: flex-start; width: calc(50vw - 43vh - 1.5rem); right: auto; top: 3.6rem !important; } #region-hint { max-width: calc(50vw - 43vh - 1.5rem); } }";
   doc.head.appendChild(mst);
   root.id = "region"; root.hidden = true; root.setAttribute("role", "dialog"); root.setAttribute("aria-label", STR.heading);
   const head = css(doc.createElement("div"), "position:absolute;left:1rem;top:1rem;display:flex;gap:.8rem;align-items:center");
@@ -225,9 +225,9 @@ export function initRegion(app, env = {}) {
     popup = css(doc.createElement("div"), "position:absolute;left:6%;right:6%;bottom:4%;max-height:46%;overflow:auto;z-index:5;background:#f3e6cc;border:2px solid #2f5a44;border-radius:8px;padding:.3rem;box-shadow:0 4px 14px #0007");
     popup.dataset.for = it.id; popup.id = "region-cluster-list"; popup.setAttribute("role", "list");
     const hd = css(doc.createElement("div"), "display:flex;justify-content:space-between;font-size:.72rem;padding:.1rem .3rem;color:#1f3a2c"); const t = doc.createElement("span"); t.textContent = it.type === "cluster" ? it.label : STR.heading;
-    const x = css(doc.createElement("button"), "font:inherit;cursor:pointer;border:0;background:none;color:#1f3a2c;min-width:32px;min-height:32px"); x.type = "button"; x.textContent = "Close"; x.addEventListener("click", closePopup); hd.append(t, x); popup.appendChild(hd);
+    const x = css(doc.createElement("button"), "font:inherit;cursor:pointer;border:0;background:none;color:#1f3a2c;min-width:40px;min-height:40px"); x.type = "button"; x.textContent = "Close"; x.addEventListener("click", closePopup); hd.append(t, x); popup.appendChild(hd);
     for (const m of it.members) {
-      const b = css(doc.createElement("button"), "display:block;width:100%;text-align:left;font:inherit;font-size:.82rem;cursor:pointer;padding:.35rem .5rem;min-height:36px;background:#e4eadc;color:#1f3a2c;border:1px solid #2f5a44;border-radius:6px;margin-top:3px");
+      const b = css(doc.createElement("button"), "display:block;width:100%;text-align:left;font:inherit;font-size:.82rem;cursor:pointer;padding:.35rem .5rem;min-height:40px;background:#e4eadc;color:#1f3a2c;border:1px solid #2f5a44;border-radius:6px;margin-top:3px");
       b.type = "button"; b.dataset.person = m.ref; b.setAttribute("role", "listitem"); b.textContent = m.role ? `${m.label}, ${m.role}` : m.label;
       b.addEventListener("click", () => { closePopup(); travelTo(m.id); });
       popup.appendChild(b);
