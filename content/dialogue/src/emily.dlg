@@ -51,8 +51,12 @@ if loop >= 2 -> loop_back
 Emily: "Oh, hello again. I'm still working it out."
   * "Who do you want to be?" -> self
   * "What are you after?" -> looking
+  * "Are you from around here?" -> from
   * (leave)
 
 == loop_back ==
 Emily: "I keep going in circles. Maybe that's part of it. Thanks for listening."
-  * "Anytime." -> end
+  * "Are you from around here?" -> from
+  * "What are you looking for?" -> looking
+  * "Is this place hard for you?" -> hard
+  * (leave)

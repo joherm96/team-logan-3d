@@ -57,8 +57,12 @@ if loop >= 2 -> loop_back
 Akecheta: "You return. Good. Few do. What is in your mind?"
   * "Your memory hall." -> remember
   * "Who are you?" -> who
+  * "Is this your camp?" -> camp
   * (leave)
 
 == loop_back ==
 Akecheta: "We have walked this path together before. It is a good path. Rest now."
-  * "Thank you." -> end
+  * "Who are you?" -> who
+  * "What do you remember?" -> remember
+  * "Is this your camp?" -> camp
+  * (leave)

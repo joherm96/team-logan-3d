@@ -51,8 +51,12 @@ if loop >= 2 -> loop_back
 Stubbs: "Still here? Lost, or curious?"
   * "Still unsure about everything?" -> sure
   * "How are the hosts today?" -> hosts
+  * "What does park security do?" -> job
   * (leave)
 
 == loop_back ==
 Stubbs: "Same shift, same tablet. I'd say I was the same man, but that's not been my experience."
-  * "Same." -> end
+  * "What does park security do?" -> job
+  * "Do you trust the hosts?" -> hosts
+  * "Are you ever sure of anything?" -> sure
+  * (leave)

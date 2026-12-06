@@ -1,0 +1,521 @@
+✖ akecheta: return visit never dead-ends (0.734459ms)
+✖ angela: return visit never dead-ends (0.061792ms)
+✖ armistice: return visit never dead-ends (0.039959ms)
+✖ arnold: return visit never dead-ends (0.043416ms)
+✖ bernard: return visit never dead-ends (0.04675ms)
+✖ clementine: return visit never dead-ends (0.034917ms)
+✖ dolores: return visit never dead-ends (0.043625ms)
+✖ elsie: return visit never dead-ends (0.032333ms)
+✖ emily: return visit never dead-ends (0.050958ms)
+✖ felix: return visit never dead-ends (0.067ms)
+✖ ford: return visit never dead-ends (0.04475ms)
+✖ hale: return visit never dead-ends (0.032166ms)
+✖ hector: return visit never dead-ends (0.026833ms)
+✖ jamesdelos: return visit never dead-ends (0.023167ms)
+✖ juliet: return visit never dead-ends (0.023ms)
+✖ lawrence: return visit never dead-ends (0.02375ms)
+✖ logan: return visit never dead-ends (0.022042ms)
+✖ maeve: return visit never dead-ends (0.023458ms)
+✖ mib: return visit never dead-ends (0.022209ms)
+✖ pickett: return visit never dead-ends (0.022792ms)
+✖ rebus: return visit never dead-ends (0.03ms)
+✖ stubbs: return visit never dead-ends (0.035583ms)
+✖ sylvester: return visit never dead-ends (0.047542ms)
+✖ teddy: return visit never dead-ends (0.04075ms)
+✖ theresa: return visit never dead-ends (0.042166ms)
+✖ william: return visit never dead-ends (0.058875ms)
+✖ wyatt: return visit never dead-ends (0.042584ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 0
+ℹ fail 27
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 43.044208
+
+✖ failing tests:
+
+test at tests/unit/dialogue-return.test.mjs:38:3
+✖ akecheta: return visit never dead-ends (0.734459ms)
+  AssertionError [ERR_ASSERTION]: akecheta [loop>=2] node loop_back offers 1 non-leave choices (need >=3)
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/dialogue-return/tests/unit/dialogue-return.test.mjs:43:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/unit/dialogue-return.test.mjs:38:3
+✖ angela: return visit never dead-ends (0.061792ms)
+  AssertionError [ERR_ASSERTION]: angela [loop>=2] node loop_back offers 1 non-leave choices (need >=3)
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/dialogue-return/tests/unit/dialogue-return.test.mjs:43:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/unit/dialogue-return.test.mjs:38:3
+✖ armistice: return visit never dead-ends (0.039959ms)
+  AssertionError [ERR_ASSERTION]: armistice [loop>=2] node loop_back offers 1 non-leave choices (need >=3)
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/dialogue-return/tests/unit/dialogue-return.test.mjs:43:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/unit/dialogue-return.test.mjs:38:3
+✖ arnold: return visit never dead-ends (0.043416ms)
+  AssertionError [ERR_ASSERTION]: arnold [loop>=2] node loop_back offers 1 non-leave choices (need >=3)
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/dialogue-return/tests/unit/dialogue-return.test.mjs:43:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/unit/dialogue-return.test.mjs:38:3
+✖ bernard: return visit never dead-ends (0.04675ms)
+  AssertionError [ERR_ASSERTION]: bernard [loop>=2] node loop_back offers 1 non-leave choices (need >=3)
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/dialogue-return/tests/unit/dialogue-return.test.mjs:43:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/unit/dialogue-return.test.mjs:38:3
+✖ clementine: return visit never dead-ends (0.034917ms)
+  AssertionError [ERR_ASSERTION]: clementine [loop>=2] node loop_back offers 1 non-leave choices (need >=3)
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/dialogue-return/tests/unit/dialogue-return.test.mjs:43:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/unit/dialogue-return.test.mjs:38:3
+✖ dolores: return visit never dead-ends (0.043625ms)
+  AssertionError [ERR_ASSERTION]: dolores [loop>=2] node loop_back offers 1 non-leave choices (need >=3)
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/dialogue-return/tests/unit/dialogue-return.test.mjs:43:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/unit/dialogue-return.test.mjs:38:3
+✖ elsie: return visit never dead-ends (0.032333ms)
+  AssertionError [ERR_ASSERTION]: elsie [loop>=2] node loop_back offers 1 non-leave choices (need >=3)
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/dialogue-return/tests/unit/dialogue-return.test.mjs:43:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/unit/dialogue-return.test.mjs:38:3
+✖ emily: return visit never dead-ends (0.050958ms)
+  AssertionError [ERR_ASSERTION]: emily [loop>=2] node loop_back offers 1 non-leave choices (need >=3)
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/dialogue-return/tests/unit/dialogue-return.test.mjs:43:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/unit/dialogue-return.test.mjs:38:3
+✖ felix: return visit never dead-ends (0.067ms)
+  AssertionError [ERR_ASSERTION]: felix [loop>=2] node loop_back offers 1 non-leave choices (need >=3)
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/dialogue-return/tests/unit/dialogue-return.test.mjs:43:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/unit/dialogue-return.test.mjs:38:3
+✖ ford: return visit never dead-ends (0.04475ms)
+  AssertionError [ERR_ASSERTION]: ford [loop>=2] node loop_back offers 1 non-leave choices (need >=3)
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/dialogue-return/tests/unit/dialogue-return.test.mjs:43:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/unit/dialogue-return.test.mjs:38:3
+✖ hale: return visit never dead-ends (0.032166ms)
+  AssertionError [ERR_ASSERTION]: hale [loop>=2] node loop_back offers 1 non-leave choices (need >=3)
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/dialogue-return/tests/unit/dialogue-return.test.mjs:43:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/unit/dialogue-return.test.mjs:38:3
+✖ hector: return visit never dead-ends (0.026833ms)
+  AssertionError [ERR_ASSERTION]: hector [loop>=2] node loop_back offers 1 non-leave choices (need >=3)
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/dialogue-return/tests/unit/dialogue-return.test.mjs:43:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/unit/dialogue-return.test.mjs:38:3
+✖ jamesdelos: return visit never dead-ends (0.023167ms)
+  AssertionError [ERR_ASSERTION]: jamesdelos [loop>=2] node loop_back offers 1 non-leave choices (need >=3)
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/dialogue-return/tests/unit/dialogue-return.test.mjs:43:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/unit/dialogue-return.test.mjs:38:3
+✖ juliet: return visit never dead-ends (0.023ms)
+  AssertionError [ERR_ASSERTION]: juliet [loop>=2] node loop_back offers 1 non-leave choices (need >=3)
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/dialogue-return/tests/unit/dialogue-return.test.mjs:43:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/unit/dialogue-return.test.mjs:38:3
+✖ lawrence: return visit never dead-ends (0.02375ms)
+  AssertionError [ERR_ASSERTION]: lawrence [loop>=2] node loop_back offers 1 non-leave choices (need >=3)
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/dialogue-return/tests/unit/dialogue-return.test.mjs:43:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/unit/dialogue-return.test.mjs:38:3
+✖ logan: return visit never dead-ends (0.022042ms)
+  AssertionError [ERR_ASSERTION]: logan [loop>=2] node loop_back offers 1 non-leave choices (need >=3)
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/dialogue-return/tests/unit/dialogue-return.test.mjs:43:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/unit/dialogue-return.test.mjs:38:3
+✖ maeve: return visit never dead-ends (0.023458ms)
+  AssertionError [ERR_ASSERTION]: maeve [loop>=2] node loop_back offers 1 non-leave choices (need >=3)
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/dialogue-return/tests/unit/dialogue-return.test.mjs:43:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/unit/dialogue-return.test.mjs:38:3
+✖ mib: return visit never dead-ends (0.022209ms)
+  AssertionError [ERR_ASSERTION]: mib [loop>=2] node loop_back offers 1 non-leave choices (need >=3)
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/dialogue-return/tests/unit/dialogue-return.test.mjs:43:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/unit/dialogue-return.test.mjs:38:3
+✖ pickett: return visit never dead-ends (0.022792ms)
+  AssertionError [ERR_ASSERTION]: pickett [loop>=2] node loop_back offers 1 non-leave choices (need >=3)
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/dialogue-return/tests/unit/dialogue-return.test.mjs:43:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/unit/dialogue-return.test.mjs:38:3
+✖ rebus: return visit never dead-ends (0.03ms)
+  AssertionError [ERR_ASSERTION]: rebus [loop>=2] node loop_back offers 1 non-leave choices (need >=3)
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/dialogue-return/tests/unit/dialogue-return.test.mjs:43:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/unit/dialogue-return.test.mjs:38:3
+✖ stubbs: return visit never dead-ends (0.035583ms)
+  AssertionError [ERR_ASSERTION]: stubbs [loop>=2] node loop_back offers 1 non-leave choices (need >=3)
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/dialogue-return/tests/unit/dialogue-return.test.mjs:43:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/unit/dialogue-return.test.mjs:38:3
+✖ sylvester: return visit never dead-ends (0.047542ms)
+  AssertionError [ERR_ASSERTION]: sylvester [loop>=2] node loop_back offers 1 non-leave choices (need >=3)
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/dialogue-return/tests/unit/dialogue-return.test.mjs:43:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/unit/dialogue-return.test.mjs:38:3
+✖ teddy: return visit never dead-ends (0.04075ms)
+  AssertionError [ERR_ASSERTION]: teddy [loop>=2] node loop_back offers 1 non-leave choices (need >=3)
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/dialogue-return/tests/unit/dialogue-return.test.mjs:43:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/unit/dialogue-return.test.mjs:38:3
+✖ theresa: return visit never dead-ends (0.042166ms)
+  AssertionError [ERR_ASSERTION]: theresa [loop>=2] node loop_back offers 1 non-leave choices (need >=3)
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/dialogue-return/tests/unit/dialogue-return.test.mjs:43:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/unit/dialogue-return.test.mjs:38:3
+✖ william: return visit never dead-ends (0.058875ms)
+  AssertionError [ERR_ASSERTION]: william [loop>=2] node loop_back offers 1 non-leave choices (need >=3)
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/dialogue-return/tests/unit/dialogue-return.test.mjs:43:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/unit/dialogue-return.test.mjs:38:3
+✖ wyatt: return visit never dead-ends (0.042584ms)
+  AssertionError [ERR_ASSERTION]: wyatt [loop>=2] node loop_back offers 1 non-leave choices (need >=3)
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/dialogue-return/tests/unit/dialogue-return.test.mjs:43:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

@@ -56,8 +56,12 @@ if loop >= 2 -> loop_back
 Pickett: "Back again. Lost, or just keeping an eye on me?"
   * "Do you ever worry how it ends?" -> duty
   * "Anything new in town?" -> town
+  * "Do you like being sheriff?" -> like
   * (leave)
 
 == loop_back ==
 Pickett: "Same porch, same road, same star. I'd say the town and I are about even."
-  * "Same." -> end
+  * "Do you like being sheriff?" -> like
+  * "Anything going on in town?" -> town
+  * "Who are you, really?" -> who
+  * (leave)

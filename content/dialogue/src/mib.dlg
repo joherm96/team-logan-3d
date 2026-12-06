@@ -57,13 +57,19 @@ if loop >= 2 -> loop_back
 Man in Black: "Back again. At least you're not afraid of me, or you hide it well."
   * "Do you still want the center?" -> story
   * "Do you need anyone to see you?" -> need
+  * "Why does everyone else do what you say?" -> master
   * (leave)
 
 == thanks ==
 Man in Black: "So you read that. Did it make me sound like a master, or just a lonely man with a hat?"
-  * "Both, a bit." -> end
-  * "Lonely." -> end
+  * "Both, a bit." -> master
+  * "Lonely." -> story
+  * "You seem bored." -> bored
+  * (leave)
 
 == loop_back ==
 Man in Black: "You keep coming back. I'll say I don't mind it."
-  * "Same." -> end
+  * "Why does everyone else do what you say?" -> master
+  * "What are you looking for here?" -> story
+  * "You seem bored." -> bored
+  * (leave)

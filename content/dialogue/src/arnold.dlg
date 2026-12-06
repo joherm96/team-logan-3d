@@ -60,8 +60,12 @@ if loop >= 2 -> loop_back
 Arnold: "You came back. People don't, usually. Sit. Who's talking in your head today?"
   * "Mostly me." -> mine
   * "Nobody." -> strange
+  * "Who are you?" -> who
   * (leave)
 
 == loop_back ==
 Arnold: "We keep finding the same door. Maybe that's what a maze is."
-  * "Maybe." -> end
+  * "Who are you?" -> who
+  * "Are you really here?" -> here
+  * "What are you listening to?" -> voice
+  * (leave)

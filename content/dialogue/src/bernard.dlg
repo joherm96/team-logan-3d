@@ -55,8 +55,12 @@ if loop >= 2 -> loop_back
 Bernard: "Oh, hello again. Still doubting anything?"
   * "Everything." -> know
   * "Just you." -> thin
+  * "What are you working on?" -> work
   * (leave)
 
 == loop_back ==
 Bernard: "Same bench, same coffee. I'm almost sure that's real."
-  * "Almost." -> end
+  * "What are you working on?" -> work
+  * "Who are you?" -> who
+  * "You look tired." -> tired
+  * (leave)

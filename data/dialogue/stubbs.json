@@ -285,6 +285,13 @@
      "set": []
     },
     {
+     "text": "What does park security do?",
+     "to": "job",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
      "text": "(leave)",
      "to": "end",
      "open": null,
@@ -308,7 +315,28 @@
    ],
    "replies": [
     {
-     "text": "Same.",
+     "text": "What does park security do?",
+     "to": "job",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "Do you trust the hosts?",
+     "to": "hosts",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "Are you ever sure of anything?",
+     "to": "sure",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "(leave)",
      "to": "end",
      "open": null,
      "thinker": null,

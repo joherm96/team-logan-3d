@@ -56,8 +56,12 @@ if loop >= 2 -> loop_back
 Rebus: "You again. Come to be looked at some more?"
   * "What do you see now?" -> look
   * "About that name they give you." -> gaze
+  * "Do you rob everyone who comes through?" -> rob
   * (leave)
 
 == loop_back ==
 Rebus: "Same rock, same road. I couldn't tell you which one of us is waiting on the other."
-  * "Same." -> end
+  * "Do you rob everyone who comes through?" -> rob
+  * "What are you looking at?" -> look
+  * "Where do I go from here?" -> pass
+  * (leave)

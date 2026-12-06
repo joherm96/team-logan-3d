@@ -52,8 +52,12 @@ if loop >= 2 -> loop_back
 Wyatt: "You came back to me. Brave, or foolish. Say what you want."
   * "The voice." -> orders
   * "Who you are." -> who
+  * "Are you here to hurt people?" -> hurt
   * (leave)
 
 == loop_back ==
 Wyatt: "Enough. Talk wears a man thin. Move along."
-  * "Moving." -> end
+  * "Who are you?" -> who
+  * "Are you here to hurt people?" -> hurt
+  * "Do you give the orders?" -> orders
+  * (leave)

@@ -285,6 +285,13 @@
      "set": []
     },
     {
+     "text": "Who are you?",
+     "to": "who",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
      "text": "(leave)",
      "to": "end",
      "open": null,
@@ -308,7 +315,28 @@
    ],
    "replies": [
     {
-     "text": "Same here.",
+     "text": "Is this place real?",
+     "to": "real",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "What do I do first?",
+     "to": "first",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "Who are you?",
+     "to": "who",
+     "open": null,
+     "thinker": null,
+     "set": []
+    },
+    {
+     "text": "(leave)",
      "to": "end",
      "open": null,
      "thinker": null,

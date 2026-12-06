@@ -56,8 +56,12 @@ if loop >= 2 -> loop_back
 Clementine: "You look the same as when you left. I like that in a person."
   * "Are you the same, though?" -> same
   * "Need a hand again?" -> help
+  * "What do you do here?" -> work
   * (leave)
 
 == loop_back ==
 Clementine: "You keep coming round, don't you? I can't tell if I'm the one who's changed, or just the shawl."
-  * "Maybe both." -> end
+  * "Are you the same woman you were yesterday?" -> same
+  * "Can I help with that?" -> help
+  * "What do you do here?" -> work
+  * (leave)
