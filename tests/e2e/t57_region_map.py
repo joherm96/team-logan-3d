@@ -1,0 +1,185 @@
+"""T57 region map + fast travel (P3-19). Runs under ?test=1 (time moves only through __logan.step).
+Run alone: python3 -P tests/e2e/t57_region_map.py [outdir]    (screenshots t57-region.png, t57-arrival.png go to outdir)
+
+  a. M opens the town map; a second M opens the region view (pins for every place and halt, you-are-here); M again returns to the town map.
+  b. The Region button does the same.
+  c. Unfound pins read "?" and clicking one does nothing; found pins show their name (Sweetwater always).
+  d. Clicking a found place pin: fade, WALK, standing at the approach point facing the place, with no camera flight (mode never FLY_UP at the end).
+  e. A found halt pin (saved halt:pariah) lands on the platform; Esc from the region leaves to WALK at the same pose.
+  f. Reduced motion: travel ends in WALK with no map flight, fade only.
+  g. Back to town (B) still works after a trip; zero console errors."""
+import json
+import math
+import os
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import lib  # noqa: E402
+from lib import Checks  # noqa: E402
+
+ID, NAME = "T57", "Region map: pins, found rule, fast travel, Esc, reduced motion"
+FOUND = ["cemetery", "halt:pariah"]
+
+
+def steps(pg, n, dt=0.1):
+    for _ in range(n):
+        pg.evaluate(f"__logan.step({dt})")
+
+
+def step_until(pg, fn, limit=40, dt=0.1):
+    for _ in range(limit):
+        if fn():
+            return True
+        pg.evaluate(f"__logan.step({dt})")
+    return fn()
+
+
+def mode(pg):
+    return pg.evaluate("__logan.mode")
+
+
+def rs(pg):
+    return pg.evaluate("__logan.ext('region.state')()")
+
+
+def enter_walk(pg):
+    pg.click("#entry-card button")
+    return step_until(pg, lambda: mode(pg) == "WALK", 40)
+
+
+def open_map(pg):
+    pg.keyboard.press("m")
+    return step_until(pg, lambda: mode(pg) == "MAP", 30)
+
+
+def region_shown(pg):
+    return pg.evaluate("(() => { const r = document.getElementById('region'); return !!r && !r.hidden && getComputedStyle(r).display !== 'none'; })()")
+
+
+def pin(pg, pid):
+    return pg.evaluate("(id) => { const b = document.querySelector(`#region [data-pin='${id}']`); return b ? {text: b.textContent, found: b.dataset.found} : null; }", pid)
+
+
+def core(c, b, base, outdir, reduced=False):
+    ctx = b.new_context(viewport={"width": 1280, "height": 800}, reduced_motion="reduce" if reduced else "no-preference")
+    pg = ctx.new_page()
+    col = lib.Collector(pg)
+    pg.add_init_script("try { localStorage.setItem('logan3d.found', %s); } catch (e) {}" % json.dumps(json.dumps(FOUND)))
+    pg.goto(base + "index.html?test=1&force3d=1")
+    lib.wait_ready(pg)
+    c.ok(enter_walk(pg), "Enter reaches WALK")
+    pg.wait_for_function("window.__logan && __logan.ext('region.state')")
+    pg.wait_for_function("document.querySelector('#help-btn')")
+    steps(pg, 3)
+    tag = "reduced: " if reduced else ""
+
+    pg.evaluate("__logan.setPose({x: 20, z: 80, yaw: 0.4, pitch: 0})")
+    steps(pg, 2)
+    c.ok(open_map(pg), tag + "M opens the town map")
+    c.ok(not region_shown(pg), tag + "region view is not shown on the first M")
+    pg.keyboard.press("m")
+    steps(pg, 1)
+    c.ok(region_shown(pg) and mode(pg) == "MAP", tag + "second M opens the region view")
+    st = rs(pg)
+    ids = [p["id"] for p in st["pins"]]
+    c.ok("halt:sweetwater" in ids and "halt:forlorn" in ids and "place:cemetery" in ids and "place:maze-hill" in ids, f"{tag}pins for places and halts ({len(ids)})")
+    c.ok(pg.evaluate("document.querySelectorAll('#region [data-pin]').length") == len(ids), tag + "one button per pin")
+    c.ok(pg.evaluate("!!document.getElementById('region-here')"), tag + "you-are-here marker present")
+    c.ok(pg.evaluate("document.getElementById('region-backdrop').width") == 1024, tag + "one backdrop canvas, no chunk meshes needed")
+    c.ok(pin(pg, "place:maze-hill")["text"] == "?" and pin(pg, "place:maze-hill")["found"] == "0", tag + "unfound place shows ?")
+    c.ok(pin(pg, "place:cemetery")["found"] == "1" and pin(pg, "place:cemetery")["text"] != "?", tag + "found place shows its name")
+    c.ok(pin(pg, "halt:sweetwater")["text"] == "Sweetwater" and pin(pg, "halt:pariah")["found"] == "1" and pin(pg, "halt:mudas")["text"] == "?", tag + "halts: Sweetwater and a stood halt found, others ?")
+    steps(pg, 10)  # let the day-rig fade finish before the picture
+    c.ok(pg.evaluate("parseFloat(document.getElementById('mode-fade').style.opacity || '0')") < 0.05, tag + "no mode fade left over the region view")
+    if not reduced:
+        pg.screenshot(path=str(Path(outdir) / "t57-region.png"))
+    # unfound pin does nothing
+    pg.click("#region [data-pin='place:maze-hill']", force=True)
+    steps(pg, 12)
+    c.ok(mode(pg) == "MAP" and region_shown(pg) and rs(pg)["travelling"] is None, tag + "clicking an unfound pin does nothing")
+    # M returns to the town map, button reopens
+    pg.keyboard.press("m")
+    steps(pg, 1)
+    c.ok(not region_shown(pg) and mode(pg) == "MAP", tag + "M in the region returns to the town map")
+    pg.click("#region-btn")
+    c.ok(region_shown(pg), tag + "the Region button opens the region view")
+
+    # travel to a found place
+    modes = set()
+    pg.click("#region [data-pin='place:cemetery']")
+    for _ in range(30):
+        modes.add(mode(pg))
+        pg.evaluate("__logan.step(0.05)")
+        if mode(pg) == "WALK" and rs(pg)["travelling"] is None:
+            break
+    c.ok(mode(pg) == "WALK", f"{tag}found place pin travels, ends in WALK ({sorted(modes)})")
+    c.ok(not region_shown(pg), tag + "region view closed after travel")
+    steps(pg, 15)
+    arr = next(p for p in rs(pg)["pins"] if p["id"] == "place:cemetery")["arrive"]
+    pose = pg.evaluate("__logan.pose()")
+    c.ok(abs(pose["x"] - arr["x"]) < 0.6 and abs(pose["z"] - arr["z"]) < 0.6, f"{tag}landed at the cemetery approach ({pose['x']:.1f},{pose['z']:.1f} vs {arr['x']:.1f},{arr['z']:.1f})")
+    dyaw = math.atan2(math.sin(pose["yaw"] - arr["yaw"]), math.cos(pose["yaw"] - arr["yaw"]))
+    c.ok(abs(dyaw) < 0.1, f"{tag}facing the place (yaw off by {dyaw:.3f})")
+    c.ok(mode(pg) == "WALK" and pg.evaluate("document.getElementById('region-fade').style.opacity") in ("0", ""), tag + "standing in WALK with the fade gone")
+    pg.wait_for_timeout(500)
+    if not reduced:
+        pg.screenshot(path=str(Path(outdir) / "t57-arrival.png"))
+    # halt travel
+    open_map(pg); pg.keyboard.press("m"); steps(pg, 1)
+    pg.click("#region [data-pin='halt:pariah']")
+    step_until(pg, lambda: mode(pg) == "WALK" and rs(pg)["travelling"] is None, 40, 0.05)
+    steps(pg, 10)
+    arr = next(p for p in rs(pg)["pins"] if p["id"] == "halt:pariah")["arrive"]
+    pose = pg.evaluate("__logan.pose()")
+    c.ok(mode(pg) == "WALK" and abs(pose["x"] - arr["x"]) < 0.6 and abs(pose["z"] - arr["z"]) < 0.6, f"{tag}halt pin lands on the Pariah platform ({pose['x']:.1f},{pose['z']:.1f})")
+    if reduced:
+        c.ok("FLY_UP" not in modes, tag + "fade only, no camera flight")
+
+    # Esc from the region leaves to WALK at the same pose
+    before = pg.evaluate("__logan.pose()")
+    open_map(pg); pg.keyboard.press("m"); steps(pg, 1)
+    c.ok(region_shown(pg), tag + "region open for the Esc check")
+    pg.keyboard.press("Escape")
+    c.ok(step_until(pg, lambda: mode(pg) == "WALK", 30), tag + "Esc in the region returns to WALK")
+    after = pg.evaluate("__logan.pose()")
+    c.ok(math.hypot(after["x"] - before["x"], after["z"] - before["z"]) < 0.2 and not region_shown(pg), tag + "same pose after Esc")
+    # back to town
+    pg.keyboard.press("b")
+    steps(pg, 2)
+    p = pg.evaluate("__logan.pose()")
+    c.ok(math.hypot(p["x"] - 0, p["z"] - 23) < 120, tag + f"B back to town still works ({p['x']:.0f},{p['z']:.0f})")
+    c.ok(not col.problems(), f"{tag}no console errors ({col.problems()[:3]})")
+    ctx.close()
+
+
+def run(ctx):
+    c = Checks(ID, NAME)
+    with ctx.playwright() as p:
+        b = lib.launch(p, gl=True)
+        try:
+            core(c, b, ctx.base, os.environ.get("TMPDIR", "/tmp"))
+            core(c, b, ctx.base, os.environ.get("TMPDIR", "/tmp"), reduced=True)
+        finally:
+            b.close()
+    return c
+
+
+if __name__ == "__main__":
+    from playwright.sync_api import sync_playwright
+    out = sys.argv[1] if len(sys.argv) > 1 else "/tmp"
+    os.makedirs(out, exist_ok=True)
+    c = Checks(ID, NAME)
+    with lib.Site() as site, sync_playwright() as p:
+        b = lib.launch(p, gl=True)
+        try:
+            core(c, b, site.base, out)
+            core(c, b, site.base, out, reduced=True)
+        except Exception as e:
+            c.ok(False, f"exception: {type(e).__name__}: {str(e)[:300]}")
+        finally:
+            b.close()
+    for ok, m in c.rows:
+        print(("PASS " if ok else "FAIL ") + m)
+    print(c.summary().splitlines()[0])
+    sys.exit(0 if c.passed else 1)
