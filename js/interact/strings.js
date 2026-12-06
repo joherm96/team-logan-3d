@@ -3,6 +3,7 @@
 // tools/ui_strings.py (ids prefixed "game_"). Place names and sub lines always come from data/town.json.
 export const STR = Object.freeze({
   keyRead: (label) => `E · Read ${label}`,
+  keyCallTrain: "E · Call the train",
   keyOpen: "E · Open page",
   coming: "Opens when it is posted",
   comingToast: (label) => `${label} · Opens when it is posted`,

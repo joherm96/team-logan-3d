@@ -1,0 +1,15 @@
+[heavy] queued (position 1 of 1); lock held by pid 93407 (/Users/jonahherman/Projects/logan-3d-wt/intros: python3 -P /Users/jonahherman/Projects/logan-3d-wt/_runs/intros-shots/sh)
+[heavy] queued (position 1 of 1); lock held by pid 93407 (/Users/jonahherman/Projects/logan-3d-wt/intros: python3 -P /Users/jonahherman/Projects/logan-3d-wt/_runs/intros-shots/sh)
+PASS walk starts
+PASS prompt reads Call the train at the station door E · Call the train
+PASS idle before idle
+PASS E: player is on the platform {'x': 57.1, 'z': 60, 'yaw': 0, 'pitch': 0}
+PASS E: train state approach ('approach', 1)
+PASS E: facing north along the track 0
+PASS second E: on the platform, still one call ('approach', 1)
+PASS train idle again idle
+PASS door: player is on the platform {'x': 57.1, 'z': 60, 'yaw': 0, 'pitch': 0}
+PASS door: train state approach ('approach', 2)
+PASS alight at Forlorn Hope: stockade within 30 degrees of straight ahead (0, {'x': 552.2973510873128, 'z': -545.0147549659246, 'yaw': -2.3840863325914086, 'pitch': 0, 'y': 12.604883145408373, 'height': 0, 'airborne': False})
+PASS no console errors []
+ALL PASS

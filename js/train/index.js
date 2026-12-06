@@ -12,11 +12,12 @@ import { createTrainMesh } from "./train.js";
 import { TIERS } from "../style/lighting.js";
 import { createRoute, snapLegs } from "./route.js";
 import { createRide } from "./ride.js";
-import { createHalts, createRails } from "./halts.js";
+import { createHalts, createRails, haltFaces } from "./halts.js";
 import { createRideHud } from "../ui/ridehud.js";
 import { CAR_OFFSETS } from "./controller.js";
 import { trackPath } from "../world/biome-data.js";
 import { heightAt, walkable } from "../world/height.js";
+import { createStationCall, createHopFade } from "./station.js";
 
 const SEAT_X = 0.55, SEAT_Y = 2.4; // eye position in the first coach: metres right of the centreline, above the railhead
 const CAPTIONS = { whistle: "A train whistle", brake: "Brakes squeal", bell: "A bell rings", clatter: "Wheels on the rails" };
@@ -27,6 +28,10 @@ export async function initTrain(app, env = {}) {
   let data = env.data;
   if (!data) {
     try { const r = await fetch("data/train.json", { cache: "no-cache" }); data = r.ok ? await r.json() : null; } catch { data = null; }
+  }
+  let lm = env.landmarks;
+  if (!lm) {
+    try { const r = await fetch("data/landmarks.json", { cache: "no-cache" }); lm = r.ok ? await r.json() : null; } catch { lm = null; }
   }
   const stop = data && data.stops && data.stops.find((s) => s.id === "sweetwater");
   const track = app.world && app.world.biome && app.world.biome.track;
@@ -68,7 +73,7 @@ export async function initTrain(app, env = {}) {
   const rideCars = [0, 1, 2, 3].map(() => ({ x: 0, y: 0, z: 0, h: 0 })); // the one set of car poses for ride / visiting / lingering train
   const tmp = { x: 0, z: 0, h: 0 };
   const walkOk = (x, z) => walkable(x, z, 905);
-  const halts = createHalts({ route, heightAt, walkable: walkOk, cars: rideCars, onBoard: (i, h) => startRide(i, h) });
+  const halts = createHalts({ faces: haltFaces(lm), route, heightAt, walkable: walkOk, cars: rideCars, onBoard: (i, h) => startRide(i, h) });
   const rails = createRails(route, trackPath, heightAt);
   const doc = win.document;
   const hud = createRideHud({ doc, ui: app.ui, input: app.controls && app.controls.input });
@@ -89,7 +94,7 @@ export async function initTrain(app, env = {}) {
     return cam;
   };
   const standFor = (i) => {
-    if (i === swIdx) return { x: (px[0] + px[1]) / 2, z: stop.z, yaw: -Math.PI / 2 };
+    if (i === swIdx) return { x: (px[0] + px[1]) / 2, z: stop.z, yaw: Math.PI / 2 }; // faces west: the station and the town, not the rails
     const hl = halts.find(i);
     return hl ? hl.stand : { x: route.stops[i].x + 4.6, z: route.stops[i].z, yaw: Math.PI / 2 };
   };
@@ -195,6 +200,17 @@ export async function initTrain(app, env = {}) {
     activate: (ref) => { if (ref.hl) { linger.on = false; return halts.provider.activate(ref); } return own.activate(ref); },
   };
   if (app.interact && app.interact.addProvider) app.interact.addProvider(provider);
+
+  // the station building (walk through its door, or E at it): call the train and hop onto the platform (interact/places.js owns the door zone and prompt)
+  if (app.interact && app.interact.onStation && app.controls && app.controls.setPose) {
+    const reduced = () => !!(win.matchMedia && win.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const sc = createStationCall({
+      ctl, platform: { x: px, z: pz }, doorZ: stop.z, pose, setPose: (p) => app.controls.setPose(p),
+      fade: createHopFade(win, reduced), onCall: () => { linger.on = false; },
+    });
+    app.interact.onStation(() => { sc.enter("station"); return true; });
+    app.stationCall = sc;
+  }
 
   const addRow = (row, before) => { const add = app.hooks && app.hooks.get && app.hooks.get("help.addRow"); return add ? add(row, before) : false; };
   const offerRow = () => {

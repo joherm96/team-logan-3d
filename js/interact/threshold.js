@@ -1,6 +1,6 @@
 // js/interact/threshold.js (R6): walk through a building's doorway to open it. Pure: no three.js, no DOM.
 //   createThreshold(places, opts?) -> {update(pose, dt, state), sync(pose), modeEnter(ev), opened(id), state(), zone(id)}
-// Zone per building (kind "building" only; hosts and the gate have none), in face coordinates: u along the face
+// Zone per building (kind "building", plus the Sweetwater station: kind "station"; hosts and the gate have none), in face coordinates: u along the face
 // from the door centre, v outward from the face. |u| <= DOOR_HALF_W, 0 <= v <= DOOR_DEPTH.
 // Firing: the segment prev -> now touches the zone (NOT just the end point: at 13 m/s and dt 0.1 a frame moves
 // 1.3 m, more than the 1.1 m band), the inward speed over the frame is >= MIN_INWARD, the building is armed and
@@ -42,7 +42,7 @@ export function endPointInZone(a, b, hw = DOOR_HALF_W, depth = DOOR_DEPTH) {
 
 export function createThreshold(places, opts = {}) {
   const zoneTest = opts.zoneTest || segmentTouchesZone;
-  const doors = places.filter((p) => p.kind === "building").map((p) => ({ p, armed: true }));
+  const doors = places.filter((p) => p.kind === "building" || p.kind === "station").map((p) => ({ p, armed: true }));
   let prev = null; // last sampled {x,z}
   let cooldown = 0;
   let pending = null; // id of a reader opened by the door, waiting for its close
@@ -84,7 +84,7 @@ export function createThreshold(places, opts = {}) {
         if (!zoneTest(faceCoords(d.p, last.x, last.z), faceCoords(d.p, now.x, now.z))) continue;
         d.armed = false;
         cooldown = DOOR_COOLDOWN;
-        if (d.p.status === "coming" || !d.p.href) out.toast = d.p.id; else out.fire = d.p.id;
+        if (d.p.kind !== "station" && (d.p.status === "coming" || !d.p.href)) out.toast = d.p.id; else out.fire = d.p.id;
         return out; // one door per frame
       }
       return out;

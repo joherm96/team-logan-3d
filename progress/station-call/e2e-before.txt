@@ -1,0 +1,17 @@
+[heavy] queued (position 2 of 2); lock held by pid 95803 (/Users/jonahherman/Projects/logan-3d-wt/music-archive: python3 -P tests/e2e/t66_music_archive.py /Users/jonahherman/Proj)
+[heavy] queued (position 2 of 2); lock held by pid 95803 (/Users/jonahherman/Projects/logan-3d-wt/music-archive: python3 -P tests/e2e/t66_music_archive.py /Users/jonahherman/Proj)
+[heavy] queued (position 2 of 3); lock held by pid 95803 (/Users/jonahherman/Projects/logan-3d-wt/music-archive: python3 -P tests/e2e/t66_music_archive.py /Users/jonahherman/Proj)
+[heavy] queued (position 1 of 5); lock held by pid 95935 (/Users/jonahherman/Projects/logan-3d-wt/intros: python3 -P /Users/jonahherman/Projects/logan-3d-wt/_runs/intros-shots/sh)
+PASS walk starts
+FAIL prompt reads Call the train at the station door
+PASS idle before idle
+FAIL E: player is on the platform {'x': 45.5, 'z': 60, 'yaw': -1.5707963267948966, 'pitch': 0}
+FAIL E: train state approach ('idle', 0)
+FAIL E: facing north along the track -1.5707963267948966
+FAIL second E: on the platform, still one call ('idle', 0)
+PASS train idle again idle
+FAIL door: player is on the platform {'x': 48.0999, 'z': 60, 'yaw': -1.5707963267948966, 'pitch': 0}
+FAIL door: train state approach ('idle', 0)
+FAIL alight at Forlorn Hope: stockade within 30 degrees of straight ahead (45, {'x': 57.5, 'z': 60, 'yaw': 0, 'pitch': 0})
+PASS no console errors []
+FAILS: ['prompt reads Call the train at the station door', 'E: player is on the platform', 'E: train state approach', 'E: facing north along the track', 'second E: on the platform, still one call', 'door: player is on the platform', 'door: train state approach', 'alight at Forlorn Hope: stockade within 30 degrees of straight ahead']
