@@ -1,0 +1,126 @@
+[
+  {
+    "name": "top-25m-west",
+    "camera": [
+      230,
+      42.348102670073146,
+      170
+    ],
+    "look": "night",
+    "stats": {
+      "calls": 48,
+      "triangles": 124225,
+      "geometries": 96,
+      "textures": 13
+    },
+    "biome": {
+      "tier": "high",
+      "rig": "night",
+      "calls": 3,
+      "tris": {
+        "terrain": 128,
+        "ribbons": 70,
+        "silhouettes": 6377,
+        "total": 6575
+      },
+      "points": 9,
+      "cattle": 24,
+      "poles": 25,
+      "buildMs": 21.800000000745058,
+      "rebuildMs": null
+    }
+  },
+  {
+    "name": "top-25m-south",
+    "camera": [
+      250,
+      42.348102670073146,
+      190
+    ],
+    "look": "night",
+    "stats": {
+      "calls": 73,
+      "triangles": 150420,
+      "geometries": 134,
+      "textures": 13
+    },
+    "biome": {
+      "tier": "high",
+      "rig": "night",
+      "calls": 3,
+      "tris": {
+        "terrain": 128,
+        "ribbons": 70,
+        "silhouettes": 6377,
+        "total": 6575
+      },
+      "points": 9,
+      "cattle": 24,
+      "poles": 25,
+      "buildMs": 21.800000000745058,
+      "rebuildMs": null
+    }
+  },
+  {
+    "name": "top-8m",
+    "camera": [
+      244,
+      32.639605292202326,
+      170
+    ],
+    "look": "night",
+    "stats": {
+      "calls": 58,
+      "triangles": 129599,
+      "geometries": 146,
+      "textures": 13
+    },
+    "biome": {
+      "tier": "high",
+      "rig": "night",
+      "calls": 3,
+      "tris": {
+        "terrain": 128,
+        "ribbons": 70,
+        "silhouettes": 6377,
+        "total": 6575
+      },
+      "points": 9,
+      "cattle": 24,
+      "poles": 25,
+      "buildMs": 21.800000000745058,
+      "rebuildMs": null
+    }
+  },
+  {
+    "name": "cairn-25m",
+    "camera": [
+      326,
+      18.844766044616698,
+      180
+    ],
+    "look": "night",
+    "stats": {
+      "calls": 93,
+      "triangles": 172090,
+      "geometries": 183,
+      "textures": 13
+    },
+    "biome": {
+      "tier": "high",
+      "rig": "night",
+      "calls": 3,
+      "tris": {
+        "terrain": 128,
+        "ribbons": 70,
+        "silhouettes": 6377,
+        "total": 6575
+      },
+      "points": 9,
+      "cattle": 24,
+      "poles": 25,
+      "buildMs": 21.800000000745058,
+      "rebuildMs": null
+    }
+  }
+]
