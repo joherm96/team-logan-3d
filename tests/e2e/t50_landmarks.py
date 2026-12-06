@@ -14,6 +14,7 @@ srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), functools.partial(Q, dir
 port = srv.server_address[1]
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 fails = []
+LM_IDS = [i["id"] for i in json.load(open(os.path.join(ROOT, "data", "landmarks.json")))["items"]]  # every id in the data file, in order (places get added over time)
 def check(name, ok, extra=""):
     print(("PASS " if ok else "FAIL ") + name + (" " + str(extra) if extra != "" else ""), flush=True)
     if not ok: fails.append(name)
@@ -53,7 +54,7 @@ with sync_playwright() as p:
     ptext = lambda: pg.evaluate("(document.getElementById('hud-prompt') || {}).textContent || ''")
     check("walk starts", to_walk(pg))
     pg.evaluate("document.getElementById('mode-fade') && (document.getElementById('mode-fade').style.display='none')")
-    check("both test landmarks load with ?test=1", st()["items"] == ["dry-well", "rail-bench"], st()["items"])
+    check("every landmark in data/landmarks.json loads with ?test=1", st()["items"] == LM_IDS and {"dry-well", "rail-bench"} <= set(LM_IDS), (st()["items"], LM_IDS))
     check("nothing found yet, card closed, compass and Back to town hidden in town",
           found() == [] and not st()["card"]["open"] and not vis("#compass") and not vis("#hud-back"))
 

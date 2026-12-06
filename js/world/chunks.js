@@ -28,6 +28,12 @@ function groundRgb(r, out, o) {
   _gc.set(TERRAIN.ground); _dc.set(TERRAIN.desert).multiplyScalar(NIGHT_DESERT);
   out[o] = _gc.r + (_dc.r - _gc.r) * t; out[o + 1] = _gc.g + (_dc.g - _gc.g) * t; out[o + 2] = _gc.b + (_dc.b - _gc.b) * t;
 }
+/** Hex colour of the chunk ground at (x, z) for a rig ("night" | "day"), the same values buildChunkGeometry writes. */
+export function groundColorAt(x, z, rig = "night") {
+  const o = [0, 0, 0];
+  if (rig === "day") desertRgb(o, 0); else groundRgb(Math.hypot(x - ORIGIN[0], z - ORIGIN[1]), o, 0);
+  return new THREE.Color().setRGB(o[0], o[1], o[2]).getHex();
+}
 function desertRgb(out, o) { _dc.set(TERRAIN.desert); out[o] = _dc.r; out[o + 1] = _dc.g; out[o + 2] = _dc.b; }
 
 /** The shared chunk material: toon, vertex colours, pushed back in depth so the town ground (r < 150) always wins. */
