@@ -173,6 +173,9 @@ export function initNametags(app, env = {}) {
   const crowdOf = () => (app.world && app.world.crowd) || null;
   let castRev = -1;
 
+  /** Card text: "Name · S1E4" when the cast figure has an episode tag (folk carry it inside their name already). */
+  const castLabel = (f) => { const n = f.name || f.id; return f.ep ? n + " \u00b7 " + f.ep : n; };
+
   function mkCard(e) {
     if (!doc || !root) return;
     const el = doc.createElement("div");
@@ -207,9 +210,10 @@ export function initNametags(app, env = {}) {
     if (!crowd || typeof crowd.namedFigures !== "function" || crowd.namedRev === castRev) return;
     castRev = crowd.namedRev;
     const have = new Set(entries.map((e) => e.id));
-    for (const f of crowd.namedFigures()) {
+    const tagged = typeof crowd.taggedFolk === "function" ? crowd.taggedFolk() : [];
+    for (const f of crowd.namedFigures().concat(tagged)) {
       if (have.has(f.id)) continue;
-      const e = mkEntry(f.id, f.name || f.id, f.x, f.z);
+      const e = mkEntry(f.id, castLabel(f), f.x, f.z);
       e.cast = true; e.fig = f; e.season = f.season || "S1";
       entries.push(e); byDist.push(e); placed.push({ x0: 0, y0: 0, x1: 0, y1: 0 });
       mkCard(e);
@@ -279,7 +283,8 @@ export function initNametags(app, env = {}) {
 
     for (let i = 0; i < entries.length; i++) {
       const e = entries[i];
-      if (e.fig) { e.x = e.fig.x; e.z = e.fig.z; e.gy = e.fig.y; } // a cast figure walks and may stand on high ground
+      if (e.fig) { e.x = e.fig.x; e.z = e.fig.z; e.gy = e.fig.y; }
+      if (e.fig && e.fig.kind === "folk" && (e.fig.hidden || !e.fig.tiers.includes(crowdOf().tier))) { e.occluded = true; e.onScreen = false; e.want = false; continue; } // a show folk absent at this tier // a cast figure walks and may stand on high ground
       e.dist = Math.hypot(e.x - cam.x, e.z - cam.z);
       if (e.cast && e.dist > CAST_RANGE) { e.occluded = true; e.onScreen = false; e.want = false; continue; } // out of range: no test, no projection
       if (retest) e.occluded = occluded(rects, cam.x, cam.z, e.x, e.z);

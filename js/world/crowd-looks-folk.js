@@ -19,6 +19,13 @@ export const FOLK_COATS = Object.freeze({
 export const ARCHETYPES = Object.freeze(Object.keys(FOLK_COATS));
 export const FOLK_IDS = Object.freeze(ARCHETYPES.flatMap((a) => [0, 1, 2].map((v) => `${a}-${v}`)));
 
+/** Sweetwater folk who are show characters: figure id -> look id (crowd-looks-named.js SHOW_COLORS). town.json keeps the archetype look
+ *  (the validator's schema) and the display name; the crowd draws this look instead. The other four folk (incl. the sweeper) stay generic. */
+export const FOLK_SHOW_LOOK = Object.freeze({
+  "folk-01": "mariposabartender", "folk-02": "maurice", "folk-03": "kissy", "folk-04": "walter", "folk-05": "cookie", "folk-06": "marti", "folk-07": "deputyfoss",
+  "folk-08": "samuelwalrus", "folk-09": "tenderloin", "folk-10": "deputyroe", "folk-11": "craig", "folk-12": "horacecalhoun", "folk-14": "holden", "folk-17": "sheriffreed",
+});
+
 const box = (w, h, d, x, y, z, c, part = 0) => ({ s: "box", d: [w, h, d], p: [x, y, z], c, part });
 const cyl = (rt, rb, h, x, y, z, c, part = 0, seg = 6) => ({ s: "cyl", d: [rt, rb, h, seg], p: [x, y, z], c, part });
 const sph = (r, x, y, z, c, part = 1) => ({ s: "sph", d: [r, 6, 4], p: [x, y, z], c, part });
