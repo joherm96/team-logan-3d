@@ -32,7 +32,7 @@ SKIP_DIRS = {".git", "node_modules", "__pycache__", "out"}
 TEXT_EXT = {".html", ".js", ".mjs", ".json", ".css", ".md", ".py", ".txt", ".svg", ".yml", ".yaml", ".toml", ".sh",
             ".cfg", ".ini", ".env", ""}
 
-OWN_JS_GZIP_MAX = 205_000  # P3-20: measured on the minified release output (186,005 B) + ~10% headroom; unminified source is 274,068 B so audit the built dir, not the checkout; was 280_000 temporary, 260_000; K20 (raised Dec 5 by the lead to cover the rest of phase 3: ride, region map, solids, trails, ambient; was 230_000, before that 205_000; P3-20 should minify the release build and bring this back down): own JS <= 205 KB per-file gzip; phase 3 adds dialogue, train, landmarks, open world
+OWN_JS_GZIP_MAX = 215_000  # Dec 6 lead: +10 KB for the 17 location detail passes (place geometry is code); was 205_000. P3-20: measured on the minified release output (186,005 B) + ~10% headroom; unminified source is 274,068 B so audit the built dir, not the checkout; was 280_000 temporary, 260_000; K20 (raised Dec 5 by the lead to cover the rest of phase 3: ride, region map, solids, trails, ambient; was 230_000, before that 205_000; P3-20 should minify the release build and bring this back down): own JS <= 205 KB per-file gzip; phase 3 adds dialogue, train, landmarks, open world
 FILE_MAX = 50 * 1024 * 1024  # GitHub warning limit (plan 09 dependency 07)
 RUNTIME_MAX = 25 * 1024 * 1024  # plan 09: keep the total under about 25 MB
 
