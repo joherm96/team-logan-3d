@@ -2,6 +2,7 @@
 plain SwiftShader (software GL) is routed to the archive too; prefers-reduced-motion is detected.
 Not testable yet (feature absent): no camera bob / instant transitions, pointer-lock-throws click-to-walk fallback."""
 import sys
+import time
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
 
@@ -29,12 +30,21 @@ def lands_on_archive(c, ctx, pg, col, label, why):
     c.ok(not col.problems(), f"{label}: no console/page errors, failed requests or 4xx ({col.problems()[:2]})")
 
 
-def ready(c, pg, label):
+def _state(pg):
     try:
-        lib.wait_ready(pg, timeout=20000)
+        return pg.evaluate("JSON.stringify({ready: window.__logan && window.__logan.ready, keys: window.__logan ? Object.keys(window.__logan).slice(0, 12) : null, cls: document.documentElement.className})")
+    except Exception as e:
+        return f"eval failed: {e}"
+
+
+def ready(c, pg, label, col=None):
+    t0 = time.time()
+    try:
+        lib.wait_ready(pg, timeout=90000)  # was 20 s: SwiftShader boots take 20-40 s on a shared, loaded machine
+        c.note(f"{label}: ready after {time.time() - t0:.1f}s")
         return True
     except Exception:
-        return c.ok(False, f"{label}: landing did not reach __logan.ready (page at {urlsplit(pg.url).path})") and False
+        return c.ok(False, f"{label}: landing did not reach __logan.ready (page at {urlsplit(pg.url).path}; problems={(col.problems()[:5] if col else None)}; state={_state(pg)})") and False
 
 
 def run(ctx):
@@ -67,18 +77,18 @@ def run(ctx):
         pg, col = lib.new_page(b, viewport={"width": 1280, "height": 720})
         pg.add_init_script(LOW_MEM)
         pg.goto(ctx.base + "index.html?obs=1&force3d=1")
-        ready(c, pg, "force3d + low memory")
+        ready(c, pg, "force3d + low memory", col)
         c.ok("/archive/" not in pg.url, f"force3d=1 overrides deviceMemory=1 (stays on {urlsplit(pg.url).path})")
         c.ok(not col.problems(), f"force3d + low memory boots clean {col.problems()[:2]}")
         # force3d on the phone profile stays too
         pg, col = lib.new_page(b, **p.devices["iPhone 13"])
         pg.goto(ctx.base + "index.html?obs=1&force3d=1")
-        ready(c, pg, "force3d + iPhone 13")
+        ready(c, pg, "force3d + iPhone 13", col)
         c.ok("/archive/" not in pg.url, "force3d=1 overrides the iPhone 13 routing")
         # prefers-reduced-motion is seen by the gate
         pg, col = lib.new_page(b, viewport={"width": 1280, "height": 720}, reduced_motion="reduce")
         pg.goto(ctx.base + "index.html?obs=1&force3d=1")
-        ready(c, pg, "reduced motion")
+        ready(c, pg, "reduced motion", col)
         c.ok(pg.evaluate("window.LOGAN_CAPS && window.LOGAN_CAPS.reducedMotion === true"), "prefers-reduced-motion: reduce is detected (LOGAN_CAPS.reducedMotion)")
         # the skip link and static title exist even when WebGL is stubbed and force3d is on (boot fails softly)
         pg, col = lib.new_page(b, viewport={"width": 1280, "height": 720})
