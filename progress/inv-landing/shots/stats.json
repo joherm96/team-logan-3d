@@ -1,0 +1,189 @@
+{
+ "inv-desktop-current": {
+  "calls": 80,
+  "tris": 76132,
+  "geoms": 93,
+  "cam": [
+   18.1,
+   113.6,
+   279.8
+  ],
+  "fov": 50,
+  "fog": [
+   400,
+   900,
+   "efe3c8"
+  ],
+  "rig": "day"
+ },
+ "inv-desktop-nocard": {
+  "calls": 80,
+  "tris": 76132,
+  "geoms": 93,
+  "cam": [
+   18.1,
+   113.6,
+   279.8
+  ],
+  "fov": 50,
+  "fog": [
+   400,
+   900,
+   "efe3c8"
+  ],
+  "rig": "day"
+ },
+ "exp1-day-low34-labels": {
+  "calls": 82,
+  "tris": 78802,
+  "geoms": 102,
+  "cam": [
+   -90,
+   40,
+   190
+  ],
+  "fov": 58,
+  "fog": [
+   900,
+   3200,
+   "efe3c8"
+  ],
+  "rig": "day"
+ },
+ "exp2-night-low34": {
+  "calls": 89,
+  "tris": 80822,
+  "geoms": 109,
+  "cam": [
+   -90,
+   40,
+   190
+  ],
+  "fov": 58,
+  "fog": [
+   25,
+   320,
+   "1f2a4a"
+  ],
+  "rig": "night"
+ },
+ "exp3-night-east-orbit": {
+  "calls": 91,
+  "tris": 79210,
+  "geoms": 130,
+  "cam": [
+   230,
+   34,
+   60
+  ],
+  "fov": 62,
+  "fog": [
+   25,
+   320,
+   "1f2a4a"
+  ],
+  "rig": "night"
+ },
+ "exp4-day-whole-park-labels": {
+  "calls": 141,
+  "tris": 97960,
+  "geoms": 158,
+  "cam": [
+   0,
+   520,
+   640
+  ],
+  "fov": 60,
+  "fog": [
+   400,
+   900,
+   "efe3c8"
+  ],
+  "rig": "day"
+ },
+ "exp5-current-camera-night": {
+  "calls": 87,
+  "tris": 78152,
+  "geoms": 158,
+  "cam": [
+   19.5,
+   113.6,
+   279.8
+  ],
+  "fov": 50,
+  "fog": [
+   25,
+   320,
+   "1f2a4a"
+  ],
+  "rig": "night"
+ },
+ "exp6-current-camera-night-warmfog": {
+  "calls": 87,
+  "tris": 78152,
+  "geoms": 158,
+  "cam": [
+   19.5,
+   113.6,
+   279.8
+  ],
+  "fov": 50,
+  "fog": [
+   200,
+   1800,
+   "6b3f4e"
+  ],
+  "rig": "night"
+ },
+ "inv-phone-current": {
+  "calls": 74,
+  "tris": 74974,
+  "geoms": 87,
+  "cam": [
+   41.3,
+   361.2,
+   924.6
+  ],
+  "fov": 50,
+  "fog": [
+   400,
+   900,
+   "efe3c8"
+  ],
+  "rig": "day"
+ },
+ "inv-phone-nocard": {
+  "calls": 74,
+  "tris": 74974,
+  "geoms": 87,
+  "cam": [
+   41.3,
+   361.2,
+   924.6
+  ],
+  "fov": 50,
+  "fog": [
+   400,
+   900,
+   "efe3c8"
+  ],
+  "rig": "day"
+ },
+ "exp7-phone-low34-labels": {
+  "calls": 45,
+  "tris": 63614,
+  "geoms": 88,
+  "cam": [
+   -60,
+   46,
+   170
+  ],
+  "fov": 64,
+  "fog": [
+   400,
+   900,
+   "efe3c8"
+  ],
+  "rig": "day"
+ }
+}
