@@ -44,6 +44,7 @@ Elsie: "Someone made it to look back at us. A made thing carries its maker's int
 Elsie: "Kind of. Their choices, frozen in a shape that moves. I read those choices like handwriting."
   * "Can you read yours?" -> silly
   * "Neat." -> end
+  * "Aaron wrote about identity as a tree with one trunk." -> end | open host-aaron
 
 == silly == 
 Elsie: "Probably. I still do it. Leave a tool in the wrong drawer and I'll feel guilty."

@@ -167,6 +167,13 @@
      "set": []
     },
     {
+     "text": "My team keeps a map of every thinker we read.",
+     "to": "end",
+     "open": "cornerstone",
+     "thinker": null,
+     "set": []
+    },
+    {
      "text": "(leave)",
      "to": "end",
      "open": null,

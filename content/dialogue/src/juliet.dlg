@@ -38,6 +38,7 @@ Juliet: "Not exactly. I wait. I watch the people pass. It's a good place for it,
 Juliet: "I can't, always. Memory is like a house with more rooms than I can visit. Some doors open. Some I'm afraid to try."
   * "What is behind the doors?" -> doors
   * "That sounds lonely." -> doors
+  * "Noah wrote about old memories being reread and changed." -> end | open host-noah | thinker hegel
   * (leave)
 
 == doors ==

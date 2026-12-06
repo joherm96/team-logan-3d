@@ -44,6 +44,7 @@ Hale: "Of course. I sit above it only because they carry it. A funny thing, bein
 Hale: "More than I'd say in a meeting. The ones doing the work know things I never will. I try not to think about that too hard."
   * "Maybe you should." -> end
   * "Honest of you." -> cold
+  * "My team wrote about that in Build 1." -> end | open build-1 | thinker hegel
 
 == cold ==
 Hale: "It's just clear. Warmth is for dinner parties."

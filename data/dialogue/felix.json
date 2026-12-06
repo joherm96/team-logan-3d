@@ -93,6 +93,13 @@
      "set": []
     },
     {
+     "text": "My team made a painting that dreams. Come look.",
+     "to": "end",
+     "open": "dreams",
+     "thinker": null,
+     "set": []
+    },
+    {
      "text": "(leave)",
      "to": "end",
      "open": null,

@@ -239,6 +239,13 @@
      "open": null,
      "thinker": null,
      "set": []
+    },
+    {
+     "text": "My team wrote about that in Build 1.",
+     "to": "end",
+     "open": "build-1",
+     "thinker": "hegel",
+     "set": []
     }
    ],
    "set": [],
