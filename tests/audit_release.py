@@ -29,7 +29,7 @@ SKIP_DIRS = {".git", "node_modules", "__pycache__", "out"}
 TEXT_EXT = {".html", ".js", ".mjs", ".json", ".css", ".md", ".py", ".txt", ".svg", ".yml", ".yaml", ".toml", ".sh",
             ".cfg", ".ini", ".env", ""}
 
-OWN_JS_GZIP_MAX = 205_000  # K20 (raised again Dec 5 by the lead, P3-02): own JS <= 205 KB per-file gzip; phase 3 adds dialogue, train, landmarks, open world
+OWN_JS_GZIP_MAX = 230_000  # K20 (raised Dec 5 by the lead for P3-12 train + open world + places; was 205_000): own JS <= 205 KB per-file gzip; phase 3 adds dialogue, train, landmarks, open world
 FILE_MAX = 50 * 1024 * 1024  # GitHub warning limit (plan 09 dependency 07)
 RUNTIME_MAX = 25 * 1024 * 1024  # plan 09: keep the total under about 25 MB
 
