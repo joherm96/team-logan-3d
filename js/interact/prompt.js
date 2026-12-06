@@ -1,3 +1,5 @@
+import{CONE_DEG}from "./places.js";
+import{TALK_RADIUS}from "./pick.js";
 import{displaySub}from "./places.js";
 import{createPicker,placeProvider}from "./pick.js";
 import{STR}from "./strings.js";
@@ -35,7 +37,15 @@ addProvider:(p)=>picker.add(p),
 update(){
 const p=pose();
 if(!p||(typeof enabled==="function"&&!enabled()))return set(null);
-set(picker.pick(p,cur ?{kind:curKind,id:cur.id}:null));
+let hit=picker.pick(p,cur ?{kind:curKind,id:cur.id}:null);
+if(hit&&(hit.kind==="talk"||hit.kind==="landmark")){
+const candidates=picker.providers().filter((q)=>q.kind==="talk"||q.kind==="landmark")
+.map((q)=>q.pick(p,curKind===q.kind&&cur ? cur.id:null)).filter(Boolean);
+const score=(h)=>h.dist / TALK_RADIUS + h.angle / CONE_DEG;
+hit=candidates.reduce((a,h)=>score(h)<score(a)||
+(score(h)===score(a)&&h.kind==="talk")? h:a,hit);
+}
+set(hit);
 },
 current:()=>cur,
 kind:()=>curKind,

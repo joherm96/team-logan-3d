@@ -339,7 +339,8 @@ const A=[M.pos[i0],M.pos[i0 + 1],M.pos[i0 + 2]],B=[M.pos[i0 + 3],M.pos[i0 + 4],M
 const n=norm3(cross(sub(B,A),sub(Cc,A)));
 const ndl=dot(n,L),up=n[1]>0.85;
 const flat=tag==="river"||tag==="inlay"||tag==="portal";
-if(tag==="cap")_a.set(P.cap);
+if(tag==="inlay"&&night)_a.set(0xb9bba9);
+else if(tag==="cap")_a.set(P.cap);
 else if(tag==="rim")_a.set(P.rim);
 else if(tag==="rock"||tag==="boulder"||tag==="hill"||tag==="hilltop"){
 const base=tag==="boulder" ? P.boulder:tag==="hill" ? P.hill:tag==="hilltop" ? P.hilltop:null;

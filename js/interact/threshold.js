@@ -32,6 +32,7 @@ const doors=places.filter((p)=>p.kind==="building"||p.kind==="station").map((p)=
 let prev=null;
 let cooldown=0;
 let pending=null;
+let stayPose=null;
 const inBand=(p,pt)=>{
 const c=faceCoords(p,pt.x,pt.z);
 return Math.abs(c.u)<=DOOR_HALF_W + HYSTERESIS&&c.v>=-HYSTERESIS&&c.v<=DOOR_DEPTH + HYSTERESIS;
@@ -71,12 +72,18 @@ return out;
 }
 return out;
 },
-opened(id){pending=id;},
+opened(id,opts={}){
+pending=id;
+stayPose=opts&&opts.via==="dialogue"&&opts.pose ?{x:opts.pose.x,z:opts.pose.z,yaw:opts.pose.yaw||0,pitch:opts.pose.pitch||0}:null;
+},
 modeEnter(ev){
 if(!ev||ev.mode==="READER")return null;
 const id=pending;
+const stay=stayPose;
 pending=null;
+stayPose=null;
 if(!id||(ev.mode!=="WALK"&&ev.mode!=="MAP")||ev.prev!=="READER")return null;
+if(stay){prev={x:stay.x,z:stay.z};return stay;}
 const p=places.find((e)=>e.id===id);
 if(!p)return null;
 cooldown=DOOR_COOLDOWN;

@@ -1,7 +1,9 @@
-import{landmarkApproach,haltStand,STOOD_KEY,SWEETWATER}from "../map/region.js";
+import{sortByName,landmarkApproach,haltStand,STOOD_KEY,SWEETWATER}from "../map/region.js";
 import{personApproach,solidsClear}from "../map/people.js";
 import{distanceToCollider}from "../world/layout.js";
 import{placeName}from "../map/strings.js";
+import{walkable as groundWalkable}from "../world/height.js";
+import{LIMITS}from "../world/biome-data.js";
 export const KINDS=Object.freeze({town:"Town",halt:"Train stops",landmark:"Landmarks",person:"People"});
 export const KIND_LABEL=Object.freeze({town:"Town",halt:"Train stop",landmark:"Landmark",person:"Person"});
 export const OPEN_KEY="KeyF";
@@ -33,11 +35,21 @@ const pos=it.pos||[it.x,it.z],at={...it,x:pos[0],z:pos[1],radius:it.radius||6};
 out.push({id:"landmark:" + it.id,ref:it.id,kind:"landmark",name:landmarkName(it),detail:"",
 episode:episodeOf(it.card&&it.card.title,it.card&&it.card.body),pose:landmarkApproach(at,walkable||undefined)});
 }
-for(const f of figures){
+for(const f of sortByName(figures,(q)=>q.name||q.id)){
 const anchor=f.anchor||[f.x,f.z],fig={x:f.x ?? anchor[0],z:f.z ?? anchor[1],yaw:f.yaw ??(((f.face ?? 0)*Math.PI)/ 180)};
 out.push({id:"person:" + f.id,ref:f.id,kind:"person",name:f.name||f.id,detail:f.role||"",episode:f.season==="S2" ? "S2":"S1",pose:personApproach(fig,opt)});
 }
 return out;
+}
+export const NARROW_BACKOFF=3;
+export function narrowBackoff(pose,aspect,ok=()=>true){
+if(!(aspect<1))return pose;
+const bx=Math.sin(pose.yaw||0),bz=Math.cos(pose.yaw||0);
+for(let d=NARROW_BACKOFF;d>=1;d -=0.5){
+const x=pose.x + bx*d,z=pose.z + bz*d;
+if(ok(x,z))return{...pose,x,z};
+}
+return pose;
 }
 export function filterLocations(list,q){
 const words=String(q||"").toLowerCase().split(/\s+/).filter(Boolean);
@@ -198,6 +210,7 @@ if(l.kind==="person"){
 const crowd=app.world&&app.world.crowd,live=crowd&&crowd.namedFigures ? crowd.namedFigures().find((q)=>q.id===l.ref):null;
 if(live)pose=personApproach({x:live.x,z:live.z,yaw:live.yaw},{clear});
 }
+if(l.kind==="town"&&win&&win.innerHeight)pose=narrowBackoff(pose,win.innerWidth / win.innerHeight,(x,z)=>clear(x,z)&&groundWalkable(x,z,LIMITS.player));
 if(c&&c.setPose)c.setPose({x:pose.x,z:pose.z,yaw:pose.yaw,pitch:0});
 if(app.bus&&app.bus.emit)app.bus.emit("locations:travel",{id:l.id,x:pose.x,z:pose.z});
 return true;

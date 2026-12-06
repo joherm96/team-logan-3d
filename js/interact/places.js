@@ -156,7 +156,7 @@ if(station)prompter.addProvider(stationProvider(station,enterStation));
 visited.startSessionLoop();
 if(app.bus&&typeof app.bus.on==="function"){
 app.bus.on("walk:start",(e)=>{walkId=e&&e.id ? e.id:null;});
-app.bus.on("place:open",(e)=>{if(e&&e.id)threshold.opened(e.id);});
+app.bus.on("place:open",(e)=>{if(e&&e.id)threshold.opened(e.id,{via:e.via,pose:app.controls&&typeof app.controls.pose==="function" ? app.controls.pose():null});});
 app.bus.on("mode:enter",(e)=>{
 const back=threshold.modeEnter(e);
 if(back&&app.controls&&typeof app.controls.setPose==="function")app.controls.setPose(back);

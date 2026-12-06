@@ -1,4 +1,4 @@
-import{walkable as groundWalkable}from "../world/height.js";
+import{walkable as groundWalkable,heightAt}from "../world/height.js";
 import{LIMITS}from "../world/biome-data.js";
 import{distanceToCollider}from "../world/layout.js";
 import{allSolids}from "../world/solids.js";
@@ -6,14 +6,29 @@ export const PERSON_STAND=3;
 export const PEOPLE_KEY="People";
 export const STR=Object.freeze({people:"People",on:"People: on",off:"People: off",travel:"Travel to"});
 const yawToward=(ax,az,tx,tz)=>Math.atan2(-(tx - ax),-(tz - az));
-export const SOLID_MARGIN=0.4;
+export const SOLID_MARGIN=0.5;
 export function solidsClear(x,z,margin=SOLID_MARGIN){
 const all=allSolids();
 for(let i=0;i<all.length;i++)if(distanceToCollider(all[i],x,z)<margin)return false;
 return true;
 }
+const SOLID_TALL=30;
+const SIGHT_H=1.4;
+export function seesFigure(x,z,fx,fz){
+const all=allSolids().filter((c)=>c.top - SOLID_TALL - heightAt(c.cx ?? c.ax,c.cz ?? c.az)>SIGHT_H),n=Math.ceil(Math.hypot(fx - x,fz - z)/ 0.05);
+for(let i=0;i<n;i++){
+const t=i / n,px=x +(fx - x)*t,pz=z +(fz - z)*t;
+if(Math.hypot(fx - px,fz - pz)<0.5)break;
+for(let j=0;j<all.length;j++)if(distanceToCollider(all[j],px,pz)<0)return false;
+}
+return true;
+}
 export function personApproach(fig,{walkable=groundWalkable,clear=null}={}){
-const ok=(x,z)=>walkable(x,z,LIMITS.player)&&solidsClear(x,z)&&(!clear||clear(x,z));
+for(const los of[true,false]){const r=approachPass(fig,walkable,clear,los);if(r)return r;}
+return{x:fig.x,z:fig.z + PERSON_STAND,yaw:yawToward(fig.x,fig.z + PERSON_STAND,fig.x,fig.z),pitch:0};
+}
+function approachPass(fig,walkable,clear,los){
+const ok=(x,z)=>walkable(x,z,LIMITS.player)&&solidsClear(x,z)&&(!clear||clear(x,z))&&(!los||seesFigure(x,z,fig.x,fig.z));
 const base=Math.atan2(Math.cos(fig.yaw||0),Math.sin(fig.yaw||0));
 for(const d of[PERSON_STAND,PERSON_STAND*0.75,PERSON_STAND*0.5,PERSON_STAND*1.5,PERSON_STAND*2,PERSON_STAND*0.35]){
 for(let k=0;k<24;k++){
@@ -22,7 +37,7 @@ const x=fig.x + Math.cos(a)*d,z=fig.z + Math.sin(a)*d;
 if(ok(x,z))return{x,z,yaw:yawToward(x,z,fig.x,fig.z),pitch:0};
 }
 }
-return{x:fig.x,z:fig.z + PERSON_STAND,yaw:yawToward(fig.x,fig.z + PERSON_STAND,fig.x,fig.z),pitch:0};
+return null;
 }
 export function peoplePins(figs,opts={}){
 return(figs||[]).map((f)=>({
