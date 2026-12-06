@@ -1,0 +1,72 @@
+✖ every cast arrival: player and near plane clear of all solids, and the figure in line of sight (3.276167ms)
+✖ Arnold is met inside the lab, not outside its west wall (0.898417ms)
+✖ every landmark arrival stands in open ground, 2 m from any solid (0.413ms)
+✖ narrow screens back the arrival off along the approach; wide ones keep it (0.094625ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 188.411875
+
+✖ failing tests:
+
+test at tests/unit/arrival-fixes.test.mjs:19:1
+✖ every cast arrival: player and near plane clear of all solids, and the figure in line of sight (3.276167ms)
+  TypeError: people.seesFigure is not a function
+      at seesFigure (file:///Users/jonahherman/Projects/logan-3d-wt/arrival-fixes/tests/unit/arrival-fixes.test.mjs:12:66)
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/arrival-fixes/tests/unit/arrival-fixes.test.mjs:23:15)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+
+test at tests/unit/arrival-fixes.test.mjs:27:1
+✖ Arnold is met inside the lab, not outside its west wall (0.898417ms)
+  AssertionError [ERR_ASSERTION]: x -245.6
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/arrival-fixes/tests/unit/arrival-fixes.test.mjs:29:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/unit/arrival-fixes.test.mjs:32:1
+✖ every landmark arrival stands in open ground, 2 m from any solid (0.413ms)
+  AssertionError [ERR_ASSERTION]: pariah: 1.39 m from solid:pariah-arch--1
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/arrival-fixes/tests/unit/arrival-fixes.test.mjs:35:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/unit/arrival-fixes.test.mjs:39:1
+✖ narrow screens back the arrival off along the approach; wide ones keep it (0.094625ms)
+  TypeError: locs.narrowBackoff is not a function
+      at narrowBackoff (file:///Users/jonahherman/Projects/logan-3d-wt/arrival-fixes/tests/unit/arrival-fixes.test.mjs:12:115)
+      at TestContext.<anonymous> (file:///Users/jonahherman/Projects/logan-3d-wt/arrival-fixes/tests/unit/arrival-fixes.test.mjs:41:13)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
