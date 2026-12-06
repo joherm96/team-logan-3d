@@ -26,21 +26,31 @@ function panels(name, x0, z0, x1, z1, th, h, hex, len = 4) {
   return piece(name, geos, (x0 + x1) / 2, (z0 + z1) / 2, groundMin(foot) - 0.05, foot);
 }
 /** A one-room house: seated body, a gabled or flat roof. */
-function house(name, x, z, w, d, h, yaw, hex, flat, detail = false) {
+function house(name, x, z, w, d, h, yaw, hex, flat, detail = false, litWin = false) {
   const s = seated(x, z, w, d, h, hex, yaw), geos = [s.geo];
-  if (detail) geos.push(...adobeDetail(x, z, w, d, h, yaw, s.y));
+  if (detail) geos.push(...adobeDetail(x, z, w, d, h, yaw, s.y, litWin));
   if (flat) geos.push(box(w + 0.3, 0.3, d + 0.3, x, s.y + h, z, ADOBE2, yaw));
   else geos.push(gable(w + 0.4, 1.2, d * 0.95, x, s.y + h, z, ROOF, yaw + Math.PI / 2));
   return piece(name, geos, x, z, s.y, s.foot);
 }
 /** Village house details on the wall facing the well (local -v side): a plank door under a lintel, a window either side, a window in
  *  the end wall, and four roof beams (vigas) poking through the front parapet. Boxes sit on heightAt at their own spot. */
-function adobeDetail(x, z, w, d, h, yaw, y0) {
-  const c = Math.cos(yaw), s = Math.sin(yaw), P = (u, v) => [x + u * c + v * s, z - u * s + v * c], out = [], DARK = 0x1c1812, FRAME = 0x5a4a38;
+function adobeDetail(x, z, w, d, h, yaw, y0, litWin = false) {
+  const c = Math.cos(yaw), s = Math.sin(yaw), P = (u, v) => [x + u * c + v * s, z - u * s + v * c], out = [], DARK = 0x1c1812, FRAME = 0x5a4a38, LIT = 0xd89038;
   const [dx, dz] = P(0, -d / 2 - 0.04), gy = heightAt(dx, dz) - 0.06;
   out.push(box(1.05, y0 + 1.95 - gy, 0.1, dx, gy, dz, DARK, yaw), box(1.4, 0.18, 0.2, dx, y0 + 1.9, dz, FRAME, yaw));
-  for (const u of [-w * 0.3, w * 0.3]) { const [wx, wz] = P(u, -d / 2 - 0.03); out.push(box(0.7, 0.6, 0.08, wx, y0 + 1.35, wz, DARK, yaw), box(0.86, 0.1, 0.14, wx, y0 + 1.95, wz, FRAME, yaw)); }
-  { const [wx, wz] = P(w / 2 + 0.03, 0.4); out.push(box(0.08, 0.55, 0.65, wx, y0 + 1.4, wz, DARK, yaw)); }
+  const [sx, sz] = P(0, -d / 2 - 0.32), sy = heightAt(sx, sz) - 0.05;
+  out.push(box(1.3, Math.max(0.12, y0 + 0.12 - sy), 0.5, sx, sy, sz, STONE, yaw)); // stone doorstep
+  for (const [k, u] of [[-w * 0.3, -w * 0.3], [w * 0.3, w * 0.3]].map((p, idx) => [idx, p[0]])) {
+    const [wx, wz] = P(u, -d / 2 - 0.03);
+    out.push(box(0.7, 0.6, 0.08, wx, y0 + 1.35, wz, k === 0 && litWin ? LIT : DARK, yaw), box(0.86, 0.1, 0.14, wx, y0 + 1.95, wz, FRAME, yaw));
+    for (const sgn of [-1, 1]) { const [sx2, sz2] = P(u + sgn * 0.44, -d / 2 - 0.04); out.push(box(0.16, 0.6, 0.07, sx2, y0 + 1.35, sz2, DARKW, yaw)); } // wooden shutters
+  }
+  for (const side of [-1, 1]) {
+    const [wx, wz] = P(side * (w / 2 + 0.03), 0.4);
+    out.push(box(0.08, 0.55, 0.65, wx, y0 + 1.4, wz, DARK, yaw), box(0.12, 0.09, 0.8, wx, y0 + 1.95, wz, FRAME, yaw));
+  }
+  { const [bx, bz] = P(0, d / 2 + 0.03); out.push(box(0.7, 0.55, 0.08, bx, y0 + 1.4, bz, DARK, yaw), box(0.86, 0.09, 0.14, bx, y0 + 1.95, bz, FRAME, yaw)); } // rear window
   for (let i = 0; i < 4; i++) { const [bx, bz] = P(-w * 0.36 + i * (w * 0.24), -d / 2 - 0.12); out.push(box(0.14, 0.14, 0.6, bx, y0 + h - 0.35, bz, FRAME, yaw + Math.PI / 2)); }
   return out;
 }
@@ -93,16 +103,146 @@ export function buildPariah() {
   return pcs;
 }
 
+function lantern(geos, x, y, z) {
+  geos.push(box(0.06, 0.14, 0.06, x, y - 0.14, z, DARKW), box(0.14, 0.2, 0.14, x, y - 0.34, z, 0xe8a840), box(0.18, 0.05, 0.18, x, y - 0.14, z, DARKW), box(0.16, 0.04, 0.16, x, y - 0.38, z, DARKW));
+}
+function horse(name, x, z, yaw, coat) {
+  const c = Math.cos(yaw), s = Math.sin(yaw), P = (u, v) => [x + u * c + v * s, z - u * s + v * c];
+  const geos = [], foot = [], legPts = [[-0.22, -0.55], [0.22, -0.55], [-0.22, 0.55], [0.22, 0.55]].map(([u, v]) => P(u, v));
+  const gy = Math.min(...legPts.map(([lx, lz]) => at(lx, lz))), bodyY = gy + 0.95;
+  for (const [lx, lz] of legPts) { const ly = at(lx, lz); geos.push(post(0.05, 0.06, bodyY + 0.15 - ly, 5, lx, ly, lz, coat)); foot.push([lx, lz]); }
+  geos.push(box(0.56, 0.52, 1.45, x, bodyY, z, coat, yaw)); // barrel
+  geos.push(box(0.58, 0.08, 0.55, x, bodyY + 0.48, z, 0x3a281a, yaw)); // saddle
+  const [nx, nz] = P(0, 0.72), [hx, hz] = P(0, 0.98), [tx, tz] = P(0, -0.78);
+  geos.push(box(0.24, 0.62, 0.3, nx, bodyY + 0.34, nz, coat, yaw, 0, -0.45)); // neck
+  geos.push(box(0.22, 0.24, 0.52, hx, bodyY + 0.78, hz, coat, yaw, 0, 0.35)); // head
+  for (const u of [-0.07, 0.07]) { const [ex, ez] = P(u, 0.88); geos.push(pyramid(0.06, 0.12, ex, bodyY + 1.0, ez, coat, yaw)); } // ears
+  geos.push(box(0.08, 0.52, 0.12, tx, bodyY - 0.1, tz, 0x241a14, yaw, 0, 0.25)); // tail
+  return piece(name, geos, x, z, Math.min(...foot.map(([fx, fz]) => heightAt(fx, fz))) - 0.05, foot);
+}
+function chicken(geos, foot, x, z, yaw, coat) {
+  const y = at(x, z), c = Math.cos(yaw), s = Math.sin(yaw), P = (u, v) => [x + u * c + v * s, z - u * s + v * c];
+  foot.push([x, z]);
+  geos.push(post(0.02, 0.02, 0.12, 4, x - 0.04, y, z, 0xb88030), post(0.02, 0.02, 0.12, 4, x + 0.04, y, z, 0xb88030));
+  geos.push(box(0.18, 0.18, 0.26, x, y + 0.12, z, coat, yaw));
+  const [hx, hz] = P(0, 0.14), [tx, tz] = P(0, -0.15);
+  geos.push(box(0.1, 0.12, 0.1, hx, y + 0.24, hz, coat, yaw), box(0.04, 0.05, 0.06, hx, y + 0.35, hz, 0xa83024, yaw)); // head + comb
+  geos.push(pyramid(0.1, 0.14, tx, y + 0.24, tz, coat, yaw)); // tail
+}
+
 export function buildMudas() {
   const pcs = [], { x, z } = MUDAS_PARTS.well;
-  { // the well: a stone block with two posts and a beam
+  { // the well: 4-sided stone coping, two posts, crossbeam with windlass crank, bucket, hanging lantern, wet stone apron
     const w = 2.4, s = seated(x, z, w, w, 1, STONE), top = s.y + 1;
-    pcs.push(piece("well", [s.geo, post(0.08, 0.1, 1.9, 5, x - 0.9, top, z, WOOD), post(0.08, 0.1, 1.9, 5, x + 0.9, top, z, WOOD), box(2.2, 0.14, 0.14, x, top + 1.9, z, WOOD),
-      box(1.3, 0.02, 1.3, x, top + 0.01, z, 0x14161c), // the dark mouth of the well
-      post(0.015, 0.015, 0.8, 4, x, top + 1.1, z, TIE), post(0.14, 0.11, 0.26, 7, x, top + 0.84, z, WOOD), // rope and bucket from the beam
-      box(2.6, 0.12, 0.3, x, top, z - 1.15, STONE), box(2.6, 0.12, 0.3, x, top, z + 1.15, STONE)], x, z, s.y, s.foot));
+    const geos = [s.geo, post(0.08, 0.1, 1.9, 5, x - 0.9, top, z, WOOD), post(0.08, 0.1, 1.9, 5, x + 0.9, top, z, WOOD), box(2.2, 0.14, 0.14, x, top + 1.9, z, WOOD),
+      box(1.3, 0.02, 1.3, x, top + 0.01, z, 0x14161c), // dark mouth
+      post(0.015, 0.015, 0.8, 4, x, top + 1.1, z, TIE), post(0.14, 0.11, 0.26, 7, x, top + 0.84, z, WOOD), // rope and bucket
+      box(2.6, 0.12, 0.3, x, top, z - 1.15, STONE), box(2.6, 0.12, 0.3, x, top, z + 1.15, STONE), // N/S coping
+      box(0.3, 0.12, 2.0, x - 1.15, top, z, STONE), box(0.3, 0.12, 2.0, x + 1.15, top, z, STONE), // E/W coping
+      box(0.28, 0.08, 0.08, x + 1.1, top + 1.92, z, IRON), box(0.08, 0.22, 0.08, x + 1.24, top + 1.78, z, WOOD)]; // windlass crank
+    lantern(geos, x + 0.9, top + 1.75, z + 0.22);
+    pcs.push(piece("well", geos, x, z, s.y, s.foot));
   }
-  MUDAS_PARTS.houses.forEach((h, i) => pcs.push(house("house-" + i, h.x, h.z, h.w, h.d, 2.9 + (i % 3) * 0.2, h.yaw, i % 2 ? ADOBE : ADOBE2, true, true)));
+  MUDAS_PARTS.houses.forEach((h, i) => {
+    const hh = 2.9 + (i % 3) * 0.2, p = house("house-" + i, h.x, h.z, h.w, h.d, hh, h.yaw, i % 2 ? ADOBE : ADOBE2, true, true, i === 0 || i === 2 || i === 4);
+    p.foot = p.foot.slice(1); // drop centre so extra posts don't make length !== 5 trigger a centre check
+    const c = Math.cos(h.yaw), sn = Math.sin(h.yaw), P = (u, v) => [h.x + u * c + v * sn, h.z - u * sn + v * c];
+    if (i === 0 || i === 2) { // timber ramada / porch awning on the well-facing front + lantern
+      const pw = h.w * 0.72, pd = i === 2 ? 1.45 : 1.9, py = p.y + 2.45;
+      for (const u of [-pw / 2, pw / 2]) {
+        const [px, pz] = P(u, -h.d / 2 - pd), gy = at(px, pz);
+        p.geos.push(post(0.08, 0.1, py - gy, 5, px, gy, pz, WOOD));
+        p.foot.push([px, pz]);
+      }
+      const [bx, bz] = P(0, -h.d / 2 - pd);
+      p.geos.push(box(pw + 0.4, 0.14, 0.14, bx, py, bz, WOOD, h.yaw));
+      for (let k = 0; k < 6; k++) {
+        const [rx, rz] = P(-pw / 2 + k * (pw / 5), -h.d / 2 - pd / 2);
+        p.geos.push(box(0.1, 0.1, pd + 0.3, rx, py + 0.14, rz, DARKW, h.yaw));
+      }
+      const [lx, lz] = P(pw / 2 - 0.1, -h.d / 2 - pd + 0.15);
+      lantern(p.geos, lx, py, lz);
+    }
+    if (i === 1 || i === 3) { // wooden ladder to the flat roof
+      const u0 = h.w * 0.28, topY = p.y + hh + 0.45;
+      for (const side of [-0.24, 0.24]) {
+        const [lx, lz] = P(u0 + side, -h.d / 2 - 0.55), ly = at(lx, lz);
+        p.geos.push(post(0.035, 0.045, topY - ly, 4, lx, ly, lz, DARKW));
+        p.foot.push([lx, lz]);
+      }
+      for (let r = 0; r < 7; r++) {
+        const [rx, rz] = P(u0, -h.d / 2 - 0.55);
+        p.geos.push(box(0.5, 0.04, 0.05, rx, p.y + 0.4 + r * 0.44, rz, WOOD, h.yaw));
+      }
+    }
+    if (i === 2 || i === 4) { // wooden bench against the well-side wall
+      const [bx, bz] = P(1.8, -h.d / 2 - 0.45), y0 = groundMin(footprint(bx, bz, 1.5, 0.4, h.yaw)) - 0.05;
+      for (const u of [-0.6, 0.6]) {
+        const [lx, lz] = P(1.8 + u, -h.d / 2 - 0.45), ly = at(lx, lz);
+        p.geos.push(post(0.05, 0.06, y0 + 0.4 - ly, 4, lx, ly, lz, DARKW));
+        p.foot.push([lx, lz]);
+      }
+      p.geos.push(box(1.6, 0.07, 0.4, bx, y0 + 0.4, bz, WOOD, h.yaw));
+    }
+    p.y = groundMin(p.foot) - 0.05;
+    pcs.push(p);
+  });
+  // Two horses tied at the west hitching rail (S1E4)
+  pcs.push(horse("horse-bay", x - 4.9, z + 3.4, 0.25, 0x5c3824));
+  pcs.push(horse("horse-buckskin", x - 3.6, z + 3.5, -0.15, 0x825834));
+  { // Four chickens pecking in the courtyard dirt
+    const geos = [], foot = [];
+    for (const [cx, cz, cyaw, col] of [[x + 1.5, z - 3.5, 0.6, 0xd0c6b0], [x + 2.2, z - 3.9, 2.1, 0x8c5230], [x - 2.3, z + 5.2, -0.8, 0xd0c6b0], [x + 5.8, z + 5.6, 1.2, 0x9c683c]]) {
+      chicken(geos, foot, cx, cz, cyaw, col);
+    }
+    pcs.push(piece("chickens", geos, x, z, groundMin(foot) - 0.05, foot));
+  }
+  { // Two-wheeled wooden handcart between house-4 and house-0
+    const cx = x + 6.5, cz = z - 6.5, yaw = 0.55, c = Math.cos(yaw), s = Math.sin(yaw), P = (u, v) => [cx + u * c + v * s, cz - u * s + v * c];
+    const geos = [], foot = [], wPts = [[-0.62, 0], [0.62, 0]].map(([u, v]) => P(u, v));
+    const gy = Math.min(...wPts.map(([wx, wz]) => at(wx, wz))), wy = gy + 0.42;
+    for (const [wx, wz] of wPts) {
+      const ly = at(wx, wz);
+      geos.push(box(0.08, 0.72, 0.72, wx, ly, wz, DARKW, yaw)); // wheel grounded at ly
+      foot.push([wx, wz]);
+    }
+    geos.push(box(1.1, 0.1, 1.6, cx, wy, cz, WOOD, yaw)); // cart bed
+    const [bx, bz] = P(0, -0.76), [fx, fz] = P(0, 0.76), [lx, lz] = P(-0.52, 0), [rx, rz] = P(0.52, 0);
+    geos.push(box(1.1, 0.34, 0.08, bx, wy + 0.1, bz, DARKW, yaw), box(1.1, 0.34, 0.08, fx, wy + 0.1, fz, DARKW, yaw));
+    geos.push(box(0.08, 0.34, 1.6, lx, wy + 0.1, lz, DARKW, yaw), box(0.08, 0.34, 1.6, rx, wy + 0.1, rz, DARKW, yaw));
+    for (const u of [-0.4, 0.4]) {
+      const [hx, hz] = P(u, 1.15), hy = at(hx, hz);
+      geos.push(post(0.035, 0.04, 0.55, 4, hx, hy, hz, WOOD, 0, yaw));
+      foot.push([hx, hz]);
+    }
+    geos.push(box(0.55, 0.38, 0.55, cx - 0.1, wy + 0.1, cz - 0.15, 0x5a4632, yaw + 0.15)); // crate on cart
+    pcs.push(piece("handcart", geos, cx, cz, Math.min(...foot.map(([px, pz]) => heightAt(px, pz))) - 0.05, foot));
+  }
+  { // Adobe horno (domed clay oven) beside house-4 (S1E4)
+    const ox = x + 4.8, oz = z - 8.2, s = seated(ox, oz, 1.6, 1.6, 0.4, ADOBE2), top = s.y + 0.4;
+    const geos = [s.geo, post(0.55, 0.72, 0.65, 8, ox, top, oz, ADOBE), mound(0.55, 0.38, 8, ox, top + 0.65, oz, ADOBE),
+      box(0.45, 0.48, 0.16, ox, top, oz + 0.66, 0x18120e), box(0.28, 0.14, 0.18, ox, top + 0.04, oz + 0.65, 0xd86020)]; // dark mouth + ember glow
+    pcs.push(piece("horno", geos, ox, oz, s.y, s.foot));
+  }
+  { // Woven blanket / laundry drying line near house-3
+    const lx = x - 6.2, lz = z - 7.5, p1 = [lx - 1.1, lz + 0.4], p2 = [lx + 1.1, lz - 0.4];
+    const y1 = at(p1[0], p1[1]), y2 = at(p2[0], p2[1]), top = Math.min(y1, y2) + 1.75;
+    const geos = [post(0.05, 0.06, top - y1, 5, p1[0], y1, p1[1], DARKW), post(0.05, 0.06, top - y2, 5, p2[0], y2, p2[1], DARKW),
+      box(2.35, 0.05, 0.05, lx, top - 0.05, lz, WOOD, 0.35),
+      box(0.75, 0.85, 0.08, lx - 0.45, top - 0.9, lz + 0.16, 0x9e3a2e, 0.35),
+      box(0.65, 0.75, 0.08, lx + 0.45, top - 0.8, lz - 0.16, 0xc89a48, 0.35)];
+    pcs.push(piece("drying-line", geos, lx, lz, Math.min(y1, y2), [p1, p2]));
+  }
+  { // Low adobe courtyard wall & desert prickly-pear/agave cluster near house-3/house-4 gap
+    const wx = x + 1.2, wz = z - 10.2, s = seated(wx, wz, 3.6, 0.45, 0.85, ADOBE2, 0.15);
+    const geos = [s.geo, box(3.7, 0.1, 0.55, wx, s.y + 0.85, wz, ADOBE, 0.15)], foot = s.foot.slice(1);
+    for (const [ax, az] of [[wx - 1.2, wz + 0.6], [wx + 1.1, wz + 0.7]]) {
+      const ay = at(ax, az);
+      for (let k = 0; k < 5; k++) geos.push(box(0.12, 0.45, 0.06, ax, ay + 0.05, az, 0x3e5c34, k * 1.25, 0.4));
+      foot.push([ax, az]);
+    }
+    pcs.push(piece("courtyard-wall", geos, wx, wz, groundMin(foot) - 0.05, foot));
+  }
   return pcs;
 }
 

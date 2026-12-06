@@ -49,10 +49,18 @@ function crates(w, x, z, yaw = 0) {
     if (u > 0) { w.geos.push(box(0.6, 0.44, 0.6, cx, k.y + 0.46, cz, CRATE, yaw + 0.2), box(0.62, 0.05, 0.62, cx, k.y + 0.86, cz, LID, yaw + 0.2)); }
   }
 }
+/** A thin strip conformed on both top and bottom to heightAt, for lines scratched in sloped dirt. */
+function scratchedStrip(w, mx, mz, W, D, hex, yaw = 0) {
+  const g = box(W, 0.04, D, mx, 0, mz, hex, yaw), pos = g.getAttribute("position");
+  for (let i = 0; i < pos.count; i++) pos.setY(i, heightAt(pos.getX(i), pos.getZ(i)) + (pos.getY(i) > 0.02 ? 0.022 : -0.02));
+  pos.needsUpdate = true; g.computeVertexNormals(); g.computeBoundingBox();
+  w.geos.push(g);
+  for (const pt of footprint(mx, mz, W, D, yaw).slice(1)) w.foot.push(pt);
+}
 /** A maze drawn from thin strips: concentric squares each with a gap. */
 function mazeMarks(w, x, z, size, hex, yaw = 0, th = 0.06) {
   const c = Math.cos(yaw), s = Math.sin(yaw), P = (u, v) => [x + u * c + v * s, z - u * s + v * c], h = size / 2;
-  const seg = (u0, v0, u1, v1) => { const [mx, mz] = P((u0 + u1) / 2, (v0 + v1) / 2); thin(w, mx, mz, Math.max(Math.abs(u1 - u0), th), Math.max(Math.abs(v1 - v0), th), hex, yaw, 0.03); };
+  const seg = (u0, v0, u1, v1) => { const [mx, mz] = P((u0 + u1) / 2, (v0 + v1) / 2); scratchedStrip(w, mx, mz, Math.max(Math.abs(u1 - u0), th), Math.max(Math.abs(v1 - v0), th), hex, yaw); };
   for (const [r, gapSide] of [[h, 0], [h * 0.62, 1], [h * 0.25, 2]]) { // three squares; the gap sits on a different side of each
     const sides = [[-r, -r, r, -r], [r, -r, r, r], [r, r, -r, r], [-r, r, -r, -r]];
     sides.forEach(([a, b, d, e], i) => {
@@ -255,19 +263,34 @@ function scenePariah() { // S1E5: Union soldiers at the gates (flag, field canno
   barrel(w, x + 8.8, z + 2.1); barrel(w, x + 8.5, z + 3.1);
   return w.done(x, z);
 }
-function sceneMudas() { // S1E4: the maze drawn in the dirt by the fountain; S1E2: the cafe table. Card dressing: a well that is used (jugs, trough) and a bench at a door
+function sceneMudas() { // S1E4: the maze drawn in the dirt by the fountain; S1E2: the cafe table. Round 2: hitching rail, cook fire, jugs, crates, barrels, sacks
   const w = group("scene-las-mudas"), [x, z] = SCENE_SPOTS["las-mudas"];
   mazeMarks(w, x, z, 2.6, DIRT, 0.2, 0.11);
-  thin(w, x + 1.9, z + 1.4, 1.5, 0.06, 0x7a6244, 0.7, 0.05); // the stick that drew it
-  { const tx = MUDAS.x - 3.2, tz = MUDAS.z - 3.4, top = table(w, tx, tz, 1.1, 1.1, WOOD, 0.3);
-    for (const [u, v] of [[-1, 0], [1, 0.2]]) { const sx = tx + u * 0.85, sz = tz + v, sy = at(sx, sz); w.raw(post(0.2, 0.2, 0.42, 6, sx, sy, sz, DARK_WOOD), sx, sz); }
-    w.geos.push(post(0.05, 0.05, 0.09, 6, tx, top, tz, 0x8a7a62, 0, 0)); } // a cup on the table
-  for (const [jx, jz, r] of [[MUDAS.x + 2.2, MUDAS.z - 1.9, 0.2], [MUDAS.x + 2.7, MUDAS.z - 1.4, 0.16]]) { // clay water jugs by the well
+  scratchedStrip(w, x + 1.85, z + 1.35, 1.3, 0.05, 0x7a6244, 0.7); // the stick that drew it, lying flat on the dirt
+  { const tx = MUDAS.x - 4.2, tz = MUDAS.z - 2.6, top = table(w, tx, tz, 1.1, 1.1, WOOD, 0.3);
+    for (const [u, v] of [[-1, 0], [1, 0.2]]) { const sx = tx + u * 0.85, sz = tz + v, sy = at(sx, sz); w.raw(post(0.18, 0.2, 0.42, 6, sx, sy, sz, DARK_WOOD), sx, sz); w.geos.push(box(0.38, 0.05, 0.38, sx, sy + 0.42, sz, WOOD, 0.3)); }
+    w.geos.push(post(0.05, 0.05, 0.09, 6, tx - 0.12, top, tz + 0.05, 0x8a7a62), post(0.05, 0.05, 0.09, 6, tx + 0.15, top, tz - 0.1, 0x8a7a62), post(0.04, 0.05, 0.22, 6, tx + 0.05, top, tz + 0.12, 0x263822)); } // two cups and a bottle
+  for (const [jx, jz, r] of [[MUDAS.x + 2.2, MUDAS.z - 1.9, 0.2], [MUDAS.x + 2.7, MUDAS.z - 1.4, 0.16], [MUDAS.x + 2.3, MUDAS.z - 1.2, 0.14], [MUDAS.x + 6.9, MUDAS.z - 1.4, 0.18], [MUDAS.x - 3.6, MUDAS.z - 7.8, 0.19]]) { // clay water jugs
     const y = at(jx, jz); w.raw(post(r * 0.6, r, r * 2.1, 8, jx, y, jz, CLAY), jx, jz); w.geos.push(mound(r * 0.6, r * 0.5, 8, jx, y + r * 2.1, jz, CLAY));
   }
-  { const tx = MUDAS.x - 3.4, tz = MUDAS.z + 1.8; // a plank water trough
+  { const tx = MUDAS.x - 4.4, tz = MUDAS.z + 1.8; // plank water trough + hitching rail beside it
     for (const [px, pz, W, D] of [[tx, tz - 0.2, 1.8, 0.07], [tx, tz + 0.2, 1.8, 0.07], [tx - 0.9, tz, 0.07, 0.47], [tx + 0.9, tz, 0.07, 0.47]]) wall(w, px, pz, W, D, 0.4, DARK_WOOD, 0, "max", 0.05);
-    wall(w, tx, tz, 1.7, 0.4, 0.04, 0x14161c, 0, "max", 0.05); }
+    wall(w, tx, tz, 1.7, 0.4, 0.04, 0x1b2b38, 0, "max", 0.05);
+    const hz = tz + 0.65;
+    for (const u of [-1.2, 1.2]) w.raw(post(0.06, 0.08, 1.25, 5, tx + u, at(tx + u, hz), hz, DARK_WOOD), tx + u, hz);
+    w.geos.push(box(2.7, 0.09, 0.09, tx, at(tx, hz) + 1.05, hz, WOOD)); }
+  { const fx = MUDAS.x - 1.5, fz = MUDAS.z - 6.2, y = at(fx, fz); // cook fire with stone ring, embers, iron kettle, and firewood
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU, sx = fx + Math.cos(a) * 0.65, sz = fz + Math.sin(a) * 0.65; w.geos.push(rock(0.2, 0.18, sx, at(sx, sz), sz, STONE, a)); w.foot.push([sx, sz]); }
+    w.geos.push(flat(fx - 0.42, fz - 0.42, fx + 0.42, fz + 0.42, y + 0.03, 0xd85820), flat(fx - 0.25, fz - 0.25, fx + 0.25, fz + 0.25, y + 0.04, 0xf08830));
+    w.geos.push(post(0.06, 0.07, 0.65, 5, fx - 0.18, y + 0.04, fz, DARK_WOOD, 1.2, 0.4), post(0.06, 0.07, 0.65, 5, fx + 0.15, y + 0.04, fz + 0.08, DARK_WOOD, -1.2, 2.1));
+    w.geos.push(post(0.2, 0.22, 0.24, 7, fx, y + 0.14, fz, IRON)); // iron kettle over coals
+    for (const [lx, lz, ly] of [[fx + 1.1, fz - 0.3, 0.2], [fx + 1.25, fz - 0.1, 0.35]]) wall(w, lx, lz, 0.7, 0.14, 0.14, DARK_WOOD, ly); }
+  crates(w, MUDAS.x + 6.8, MUDAS.z - 2.2, 0.35);
+  { const bx = MUDAS.x + 7.5, bz = MUDAS.z - 3.3, by = at(bx, bz); // iron-hooped barrel + grain sacks
+    w.raw(post(0.28, 0.28, 0.85, 8, bx, by, bz, DARK_WOOD), bx, bz); w.geos.push(post(0.295, 0.295, 0.05, 8, bx, by + 0.18, bz, IRON), post(0.295, 0.295, 0.05, 8, bx, by + 0.62, bz, IRON)); }
+  for (const [sx, sz, r] of [[MUDAS.x - 1.5, MUDAS.z + 7.1, 0.32], [MUDAS.x - 2.0, MUDAS.z + 7.4, 0.28]]) {
+    w.geos.push(mound(r, 0.42, 6, sx, at(sx, sz), sz, BAG)); w.foot.push([sx, sz]);
+  }
   { const h = MUDAS_PARTS.houses[0], c = Math.cos(h.yaw), sn = Math.sin(h.yaw), v = -(h.d / 2) - 0.45, px = h.x + 2.0 * c + v * sn, pz = h.z - 2.0 * sn + v * c; // a plank bench against the well-side wall
     const y0 = groundMin(footprint(px, pz, 1.6, 0.4, h.yaw)) - 0.05;
     for (const u of [-0.65, 0.65]) wall(w, px + u * c, pz - u * sn, 0.1, 0.34, 0.4, DARK_WOOD, h.yaw, y0, 0.05);

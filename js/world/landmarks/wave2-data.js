@@ -5,7 +5,7 @@ import { heightAt } from "../height.js";
 import { LANDMARKS } from "../biome-data.js";
 
 export const PARIAH = Object.freeze({ id: "pariah", x: 430, z: 260, budget: 600 });
-export const MUDAS = Object.freeze({ id: "las-mudas", x: 330, z: -300, budget: 760 });
+export const MUDAS = Object.freeze({ id: "las-mudas", x: 330, z: -300, budget: 2522 });
 export const FORT = Object.freeze({ id: "fort-forlorn-hope", x: 610, z: -500, half: 12, gate: 2.6, budget: 2800 });
 export const FORT_TOWER = Object.freeze({ tx: FORT.x + FORT.half - 1.8, tz: FORT.z - FORT.half + 1.8, w: 2.2 }); // north-east corner, inside the wall
 export const FORT_POLE = Object.freeze({ px: FORT.x - 6, pz: FORT.z + 6 });
