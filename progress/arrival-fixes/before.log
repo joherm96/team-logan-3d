@@ -1,0 +1,17 @@
+[heavy] queued (position 2 of 2); lock held by pid 19046 (/Users/jonahherman/Projects/logan-3d-wt/fort-detail2: env PATH=/Users/jonahherman/Projects/logan-3d-wt/_runs/fort-detail)
+[heavy] queued (position 2 of 2); lock held by pid 19046 (/Users/jonahherman/Projects/logan-3d-wt/fort-detail2: env PATH=/Users/jonahherman/Projects/logan-3d-wt/_runs/fort-detail)
+PASS arnold: centre of the view is not one flat colour {'bins': 34, 'sd': 71.66254997890452}
+PASS arnold: target in the frustum {'x': 640, 'y': 466.7765709781255, 'visible': True}
+PASS ford: centre of the view is not one flat colour {'bins': 76, 'sd': 59.730829951138645}
+PASS ford: target in the frustum {'x': 640, 'y': 458.66403597493655, 'visible': True}
+PASS Las Mudas: arrival is in WALK
+PASS Las Mudas: centre of the view is not one flat colour {'bins': 114, 'sd': 34.688352643470886}
+PASS Las Mudas: target in the frustum {'x': 639.9999999999977, 'y': 395.9455798810578, 'visible': True}
+PASS Las Mudas turned 180: no flat wall filling the view {'bins': 64, 'sd': 40.9718109565626}
+PASS a host place named Neve exists host-neve
+PASS host at 390x844: centre of the view is not one flat colour {'bins': 99, 'sd': 70.58867955108042}
+PASS host at 390x844: target in the frustum {'x': 195, 'y': 438.74106830125476, 'visible': True}
+FAIL narrow arrival is >= 1.5 m farther back than desktop (1.8, 1.8)
+PASS no page errors []
+FAILS: ['narrow arrival is >= 1.5 m farther back than desktop']
+EXIT 1

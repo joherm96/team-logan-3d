@@ -1,0 +1,121 @@
+== t71_arrivals
+[heavy] queued (position 2 of 2); lock held by pid 26559 (/Users/jonahherman/Projects/logan-3d-wt/cameo-talks: /Applications/Loom.app/Contents/Resources/runtime/python/bin/python)
+[heavy] queued (position 2 of 2); lock held by pid 26559 (/Users/jonahherman/Projects/logan-3d-wt/cameo-talks: /Applications/Loom.app/Contents/Resources/runtime/python/bin/python)
+PASS arnold: centre of the view is not one flat colour {'bins': 88, 'sd': 31.40373624330514}
+PASS arnold: target in the frustum {'x': 640, 'y': 465.1526773297449, 'visible': True}
+PASS ford: centre of the view is not one flat colour {'bins': 76, 'sd': 59.730829951138645}
+PASS ford: target in the frustum {'x': 640, 'y': 458.66403597493655, 'visible': True}
+PASS Las Mudas: arrival is in WALK
+PASS Las Mudas: centre of the view is not one flat colour {'bins': 111, 'sd': 37.99881205991222}
+PASS Las Mudas: target in the frustum {'x': 640.0000000000045, 'y': 406.6407469684066, 'visible': True}
+PASS Las Mudas turned 180: no flat wall filling the view {'bins': 59, 'sd': 52.17940308553463}
+PASS a host place named Neve exists host-neve
+PASS host at 390x844: centre of the view is not one flat colour {'bins': 191, 'sd': 63.8439307832478}
+PASS host at 390x844: target in the frustum {'x': 195, 'y': 428.27790061297054, 'visible': True}
+PASS narrow arrival is >= 1.5 m farther back than desktop (4.8, 1.8)
+PASS no page errors []
+FAILS: none
+EXIT t71_arrivals 0
+== t57_region_map
+[heavy] queued (position 5 of 5); lock held by pid  ()
+[heavy] queued (position 4 of 4); lock held by pid 31467 (/Users/jonahherman/Projects/logan-3d-wt/life-pariah: python3 -P progress/life-pariah/shoot.py /Users/jonahherman/Project)
+PASS Enter reaches WALK
+PASS M opens the town map
+PASS region view is not shown on the first M
+PASS second M opens the region view
+PASS pins for places and halts (49)
+PASS one button per pin
+PASS you-are-here marker present
+PASS one backdrop canvas, no chunk meshes needed
+PASS unfound place shows ?
+PASS found place shows its name
+PASS halts: Sweetwater and a stood halt found, others ?
+PASS no mode fade left over the region view
+PASS clicking an unfound pin does nothing
+PASS M in the region returns to the town map
+PASS the Region button opens the region view
+PASS found place pin travels, ends in WALK (['MAP', 'WALK'])
+PASS region view closed after travel
+PASS landed at the cemetery approach (-66.8,-113.5 vs -66.8,-113.5)
+PASS facing the place (yaw off by 0.000)
+PASS standing in WALK with the fade gone
+PASS halt pin lands on the Pariah platform (411.9,309.5)
+PASS region open for the Esc check
+PASS Esc in the region returns to WALK
+PASS same pose after Esc
+PASS B back to town still works (0,84)
+PASS no console errors ([])
+PASS Enter reaches WALK
+PASS reduced: M opens the town map
+PASS reduced: region view is not shown on the first M
+PASS reduced: second M opens the region view
+PASS reduced: pins for places and halts (49)
+PASS reduced: one button per pin
+PASS reduced: you-are-here marker present
+PASS reduced: one backdrop canvas, no chunk meshes needed
+PASS reduced: unfound place shows ?
+PASS reduced: found place shows its name
+PASS reduced: halts: Sweetwater and a stood halt found, others ?
+PASS reduced: no mode fade left over the region view
+PASS reduced: clicking an unfound pin does nothing
+PASS reduced: M in the region returns to the town map
+PASS reduced: the Region button opens the region view
+PASS reduced: found place pin travels, ends in WALK (['MAP', 'WALK'])
+PASS reduced: region view closed after travel
+PASS reduced: landed at the cemetery approach (-66.8,-113.5 vs -66.8,-113.5)
+PASS reduced: facing the place (yaw off by 0.000)
+PASS reduced: standing in WALK with the fade gone
+PASS reduced: halt pin lands on the Pariah platform (411.9,309.5)
+PASS reduced: fade only, no camera flight
+PASS reduced: region open for the Esc check
+PASS reduced: Esc in the region returns to WALK
+PASS reduced: same pose after Esc
+PASS reduced: B back to town still works (0,84)
+PASS reduced: no console errors ([])
+PASS 390px: a cluster badge with 6+ people exists (['cluster:person:dolores', 'cluster:person:ford'])
+PASS 390px: tapping the badge opens the list
+PASS 390px: plate sits directly under the header while the sheet is open (gap 8px)
+PASS 390px: 8+ rows visible or a visible more cue (10 of 15, cue=True)
+PASS 390px: list does not overlap the plate's place pins (0 overlap)
+PASS 390px: at least 6 rows visible without scrolling (10 of 15)
+PASS 390px: every button >= 40px tall (40) and the list is on screen
+PASS 390px: help text keeps a 6px gap from the sheet and Mute (hint overlap=False)
+PASS 390px: no person row is cut by the sheet edge (0 cut)
+PASS 390px: list does not intersect the Mute button (overlap=False)
+PASS 390px: closing the sheet restores the plate's normal layout
+PASS 390px: tapping the same badge again closes the list
+PASS 390px: Esc closes the list and stays on the region map
+PASS 390px: tapping a row travels (mode back to WALK)
+T57 Region map: pins, found rule, fast travel, Esc, reduced motion: PASS (67/67 checks)
+EXIT t57_region_map 0
+== t61_locations
+PASS entered WALK
+PASS Locations button visible on entry
+PASS button says Locations
+PASS no 'Loop' text in the HUD
+PASS hint toast shown Press F or click Locations to jump anywhere
+PASS button is bottom-left and large [16, 784, 181.6875, 45.265625]
+PASS search input focused
+PASS all four kinds listed (66, ['town', 'halt', 'landmark', 'person'])
+PASS 17 town + 6 halts + 11 landmarks + 32 people (counts from data / the live cast) 66
+PASS episode tags present
+PASS no Loop text in the panel
+PASS search 'fort' filters ['halt:forlorn', 'landmark:fort-forlorn-hope', 'person:majorcraddock']
+PASS best match is selected landmark:fort-forlorn-hope
+PASS arrow key moves the selection person:majorcraddock
+PASS Enter travels within 10 m of Fort Forlorn Hope (604.4628590839812, -479.3978189435713, 0.037204900884930524)
+PASS back in WALK
+PASS Esc closes
+PASS W is not eaten after closing (mode WALK)
+PASS click travels to the Pariah train stop 4.599999999999982
+PASS a person is travelable (Teddy) (55.001923788646685, 67.5, 3.0)
+PASS empty state
+PASS a town building is travelable (Build 3 near the street) (-6.5, 55)
+PASS zero console errors (desktop) []
+PASS mobile entered WALK
+PASS mobile: Locations button on screen [16, 782.734375, 197.6875, 828, 390, 844, False]
+PASS mobile: panel fits the screen [8, 8, 382, 820, 390, 844]
+PASS zero console errors (mobile) []
+ALL PASS
+EXIT t61_locations 0
+DONE

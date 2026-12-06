@@ -6,7 +6,7 @@
 import { ORIGIN, LIMITS, RIVER, ROAD, RANCH_ROAD, BUTTES } from "../world/biome-data.js";
 import { walkable as groundWalkable } from "../world/height.js";
 import { distanceToCollider } from "../world/layout.js";
-import { peoplePins, personApproach, clusterIndex, layoutRegionPins, NARROW_PLATE, personIconSvg, STR as PSTR } from "./people.js";
+import { solidsClear, peoplePins, personApproach, clusterIndex, layoutRegionPins, NARROW_PLATE, personIconSvg, STR as PSTR } from "./people.js";
 
 export const PLATE = Object.freeze({ cx: ORIGIN[0], cz: ORIGIN[1], half: 1000 }); // metres: the square shown
 /** Pure. A copy of `list` sorted alphabetically by displayed name (case-insensitive localeCompare); `nameOf` picks the text shown. */
@@ -26,14 +26,17 @@ export const toPlate = (x, z, p = PLATE, out = { u: 0, v: 0 }) => { out.u = (x -
 export const yawToward = (ax, az, tx, tz) => Math.atan2(-(tx - ax), -(tz - az));
 
 /** Arrival pose for a landmark: 80% of its radius from it on the town side, on walkable ground, facing it. */
+export const LANDMARK_CLEAR = 2; // m the visitor stands from every solid (a wall closer than this fills the view when they turn round)
 export function landmarkApproach(it, walkable = groundWalkable) {
   const d = Math.max(2.5, it.radius * 0.8);
   const base = Math.atan2(ORIGIN[1] - it.z, ORIGIN[0] - it.x);
-  for (let k = 0; k < 24; k++) {
-    const a = base + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 12); // 0, +15, -15, +30 ... degrees
-    for (const dd of [d, d * 0.5]) {
-      const x = it.x + Math.cos(a) * dd, z = it.z + Math.sin(a) * dd;
-      if (walkable(x, z, LIMITS.player)) return { x, z, yaw: yawToward(x, z, it.x, it.z), pitch: 0 };
+  for (const margin of [LANDMARK_CLEAR, 0]) { // open ground first; the old walkable-only rule is the fallback
+    for (let k = 0; k < 24; k++) {
+      const a = base + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 12); // 0, +15, -15, +30 ... degrees
+      for (const dd of [d, d * 0.5, d * 0.25]) {
+        const x = it.x + Math.cos(a) * dd, z = it.z + Math.sin(a) * dd;
+        if (walkable(x, z, LIMITS.player) && (margin === 0 || solidsClear(x, z, margin))) return { x, z, yaw: yawToward(x, z, it.x, it.z), pitch: 0 };
+      }
     }
   }
   return { x: it.x, z: it.z, yaw: 0, pitch: 0 };
