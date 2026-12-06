@@ -399,7 +399,9 @@ export function bakeColors(M, rig) {
     const ndl = dot(n, L), up = n[1] > 0.85;
     // base colour for this face
     const flat = tag === "river" || tag === "inlay" || tag === "portal";
-    if (tag === "cap") _a.set(P.cap);
+    // Muted limestone in the existing vertex-colour batch: readable at night without emission.
+    if (tag === "inlay" && night) _a.set(0xb9bba9);
+    else if (tag === "cap") _a.set(P.cap);
     else if (tag === "rim") _a.set(P.rim);
     else if (tag === "rock" || tag === "boulder" || tag === "hill" || tag === "hilltop") {
       const base = tag === "boulder" ? P.boulder : tag === "hill" ? P.hill : tag === "hilltop" ? P.hilltop : null;
