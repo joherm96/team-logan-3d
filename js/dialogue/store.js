@@ -1,3 +1,4 @@
+import{clearLegacyMemory,memoryStorage}from "../store.js";
 export const TALK_KEY="logan3d.talk";
 export const SESSION_KEY="logan3d.talk.session";
 function readJson(st,key,fallback){
@@ -11,7 +12,9 @@ try{st&&st.removeItem(key);}catch(_e2){}
 return fallback;
 }
 }
-export function createStore(local,session,now=()=>Date.now()){
+export function createStore(realLocal,realSession,now=()=>Date.now()){
+clearLegacyMemory(realLocal,realSession);
+const local=memoryStorage(),session=memoryStorage();
 const write=(st,key,v)=>{try{st&&st.setItem(key,JSON.stringify(v));}catch(_e){}};
 const all=()=>readJson(local,TALK_KEY,{});
 const sess=()=>{const s=readJson(session,SESSION_KEY,{greeted:[]});if(!Array.isArray(s.greeted))s.greeted=[];return s;};

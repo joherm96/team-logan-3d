@@ -124,6 +124,57 @@ box(0.7,0.4,0.42,-1.15,0.2,4.2,TRUNK,0.1);box(0.72,0.05,0.44,-1.15,0.42,4.2,TRUN
 box(0.55,0.32,0.36,-1.1,0.16,5.3,TRUNK_B,-0.15);
 return out;
 }
+const ESC_DECK=0x66533e,ESC_EDGE=0xb09a6c,ESC_SAND=0x8c6a48;
+export function escalanteDressing(hl,gy){
+const out=[],k=-hl.side,y0=gy + PLAT.top;
+const put=(g,x,y,z,hex,ry=0)=>{g.rotateY(ry);g.translate(x,y,z);g.rotateY(hl.plat.rot);g.translate(hl.plat.cx,y0,hl.plat.cz);out.push({geo:g,hex});};
+const box=(w,h,d,x,y,z,hex,ry=0)=>put(new THREE.BoxGeometry(w,h,d),k*x,y,z,hex,ry);
+const cyl=(r,h,x,y,z,hex,seg=10)=>put(new THREE.CylinderGeometry(r,r,h,seg),k*x,y,z,hex);
+box(0.14,0.03,PLAT.len - 0.4,1.38,0.015,0,ESC_EDGE);
+const bz=-3.3;
+box(0.42,0.08,1.9,-1.0,0.46,bz,WOOD);box(0.06,0.55,1.9,-1.2,0.78,bz,WOOD);
+for(const dz of[-0.8,0.8])box(0.36,0.42,0.07,-1.0,0.21,bz + dz,IRON_D);
+const lz=2.9;
+box(0.2,0.3,0.2,1.2,0.15,lz,IRON_D);box(0.09,2.8,0.09,1.2,1.4,lz,IRON_D);box(0.5,0.06,0.06,1.0,2.8,lz,IRON_D);
+box(0.24,0.32,0.24,0.78,2.62,lz,LAMP_GLOW);box(0.32,0.06,0.32,0.78,2.82,lz,IRON_D);
+const wz=-6.0;
+cyl(0.3,0.8,-1.1,0.4,wz - 0.35,BARREL);cyl(0.3,0.8,-1.1,0.4,wz + 0.35,BARREL);
+for(const[z,y]of[[wz - 0.35,0.25],[wz - 0.35,0.6],[wz + 0.35,0.25],[wz + 0.35,0.6]])cyl(0.32,0.05,-1.1,y,z,IRON_D);
+box(0.3,0.05,1.3,-1.1,0.83,wz,WOOD);
+const cz=2.7;
+box(0.6,0.5,0.6,-1.15,0.25,cz,CRATE,0.12);box(0.5,0.42,0.5,-1.12,0.71,cz,CRATE_D,-0.2);
+box(0.5,0.3,0.34,-1.2,0.15,-1.9,SACK,0.3);box(0.3,0.14,0.26,-1.2,0.37,-1.9,SACK,-0.2);
+box(0.5,0.4,0.5,-1.1,0.2,4.6,CRATE_D,0.5);
+box(1.0,0.24,2.0,-0.9,0.12,5.9,ESC_SAND,0.1);
+return out;
+}
+const FORLORN_DECK=0x6b5642,FORLORN_EDGE=0xcab072,FORLORN_ROOF=0x564234;
+export function forlornDressing(hl,gy){
+const out=[],k=-hl.side,y0=gy + PLAT.top;
+const put=(g,x,y,z,hex,ry=0)=>{g.rotateY(ry);g.translate(x,y,z);g.rotateY(hl.plat.rot);g.translate(hl.plat.cx,y0,hl.plat.cz);out.push({geo:g,hex});};
+const box=(w,h,d,x,y,z,hex,ry=0)=>put(new THREE.BoxGeometry(w,h,d),k*x,y,z,hex,ry);
+const cyl=(r,h,x,y,z,hex,seg=10)=>put(new THREE.CylinderGeometry(r,r,h,seg),k*x,y,z,hex);
+box(0.14,0.03,PLAT.len - 0.4,1.38,0.015,0,FORLORN_EDGE);
+const sz=-4.0;
+for(const[x,z]of[[-1.3,-1.2],[-0.7,-1.2],[-1.3,1.2],[-0.7,1.2]])box(0.1,2.3,0.1,x,1.15,sz + z,POST);
+box(0.06,1.7,2.5,-1.34,1.1,sz,WOOD);
+const roof=new THREE.BoxGeometry(1.6,0.08,2.9);roof.rotateZ(k*0.12);put(roof,k*-1.0,2.4,sz,FORLORN_ROOF);
+box(0.42,0.07,1.9,-1.0,0.45,sz,WOOD);
+for(const dz of[-0.8,0.8])box(0.36,0.4,0.07,-1.0,0.2,sz + dz,IRON_D);
+const lz=2.3;
+box(0.2,0.3,0.2,1.2,0.15,lz,IRON_D);box(0.09,2.8,0.09,1.2,1.4,lz,IRON_D);box(0.5,0.06,0.06,1.0,2.8,lz,IRON_D);
+box(0.24,0.32,0.24,0.78,2.62,lz,LAMP_GLOW);box(0.32,0.06,0.32,0.78,2.82,lz,IRON_D);
+const wz=-6.0;
+box(0.5,0.16,0.6,-1.1,0.08,wz,WOOD);
+cyl(0.32,0.82,-1.1,0.57,wz,BARREL);
+for(const y of[0.32,0.78])cyl(0.34,0.05,-1.1,y,wz,IRON_D);
+const cz=2.2;
+box(0.6,0.5,0.6,-1.15,0.25,cz,CRATE,0.1);box(0.5,0.42,0.5,-1.12,0.71,cz,CRATE_D,-0.18);box(0.46,0.4,0.5,-1.1,0.2,cz + 0.65,CRATE_D,0.06);
+box(0.5,0.3,0.34,-1.18,0.15,-1.7,SACK,0.25);box(0.3,0.14,0.26,-1.18,0.37,-1.7,SACK,-0.2);
+box(0.7,0.38,0.42,-1.15,0.19,3.8,TRUNK,0.08);box(0.72,0.05,0.44,-1.15,0.4,3.8,TRUNK_B,0.08);
+cyl(0.15,0.26,-1.15,0.13,-6.5,IRON_D,8);
+return out;
+}
 function signTexture(label,line){
 const cv=document.createElement("canvas");
 cv.width=512;cv.height=line ? 176:128;
@@ -150,9 +201,11 @@ if(opts.sweetwater)for(const{geo,hex}of sweetwaterDressing(opts.sweetwater.platf
 const signs=[],scenes=[];
 for(const hl of halts){
 const gy=heightAt(hl.plat.cx,hl.plat.cz);
-add(new THREE.BoxGeometry(PLAT.wid,PLAT.top,PLAT.len),hl.plat.cx,gy + PLAT.top / 2,hl.plat.cz,hl.plat.rot,hl.id==="mudas" ? MUDAS_DECK:hl.id==="pariah" ? PARIAH_DECK:WOOD);
+add(new THREE.BoxGeometry(PLAT.wid,PLAT.top,PLAT.len),hl.plat.cx,gy + PLAT.top / 2,hl.plat.cz,hl.plat.rot,hl.id==="mudas" ? MUDAS_DECK:hl.id==="pariah" ? PARIAH_DECK:hl.id==="escalante" ? ESC_DECK:hl.id==="forlorn" ? FORLORN_DECK:WOOD);
 if(hl.id==="mudas")for(const{geo,hex}of mudasDressing(hl,gy))parts.push(bakeColor(geo,hex));
 if(hl.id==="pariah")for(const{geo,hex}of pariahDressing(hl,gy))parts.push(bakeColor(geo,hex));
+if(hl.id==="escalante")for(const{geo,hex}of escalanteDressing(hl,gy))parts.push(bakeColor(geo,hex));
+if(hl.id==="forlorn")for(const{geo,hex}of forlornDressing(hl,gy))parts.push(bakeColor(geo,hex));
 const sy=heightAt(hl.sign.x,hl.sign.z);
 const sx=Math.cos(hl.sign.rot)*hl.sign.face,sz=-Math.sin(hl.sign.rot)*hl.sign.face;
 for(const k of[-0.9,0.9])add(new THREE.BoxGeometry(0.12,2.6,0.12),hl.sign.x + Math.sin(hl.sign.rot)*k,sy + 1.3,hl.sign.z + Math.cos(hl.sign.rot)*k,0,POST);

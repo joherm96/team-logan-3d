@@ -5,7 +5,7 @@ import{seated}from "./wave2.js";
 import{MAZE_HILL}from "./maze-hill.js";
 import{ESCALANTE}from "./escalante.js";
 import{CEMETERY}from "./cemetery.js";
-import{PARIAH,MUDAS,MUDAS_PARTS,FORT,GHOST,endlineFrame}from "./wave2-data.js";
+import{PARIAH,MUDAS,MUDAS_PARTS,FORT,FORT_TOWER,GHOST,endlineFrame}from "./wave2-data.js";
 const WOOD=0x6a5e50,DARK_WOOD=0x4e3e2e,CRATE=0x5a4632,LID=0x8a7650,STONE=0x6e6a62,PALE=0xb8b2a0,HAT=0x3a2e24,BAG=0x5a3e28,IRON=0x58585e;
 const CLAY=0x8a5a3c,MASK=0x121218,BONE=0x8a8478,DIRT=0x2e2620,UNION=0x2a3c66,GRAY_FLAG=0x9a9aa4,BARN=0x6a3a30;
 const at=(x,z)=>heightAt(x,z)- 0.05;
@@ -237,19 +237,99 @@ for(const u of[-1.3,1.3])w.geos.push(post(0.1,0.12,3.2,5,gx + u,top,gz - 0.6,DAR
 w.geos.push(box(2.9,0.16,0.16,gx,top + 3.2,gz - 0.6,DARK_WOOD),post(0.02,0.02,1.0,4,gx,top + 2.2,gz - 0.6,0xb09a70),box(0.1,0.1,0.1,gx,top + 2.1,gz - 0.6,0xb09a70));}
 wellSet(w,x - 3,z + 3,1.7);
 crates(w,x + 6,z + 5,0.1);
+{const rx=x + 3.4,rz=z - 2.4;
+const s=wall(w,rx,rz,2.2,0.35,0.18,DARK_WOOD,0,null,0.05),top=s.y + 0.18;
+for(const u of[-1.0,1.0])w.geos.push(post(0.05,0.06,1.0,5,rx + u,top,rz,DARK_WOOD));
+w.geos.push(box(2.3,0.07,0.09,rx,top + 0.85,rz,DARK_WOOD));
+for(let i=0;i<5;i++){const gx=rx - 0.8 + i*0.4;w.geos.push(box(0.05,1.3,0.05,gx,top,rz - 0.18,IRON,0,0,0.16),box(0.07,0.4,0.07,gx,top,rz - 0.18,DARK_WOOD,0,0,0.16));}}
+{const fx=x + 3.5,fz=z + 2.5,y=at(fx,fz);
+for(let i=0;i<8;i++){const a=(i / 8)*TAU,sx=fx + Math.cos(a)*0.7,sz=fz + Math.sin(a)*0.7;w.geos.push(rock(0.22,0.2,sx,at(sx,sz),sz,STONE,a));w.foot.push([sx,sz]);}
+w.geos.push(flat(fx - 0.5,fz - 0.5,fx + 0.5,fz + 0.5,y + 0.03,0x1c1814),post(0.07,0.08,0.7,5,fx - 0.2,y + 0.04,fz,DARK_WOOD,1.2,0.5),post(0.07,0.08,0.7,5,fx + 0.15,y + 0.04,fz + 0.1,DARK_WOOD,-1.2,2.2));
+for(const[bx,bz,yw]of[[fx - 1.6,fz + 0.2,0.2],[fx + 0.3,fz + 1.7,1.7]])wall(w,bx,bz,1.5,0.28,0.28,WOOD,yw);}
+for(const[bx,bz]of[[x - 5.2,z - 0.4],[x - 4.4,z + 0.4]]){const y=at(bx,bz);
+w.raw(post(0.3,0.3,0.9,8,bx,y,bz,DARK_WOOD),bx,bz);w.geos.push(post(0.315,0.315,0.05,8,bx,y + 0.18,bz,IRON),post(0.315,0.315,0.05,8,bx,y + 0.65,bz,IRON),flat(bx - 0.22,bz - 0.22,bx + 0.22,bz + 0.22,y + 0.91,0x14110e));}
+{const hx=x - 8,hz=z + 8.5;
+for(const u of[-1.2,1.2])w.raw(post(0.07,0.09,1.3,5,hx + u,at(hx + u,hz),hz,DARK_WOOD),hx + u,hz);
+w.geos.push(box(2.6,0.1,0.1,hx,at(hx,hz)+ 1.05,hz,WOOD));
+wall(w,hx,hz + 1.1,1.8,0.5,0.45,WOOD);}
+{const{tx,tz,w:tw}=FORT_TOWER,lx=tx - 0.35,lz=tz + tw / 2 + 0.2;
+const y=at(lx,lz),top=at(tx,tz)+ 4.6;
+for(const u of[-0.25,0.25])w.raw(post(0.03,0.03,top - y,4,lx + u,y,lz,DARK_WOOD),lx + u,lz);
+for(let i=0;i<9;i++)w.geos.push(box(0.5,0.04,0.05,lx,y + 0.35 + i*0.46,lz,DARK_WOOD));}
 return w.done(x,z);
 }
 function sceneEndline(){
 const w=group("scene-end-of-the-line"),F=endlineFrame(),yaw=Math.atan2(-F.tz,F.tx);
-for(let i=0;i<5;i++){const[px,pz]=F.at(-16 + i*5.5,F.stubV + 2.6);maskPole(w,px,pz,yaw);}
+for(let i=0;i<9;i++){
+const[px,pz]=F.at(-18 + i*3.5,F.stubV + 2.6),y=at(px,pz),h=2.6 +(i%3)*0.12;
+w.raw(post(0.055,0.085,h,5,px,y,pz,DARK_WOOD),px,pz);
+w.geos.push(box(0.5,0.62,0.09,px,y + h - 0.63,pz,MASK,yaw),
+box(0.07,0.52,0.11,px,y + h - 0.58,pz,BONE,yaw));
+}
 const[cx,cz]=F.at(-5,F.stubV + 2.6);
 return w.done(cx,cz);
 }
 function sceneGhost(){
-const w=group("scene-ghost-nation"),x=GHOST.plaque.x + 2.2,z=GHOST.plaque.z + 0.6;
-const s=wall(w,x,z,1.5,1.1,0.35,STONE,0.3);
-w.geos.push(...[[-0.35,-0.25,0.7,0.05],[-0.35,0.25,0.7,0.05],[-0.35,-0.25,0.05,0.55],[0.35,-0.15,0.05,0.4],[0,0,0.3,0.05]].map(([u,v,ww,dd])=>box(ww,0.012,dd,x + u*0.96 + v*0.29,s.y + 0.36,z - u*0.29 + v*0.96,PALE,0.3)));
-return w.done(x,z);
+const w=group("scene-ghost-nation"),px=GHOST.plaque.x,pz=GHOST.plaque.z;
+const sx=px + 2.2,sz=pz + 0.6,yaw=0.35,c=Math.cos(yaw),sn=Math.sin(yaw);
+const s=wall(w,sx,sz,1.15,0.95,0.24,STONE,yaw),top=s.y + 0.28;
+w.geos.push(box(0.96,0.05,0.78,sx,s.y + 0.23,sz,0x58544e,yaw - 0.08));
+const P=(u,v)=>[sx + u*c + v*sn,sz - u*sn + v*c];
+const seg=(u0,v0,u1,v1)=>{
+const[mx,mz]=P((u0 + u1)/ 2,(v0 + v1)/ 2);
+w.geos.push(box(Math.max(Math.abs(u1 - u0),0.045),0.014,Math.max(Math.abs(v1 - v0),0.045),mx,top,mz,PALE,yaw));
+};
+for(const[r,gap]of[[0.32,0],[0.19,1]]){
+const sides=[[-r,-r,r,-r],[r,-r,r,r],[r,r,-r,r],[-r,r,-r,-r]];
+sides.forEach(([a,b,d,e],i)=>{
+if(i!==gap)seg(a,b,d,e);
+else{const mx=(a + d)/ 2,mz=(b + e)/ 2,q=r*0.34;if(a===d){seg(a,b,a,mz - q);seg(a,mz + q,a,e);}else{seg(a,b,mx - q,b);seg(mx + q,b,d,b);}}
+});
+}
+seg(-0.08,0,0.08,0);seg(0,-0.08,0,0.08);
+maskPole(w,px - 3.2,pz - 3.2,0.25);
+maskPole(w,px + 5.6,pz + 1.2,-0.35);
+const rx=px + 4.8,rz=pz - 2.6,ryaw=0.4,rc=Math.cos(ryaw),rs=Math.sin(ryaw);
+for(const u of[-0.75,0.75]){
+const ux=rx + u*rc,uz=rz - u*rs;
+w.raw(post(0.05,0.07,1.75,5,ux,at(ux,uz),uz,DARK_WOOD),ux,uz);
+}
+const ry=Math.max(at(rx - 0.75*rc,rz + 0.75*rs),at(rx + 0.75*rc,rz - 0.75*rs));
+w.geos.push(
+box(1.75,0.08,0.08,rx,ry + 1.62,rz,DARK_WOOD,ryaw),
+box(1.55,0.06,0.06,rx,ry + 0.42,rz,DARK_WOOD,ryaw),
+box(1.15,0.98,0.05,rx,ry + 0.56,rz,BAG,ryaw),
+box(0.85,0.65,0.06,rx,ry + 0.72,rz,CLAY,ryaw),
+);
+const fx=-560,fz=-314,fy=at(fx,fz);
+for(let i=0;i<3;i++){
+const a=(i / 3)*TAU + 0.2,lx=fx + Math.cos(a)*1.05,lz=fz + Math.sin(a)*1.05;
+w.raw(post(0.035,0.05,1.9,5,lx,at(lx,lz),lz,DARK_WOOD,-0.45,Math.atan2(fz - lz,lx - fx)),lx,lz);
+}
+w.geos.push(
+post(0.015,0.015,0.65,4,fx,fy + 0.95,fz,IRON),
+post(0.15,0.2,0.24,7,fx,fy + 0.72,fz,IRON),
+mound(0.2,0.07,7,fx,fy + 0.96,fz,IRON),
+);
+const wx=fx - 2.4,wz=fz - 0.8,wy=at(wx,wz);
+for(let i=0;i<3;i++)w.raw(post(0.07,0.075,0.75,5,wx +(i - 1)*0.16,wy,wz,CRATE,Math.PI / 2,0.25),wx +(i - 1)*0.16,wz);
+for(let i=0;i<2;i++)w.geos.push(post(0.065,0.07,0.72,5,wx +(i - 0.5)*0.16,wy + 0.12,wz,DARK_WOOD,Math.PI / 2,0.25));
+const jx=-558.5,jz=-310.8;
+for(const[dx,dz,rt,rb,h,col]of[[0,0,0.13,0.2,0.42,CLAY],[0.46,0.18,0.11,0.17,0.35,CLAY],[0.22,-0.38,0.28,0.22,0.3,LID]]){
+const qx=jx + dx,qz=jz + dz,qy=at(qx,qz);
+w.raw(post(rt,rb,h,7,qx,qy,qz,col),qx,qz);
+if(col===CLAY)w.geos.push(post(rt*0.85,rt,0.07,7,qx,qy + h,qz,col));
+}
+const shx=sx + 1.25,shz=sz + 0.55,shy=at(shx,shz);
+w.raw(post(0.03,0.04,0.75,5,shx - 0.18,at(shx - 0.18,shz),shz,DARK_WOOD,-0.22),shx - 0.18,shz);
+w.raw(post(0.03,0.04,0.75,5,shx + 0.18,at(shx + 0.18,shz),shz,DARK_WOOD,0.22),shx + 0.18,shz);
+w.geos.push(box(0.54,0.54,0.06,shx,shy + 0.22,shz + 0.06,BAG,0.35,0,-0.15),box(0.42,0.08,0.075,shx,shy + 0.45,shz + 0.06,PALE,0.35,0,-0.15));
+const spx=px - 2.1,spz=pz - 0.4;
+for(let i=0;i<3;i++){
+const a=(i / 3)*TAU + 0.4,lx=spx + Math.cos(a)*0.35,lz=spz + Math.sin(a)*0.35,ly=at(lx,lz);
+w.raw(post(0.022,0.028,2.25,5,lx,ly,lz,DARK_WOOD,-0.16,Math.atan2(spz - lz,lx - spx)),lx,lz);
+}
+return w.done(sx,sz);
 }
 export const SCENES=Object.freeze([["dry-well",sceneDryWell],["rail-bench",sceneRailBench],["escalante",sceneEscalante],["maze-hill",sceneMazeHill],["cemetery",sceneCemetery],
 ["pariah",scenePariah],["las-mudas",sceneMudas],["fort-forlorn-hope",sceneFort],["end-of-the-line",sceneEndline],["ghost-nation",sceneGhost]]);

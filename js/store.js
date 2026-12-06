@@ -13,9 +13,18 @@ export const SESSION_KEYS=Object.freeze({
 "music.ts":{key:"logan3d.music.ts"},
 session:{key:"logan3d.session"},
 });
-function memoryStorage(){
+export function memoryStorage(){
 const m=new Map();
 return{getItem:(k)=>(m.has(k)? m.get(k):null),setItem:(k,v)=>void m.set(k,String(v)),removeItem:(k)=>void m.delete(k)};
+}
+export const MEMORY_ONLY_KEYS=Object.freeze(["logan3d.visited","logan3d.found","logan3d.loop","logan3d.session","logan3d.talk","logan3d.talk.session"]);
+export function clearLegacyMemory(...storages){
+for(const st of storages)for(const k of MEMORY_ONLY_KEYS){try{st&&st.removeItem(k);}catch{}}
+}
+export function memoryRouted(real){
+const mem=memoryStorage();
+const pick=(k)=>(MEMORY_ONLY_KEYS.includes(k)? mem:real);
+return{getItem:(k)=>pick(k).getItem(k),setItem:(k,v)=>pick(k).setItem(k,v),removeItem:(k)=>pick(k).removeItem(k)};
 }
 function safeStorage(getter){
 try{
@@ -57,7 +66,8 @@ try{storage.removeItem(s.key);}catch{}
 export function createStore({local,session}={}){
 const ls=local||safeStorage(()=>globalThis.localStorage);
 const ss=session||safeStorage(()=>globalThis.sessionStorage);
-const store={...area(ls,LOCAL_KEYS),session:area(ss,SESSION_KEYS)};
+clearLegacyMemory(ls,ss);
+const store={...area(memoryRouted(ls),LOCAL_KEYS),session:area(memoryRouted(ss),SESSION_KEYS)};
 store.visited=()=>{
 const v=store.get("visited",[]);
 return Array.isArray(v)?[...new Set(v.filter((x)=>typeof x==="string"))]:[];

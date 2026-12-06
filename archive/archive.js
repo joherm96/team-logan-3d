@@ -222,7 +222,9 @@
       }
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', dock); else dock();
       // Read-only observability for the browser tests (?obs=1 or ?test=1), same shape as the town's __music().
-      {
+      var obsOn = /[?&](obs|test)=1\b/.test(location.search + ' ' + document.referrer);
+      try { if (obsOn) sessionStorage.setItem('logan3d.obs', '1'); else obsOn = sessionStorage.getItem('logan3d.obs') === '1'; } catch (e) {}
+      if (obsOn) {
         window.__music = function () {
           return { playing: isPlaying(), muted: muted, loaded: !!buffer, position: Math.round(position() * 100) / 100, state: ctx ? ctx.state : 'none' };
         };

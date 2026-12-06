@@ -167,6 +167,13 @@
      "set": []
     },
     {
+     "text": "Kaylee wrote about telling a self as a story.",
+     "to": "end",
+     "open": "host-kaylee",
+     "thinker": "scarry",
+     "set": []
+    },
+    {
      "text": "(leave)",
      "to": "end",
      "open": null,
