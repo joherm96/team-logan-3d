@@ -111,6 +111,15 @@ export function buildMesa() {
     pcs.push(piece("tools", [box(0.5, 0.08, 0.3, x - 0.6, y, z, GREY), box(0.3, 0.12, 0.3, x + 0.5, y, z, DARK)], x, z, y, []));
     const [fx, fz] = toWorld(-10.5, -4.4), fy = onFloor(-10.5, -4.4);
     pcs.push(piece("visitor-chair", [box(0.6, 0.45, 0.6, fx, fy, fz, WOOD2)], fx, fz, fy, [])); }
+  { // set dressing from S1E1 "The Original" (Bernard questions Dolores seated across a plain table in the lab; the repair lab has a tech's instrument trolley and stools). Small, walk-through.
+    const at = (u, v) => [...toWorld(u, v), onFloor(u, v)], [tx, tz, ty] = at(-12.2, 0.4);
+    pcs.push(piece("interview-table", [box(1, 0.06, 0.8, tx, ty + 0.72, tz, WHITE), box(0.08, 0.72, 0.08, tx - 0.4, ty, tz - 0.3, GREY), box(0.08, 0.72, 0.08, tx + 0.4, ty, tz - 0.3, GREY), box(0.08, 0.72, 0.08, tx - 0.4, ty, tz + 0.3, GREY), box(0.08, 0.72, 0.08, tx + 0.4, ty, tz + 0.3, GREY)], tx, tz, ty, []));
+    const chair = (x, z, y, dir) => [box(0.46, 0.05, 0.46, x, y + 0.44, z, DARK), box(0.05, 0.44, 0.05, x - 0.18, y, z - 0.18, GREY), box(0.05, 0.44, 0.05, x + 0.18, y, z - 0.18, GREY), box(0.05, 0.44, 0.05, x - 0.18, y, z + 0.18, GREY), box(0.05, 0.44, 0.05, x + 0.18, y, z + 0.18, GREY), box(0.05, 0.5, 0.46, x - dir * 0.2, y + 0.46, z, DARK)];
+    pcs.push(piece("interview-chairs", [...chair(tx - 1.1, tz, ty, 1), ...chair(tx + 1.1, tz, ty, -1)], tx, tz, ty, []));
+    const [cx2, cz2, cy2] = at(-6.4, 1);
+    pcs.push(piece("instrument-trolley", [box(0.8, 0.05, 0.5, cx2, cy2 + 0.85, cz2, GREY), box(0.8, 0.05, 0.5, cx2, cy2 + 0.3, cz2, GREY), box(0.05, 0.85, 0.05, cx2 - 0.37, cy2, cz2 - 0.2, DARK), box(0.05, 0.85, 0.05, cx2 + 0.37, cy2, cz2 - 0.2, DARK), box(0.05, 0.85, 0.05, cx2 - 0.37, cy2, cz2 + 0.2, DARK), box(0.05, 0.85, 0.05, cx2 + 0.37, cy2, cz2 + 0.2, DARK), box(0.5, 0.05, 0.2, cx2 - 0.1, cy2 + 0.9, cz2, SHEET), box(0.14, 0.05, 0.1, cx2 + 0.25, cy2 + 0.9, cz2, DARK)], cx2, cz2, cy2, []));
+    const [sx2, sz2, sy2] = at(-7.4, 8.2);
+    pcs.push(piece("tech-stool", [box(0.4, 0.06, 0.4, sx2, sy2 + 0.6, sz2, WHITE), box(0.06, 0.6, 0.06, sx2, sy2, sz2, GREY), box(0.36, 0.04, 0.36, sx2, sy2, sz2, GREY)], sx2, sz2, sy2, [])); }
   // programming screens on the north wall (dark frame, lit face)
   { const fr = [], faces = [];
     for (let i = 0; i < 4; i++) { const u = 4.2 + i * 2.7, [x, z] = toWorld(u, -10.5), y = F + 1.2;
