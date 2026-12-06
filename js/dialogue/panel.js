@@ -102,7 +102,7 @@ export function createPanel({ doc, reduced = () => false, onChoose = () => {}, o
     isOpen: () => isOpen,
     open(who, meta) {
       name = who; nameEl.textContent = who; noteEl.textContent = noteText(who);
-      const src = quoteSource(meta); quoteEl.hidden = !src; quoteText.textContent = src ? `\u201c${meta.overhead}\u201d` : ""; quoteSrc.textContent = src; echoEl.hidden = true; root.hidden = false; isOpen = true; kind = "node"; list.hidden = true; list.textContent = ""; replies = [];
+      const src = quoteSource(meta); quoteEl.hidden = !src; quoteText.textContent = src ? `\u201c${meta.overhead}\u201d` : ""; quoteSrc.textContent = src; echoEl.hidden = true; root.hidden = false; if (doc.body && doc.body.classList && doc.querySelector) { const q = (s) => !!doc.querySelector(s); doc.body.classList.toggle("card-open", q("#lm-card:not([hidden]), #dialogue:not([hidden]), #help-card:not([hidden])")); doc.body.classList.toggle("talk-open", q("#dialogue:not([hidden])")); doc.body.classList.toggle("help-open", q("#help-card:not([hidden])")); }; isOpen = true; kind = "node"; list.hidden = true; list.textContent = ""; replies = [];
       root.focus({ preventScroll: true });
     },
     /** view: engine view {beats[{kind,who?,text}], replies[{i,text,open}]} */
@@ -129,7 +129,7 @@ export function createPanel({ doc, reduced = () => false, onChoose = () => {}, o
       } else if (kind === "farewell" && hold > 0) { hold -= dt; if (hold <= 0) onClose(); }
     },
     finishLine,
-    hide() { isOpen = false; root.hidden = true; list.textContent = ""; live.textContent = ""; },
+    hide() { isOpen = false; root.hidden = true; if (doc.body && doc.body.classList && doc.querySelector) { const q = (s) => !!doc.querySelector(s); doc.body.classList.toggle("card-open", q("#lm-card:not([hidden]), #dialogue:not([hidden]), #help-card:not([hidden])")); doc.body.classList.toggle("talk-open", q("#dialogue:not([hidden])")); doc.body.classList.toggle("help-open", q("#help-card:not([hidden])")); } list.textContent = ""; live.textContent = ""; },
     /** Panel-level key handling (called by index.js before anything else sees the key). Returns true when it used the key. */
     key(e) {
       if (!isOpen) return false;

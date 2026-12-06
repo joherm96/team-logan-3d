@@ -26,6 +26,7 @@ const CSS = `
 .hud-back:hover { background: rgba(255,217,138,.2); }
 .hud-toast { position: absolute; left: 50%; top: 4.2rem; transform: translateX(-50%); max-width: min(92vw, 30rem); padding: .45rem .9rem; text-align: center;
   background: rgba(11,16,32,.88); border: 1px solid rgba(255,217,138,.6); border-radius: 6px; }
+@media (max-width: 700px), (max-height: 520px) { .hud-loc, .hud-back { min-height: 40px; box-sizing: border-box; } .hud-toast { top: 5.6rem; } body.card-open .hud-prompt, body.card-open .hud-toast { visibility: hidden; } }
 .hud-toast[hidden] { display: none; }
 `;
 
@@ -76,7 +77,7 @@ export function initHud(app, env = {}) {
   back.textContent = "Back to town";
   back.setAttribute("aria-keyshortcuts", "B");
   back.hidden = true;
-  back.addEventListener("click", () => { if (app.bus && app.bus.emit) app.bus.emit("town:back", {}); });
+  back.addEventListener("click", () => { back.hidden = true; if (app.bus && app.bus.emit) app.bus.emit("town:back", {}); });
   root.append(card, count, toastEl, back);
   doc.body.appendChild(root);
 
@@ -128,6 +129,7 @@ export function initHud(app, env = {}) {
 
   function toast(text, ms = 2600) {
     if (!text) return;
+    if (/^Back at the gate/.test(String(text))) back.hidden = true; // the walk home just finished: the button goes with it
     toastEl.textContent = String(text);
     toastEl.hidden = false;
     if (timer && win) win.clearTimeout(timer);

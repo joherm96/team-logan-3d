@@ -131,7 +131,8 @@
   .map-card-x { position: absolute; top: .3rem; right: .35rem; width: 1.6rem; height: 1.6rem; font: 1.1rem/1 Georgia, serif; color: #7a1f1a; background: transparent; border: 0; cursor: pointer; }
   #map-here { position: absolute; left: 0; top: 0; padding: .15rem .45rem; font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap;
     color: #f5ead2; background: #7a1f1a; border-radius: 3px; pointer-events: none; }
-  @media (max-width: 700px) { #map-panel { top: auto; bottom: 3.5rem; width: calc(100% - 2rem); max-height: 40%; } }
+  @media (max-width: 700px), (max-height: 520px) { #skip { display: inline-flex; align-items: center; min-height: 40px; box-sizing: border-box; } #map-panel button, #map-card button { min-height: 40px; } #landing { padding: .75rem 1rem; gap: .75rem; } #landing h1 { font-size: 1.2rem; letter-spacing: .1em; } #skip { font-size: .85rem; padding: .35rem .5rem; } }
+  @media (max-width: 700px) { #map-panel { top: auto; bottom: 4.4rem; width: calc(100% - 2rem); max-height: 40%; } }
 </style>
 </head>
 <body>

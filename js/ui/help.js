@@ -51,6 +51,7 @@ const CSS = `
   border: 1px solid rgba(255,217,138,.7); border-radius: 4px; background: rgba(255,217,138,.12); }
 #help-card .help-what { flex: 1 1 auto; }
 #help-card .help-note { display: block; font-size: .82em; color: #e0c68e; }
+@media (max-width: 700px), (max-height: 520px) { #help-btn { min-height: 40px; } #help-card { background: rgb(20,14,10); } #help-card { max-height: calc(100vh - 4.8rem); max-height: calc(100dvh - 4.8rem); } }
 @media (prefers-reduced-motion: no-preference) { #help-card { animation: help-in .12s ease-out; } }
 @keyframes help-in { from { opacity: 0; } to { opacity: 1; } }
 `;
@@ -111,6 +112,7 @@ export function initHelp(app, env = {}) {
     open = v;
     if (btn) btn.setAttribute("aria-expanded", v ? "true" : "false");
     if (card) card.hidden = !v;
+    if (doc) if (doc.body && doc.body.classList && doc.querySelector) { const q = (s) => !!doc.querySelector(s); doc.body.classList.toggle("card-open", q("#lm-card:not([hidden]), #dialogue:not([hidden]), #help-card:not([hidden])")); doc.body.classList.toggle("talk-open", q("#dialogue:not([hidden])")); doc.body.classList.toggle("help-open", q("#help-card:not([hidden])")); }
     const input = app.controls && app.controls.input;
     if (v) {
       if (input && typeof input.clear === "function") input.clear(); // no stuck movement key while the card has focus

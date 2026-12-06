@@ -1,0 +1,19 @@
+FAIL 390x844 landing: tap targets >= 40px [['#skip:Skip to the archiv', 32], ['button:Enter the town', 38]]
+FAIL 390x844 walking HUD: tap targets >= 40px [['#help-btn:Controls', 31], ['button:Mute', 32]]
+FAIL 390x844 help panel: tap targets >= 40px [['#help-btn:Controls', 31], ['button:Mute', 32]]
+FAIL 390x844 Locations panel: inside viewport [['button.loc-row:Pariah HaltTrain s', 22, 821, 368, 854], ['button.loc-row:End of the LineTra', 22, 854, 368, 886], ['button.loc-row:Escalante HaltTrai',
+FAIL 390x844 Locations panel: tap targets >= 40px [['button.loc-x:Close', 27], ['button.loc-row:LoganTown', 33], ['button.loc-row:Build 1 · The Salo', 33], ['button.loc-row:Build 2 · The Sher', 33], [
+FAIL 390x844 landmark card: tap targets >= 40px [['button:Close', 25]]
+FAIL 390x844 town map: tap targets >= 40px [['button:Mute', 32]]
+FAIL 390x844 region map: inside viewport [['#region-btn:Region', 30, 989, 360, 1023]]
+FAIL 390x844 region map: tap targets >= 40px [['#region-btn:Region', 33], ['#help-btn:Controls', 31], ['button:Mute', 32]]
+FAIL 844x390 landing: tap targets >= 40px [['#skip:Skip to the archiv', 32], ['button:Enter the town', 38]]
+FAIL 844x390 walking HUD: tap targets >= 40px [['#help-btn:Controls', 31], ['button:Mute', 32]]
+FAIL 844x390 help panel: tap targets >= 40px [['#help-btn:Controls', 31], ['button:Mute', 32]]
+FAIL 844x390 Locations panel: inside viewport [['button.loc-row:Build 5 · The Gene', 30, 372, 418, 405], ['button.loc-row:Build 6 · The Tele', 30, 405, 418, 438], ['button.loc-row:Build 7 · The Stab',
+FAIL 844x390 Locations panel: tap targets >= 40px [['button.loc-x:Close', 27], ['button.loc-row:LoganTown', 33], ['button.loc-row:Build 1 · The Salo', 33], ['button.loc-row:Build 2 · The Sher', 33], [
+FAIL 844x390 landmark card: tap targets >= 40px [['button:Close', 25]]
+FAIL 844x390 town map: tap targets >= 40px [['button:Mute', 32]]
+FAIL 844x390 region map: inside viewport [['#region-btn:Region', 30, 638, 234, 671]]
+FAIL 844x390 region map: tap targets >= 40px [['#region-btn:Region', 33], ['#help-btn:Controls', 31], ['button:Mute', 32]]
+FAILED: 390x844 landing: tap targets >= 40px, 390x844 walking HUD: tap targets >= 40px, 390x844 help panel: tap targets >= 40px, 390x844 Locations panel: inside viewport, 390x844 Locations panel: tap 
