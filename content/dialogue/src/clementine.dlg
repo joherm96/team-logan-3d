@@ -17,13 +17,13 @@ Clementine: "Welcome. Mind the step. Everyone does mind the step, in the end."
   * (leave)
 
 == same ==
-Clementine: "I mend this shawl a little every week. A thread here, a thread there. Is it still the shawl I started with?"
+Clementine: "I mend this shawl a little every week. A thread here, a thread there. Some days my hand just stops, like something in me said no."
   * "Do you ever hear a voice that stops you?" -> job | thinker plutarch
   * "Does anything stop you mid-stitch?" -> gone
   * (leave)
 
 == job ==
-Clementine: "I like that. A small voice in me does the same. It never says what to do. It only says 'not that one' when my hand reaches wrong."
+Clementine: "Funny you ask. A small voice in me does just that. It never says what to do. It only says 'not that one' when my hand reaches wrong."
   * "What do you think it is?" -> think
   * "Sounds like the shawl." -> end
   * (leave)
