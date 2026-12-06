@@ -1,0 +1,16 @@
+[heavy] queued (position 2 of 2); lock held by pid 12000 (/Users/jonahherman/Projects/logan-3d-wt/landing-night: python3 -P tests/e2e/t44_landing_far.py /Users/jonahherman/Projec)
+[heavy] queued (position 2 of 2); lock held by pid 12000 (/Users/jonahherman/Projects/logan-3d-wt/landing-night: python3 -P tests/e2e/t44_landing_far.py /Users/jonahherman/Projec)
+PASS desktop starts on LANDING
+PASS note text Team Logan | Enter the town |  | Sound on · click anywhere or press Enter
+PASS phone notice hidden on desktop
+PASS click on empty scene leaves LANDING FLY_IN
+PASS other key does nothing
+PASS Space enters FLY_IN
+PASS Enter enters FLY_IN
+PASS Mute click stays on LANDING LANDING
+PASS Skip goes to the archive http://127.0.0.1:59065/archive/index.html
+PASS phone notice visible
+PASS Skip visible on phone
+PASS tap on scene does not enter on phone LANDING
+PASS Enter anyway enters FLY_IN
+FAILS: none

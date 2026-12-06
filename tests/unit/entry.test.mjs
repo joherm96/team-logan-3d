@@ -13,7 +13,7 @@ test("card title is the team name from town.json (top-level team), the gate labe
 
 test("card words are the short factual labels, and flip to 'Sound off' when muted", () => {
   assert.equal(cardStrings(town, false).button, "Enter the town");
-  assert.equal(cardStrings(town, false).note, "Sound on · click anywhere or press a key");
+  assert.equal(cardStrings(town, false).note, "Sound on · click anywhere or press Enter");
   assert.equal(cardStrings(town, true).note, "Sound off");
 });
 
