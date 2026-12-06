@@ -5,6 +5,7 @@ import { ghostLife } from "./ghost-life.js";
 import { wellLife } from "./well-life.js";
 import { pariahHaltLife } from "./pariah-halt-life.js";
 import { forlornHaltLife } from "./forlorn-halt-life.js";
+import { endlineHaltLife } from "./endline-halt-life.js";
 import { heightAt } from "../height.js";
 import { box, post, cross, mound, rock, flat, piece, groundMin, footprint, gable, disc, rng } from "./parts.js";
 import { groundColorAt } from "../chunks.js";
@@ -757,7 +758,10 @@ export function buildHaltScene(hl) {
     }
   });
   else if (hl.id === "pariah") pariahHaltLife(w, P, rot, yawAlong);
-  else if (hl.id === "endline") for (let i = 0; i < 5; i++) { const [x, z] = P(-8 + i * 4, -5.2); bigMask(w, x, z, yawAlong, 2.9 + (i % 2) * 0.2); } // masks on poles across the tracks from the platform
+  else if (hl.id === "endline") { // masks on poles across the tracks from the platform, plus a second rank, cairns and brush (endline-halt-life.js)
+    for (let i = 0; i < 5; i++) { const [x, z] = P(-8 + i * 4, -5.2); bigMask(w, x, z, yawAlong, 2.9 + (i % 2) * 0.2); }
+    endlineHaltLife(w, P, rot, yawAlong, bigMask);
+  }
   else if (hl.id === "escalante") { // rail stub half buried in sand
     const [sx, sz] = P(-1, -5), y = at(sx, sz);
     w.raw(mound(3, 0.7, 10, sx, y, sz, groundColorAt(sx, sz, "night"), groundColorAt(sx, sz, "day")), sx, sz + 3);

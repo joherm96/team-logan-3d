@@ -239,7 +239,7 @@ export function forlornDressing(hl, gy) {
   return out;
 }
 
-const ENDLINE_DECK = 0x6e5944, ENDLINE_EDGE = 0xc8ae74, ENDLINE_ROOF = 0x4f3e32;
+const ENDLINE_DECK = 0x6e5944, ENDLINE_EDGE = 0xc8ae74, ENDLINE_ROOF = 0x4f3e32, ENDLINE_TIN = 0x626a70; // darker tank: the pale tin glared blue-white at night
 /**
  * End of the Line halt dressing (keyed by the halt id "endline"): [{geo, hex}] in world space on the halt's platform layout hl.
  * Terminus stop: a small open shelter with a bench under it, a lamp post at the track edge, an elevated water tank on legs with a bucket,
@@ -256,6 +256,7 @@ export function endlineDressing(hl, gy) {
   const sz = -3.8;
   for (const [x, z] of [[-1.3, -1.2], [-0.7, -1.2], [-1.3, 1.2], [-0.7, 1.2]]) box(0.1, 2.3, 0.1, x, 1.15, sz + z, POST);
   box(0.06, 1.7, 2.5, -1.34, 1.1, sz, WOOD);
+  for (const dz of [-1.0, -0.5, 0, 0.5, 1.0]) box(0.04, 1.7, 0.07, -1.3, 1.1, sz + dz, POST); // battens break up the blank back wall
   const roof = new THREE.BoxGeometry(1.6, 0.08, 2.9); roof.rotateZ(k * 0.12); put(roof, k * -1.0, 2.4, sz, ENDLINE_ROOF);
   box(0.42, 0.07, 1.9, -1.0, 0.45, sz, WOOD);
   for (const dz of [-0.8, 0.8]) box(0.36, 0.4, 0.07, -1.0, 0.2, sz + dz, IRON_D);
@@ -267,7 +268,7 @@ export function endlineDressing(hl, gy) {
   const tz = -6.0;
   for (const [x, z] of [[-0.8, -0.35], [-0.8, 0.35], [-1.3, -0.35], [-1.3, 0.35]]) box(0.08, 1.1, 0.08, x, 0.55, tz + z, POST);
   box(0.7, 0.06, 0.7, -1.05, 1.1, tz, WOOD);
-  cyl(0.58, 0.95, -1.05, 1.6, tz, TIN, 12); for (const y of [1.32, 1.88]) cyl(0.6, 0.05, -1.05, y, tz, IRON_D, 12);
+  cyl(0.58, 0.95, -1.05, 1.6, tz, ENDLINE_TIN, 12); for (const y of [1.32, 1.88]) cyl(0.6, 0.05, -1.05, y, tz, IRON_D, 12);
   cyl(0.15, 0.26, -1.15, 0.13, -5.25, IRON_D, 8);
   // banded water barrel, mail sack, crate stack, and travelling trunk along the back edge
   const bz = -1.7;
