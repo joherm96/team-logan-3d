@@ -63,6 +63,7 @@ SOURCE = {
     "T57": ([sys.executable, "-P", "tests/e2e/t57_region_map.py", tempfile.gettempdir()], "tests/e2e/t57_region_map.py"),
     "T54": ([sys.executable, "-P", "tests/e2e/t54_train_hunt.py", tempfile.gettempdir()], "tests/e2e/t54_train_hunt.py"),
     "T58": ([sys.executable, "-P", "tests/e2e/t58_places2.py", tempfile.gettempdir()], "tests/e2e/t58_places2.py"),
+    "T59": ([sys.executable, "-P", "tests/e2e/t59_cast27.py", tempfile.gettempdir()], "tests/e2e/t59_cast27.py"),
     "T33": ([sys.executable, "-P", "tests/e2e/t33_crowd.py", os.path.join(tempfile.gettempdir(), "logan-t33"), "low,medium,high"], "tests/e2e/t33_crowd.py"),
     "src:audit_release": ([sys.executable, "-I", "tests/audit_release.py"], "tests/audit_release.py"),
 }
