@@ -44,7 +44,7 @@ def rs(pg):
 
 
 def enter_walk(pg):
-    pg.click("#entry-card button")
+    pg.click("#entry-card button:visible")
     return step_until(pg, lambda: mode(pg) == "WALK", 40)
 
 

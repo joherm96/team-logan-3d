@@ -37,7 +37,7 @@ def boot(p, ctx_args=None):
     return b, pg, errs
 
 def to_walk(pg):
-    pg.click("#entry-card button")
+    pg.click("#entry-card button:visible")
     for _ in range(60):
         if pg.evaluate("__logan.mode") == "WALK": return True
         pg.evaluate("__logan.step(0.1)")
@@ -214,7 +214,7 @@ with sync_playwright() as p:
 
     # ---- reduced motion: no fade ---------------------------------------------------------------------------------------------
     b, pg, errs = boot(p, {"reduced_motion": "reduce"})
-    pg.click("#entry-card button")
+    pg.click("#entry-card button:visible")
     for _ in range(60):
         if pg.evaluate("__logan.mode") == "WALK": break
         pg.evaluate("__logan.step(0.1)")

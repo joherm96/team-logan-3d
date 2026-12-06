@@ -67,7 +67,7 @@ def town(c, b, base, out):
     r = pg.evaluate(CONTRAST)
     c.ok(r["shown"] and r["min"] >= 4.5, f"landing wordmark contrast {r['min']:.2f}:1 (>= 4.5) on its plate ({r['color']} on {r['bg']})")
     pg.screenshot(path=str(out / "t38-landing.png"))
-    pg.click("#entry-card button")
+    pg.click("#entry-card button:visible")
     c.ok(step_until(pg, "__logan.mode === 'WALK'", 60), "Enter reaches WALK")
     r = pg.evaluate(CONTRAST)
     c.ok(r["shown"] and r["min"] >= 4.5, f"street wordmark contrast {r['min']:.2f}:1")

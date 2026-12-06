@@ -79,7 +79,7 @@ def core(c, b, base, outdir):
     col = lib.Collector(pg)
     pg.goto(base + "index.html?test=1&force3d=1&quality=high")
     lib.wait_ready(pg)
-    pg.click("#entry-card button")
+    pg.click("#entry-card button:visible")
     step_until(pg, lambda: mode(pg) == "WALK", 40)
     pg.wait_for_function("window.__logan && __logan.ext('region.state') && __logan.ext('crowd.named') && __logan.ext('crowd.named')().length === 32", timeout=90000)
     pg.wait_for_function("document.querySelector('#help-btn')")

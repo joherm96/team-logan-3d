@@ -36,7 +36,7 @@ with lib.Site() as site, sync_playwright() as p:
     pg.route(re.compile(r".*/archive/builds/build-1\.html.*"), lambda route: (pg.wait_for_timeout(1500), route.continue_()))
     pg.goto(site.base + "index.html?test=1&force3d=1")
     lib.wait_ready(pg)
-    pg.click("#entry-card button")
+    pg.click("#entry-card button:visible")
     for _ in range(60):
         if pg.evaluate("__logan.mode") == "WALK": break
         pg.evaluate("__logan.step(0.1)")

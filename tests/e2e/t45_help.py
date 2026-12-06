@@ -33,7 +33,7 @@ def boot(p, w=1280, h=800, ctx_args=None):
     return b, pg, errs
 
 def to_walk(pg):
-    if pg.evaluate("__logan.mode") == "LANDING": pg.click("#entry-card button")
+    if pg.evaluate("__logan.mode") == "LANDING": pg.click("#entry-card button:visible")
     for _ in range(60):
         if pg.evaluate("__logan.mode") == "WALK": return True
         pg.evaluate("__logan.step(0.1)")
@@ -63,7 +63,7 @@ with sync_playwright() as p:
     # ---- landing and fly-in ----------------------------------------------------------------------------------------
     check("button exists, is a real <button> with aria-controls", pg.evaluate("(() => { const e = document.getElementById('help-btn'); return e.tagName === 'BUTTON' && e.getAttribute('aria-controls') === 'help-card'; })()"))
     check("LANDING: the Controls button is not shown", not vis("#help-btn") and not hs()["shown"] and pg.evaluate("__logan.mode") == "LANDING")
-    pg.click("#entry-card button")
+    pg.click("#entry-card button:visible")
     check("FLY_IN: not shown", pg.evaluate("__logan.mode") == "FLY_IN" and not vis("#help-btn"), pg.evaluate("__logan.mode"))
     check("walk starts", to_walk(pg))
     setpose(0, 60, math.pi); steps(5)  # face the gate: the Man in Black walks the street centre south of here, and a click on him opens TALK

@@ -30,7 +30,7 @@ def boot(p, w, h):
     return b, pg, errs
 
 def to_walk(pg):
-    if pg.evaluate("__logan.mode") == "LANDING": pg.click("#entry-card button")
+    if pg.evaluate("__logan.mode") == "LANDING": pg.click("#entry-card button:visible")
     for _ in range(60):
         if pg.evaluate("__logan.mode") == "WALK": return True
         pg.evaluate("__logan.step(0.1)")
@@ -104,7 +104,7 @@ def run(p, w, h):
     b, pg, errs = boot(p, w, h)
     step = lambda dt=0.1: pg.evaluate(f"__logan.step({dt})")
     # landing + entry card
-    pg.wait_for_selector("#entry-card button", timeout=30000)
+    pg.wait_for_selector("#entry-card button:visible", timeout=30000)
     shot(pg, w, h, "landing")
     audit(pg, f"{sz} landing", ["#landing h1", "#skip", "#entry-card"])
     check(f"{sz} entered WALK", to_walk(pg))

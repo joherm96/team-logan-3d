@@ -124,7 +124,7 @@ def main():
         pg.goto(f"{base}?test=1&force3d=1&quality={a.tier}", wait_until="load", timeout=90000)
         pg.wait_for_function("window.__logan && window.__logan.ready", timeout=120000)
         has_step = pg.evaluate("typeof window.__logan.step === 'function'")
-        pg.click("#entry-card button", timeout=15000)
+        pg.click("#entry-card button:visible", timeout=15000)
         for _ in range(200):
             if pg.evaluate("__logan.mode") == "WALK" or pg.evaluate("__logan.state().mode") == "WALK":
                 break

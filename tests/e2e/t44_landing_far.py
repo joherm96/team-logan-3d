@@ -76,7 +76,7 @@ with sync_playwright() as p:
             check(f"[{q}] {n} is on screen, clear of the UI", bool(pt["visible"]) and not covered, (round(pt["x"]), round(pt["y"])))
             check(f"[{q}] {n} differs from the plain ground colour", res["dev"][n] > 25, round(res["dev"][n]))
         check(f"[{q}] the frame is not mostly plain ground (top 70%, night: tolerance 14, limit 0.8)", res["plainShare"] < 0.8, round(res["plainShare"], 3))
-        pg.click("#entry-card button")
+        pg.click("#entry-card button:visible")
         for _ in range(30): pg.evaluate("__logan.step(0.05)")
         wl = pg.evaluate("() => { try { const f = __logan.ext('rig.look'); return f ? f() : null; } catch (e) { return null; } }")
         far = {"low": 140, "medium": 220, "high": 320}[q]

@@ -35,7 +35,7 @@ with lib.Site() as site, sync_playwright() as p:
         pg, col = lib.new_page(b, viewport={"width": 1280, "height": 800})
         pg.goto(site.base + "index.html?force3d=1&quality=low&obs=1")
         lib.wait_ready(pg)
-        if pg.evaluate("__logan.mode") == "LANDING": pg.click("#entry-card button")
+        if pg.evaluate("__logan.mode") == "LANDING": pg.click("#entry-card button:visible")
         return pg
     # ---- unmuted
     pg = start(False)

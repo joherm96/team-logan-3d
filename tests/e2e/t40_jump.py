@@ -50,7 +50,7 @@ with sync_playwright() as p:
 
     # ---- entry card: Space on the focused Enter button starts the game and queues no jump -----------------------------
     check("starts on the landing view", pg.evaluate("__logan.mode") == "LANDING")
-    pg.focus("#entry-card button")
+    pg.focus("#entry-card button:visible")
     pg.keyboard.press("Space")
     check("Space on the focused entry button starts the game", to_walk(pg), pg.evaluate("__logan.mode"))
     ys = steps(40)
@@ -239,7 +239,7 @@ with sync_playwright() as p:
 
     # ---- reduced motion ----------------------------------------------------------------------------------------------
     b, pg, errs = boot(p, {"reduced_motion": "reduce"})
-    pg.click("#entry-card button")
+    pg.click("#entry-card button:visible")
     check("reduced motion: reaches WALK", to_walk(pg))
     setpose(0, 70, 0); steps(2)
     pg.keyboard.down("Space"); ys = steps(60); pg.keyboard.up("Space")

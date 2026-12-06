@@ -47,7 +47,7 @@ def step_until(pg, mode, limit=30, dt=0.1):
 
 
 def enter(pg):
-    pg.click("#entry-card button")
+    pg.click("#entry-card button:visible")
     return step_until(pg, "WALK", 40) is not None
 
 

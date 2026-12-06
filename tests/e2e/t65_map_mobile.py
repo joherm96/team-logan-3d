@@ -30,7 +30,7 @@ with sync_playwright() as p:
     pg.goto(f"http://127.0.0.1:{port}/index.html?test=1&force3d=1&quality=low")
     pg.wait_for_function("window.__logan && window.__logan.ready === true", timeout=180000)
     step = lambda dt=0.1: pg.evaluate(f"__logan.step({dt})")
-    if pg.evaluate("__logan.mode") == "LANDING": pg.click("#entry-card button")
+    if pg.evaluate("__logan.mode") == "LANDING": pg.click("#entry-card button:visible")
     for _ in range(60):
         if pg.evaluate("__logan.mode") == "WALK": break
         step()

@@ -32,7 +32,7 @@ def run(ctx):
         pg.on("request", lambda r: off.append(r.url) if not r.url.startswith(origin) and not r.url.startswith(("data:", "blob:")) else None)
         pg.goto(ctx.base + "index.html?test=1&force3d=1")
         lib.wait_ready(pg)
-        pg.click("#entry-card button")
+        pg.click("#entry-card button:visible")
         for _ in range(60):
             if pg.evaluate("__logan.mode") == "WALK":
                 break

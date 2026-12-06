@@ -156,7 +156,7 @@ def street_flat(c, pg):
 
 
 def moon(c, pg, out):
-    pg.click("#entry-card button")
+    pg.click("#entry-card button:visible")
     c.ok(step_until(pg, "__logan.mode === 'WALK'", 60), "Enter reaches WALK")
     pg.evaluate("(p) => __logan.setPose(p)", MOON_POSE)
     pg.evaluate("__logan.step(0.02)")

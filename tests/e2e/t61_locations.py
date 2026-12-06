@@ -30,7 +30,7 @@ def boot(p, w, h):
     return b, pg, errs
 
 def to_walk(pg):
-    if pg.evaluate("__logan.mode") == "LANDING": pg.click("#entry-card button")
+    if pg.evaluate("__logan.mode") == "LANDING": pg.click("#entry-card button:visible")
     for _ in range(60):
         if pg.evaluate("__logan.mode") == "WALK": return True
         pg.evaluate("__logan.step(0.1)")

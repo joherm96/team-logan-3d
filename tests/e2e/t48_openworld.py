@@ -59,7 +59,7 @@ def boot(p, tier):
     return b, pg, errs
 
 def to_walk(pg):
-    pg.focus("#entry-card button"); pg.keyboard.press("Enter")
+    pg.focus("#entry-card button:visible"); pg.keyboard.press("Enter")
     for _ in range(80):
         if pg.evaluate("__logan.mode") == "WALK": return True
         pg.evaluate("__logan.step(0.1)")

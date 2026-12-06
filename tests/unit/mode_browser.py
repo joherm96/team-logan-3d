@@ -36,7 +36,7 @@ with sync_playwright() as p:
     pg.evaluate("__logan.setPose(%s)" % str({"x": pose0["x"], "z": pose0["z"], "yaw": pose0["yaw"], "pitch": 0}).replace("'", '"'))
     pg.wait_for_timeout(200)
     pg.screenshot(path=f"{OUT}/wp12a-landing.png")
-    pg.click("#entry-card button")
+    pg.click("#entry-card button:visible")
     check("Enter -> FLY_IN", pg.evaluate("__logan.mode") == "FLY_IN")
     modes = []
     for _ in range(40):

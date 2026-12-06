@@ -27,7 +27,7 @@ with sync_playwright() as p:
     url = f"http://127.0.0.1:{port}/index.html?test=1&force3d=1"
     pg.goto(url)
     pg.wait_for_function("window.__logan && window.__logan.ready === true", timeout=180000)
-    pg.click("#entry-card button")
+    pg.click("#entry-card button:visible")
     for _ in range(40):
         if pg.evaluate("__logan.mode") == "WALK": break
         pg.evaluate("__logan.step(0.1)")
@@ -91,7 +91,7 @@ with sync_playwright() as p:
     # reload keeps build-3 lit/visited
     pg.reload()
     pg.wait_for_function("window.__logan && window.__logan.ready === true", timeout=180000)
-    pg.click("#entry-card button")
+    pg.click("#entry-card button:visible")
     for _ in range(40):
         if pg.evaluate("__logan.mode") == "WALK": break
         pg.evaluate("__logan.step(0.1)")

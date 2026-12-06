@@ -45,7 +45,7 @@ def run(ctx):
         pg, col = lib.new_page(b, viewport={"width": 1280, "height": 800})
         pg.goto(ctx.base + "index.html?test=1&force3d=1")
         lib.wait_ready(pg)
-        pg.click("#entry-card button")
+        pg.click("#entry-card button:visible")
         for _ in range(60):
             if pg.evaluate("__logan.mode") == "WALK":
                 break
