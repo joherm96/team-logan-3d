@@ -339,7 +339,7 @@ export function createHalts(opts) {
   }
   if (scenes.length) {
     const sm = mergeChunk(scenes.flatMap((p) => p.geos).map((geo) => ({ geo, outline: false })), { name: "ride-halt-scenes", outline: false });
-    sm.frustumCulled = false;
+    sm.frustumCulled = false; sm.userData.centers = halts.filter((h) => h.scene).map((h) => [h.x, h.z]); // landmarks/index.js culls this mesh on low (beyond 60 m of every centre)
     group.add(sm);
     scenesAll = sm;
     // Low only: the same dressing split per halt so each can be hidden when far (swapped in by setTier; medium/high keep the single mesh).
