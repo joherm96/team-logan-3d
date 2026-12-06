@@ -1,0 +1,12 @@
+[heavy] queued (position 1 of 1); lock held by pid 26844 (/Users/jonahherman/Projects/logan-3d-wt/prompt-phone: python3 -P tests/e2e/t63_mobile.py /Users/jonahherman/Projects/log)
+[heavy] queued (position 1 of 1); lock held by pid 26844 (/Users/jonahherman/Projects/logan-3d-wt/prompt-phone: python3 -P tests/e2e/t63_mobile.py /Users/jonahherman/Projects/log)
+PASS town map open
+PASS markers found 17
+PASS YOU ARE HERE label shown
+PASS label does not cover any marker []
+PASS no marker under the Places panel []
+PASS all markers inside the viewport []
+FAIL no two markers overlap by more than 25% [('gate', 'host-ian', 0.82), ('gate', 'host-kaylee', 0.51), ('build-1', 'build-3', 0.49), ('build-1', 'host-kaylee', 0.41), ('build-2', 'dreams', 0.57), ('build-2', 'host-neve', 0.41)]
+PASS no page errors []
+FAILED ['no two markers overlap by more than 25%']
+EXIT 1

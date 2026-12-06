@@ -22,6 +22,8 @@ import { createMapUI } from "./panel.js";
 
 export const SWAY_RAD = (2.5 * Math.PI) / 180; // landing sway amplitude (azimuth)
 export const SWAY_PERIOD = 26; // s
+const NARROW_ASPECT = 0.8; // phone portrait: the map frames the places themselves
+const NARROW_FILL = Object.freeze({ x: 0.84, y: 0.5 }); // leaves the Places panel (bottom) and the top buttons clear
 const OVERVIEW_MODES = new Set(["LANDING", "MAP", "FLY_UP", "FLY_IN"]);
 
 export function initMap(app, env = {}) {
@@ -40,7 +42,7 @@ export function initMap(app, env = {}) {
 
   const plate = layout ? plateFor(layout) : { cx: 0, cz: 0, r: 60 };
   const base = camera ? { fov: camera.fov, far: camera.far } : { fov: 70, far: 500 };
-  let fitKey = "", fitD = 300;
+  let fitKey = "", fitD = 300, fitCtr = null;
   let swayT = 0;
   let flight = null; // {dir:'up'|'down', f, mapAt, requested}
   let pending = null; // deferred mode request (never request inside onMode: other handles are mid-transition)
@@ -82,16 +84,26 @@ export function initMap(app, env = {}) {
   const aspect = () => (camera && camera.aspect) || 1;
   function dioD() {
     const outside = Math.hypot(player.x - plate.cx, player.z - plate.cz) > plate.r - 2;
-    const key = aspect().toFixed(3) + (modeNow() === "MAP" && outside ? `:${player.x.toFixed(0)},${player.z.toFixed(0)}` : "");
+    const key = aspect().toFixed(3) + (modeNow() === "MAP" ? "m" : "") + (modeNow() === "MAP" && outside ? `:${player.x.toFixed(0)},${player.z.toFixed(0)}` : "");
     if (key !== fitKey) {
       fitKey = key;
-      fitD = fitDistance(new THREE.Vector3(plate.cx, 0, plate.cz), plateRim(plate, key.includes(":") ? [player] : []), aspect());
+      const ctr = new THREE.Vector3(plate.cx, 0, plate.cz);
+      if (aspect() < NARROW_ASPECT && modeNow() === "MAP" && !key.includes(":")) { // phones: frame the places, not the whole plate, so the round markers spread out
+        const pts = [];
+        for (const p of places) pts.push(new THREE.Vector3(p.x, (p.h || 3) + 3, p.z));
+        const bx = pts.reduce((a, v) => a + v.x, 0) / (pts.length || 1), bz = pts.reduce((a, v) => a + v.z, 0) / (pts.length || 1);
+        fitD = fitDistance(new THREE.Vector3(bx, 0, bz), pts, aspect(), undefined, undefined, NARROW_FILL);
+        fitCtr = { x: bx, z: bz };
+      } else {
+        fitCtr = null;
+        fitD = fitDistance(ctr, plateRim(plate, key.includes(":") ? [player] : []), aspect());
+      }
     }
     return fitD;
   }
   const sway = () => (modeNow() === "LANDING" && !reduced() ? Math.sin((swayT / SWAY_PERIOD) * Math.PI * 2) * SWAY_RAD : 0);
   const landingView = () => app.world && app.world.biome && (modeNow() === "LANDING" || modeNow() === "FLY_IN");
-  const dioCam = () => (landingView() ? landingCam(plate, dioD(), sway()) : dioramaCam(plate, dioD(), sway()));
+  const dioCam = () => { const d = dioD(); return landingView() ? landingCam(plate, d, sway()) : dioramaCam(fitCtr && modeNow() === "MAP" ? { ...plate, cx: fitCtr.x, cz: fitCtr.z } : plate, d, sway()); };
 
   function setLens(fov, far) {
     if (!camera) return;

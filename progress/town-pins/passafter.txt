@@ -1,0 +1,14 @@
+[heavy] queued (position 2 of 2); lock held by pid 27364 (/Users/jonahherman/Projects/logan-3d-wt/prompt-phone: python3 -P tests/e2e/t63_mobile.py /Users/jonahherman/Projects/log)
+[heavy] queued (position 2 of 2); lock held by pid 27364 (/Users/jonahherman/Projects/logan-3d-wt/prompt-phone: python3 -P tests/e2e/t63_mobile.py /Users/jonahherman/Projects/log)
+[heavy] queued (position 1 of 2); lock held by pid 27519 (/Users/jonahherman/Projects/logan-3d-wt/mesa-look2: python3 -P tools/tour.py . /Users/jonahherman/Projects/logan-3d-wt/_)
+[heavy] queued (position 1 of 2); lock held by pid 27519 (/Users/jonahherman/Projects/logan-3d-wt/mesa-look2: python3 -P tools/tour.py . /Users/jonahherman/Projects/logan-3d-wt/_)
+PASS town map open
+PASS markers found 17
+PASS YOU ARE HERE label shown
+PASS label does not cover any marker []
+PASS no marker under the Places panel []
+PASS all markers inside the viewport []
+PASS no two markers overlap by more than 25% []
+PASS no page errors []
+ALL PASS []
+EXIT 0
