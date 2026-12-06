@@ -2,7 +2,8 @@
 // S1/S2 scene (the episode tag lives in data/landmarks.json and in HALT_CARDS in js/train/halts.js). Props and static camp silhouettes.
 // Every base sits on heightAt (seated boxes are conformed to it; posts start at heightAt - 0.05). Flat night colours, no textures.
 import { ghostLife } from "./ghost-life.js";
-import { wellLife, pariahHaltLife } from "./well-life.js";
+import { wellLife } from "./well-life.js";
+import { pariahHaltLife } from "./pariah-halt-life.js";
 import { heightAt } from "../height.js";
 import { box, post, cross, mound, rock, flat, piece, groundMin, footprint, gable, disc, rng } from "./parts.js";
 import { groundColorAt } from "../chunks.js";
