@@ -2,7 +2,7 @@
 // S1/S2 scene (the episode tag lives in data/landmarks.json and in HALT_CARDS in js/train/halts.js). Props only: no figures.
 // Every base sits on heightAt (seated boxes are conformed to it; posts start at heightAt - 0.05). Flat night colours, no textures.
 import { heightAt } from "../height.js";
-import { box, post, cross, mound, rock, flat, piece, groundMin, footprint } from "./parts.js";
+import { box, post, cross, mound, rock, flat, piece, groundMin, footprint, gable } from "./parts.js";
 import { groundColorAt } from "../chunks.js";
 import { seated } from "./wave2.js";
 import { MAZE_HILL } from "./maze-hill.js";
@@ -162,13 +162,65 @@ function sceneCemetery() { // S1E5: the field of crosses over Pariah, a coffin w
   for (let i = 0; i < 6; i++) { const cx = CEMETERY.x + CEMETERY.half + 3 + (i % 3) * 2.4, cz = CEMETERY.z - 3 + Math.floor(i / 3) * 2.8; w.raw(cross(0.8 + (i % 3) * 0.12, cx, at(cx, cz), cz, 0xd2cec2, 0.2 * (i % 2 ? 1 : -1)), cx, cz); } // more crosses outside the fence, east, toward Pariah
   return w.done(x, z);
 }
-function scenePariah() { // S1E5: Union soldiers at the gates (flag and cannon, no soldiers) and the nitroglycerin crates
+/** Union flag: five stripes, blue canton, stars; flies toward +x. */
+function unionFlag(w, x, z, h = 4.2, fw = 1.8, fh = 1.0) {
+  const y = at(x, z), top = y + h, RED = 0xa63c38, WHITE = 0xd8d4c8, sh = fh / 5;
+  w.raw(post(0.04, 0.07, h, 6, x, y, z, WOOD), x, z);
+  for (let i = 0; i < 5; i++) w.geos.push(box(fw, sh, 0.03, x + fw / 2 + 0.04, top - 0.12 - (i + 1) * sh, z, i % 2 ? WHITE : RED));
+  const cw = fw * 0.42, ch = sh * 3;
+  w.geos.push(box(cw, ch, 0.05, x + cw / 2 + 0.04, top - 0.12 - 3 * sh, z, UNION));
+  for (const [u, v] of [[0.25, 0.28], [0.7, 0.28], [0.48, 0.5], [0.25, 0.72], [0.7, 0.72]]) w.geos.push(box(0.07, 0.07, 0.07, x + 0.04 + cw * u, top - 0.12 - 3 * sh + ch * (1 - v), z, WHITE));
+}
+/** Field cannon pointing +x. */
+function cannon(w, x, z) {
+  const y0 = groundMin(footprint(x, z, 1.8, 1.4)) - 0.05, R = 0.5, GREEN = 0x3e4a3a;
+  for (const k of [-0.4, 0.4]) wall(w, x - 0.1, z + k, 1.5, 0.1, 0.5, GREEN, 0, y0 + 0.3);
+  w.geos.push(box(0.14, 0.14, 1.5, x + 0.1, y0 + R - 0.07, z, DARK_WOOD));
+  for (const k of [-0.68, 0.68]) { // wheels
+    for (let i = 0; i < 3; i++) w.geos.push(box(2 * R, 0.07, 0.07, x + 0.1, y0 + R, z + k, DARK_WOOD, 0, (i * Math.PI) / 3));
+    w.geos.push(post(0.1, 0.1, 0.12, 6, x + 0.1, y0 + R - 0.0, z + k - 0.06, IRON, 0, 0), box(0.1, 0.1, 0.1, x + 0.1, y0 + R - 0.05, z + k, IRON));
+  }
+  w.geos.push(post(0.17, 0.13, 1.7, 8, x - 0.55, y0 + 0.82, z, IRON, -Math.PI / 2 + 0.06), mound(0.18, 0.18, 8, x - 0.6, y0 + 0.82, z, IRON));
+}
+/** Three rifles stacked. */
+function riflesStacked(w, x, z) {
+  const y = at(x, z), t = 0.3, hgt = 1.3;
+  for (let i = 0; i < 3; i++) {
+    const ph = (i * TAU) / 3 + 0.4, bx = x + Math.cos(ph) * hgt * Math.sin(t), bz = z - Math.sin(ph) * hgt * Math.sin(t);
+    w.raw(post(0.018, 0.035, hgt, 5, bx, at(bx, bz), bz, i % 2 ? DARK_WOOD : IRON, t, ph), bx, bz);
+  }
+  w.geos.push(post(0.05, 0.05, 0.14, 6, x, y + hgt * Math.cos(t) - 0.05, z, 0xb0aca0));
+}
+/** Rolled blanket. */
+function bedroll(w, x, z, yaw = 0) {
+  const y = at(x, z) + 0.14, c = Math.cos(yaw), s = Math.sin(yaw);
+  w.raw(post(0.14, 0.14, 0.95, 8, x + 0.475 * c, y, z - 0.475 * s, 0x6a5a40, Math.PI / 2, yaw), x, z);
+  for (const u of [-0.25, 0.25]) w.geos.push(box(0.05, 0.3, 0.3, x + u * c, y - 0.15, z - u * s, DARK_WOOD, yaw));
+}
+/** Sandbag wall, courses offset half a bag. */
+function sandbags(w, x, z, n, courses, yaw = 0) {
+  const c = Math.cos(yaw), s = Math.sin(yaw), BW = 0.62, BAGS = [0x8a7e62, 0x7c7258, 0x948868];
+  for (let k = 0; k < courses; k++) for (let i = 0; i < n - (k % 2); i++) {
+    const u = (i - (n - 1) / 2 + (k % 2) * 0.5) * (BW + 0.02), bx = x + u * c, bz = z - u * s, y = groundMin(footprint(x, z, n * BW, 0.4, yaw)) - 0.05;
+    w.geos.push(box(BW, 0.2, 0.36, bx, y + k * 0.2, bz, BAGS[(i + k) % 3], yaw + ((i * 7 + k) % 3 - 1) * 0.04));
+    if (k === 0) w.foot.push([bx, bz]);
+  }
+}
+function barrel(w, x, z, hex = DARK_WOOD) {
+  const y = at(x, z);
+  w.raw(post(0.3, 0.26, 0.4, 10, x, y, z, hex), x, z); w.geos.push(post(0.26, 0.3, 0.4, 10, x, y + 0.4, z, hex), box(0.62, 0.04, 0.62, x, y + 0.8, z, LID, 0.3), post(0.31, 0.31, 0.05, 10, x, y + 0.36, z, IRON));
+}
+function scenePariah() { // S1E5: Union soldiers at the gates (flag, field cannon, gate guard dressing, no soldiers) and the nitroglycerin crates
   const w = group("scene-pariah"), x = PARIAH.x, z = 254;
-  flagPole(w, x - 7.5, z - 1, UNION, 4.2, 1.5, 0.9);
-  { const cx = x - 7, cz = z + 2.5, y0 = groundMin(footprint(cx, cz, 1.2, 1)) - 0.05;
-    wall(w, cx, cz - 0.55, 0.9, 0.1, 0.9, DARK_WOOD, 0, y0); wall(w, cx, cz + 0.55, 0.9, 0.1, 0.9, DARK_WOOD, 0, y0);
-    w.geos.push(box(1.1, 0.3, 0.9, cx, y0 + 0.3, cz, WOOD), post(0.1, 0.14, 1.4, 8, cx - 0.1, y0 + 0.65, cz, IRON, -1.4)); }
+  unionFlag(w, x - 7.5, z - 1);
+  cannon(w, x - 6.2, z + 2.5);
+  sandbags(w, x - 8.4, z + 2.5, 5, 3, Math.PI / 2);
+  bedroll(w, x - 8.6, z + 5.4, 0.3);
+  riflesStacked(w, x + 6.8, z - 0.8);
+  { const tx = x + 9.2, tz = z - 2.5, y = (at(tx, tz - 1.5) + at(tx, tz + 1.5)) / 2; // tent
+    w.geos.push(gable(2.7, 1.5, 3.0, tx, y, tz, 0x908a76, Math.PI / 2), box(0.06, 1.55, 0.06, tx, at(tx, tz - 1.5), tz - 1.5, DARK_WOOD), box(0.06, 1.55, 0.06, tx, at(tx, tz + 1.5), tz + 1.5, DARK_WOOD)); w.foot.push([tx, tz - 1.5], [tx, tz + 1.5]); }
   crates(w, x + 7.5, z + 2.5, 0.2);
+  barrel(w, x + 8.8, z + 2.1); barrel(w, x + 8.5, z + 3.1);
   return w.done(x, z);
 }
 function sceneMudas() { // S1E4: the maze drawn in the dirt by the fountain; S1E2: the cafe table. Card dressing: a well that is used (jugs, trough) and a bench at a door
@@ -231,6 +283,16 @@ export function buildHaltScene(hl) {
   else if (hl.id === "pariah") { // freight car stub with nitro crates, and a poker table
     const [cx, cz] = P(-1, 9.5), s = wall(w, cx, cz, 6.4, 2.4, 2.3, BARN, yawAlong);
     w.geos.push(box(6.6, 0.14, 2.6, cx, s.y + 2.3, cz, 0x3a2a24, yawAlong), box(0.12, 1.6, 0.06, cx, s.y + 0.3, cz - 0.0, 0x24180f, yawAlong)); // roof, door slot
+    { // battens, sliding door, rail, corner posts on both sides
+      const cy = Math.cos(yawAlong), sy = Math.sin(yawAlong), Q = (u, v) => [cx + u * cy + v * sy, cz - u * sy + v * cy], PL = 0x4a2a22, DR = 0x3a2420;
+      for (const sg of [-1, 1]) {
+        const vv = sg * 1.24;
+        for (let i = 0; i < 12; i++) { const [bx, bz] = Q(-3.0 + i * 0.545, vv); if (Math.abs(-3.0 + i * 0.545 - 0.4) > 0.9) w.geos.push(box(0.09, 1.95, 0.04, bx, s.y + 0.25, bz, PL, yawAlong)); }
+        const [dx, dz] = Q(0.4, vv + sg * 0.02), [rx, rz] = Q(0.9, vv + sg * 0.06), [hx, hz] = Q(-0.2, vv + sg * 0.07);
+        w.geos.push(box(1.7, 1.95, 0.06, dx, s.y + 0.25, dz, DR, yawAlong), box(3.4, 0.09, 0.1, rx, s.y + 2.12, rz, 0x24180f, yawAlong), box(0.06, 0.4, 0.06, hx, s.y + 1.0, hz, IRON, yawAlong));
+        for (const u of [-3.1, 3.1]) { const [qx, qz] = Q(u, vv); const gq = heightAt(qx, qz) - 0.05; w.geos.push(box(0.16, s.y + 2.3 - gq, 0.1, qx, gq, qz, 0x24180f, yawAlong)); }
+      }
+    }
     const [kx, kz] = P(3.4, 8.3); crates(w, kx, kz, yawAlong);
     const [tx2, tz2] = P(-6, 8); const top = table(w, tx2, tz2, 1.3, 1.3, 0x2f5a3a, rot);
     w.geos.push(box(0.14, 0.01, 0.2, tx2 - 0.2, top + 0.005, tz2, 0xe8e0c8, rot + 0.3), box(0.14, 0.01, 0.2, tx2 + 0.1, top + 0.005, tz2 + 0.15, 0xe8e0c8, rot - 0.2));
