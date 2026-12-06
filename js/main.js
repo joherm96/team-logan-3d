@@ -134,6 +134,7 @@ async function boot() {
   import("./ui/help.js").then((m) => { app.help = m.initHelp(app); }).catch((err) => console.error("help:", err)); // P3-03: Controls button + H card
   import("./interact/landmarks.js").then((m) => m.initLandmarks(app)).then((l) => { app.landmarks = l; }).catch((err) => console.error("landmarks:", err)); // P3-14: landmarks, card, compass, B = back to town
   import("./world/landmarks/index.js").then((m) => { app.places = m.initPlaces(app); }).catch((err) => console.error("places:", err)); // P3-15a: Escalante, Maze hill extras, cemetery
+  import("./world/ambient.js").then((m) => { app.ambient = m.initAmbient(app); }).catch((err) => console.error("ambient:", err)); // P3-18: dust wisps and night birds over the open land
   import("./train/index.js").then((m) => m.initTrain(app)).then((t) => { app.train = t; }).catch((err) => console.error("train:", err)); // P3-12: Sweetwater train (call, wait, leave)
   import("./map/region.js").then((m) => { app.region = m.initRegion(app); }).catch((err) => console.error("region:", err)); // P3-19: region map (M twice) + fast travel
   import("./dialogue/index.js").then((m) => m.initDialogue(app)).then((d) => { app.dialogue = d; }).catch((err) => console.error("dialogue:", err)); // P3-06: talk loop, after help so its row hook exists
