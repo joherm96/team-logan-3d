@@ -170,3 +170,19 @@ test("compass: town tick bearing and facing", () => {
   const left = compassMarks({ x: 0, z: 500, yaw: 0.3 }); // turned left: town drifts right
   assert.ok(left.find((m) => m.id === "town").at > 0.5);
 });
+
+test("per-frame: no storage reads after init, found saved once and survives reload", () => {
+  const local = fake(), store = createStore({ local, session: fake() });
+  let gets = 0;
+  const spy = { ...local, getItem: (k) => (gets++, local.getItem(k)), setItem: (k, v) => local.setItem(k, v), removeItem: (k) => local.removeItem(k) };
+  const st = createStore({ local: spy, session: fake() });
+  const lm = createLandmarks({ items: [{ id: "a", label: "a", pos: [5000, 0], radius: 5, discover: 15 }], found: storeFound(st) });
+  gets = 0;
+  for (let i = 0; i < 1000; i++) { lm.update(P(0, 0)); lm.foundIds(); }
+  assert.equal(gets, 0);
+  const w = local.writes;
+  lm.update(P(5000, 0)); lm.update(P(5000, 0));
+  assert.equal(local.writes - w, 1);
+  const again = createLandmarks({ items: [{ id: "a", label: "a", pos: [5000, 0], radius: 5 }], found: storeFound(createStore({ local, session: fake() })) });
+  assert.deepEqual(again.foundIds(), ["a"]);
+});
