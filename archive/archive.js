@@ -3,7 +3,7 @@
  * Embed contract (master plan conv. 13 / 3.2):
  *   - READER = "?embed=1" in the URL (the town reader always opens the archive that way).
  *   - EMBED = READER or the page is inside a frame (window.top !== window): <html class="embed"> hides the
- *     header, footer and sound dock (archive.css) and no audio is ever loaded or played.
+ *     header and footer (archive.css); only the READER also hides the sound dock and never plays audio.
  *   - a page that is only framed (e.g. a gallery iframe) keeps plain links: "Back to the town" navigates to index.html.
  *   - in READER: Escape is forwarded to the parent with postMessage('logan:esc'),
  *     "Back to the town" posts 'logan:close' to the parent instead of navigating,
@@ -20,6 +20,7 @@
     EMBED = EMBED || window.top !== window;
   } catch (e) { EMBED = true; } // cross-origin top: certainly framed
   if (EMBED) document.documentElement.classList.add('embed');
+  if (READER) document.documentElement.classList.add('reader'); // only the reader loses sound and dock; a framed page keeps both
 
   function post(msg) {
     try { window.parent.postMessage(msg, location.origin); } catch (e) { /* no parent */ }
@@ -98,10 +99,10 @@
 
   /* ===== WP10 SOUND RESUME (owned by WP10; leave this section for them) =====
    * Archive pages resume the town's music on the first click when sessionStorage says it was playing and not muted
-   * (keys logan3d.music.playing, logan3d.music.pos, local logan3d.music). Any embedded page NEVER plays audio:
-   * everything WP10 adds here must sit inside `if (!EMBED) { ... }`. Nothing is loaded or played yet.
+   * (keys logan3d.music.playing, logan3d.music.pos, local logan3d.music). The town reader NEVER plays audio:
+   * everything WP10 adds here must sit inside `if (!READER) { ... }` (a merely framed page, e.g. the gallery, keeps sound). Nothing is loaded or played yet.
    */
-  if (!EMBED) {
+  if (!READER) {
     (function () {
       var AC = window.AudioContext || window.webkitAudioContext;
       var cs = document.currentScript;
