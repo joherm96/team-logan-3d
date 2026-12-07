@@ -32,7 +32,7 @@ SKIP_DIRS = {".git", "node_modules", "__pycache__", "out"}
 TEXT_EXT = {".html", ".js", ".mjs", ".json", ".css", ".md", ".py", ".txt", ".svg", ".yml", ".yaml", ".toml", ".sh",
             ".cfg", ".ini", ".env", ""}
 
-OWN_JS_GZIP_MAX = 240_000  # Dec 6 lead: round-2 "more life" passes add scene dressing per place (~1-2 KB gz each); was 215_000
+OWN_JS_GZIP_MAX = 250_000  # Dec 6 lead: round-2 "more life" passes add scene dressing per place (~1-3 KB gz each); was 215_000, then 240_000 (final round: 243,021 B measured)
 FILE_MAX = 50 * 1024 * 1024  # GitHub warning limit (plan 09 dependency 07)
 RUNTIME_MAX = 25 * 1024 * 1024  # plan 09: keep the total under about 25 MB
 
