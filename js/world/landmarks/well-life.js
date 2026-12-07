@@ -44,12 +44,17 @@ function wagon(w, x, z, yaw) {
 }
 const hay = (w, x, z, yaw, st = 1) => { for (let i = 0; i < st; i++) w.add(seated(x, z, 0.95, 0.5, 0.45, i % 2 ? 0xb0954f : HAY, yaw + i * 0.15, i ? at(x, z) + 0.4 * i + 0.05 : null)); };
 
+// Where the yard animals stand ([x, z] horses; [x, z, yaw, colour] hens). The second horse and three hens sit east of the arrival view (the Locations
+// arrival at the well looks north-east): they used to stand half out of the right edge of the frame. Tests read these.
+export const WELL_HORSES = Object.freeze([[-38.8, -49.3], [-30.5, -48.6]]);
+export const WELL_HENS = Object.freeze([[-32.5, -45.2, 0.4, 0x8a5a3a], [-31.3, -44.4, 2.2, 0xd8d0b8], [-33.3, -46.4, 1.0, 0x5a3a28], [-30.6, -46.0, -0.8, 0xd8d0b8], [-38, -47.2, 3.6, 0x8a5a3a]]);
+
 export function wellLife(w, H) { // H: the scene helpers { horse, barrel, lantern, strip }
   const f = (a, b, lamp) => fence(w, a, b, lamp);
   f([-56, -53], [-26, -53], true); f([-56, -53], [-56, -29]); f([-26, -53], [-26, -39]);   // a rail fence behind and around the yard
   for (const [x, z] of [[-39.6, -50.8], [-36.6, -50.8]]) w.raw(box(0.14, 1.2, 0.14, x, at(x, z), z, DARK), x, z);
   w.geos.push(box(3.1, 0.12, 0.1, -38.1, at(-38.1, -50.8) + 1.1, -50.8, WOOD));                // hitching rail
-  H.horse(w, -38.8, -49.3, 0, 0x4a3426, 0x7a3a30); H.horse(w, -35.3, -48.6, 0.15, 0x7a5a3a, 0x3a5a7a);
+  H.horse(w, ...WELL_HORSES[0], 0, 0x4a3426, 0x7a3a30); H.horse(w, ...WELL_HORSES[1], 0.15, 0x7a5a3a, 0x3a5a7a);
   w.geos.push(box(0.5, 0.1, 0.34, -38.8 + 0.15, at(-38.8, -49.3) + 1.45, -49.3, 0x6a4430));       // saddle on the first horse
   wagon(w, -49.5, -45.5, 0.5); hay(w, -45, -47.8, 0.3, 3); hay(w, -54, -36, -0.2, 2);
   H.barrel(w, -47.6, -48.2, DARK); H.barrel(w, -46.9, -47.4, WOOD);
@@ -57,7 +62,7 @@ export function wellLife(w, H) { // H: the scene helpers { horse, barrel, lanter
   { const x = -34.2, z = -42.6, y = at(x, z) + 0.3; w.add(seated(x, z, 2.2, 0.6, 0.5, WOOD, 0.1)); w.geos.push(box(2.0, 0.02, 0.42, x, y + 0.3, z, 0x4a6a78, 0.1)); } // water trough
   [[-54, -43, 0.5, 0x7a4a30, 0x2a221c], [-52, -40, -0.4, 0x8a8478, 0x3a2e24], [-51, -36.5, 1.2, 0x5a3a28, 0xd0c4a8], [-53, -48.5, 2.4, 0x7a4a30, 0xd0c4a8], [-44, -34, 0.9, 0x8a8478, 0x7a4a30]].forEach(([x, z, yaw, c, p]) => cow(w, x, z, yaw, c, p));
   dog(w, -45, -41, 0.9);
-  [[-35.5, -45.2, 0.4, 0x8a5a3a], [-34.3, -44.4, 2.2, 0xd8d0b8], [-36.3, -46.4, 1.0, 0x5a3a28], [-33.6, -46.0, -0.8, 0xd8d0b8], [-38, -47.2, 3.6, 0x8a5a3a]].forEach(([x, z, yaw, c]) => hen(w, x, z, yaw, c));
+  WELL_HENS.forEach(([x, z, yaw, c]) => hen(w, x, z, yaw, c));
   for (const s of [-0.6, 0.6]) H.strip(w, -42 - s * 0.77, -37.5 - s * 0.64, 18, 0.12, 0x33291f, -0.9); // wheel ruts from the wagon toward town
   [[-33, -36], [-47, -46], [-37, -53.8], [-27, -34], [-55, -48], [-30, -30]].forEach(([x, z], i) => { w.geos.push(mound(0.55, 0.55, 6, x, at(x, z), z, 0x5a6048), mound(0.35, 0.8, 5, x + 0.2, at(x, z), z - 0.1, 0x6a7058)); if (i % 2) w.raw(rock(0.28, 0.2, x + 1, at(x + 1, z + 1), z + 1, 0x6a665e, i), x + 1, z + 1); });
 }
