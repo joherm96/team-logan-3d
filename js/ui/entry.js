@@ -12,7 +12,6 @@ const CSS = `
 .entry-card > * { position: relative; }
 .entry-card .entry-vig { position: fixed; inset: 0; z-index: 0; pointer-events: none; background:
   radial-gradient(ellipse 120% 90% at 50% 52%, rgba(6,8,20,0) 52%, rgba(6,8,20,.62) 100%), linear-gradient(to bottom, rgba(6,8,20,.55), rgba(6,8,20,0) 34%, rgba(6,8,20,0) 70%, rgba(6,8,20,.5)); }
-.entry-card .entry-cap { z-index: 1; margin: 0; font-size: clamp(.68rem, 1.35vw, .92rem); letter-spacing: .32em; text-transform: uppercase; color: #ffd98a; text-shadow: 0 1px 10px rgba(6,8,20,.9); }
 .entry-card h2 { z-index: 1; margin: .5rem 0 0; font-weight: 400; font-size: clamp(2.5rem, 7.8vw, 6.6rem); line-height: 1.05; letter-spacing: .2em; margin-right: -.2em; text-transform: uppercase; color: #fbefd0;
   text-shadow: 0 0 .5em rgba(255,200,110,.55), 0 0 1.6em rgba(255,150,80,.35), 0 .06em .5em rgba(6,8,20,.85); }
 .entry-card button { pointer-events: auto; z-index: 1; margin: clamp(1.6rem, 37vh, 21rem) 0 0; padding: .72rem 2.2rem; font: 600 .95rem Georgia, "Times New Roman", serif; letter-spacing: .26em; text-transform: uppercase; cursor: pointer;
@@ -43,7 +42,6 @@ export function cardStrings(town, muted) {
     button: "Enter the town",
     phoneNotice: "Built for computers. Please visit on a laptop or desktop.",
     anyway: "Enter anyway",
-    caption: "HP 241 \u00b7 Philosophy of Mind through Westworld \u00b7 Fall 2026",
     note: muted ? "Sound off" : "Sound on · click anywhere or press Enter",
   };
 }
@@ -67,10 +65,7 @@ export function initEntry(app) {
   const vig = doc.createElement("div");
   vig.className = "entry-vig";
   vig.setAttribute("aria-hidden", "true");
-  const cap = doc.createElement("div");
-  cap.className = "entry-cap";
-  cap.textContent = text.caption;
-  parts.push(vig, cap);
+  parts.push(vig);
   if (text.title) {
     const h = doc.createElement("h2");
     h.id = "entry-title";

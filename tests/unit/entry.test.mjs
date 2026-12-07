@@ -23,8 +23,8 @@ test("missing or odd town data never throws and invents no title", () => {
   assert.equal(cardStrings({ places: [{ id: "build-1", label: "BUILD 1" }] }, false).title, "");
 });
 
-test("cover caption is the course line", () => {
-  assert.equal(cardStrings(town, false).caption, "HP 241 · Philosophy of Mind through Westworld · Fall 2026");
+test("cover has no course caption line", () => {
+  assert.equal(cardStrings(town, false).caption, undefined);
 });
 
 test("landing camera is the low street pose: eye in the street at ground level, looking north up it, still (no drift)", async () => {
