@@ -301,15 +301,15 @@ box(M,c.x,y,c.z,4.4,2.5,3.4,yaw,"house");
 gable(M,c.x,y + 2.5,c.z,4.4,3.4,1.4,yaw,"roof","house");
 M.end();
 }
-export function scatter(M,count,boulders,surf,seed,ok){
+export function scatter(M,count,boulders,surf,seed,ok,clear=null){
 const rnd=rng(seed);
 M.begin("scrub",0);
 let n=0,tries=0;
 while(n<count&&tries++<count*30){
 const a=rnd()*Math.PI*2,r=130 + rnd()*260,x=ORIGIN[0]+ r*Math.cos(a),z=ORIGIN[1]+ r*Math.sin(a);
 if(!ok(x,z,6))continue;
-const s=0.9 + rnd()*0.9,y=surf(x,z);
-cone(M,x,y - 0.1,z,1.1*s,0.0,y + 1.1*s,5,"scrub",{rot:rnd()*6,rel0:0});
+const s=0.9 + rnd()*0.9,y=surf(x,z),rot=rnd()*6;
+if(!(clear&&clear(x,z)))cone(M,x,y - 0.1,z,1.1*s,0.0,y + 1.1*s,5,"scrub",{rot,rel0:0});
 n++;
 }
 M.end();
@@ -318,8 +318,8 @@ n=0;tries=0;
 while(n<boulders&&tries++<boulders*30){
 const a=rnd()*Math.PI*2,r=150 + rnd()*900,x=ORIGIN[0]+ r*Math.cos(a),z=ORIGIN[1]+ r*Math.sin(a);
 if(!ok(x,z,12))continue;
-const s=1.4 + rnd()*2.6,y=surf(x,z);
-cone(M,x,y - 0.5,z,1.4*s,0.7*s,y + 1.2*s,5,"boulder",{rot:rnd()*6,capTag:"boulder",rel0:0});
+const s=1.4 + rnd()*2.6,y=surf(x,z),rot=rnd()*6;
+if(!(clear&&clear(x,z)))cone(M,x,y - 0.5,z,1.4*s,0.7*s,y + 1.2*s,5,"boulder",{rot,capTag:"boulder",rel0:0});
 n++;
 }
 M.end();

@@ -18,6 +18,7 @@ f("F5",640,-330,60,70),f("F6",-720,140,80,100),f("F7",-830,520,60,80),f("F8",-70
 f("F9",-480,1000,110,60),f("F10",150,1100,90,55),f("F11",480,1000,50,70),f("F12",-950,-150,50,90),
 f("F13",870,330,55,85),f("F14",-560,780,40,65),
 ]);
+export const MESA_CLEAR=Object.freeze({x:-229,z:-183,r:26});
 export const NEAR_MESAS=Object.freeze([
 Object.freeze({id:"N1",label:"Low mesa",x:-100,z:-250,r:60,h:28,kind:"mesa"}),
 Object.freeze({id:"N2",label:"Low mesa",x:100,z:-315,r:45,h:22,kind:"mesa"}),

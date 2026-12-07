@@ -81,8 +81,9 @@ if(a>t0)t0=a;
 if(b<t1)t1=b;
 return t0<=t1;
 }
+const MESA_SHELL=new Set(["solid:mesa-north","solid:mesa-west","solid:mesa-east","solid:mesa-south-w","solid:mesa-south-e"]);
 export function occluderRects(colliders){
-return colliders.filter((c)=>c.kind==="rect"&&c.hw*2>=1.4&&c.hd*2>=1.4&&!(Number.isFinite(c.top)&&c.top<NAME_Y));
+return colliders.filter((c)=>c.kind==="rect"&&((c.hw*2>=1.4&&c.hd*2>=1.4)||MESA_SHELL.has(c.id))&&!(Number.isFinite(c.top)&&c.top<NAME_Y));
 }
 export function occluded(rects,ex,ez,hx,hz){
 const len=Math.hypot(hx - ex,hz - ez);

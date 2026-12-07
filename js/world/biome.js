@@ -1,6 +1,6 @@
 import*as THREE from "three";
 import{
-ORIGIN,BUTTES,NEAR_MESAS,WALLS,RIVER,ROAD,RANCH_ROAD,TRACK,LANDMARKS,CROSSINGS,GLOWS,TIER_DETAIL,
+ORIGIN,BUTTES,NEAR_MESAS,WALLS,RIVER,ROAD,RANCH_ROAD,TRACK,LANDMARKS,CROSSINGS,GLOWS,TIER_DETAIL,MESA_CLEAR,
 riverPath,roadPath,ranchRoadPath,trackPath,distToPolyline,polylineLength,
 }from "./biome-data.js";
 import{makeTerrain,ribbonLift}from "./terrain.js";
@@ -53,7 +53,7 @@ trestle(M,CROSSINGS.trestle,tr[0],tr[1],surf,ribbonLift);
 bridge(M,CROSSINGS.bridge,rd[0],rd[1],surf,ribbonLift);
 const poleCount=poles(M,trackPath,D.poleEvery,D.poleR,surf,ribbonLift);
 LANDMARKS.cabins.forEach((c,i)=>cabin(M,c,surf,5000 + i));
-scatter(M,D.scrub,D.boulders,surf,6000,ok);
+scatter(M,D.scrub,D.boulders,surf,6000,ok,(x,z)=>Math.hypot(x - MESA_CLEAR.x,z - MESA_CLEAR.z)<MESA_CLEAR.r);
 anchors.dustDevils=[];
 for(let k=0,tries=0;anchors.dustDevils.length<4&&tries<200;tries++){
 const a=((k + 0.5)/ 4)*Math.PI*2 + tries*0.37,r=220 +((tries*53)%140),x=ORIGIN[0]+ r*Math.cos(a),z=ORIGIN[1]+ r*Math.sin(a);

@@ -4,6 +4,7 @@ import{pariahHaltLife}from "./pariah-halt-life.js";
 import{forlornHaltLife}from "./forlorn-halt-life.js";
 import{endlineHaltLife}from "./endline-halt-life.js";
 import{escalanteHaltLife}from "./escalante-halt-life.js";
+import{mudasHaltLife}from "./lasmudas-halt-life.js";
 import{heightAt}from "../height.js";
 import{box,post,cross,mound,rock,flat,piece,groundMin,footprint,gable,disc,rng}from "./parts.js";
 import{groundColorAt}from "../chunks.js";
@@ -595,7 +596,7 @@ return w.done(sx,sz);
 export const SCENES=Object.freeze([["dry-well",sceneDryWell],["rail-bench",sceneRailBench],["escalante",sceneEscalante],["maze-hill",sceneMazeHill],["cemetery",sceneCemetery],
 ["pariah",scenePariah],["las-mudas",sceneMudas],["fort-forlorn-hope",sceneFort],["end-of-the-line",sceneEndline],["ghost-nation",sceneGhost]]);
 export const SCENE_BUDGET=420;
-export const SCENE_CAPS=Object.freeze({pariah:3890,"ghost-nation":2937,"end-of-the-line":3400,"maze-hill":3600,"rail-bench":2300,"dry-well":4000,"escalante-halt":4000});
+export const SCENE_CAPS=Object.freeze({pariah:3890,"ghost-nation":2937,"end-of-the-line":3400,"maze-hill":3600,"rail-bench":2300,"dry-well":4000,"escalante-halt":4000,"mudas-halt":4700});
 export const buildScenes=()=>SCENES.map(([id,build])=>({id,piece:build()}));
 function mudasForecourt(w,P,yaw){
 const put=(u,v,f)=>{const[x,z]=P(u,v);f(x,z);};
@@ -666,7 +667,7 @@ for(let i=0;i<4;i++){const[px,pz]=P(2.4 + i*1.3,-5);wall(w,px,pz,0.3,1.5,0.12,DA
 for(const k of[-0.5,0.5]){const[rx,rz]=P(4.6,-5 + k);wall(w,rx,rz,4.4,0.1,0.2,IRON,yawAlong,"max",0.03);}
 escalanteHaltLife(w,P,yawAlong);
 }
-if(hl.id==="mudas")mudasForecourt(w,(u,v)=>P(u,-v),yawAlong);
+if(hl.id==="mudas"){mudasForecourt(w,(u,v)=>P(u,-v),yawAlong);mudasHaltLife(w,(u,v)=>P(u,-v),yawAlong,horse);}
 const[cx,cz]=P(0,6);
 return w.geos.length ? w.done(cx,cz):null;
 }
