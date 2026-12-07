@@ -176,7 +176,7 @@ listeners.clear();
 return api;
 }
 function isEmbedded(win){
-try{return /(?:^|[?&])embed=1(?:&|$)/.test(win.location.search)||win.top!==win;}catch{return true;}
+try{return /(?:^|[?&])embed=1(?:&|$)/.test(win.location.search);}catch{return true;}
 }
 export function initSound(app){
 if(typeof window==="undefined"||typeof document==="undefined"){

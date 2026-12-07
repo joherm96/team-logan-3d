@@ -3,6 +3,7 @@ import{PAL}from "./materials.js";
 export const SKY_RADIUS=1300;
 const RIGS={
 night:{top:PAL.sky,bottom:PAL.horizon},
+landing:{top:0x0a1030,bottom:0x9a5662},
 day:{top:0xf4ead6,bottom:0xefe3c8},
 };
 export function makeSky(){

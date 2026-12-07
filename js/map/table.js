@@ -81,12 +81,14 @@ tmpCam.position.copy(orbitPos(target,d,az));
 tmpCam.lookAt(target);
 return{pos:tmpCam.position.clone(),quat:tmpCam.quaternion.clone(),fov:DIORAMA_FOV,target};
 }
-export const LANDING=Object.freeze({fov:50,elev:(21*Math.PI)/ 180,pull:0.92,aim:Object.freeze({dx:0,dz:-40})});
-export function landingCam(plate,d,az=0){
-const target=new THREE.Vector3(plate.cx + LANDING.aim.dx,0,plate.cz + LANDING.aim.dz);
-tmpCam.position.copy(orbitPos(target,d*LANDING.pull,az,LANDING.elev));
+export const LANDING=Object.freeze({fov:52,eye:Object.freeze({x:-4,y:1.7,z:84}),aim:Object.freeze({x:0,y:21,z:0}),drift:0,hFov:90});
+export function landingCam(plate,d,az=0,aspect=16 / 9){
+void plate;void d;
+const target=new THREE.Vector3(LANDING.aim.x,LANDING.aim.y,LANDING.aim.z);
+tmpCam.position.set(LANDING.eye.x + az*LANDING.drift,LANDING.eye.y,LANDING.eye.z);
 tmpCam.lookAt(target);
-return{pos:tmpCam.position.clone(),quat:tmpCam.quaternion.clone(),fov:LANDING.fov,target};
+const wide=(2*Math.atan(Math.tan((LANDING.hFov*Math.PI)/ 360)/ Math.max(0.3,aspect))*180)/ Math.PI;
+return{pos:tmpCam.position.clone(),quat:tmpCam.quaternion.clone(),fov:Math.min(88,Math.max(LANDING.fov,wide)),target};
 }
 function topTexture(plate,layout,doc){
 if(!doc||typeof doc.createElement!=="function")return null;

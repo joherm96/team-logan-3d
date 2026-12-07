@@ -77,9 +77,9 @@ fitD=fitDistance(ctr,plateRim(plate,key.includes(":")?[player]:[]),aspect());
 }
 return fitD;
 }
-const sway=()=>(modeNow()==="LANDING"&&!reduced()? Math.sin((swayT / SWAY_PERIOD)*Math.PI*2)*SWAY_RAD:0);
+const sway=()=>((modeNow()==="LANDING"||modeNow()==="FLY_IN")&&!reduced()? Math.sin((swayT / SWAY_PERIOD)*Math.PI*2)*SWAY_RAD:0);
 const landingView=()=>app.world&&app.world.biome&&(modeNow()==="LANDING"||modeNow()==="FLY_IN");
-const dioCam=()=>{const d=dioD();return landingView()? landingCam(plate,d,sway()):dioramaCam(fitCtr&&modeNow()==="MAP" ?{...plate,cx:fitCtr.x,cz:fitCtr.z}:plate,d,sway());};
+const dioCam=()=>{const d=dioD();return landingView()? landingCam(plate,d,sway(),aspect()):dioramaCam(fitCtr&&modeNow()==="MAP" ?{...plate,cx:fitCtr.x,cz:fitCtr.z}:plate,d,sway());};
 function setLens(fov,far){
 if(!camera)return;
 if(camera.fov!==fov||camera.far!==far){camera.fov=fov;camera.far=far;camera.updateProjectionMatrix();}

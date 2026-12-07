@@ -12,6 +12,7 @@ export const SESSION_KEYS=Object.freeze({
 "music.playing":{key:"logan3d.music.playing"},
 "music.ts":{key:"logan3d.music.ts"},
 session:{key:"logan3d.session"},
+pos:{key:"logan3d.pos"},
 });
 export function memoryStorage(){
 const m=new Map();
