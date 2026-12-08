@@ -75,6 +75,7 @@ SOURCE = {
     "T69": ([sys.executable, "-P", "tests/e2e/t69_fresh_visit.py", tempfile.gettempdir()], "tests/e2e/t69_fresh_visit.py"),
     "T72": ([sys.executable, "-P", "tests/e2e/t72_cameo_talk.py", str(ROOT / "tests/out/t72")], "tests/e2e/t72_cameo_talk.py"),
     "T73": ([sys.executable, "-P", "tests/e2e/t73_archive_back.py", str(ROOT / "tests/out/t73")], "tests/e2e/t73_archive_back.py"),
+    "T74": ([sys.executable, "-P", "tests/e2e/t74_member_intro.py", str(ROOT / "tests/out/t74")], "tests/e2e/t74_member_intro.py"),
     "T70": ([sys.executable, "-P", "tests/e2e/t70_egg_return.py", tempfile.gettempdir()], "tests/e2e/t70_egg_return.py"),
     "T71": ([sys.executable, "-P", "tests/e2e/t71_arrivals.py", tempfile.gettempdir()], "tests/e2e/t71_arrivals.py"),
     "T33": ([sys.executable, "-P", "tests/e2e/t33_crowd.py", os.path.join(tempfile.gettempdir(), "logan-t33"), "low,medium,high"], "tests/e2e/t33_crowd.py"),

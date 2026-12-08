@@ -220,7 +220,6 @@ html.embed .back-embed { display: block; }
 .back-embed a:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 6px var(--gold); } /* ring visible on light and dark bands */
 html.embed .trail, html.embed .illustration { padding-block: 1.4rem 2rem; }
 html.embed .page-head { padding-block: .9rem 1rem; }
-html.embed .path-intro { display: none; }   /* the town card shows the intro above the frame (js/interact/reader.js) */
 html.embed .bp-body { padding-block: 1.4rem 2rem; }
 
 @media (max-width: 40rem) {
