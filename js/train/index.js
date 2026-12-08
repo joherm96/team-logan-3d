@@ -60,7 +60,7 @@ const swIdx=route.stopIndex(stop.id);
 const rideCars=[0,1,2,3].map(()=>({x:0,y:0,z:0,h:0}));
 const tmp={x:0,z:0,h:0};
 const walkOk=(x,z)=>walkable(x,z,905);
-const halts=createHalts({sweetwater:{platform:stop.platform,z:stop.z},faces:haltFaces(lm),route,heightAt,walkable:walkOk,cars:rideCars,onBoard:(i,h)=>startRide(i,h)});
+const halts=createHalts({sweetwater:{platform:stop.platform,z:stop.z},faces:haltFaces(lm),route,heightAt,walkable:walkOk,cars:rideCars,collide,emit:busEmit,onBoard:(i,h)=>startRide(i,h)});
 const rails=createRails(route,trackPath,heightAt);
 const doc=win.document;
 const hud=createRideHud({doc,ui:app.ui,input:app.controls&&app.controls.input});

@@ -58,7 +58,7 @@ state:"idle",s:0,v:0,cruise:20,aBrake:5,dwellT:0,passT:0,fadeT:0,fade:0,braked:f
 spawnDist:0,spawnS:0,lastCall:null,checkT:0,lineDist:Infinity,calls:0,
 };
 const cars=CAR_IDS.map(()=>({x:0,y:0,z:0,h:0}));
-const boxes=CAR_IDS.map((id,i)=>({id:`train-${id}`,cx:0,cz:0,rot:0,hw:HALF_W + INFLATE,hd:CAR_LENS[i]/ 2 + INFLATE,shape:{kind:"rect",cx:0,cz:0,rot:0,hw:HALF_W + INFLATE,hd:CAR_LENS[i]/ 2 + INFLATE}}));
+const boxes=CAR_IDS.map((id,i)=>({id:`${opts.idPrefix||"train"}-${id}`,cx:0,cz:0,rot:0,hw:HALF_W + INFLATE,hd:CAR_LENS[i]/ 2 + INFLATE,shape:{kind:"rect",cx:0,cz:0,rot:0,hw:HALF_W + INFLATE,hd:CAR_LENS[i]/ 2 + INFLATE}}));
 let boxesOn=false;
 const cue=(name,extra)=>emit("ambient:cue",{cue:name,x:cars[0].x,z:cars[0].z,...extra});
 function placeCars(){
@@ -121,7 +121,7 @@ function call(pose){
 if(st.state==="approach"||st.state==="depart")return false;
 if(st.state==="dwell")return board();
 if(st.state==="pass"||st.state==="fade")reset();
-const s0=spawnFor(pose);
+const s0=opts.spawnS ?? spawnFor(pose);
 const arc=stopS - s0;
 st.s=s0;st.spawnS=s0;st.state="approach";st.v=0;st.braked=false;st.dwellT=0;st.calls++;
 st.cruise=Math.max(20,Math.min(55,arc / 6));
@@ -222,6 +222,7 @@ if(st.state!=="idle"){sub(h,pose,rail);if(st.state!=="idle")placeCars();}
 }
 return{
 call,board,update,insideBox,lineDistance,reset,
+restartDwell:()=>{st.dwellT=0;},
 promptKind:()=>(st.state==="idle"||st.state==="pass"||st.state==="fade" ? "call":st.state==="dwell" ? "board":null),
 cars,boxes,at,
 get visible(){return st.state!=="idle";},

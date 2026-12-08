@@ -2,7 +2,7 @@ import*as THREE from "three";
 import{toon}from "../style/materials.js";
 import{bakeColor,mergeChunk}from "../world/merge.js";
 import{mergeGeometries}from "three/addons/utils/BufferGeometryUtils.js";
-import{CAR_OFFSETS}from "./controller.js";
+import{createTrainController,CONSIST_LEN}from "./controller.js";
 import{RAIL_NIGHT}from "../style/materials.js";
 import{ORIGIN}from "../world/biome-data.js";
 import{distToLine}from "./route.js";
@@ -10,7 +10,7 @@ import{STR}from "../interact/strings.js";
 import{buildHaltScene}from "../world/landmarks/scenes.js";
 import{sweetwaterHaltLife}from "../world/landmarks/sweetwater-halt-life.js";
 export const PLAT=Object.freeze({len:14,wid:3,off:4.6,top:0.3});
-export const APPROACH_FROM=140,APPROACH_T=7,LEAVE_FAR=180,WAIT_MAX=60,WAIT_AWAY=60;
+export const APPROACH_FROM=140,LEAVE_FAR=180,WAIT_MAX=60,WAIT_AWAY=60;
 const WOOD=0x5a4030,POST=0x2a1e16;
 export const HALT_CARDS=Object.freeze({
 forlorn:{tag:"S2E2 Reunion",line:"Confederados, S2E2",body:"A gray Confederado flag hangs from the halt post. Major Craddock's Confederados hold the fort up the line (S2E2 Reunion)."},
@@ -277,42 +277,49 @@ const mesh=new THREE.Mesh(mergeGeometries(parts,false),toon());
 mesh.name="ride-halt-platforms";mesh.frustumCulled=false;
 group.add(mesh);
 }
-const sh={phase:"idle",halt:null,t:0,d:0};
-const o={x:0,z:0,h:0};
+const sh={phase:"idle",halt:null,d:0};
+let ctl=null;
+const stopS=APPROACH_FROM + 60;
 function pose(){
-const hl=sh.halt,e=route.adj[hl.i][0];
-for(let k=0;k<cars.length;k++){
-route.sampleExt(e.leg,sh.d - CAR_OFFSETS[k],e.rev,o);
-const c=cars[k];c.x=o.x;c.z=o.z;c.y=heightAt(o.x,o.z)+ 0.15;c.h=o.h + Math.PI;
-}
+const st=ctl.state();
+sh.d=stopS - st.s;
+for(let k=0;k<cars.length;k++)Object.assign(cars[k],ctl.cars[k]);
+if(sh.phase!=="boarded")sh.phase={idle:"idle",approach:"approach",dwell:"wait",depart:"leave"}[st.state];
+if(sh.phase==="idle")sh.halt=null;
 }
 const find=(i)=>halts.find((h)=>h.i===i)||null;
 function call(i){
 const hl=find(i);
 if(!hl||sh.phase!=="idle")return false;
-sh.halt=hl;sh.phase="approach";sh.t=0;sh.d=APPROACH_FROM;pose();
+const e=route.adj[hl.i][0];
+const track={
+length:stopS + LEAVE_FAR + 60,
+sample(s){
+const o={x:0,z:0,h:0};
+route.sampleExt(e.leg,stopS - s,e.rev,o);
+return{x:o.x,z:o.z,y:heightAt(o.x,o.z)+ 0.15};
+},
+};
+ctl=createTrainController({
+track,stopS,spawnS:stopS - APPROACH_FROM,platform:{x:hl.x,z:hl.z},
+fogFar:()=>LEAVE_FAR - CONSIST_LEN / 2 - 20,
+idPrefix:"halt-train",collide:opts.collide,emit:opts.emit,
+cfg:{dwell:WAIT_MAX,leave:WAIT_AWAY,passEvery:Infinity},
+});
+sh.halt=hl;sh.phase="approach";
+ctl.call();pose();
 return true;
 }
 const atPlat=(p,hl,pad)=>Math.hypot(p.x - hl.plat.cx,p.z - hl.plat.cz)<=8 + pad;
 function update(dt,p){
 cull(p);
-if(sh.phase==="idle")return;
-sh.t +=dt;
-if(sh.phase==="approach"){
-const u=Math.max(0,1 - sh.t / APPROACH_T);
-sh.d=APPROACH_FROM*u*u;pose();
-if(u===0){sh.phase="wait";sh.t=0;}
-}else if(sh.phase==="wait"){
-if(sh.t>=WAIT_MAX||(p&&Math.hypot(p.x - sh.halt.x,p.z - sh.halt.z)>WAIT_AWAY)){sh.phase="leave";sh.t=0;}
-}else if(sh.phase==="leave"){
-sh.d=-1.5*sh.t*sh.t;pose();
-if(-sh.d>LEAVE_FAR){sh.phase="idle";sh.halt=null;}
-}
+if(sh.phase==="idle"||sh.phase==="boarded")return;
+ctl.update(dt,{pose:p||sh.halt.stand});pose();
 }
 const visible=()=>sh.phase!=="idle";
 function take(){if(sh.phase!=="wait")return null;sh.phase="boarded";return sh.halt;}
-function release(){if(sh.phase==="boarded"){sh.phase="wait";sh.t=0;}}
-function drop(){sh.phase="idle";sh.halt=null;}
+function release(){if(sh.phase==="boarded"){sh.phase="wait";ctl.restartDwell();}}
+function drop(){if(ctl)ctl.reset();sh.phase="idle";sh.halt=null;}
 const provider={
 kind:"board",
 pick(p,curId){
