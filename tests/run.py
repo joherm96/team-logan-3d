@@ -43,6 +43,7 @@ SOURCE = {
     "src:collide unit": (["node", "--import", "./tests/contract/register.mjs", "--test", "tests/unit/collide.test.mjs"], "tests/unit/collide.test.mjs"),
     "src:style/palette fixtures": (["node", "--import", "./tests/contract/register.mjs", "--test", "tests/unit/style.test.mjs"], "tests/unit/style.test.mjs"),
     "src:halt train physics": (["node", "--import", "./tests/contract/register.mjs", "--test", "tests/unit/halt-train-physics.test.mjs"], "tests/unit/halt-train-physics.test.mjs"),
+    "src:build phases": ([sys.executable, "-P", "-m", "unittest", "discover", "-s", "tests/pipeline", "-p", "test_build_phases.py"], "tests/pipeline/test_build_phases.py"),
     "src:stamp --check": ([sys.executable, "-I", "tools/stamp.py", "--check"], "tools/stamp.py"),
     # T30 is a standalone script (it exits the process), so it runs as a subprocess.
     "T30": ([sys.executable, "-P", "tests/e2e/t30_controls.py"], "tests/e2e/t30_controls.py"),
