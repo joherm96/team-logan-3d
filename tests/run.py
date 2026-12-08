@@ -42,6 +42,7 @@ SOURCE = {
     "src:validator": ([sys.executable, "-I", "tools/validate_town.py", "data/town.json", "--hrefs", "."], "tools/validate_town.py"),
     "src:collide unit": (["node", "--import", "./tests/contract/register.mjs", "--test", "tests/unit/collide.test.mjs"], "tests/unit/collide.test.mjs"),
     "src:style/palette fixtures": (["node", "--import", "./tests/contract/register.mjs", "--test", "tests/unit/style.test.mjs"], "tests/unit/style.test.mjs"),
+    "src:halt train physics": (["node", "--import", "./tests/contract/register.mjs", "--test", "tests/unit/halt-train-physics.test.mjs"], "tests/unit/halt-train-physics.test.mjs"),
     "src:stamp --check": ([sys.executable, "-I", "tools/stamp.py", "--check"], "tools/stamp.py"),
     # T30 is a standalone script (it exits the process), so it runs as a subprocess.
     "T30": ([sys.executable, "-P", "tests/e2e/t30_controls.py"], "tests/e2e/t30_controls.py"),
