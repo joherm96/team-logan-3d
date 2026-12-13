@@ -1,2 +1,2 @@
 // written by tools/stamp.py; do not edit. VERSION = payload digest D[:8] (master 3.4)
-export const VERSION = "8daa8ab6";
+export const VERSION = "72468995";
