@@ -336,3 +336,4 @@ Preview (joherm96/team-logan-3d gh-pages 3f40063) and class site (um-lrc-hnr241/
 - Build 7s for Aaron, Ian, Jonah, Kaylee, Neve from Canvas group folder 7662469 (copies in Team Portfolio/Build 7s/). Noah: none uploaded yet.
 - main ac5866d, preview gh-pages 4b94408 (release 8daa8ab6); quick 53/0, deploy 4/0.
 - Class site 95a04e6 pushed (pre-tag pre-b7, bundle _runs/school-b7/backups); live page verified 5 of 6.
+- 2026-12-13: Noah Build 7 added (from his PDF, copy in Build 7s/B7-noah.pdf). main bd7bd09, preview 221f179 (release 72468995); quick 53/0, deploy 4/0. Class site ad81994 (pre-tag pre-b7-noah); live page verified 6 of 6.
