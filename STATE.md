@@ -343,3 +343,6 @@ Preview (joherm96/team-logan-3d gh-pages 3f40063) and class site (um-lrc-hnr241/
 - main 378119c (tests: coming cases now use tests/unit/coming-fixture.mjs; T36 contrast falls back to an open place). Preview gh-pages 2b0dea2 (release 5f40fe02); quick 53/0, deploy 4/0.
 - SCHOOL CLONE MOVED: iCloud made the old clone (Team Portfolio/site) dataless, git cannot read it. Use ~/Projects/logan-school (fresh clone, outside iCloud) as --target from now on. Class site a607add, tag pre-b8, bundle _runs/school-b7/backups/school-pre-b8.bundle. Live page verified 5 of 6.
 - Node broken by Homebrew llhttp 9.5 upgrade (node 26.4 wants 9.4). Workaround: PATH=/tmp/nodefix:$PATH (wrapper sets DYLD_LIBRARY_PATH to Cellar/llhttp/9.4.2/lib). Real fix: brew reinstall node.
+
+## 2026-12-18: Jonah Build 8 now full essay
+Jonah Build 8 = his full Build 7 (v6) + Conclusion, matching teammates (about: "Individual · Final essay with its conclusion"). logan-3d c5163cc; class site eb8b400 (pre-tag pre-b8j, bundle school-pre-b8j.bundle). Quick run had 2 load flakes (T01, unit-contract), both pass alone; deploy 4/0. Ian Build 8 still missing.
