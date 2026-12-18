@@ -337,3 +337,9 @@ Preview (joherm96/team-logan-3d gh-pages 3f40063) and class site (um-lrc-hnr241/
 - main ac5866d, preview gh-pages 4b94408 (release 8daa8ab6); quick 53/0, deploy 4/0.
 - Class site 95a04e6 pushed (pre-tag pre-b7, bundle _runs/school-b7/backups); live page verified 5 of 6.
 - 2026-12-13: Noah Build 7 added (from his PDF, copy in Build 7s/B7-noah.pdf). main bd7bd09, preview 221f179 (release 72468995); quick 53/0, deploy 4/0. Class site ad81994 (pre-tag pre-b7-noah); live page verified 6 of 6.
+
+## 2026-12-18 Build 8 posted
+- Build 8 for Aaron, Jonah (conclusion only, as submitted), Kaylee, Neve, Noah from his Build_8_export zip (copies in Team Portfolio/Build 8s/). Ian: none yet.
+- main 378119c (tests: coming cases now use tests/unit/coming-fixture.mjs; T36 contrast falls back to an open place). Preview gh-pages 2b0dea2 (release 5f40fe02); quick 53/0, deploy 4/0.
+- SCHOOL CLONE MOVED: iCloud made the old clone (Team Portfolio/site) dataless, git cannot read it. Use ~/Projects/logan-school (fresh clone, outside iCloud) as --target from now on. Class site a607add, tag pre-b8, bundle _runs/school-b7/backups/school-pre-b8.bundle. Live page verified 5 of 6.
+- Node broken by Homebrew llhttp 9.5 upgrade (node 26.4 wants 9.4). Workaround: PATH=/tmp/nodefix:$PATH (wrapper sets DYLD_LIBRARY_PATH to Cellar/llhttp/9.4.2/lib). Real fix: brew reinstall node.
