@@ -346,3 +346,6 @@ Preview (joherm96/team-logan-3d gh-pages 3f40063) and class site (um-lrc-hnr241/
 
 ## 2026-12-18: Jonah Build 8 now full essay
 Jonah Build 8 = his full Build 7 (v6) + Conclusion, matching teammates (about: "Individual · Final essay with its conclusion"). logan-3d c5163cc; class site eb8b400 (pre-tag pre-b8j, bundle school-pre-b8j.bundle). Quick run had 2 load flakes (T01, unit-contract), both pass alone; deploy 4/0. Ian Build 8 still missing.
+
+## 2026-12-19: Ian Build 8 posted, 6 of 6
+Ian Build 8 = his Build 7 (0.998 match) + Conclusion, from his PDF (Build 8s/B8-ian.pdf). logan-3d 6344954 (test_build_phases now expects 6 of 6, verified fail-before/pass-after); class site 9a50fd0 (pre-tag pre-b8i). Quick 53/0, deploy 4/0. Note: full tests/pipeline has 19 older failures, identical before this change, outside the quick gate.
